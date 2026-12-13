@@ -107,7 +107,7 @@ function Locked({ children }: { children: React.ReactNode }) {
 }
 
 export function Plan({ p }: { p: string }) {
-  const { loadPlan, updatePlan, syncNow, demo } = useSource()
+  const { loadPlan, updatePlan, syncNow } = useSource()
   const [plan, set] = useState<PlanData>()
   const [message, notify] = useState("")
   const [busy, lock] = useState(false)
@@ -211,7 +211,7 @@ export function Plan({ p }: { p: string }) {
               ) : (
                 <Button
                   className="mt-3"
-                  disabled={busy || demo}
+                  disabled={busy}
                   onClick={() =>
                     run(
                       () => updatePlan(p, "upgrade", {}),
@@ -251,8 +251,9 @@ export function Plan({ p }: { p: string }) {
             return (
               <button
                 key={k}
-                disabled={busy || blocked || active}
+                disabled={busy || blocked}
                 onClick={() =>
+                  !active &&
                   run(
                     () => updatePlan(p, "template", { template: k }),
                     "Listo: tu página ya usa el diseño " + templates[k][0] + ".",
@@ -291,7 +292,7 @@ export function Plan({ p }: { p: string }) {
           {plan.pro && plan.feeds.length > 0 && (
             <button
               className="control"
-              disabled={busy || demo}
+              disabled={busy}
               onClick={() => run(() => syncNow(p), "Calendarios actualizados.")}
             >
               <RefreshCw size={15} /> Sincronizar ahora
@@ -349,7 +350,7 @@ export function Plan({ p }: { p: string }) {
                           <button
                             className="ml-auto text-muted-foreground"
                             aria-label="Desconectar calendario"
-                            disabled={busy || demo}
+                            disabled={busy}
                             onClick={() =>
                               confirm("¿Desconectar este calendario?") &&
                               run(
@@ -373,7 +374,7 @@ export function Plan({ p }: { p: string }) {
                       </div>
                     ))}
                     <form
-                      className="flex flex-wrap gap-2"
+                      className="grid gap-2 sm:grid-cols-[170px_minmax(0,1fr)_auto]"
                       onSubmit={(e) => {
                         e.preventDefault()
                         const form = new FormData(e.currentTarget)
@@ -392,7 +393,7 @@ export function Plan({ p }: { p: string }) {
                         }, "Calendario conectado y sincronizado.")
                       }}
                     >
-                      <select name="source" className="w-auto" defaultValue="airbnb">
+                      <select name="source" defaultValue="airbnb">
                         {Object.entries(sources).map(([k, v]) => (
                           <option key={k} value={k}>
                             {v}
@@ -404,9 +405,9 @@ export function Plan({ p }: { p: string }) {
                         type="url"
                         required
                         placeholder="Pegá el enlace .ics de Airbnb o Booking"
-                        className="min-w-0 flex-1"
+                        className="min-w-0"
                       />
-                      <Button type="submit" disabled={busy || demo}>
+                      <Button type="submit" disabled={busy}>
                         Conectar
                       </Button>
                     </form>
