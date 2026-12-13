@@ -1,0 +1,280 @@
+type Env = (name: string) => string
+const api = "https://api.mercadopago.com"
+const encoder = new TextEncoder()
+const bytes = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0))
+const base64 = (data: Uint8Array) => btoa(String.fromCharCode(...data))
+
+async function request(
+  url: string,
+  token: string,
+  body?: unknown,
+  headers: Record<string, string> = {},
+  method = body ? "POST" : "GET",
+) {
+  const res = await fetch(url, {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: "Bearer " + token } : {}),
+      ...headers,
+    },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(10000),
+  })
+  if (!res.ok) throw Error("Proveedor HTTP " + res.status)
+  const text = await res.text()
+  return text ? JSON.parse(text) : null
+}
+
+export async function signed(req: Request, id: string, secret: string) {
+  const requestId = req.headers.get("x-request-id")
+  const parts: Record<string, string> = Object.fromEntries(
+    (req.headers.get("x-signature") || "").split(",").map((s) => s.trim().split("=")),
+  )
+  if (
+    !requestId ||
+    !/^\d+$/.test(id) ||
+    !/^\d+$/.test(parts.ts) ||
+    !/^[0-9a-f]{64}$/.test(parts.v1)
+  )
+    return false
+  const key = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["verify"],
+  )
+  const signature = Uint8Array.from(parts.v1.match(/../g)!, (pair) => parseInt(pair, 16))
+  return crypto.subtle.verify(
+    "HMAC",
+    key,
+    signature,
+    encoder.encode("id:" + id + ";request-id:" + requestId + ";ts:" + parts.ts + ";"),
+  )
+}
+
+type Mail = {
+  id: string
+  sender: string
+  event: string
+  recipient: string
+  body: string
+  attempts: number
+  created_at: string
+}
+function service(env: Env) {
+  const url = env("SUPABASE_URL")
+  const key = env("SUPABASE_SERVICE_ROLE_KEY")
+  const db = (path: string, body?: unknown, method?: string) =>
+    request(
+      url + "/rest/v1/" + path,
+      key,
+      body,
+      { apikey: key, Prefer: "resolution=merge-duplicates,return=minimal" },
+      method,
+    )
+  const rpc = (name: string, args: unknown = {}) =>
+    request(url + "/rest/v1/rpc/" + name, key, args, { apikey: key })
+  function sandbox() {
+    const mode = env("MP_MODE")
+    if (mode !== "sandbox" && mode !== "production") throw Error("Modo de pago inválido")
+    return mode === "sandbox"
+  }
+  async function encryptionKey() {
+    const raw = bytes(env("MP_TOKEN_KEY"))
+    if (raw.length !== 32) throw Error("Clave inválida")
+    return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"])
+  }
+  async function exchange(
+    property: string,
+    grant: Record<string, string>,
+    collector?: string,
+  ) {
+    const data = await request(api + "/oauth/token", "", {
+      client_id: env("MP_CLIENT_ID"),
+      client_secret: env("MP_CLIENT_SECRET"),
+      test_token: sandbox(),
+      ...grant,
+    })
+    if (
+      !data.access_token ||
+      !data.user_id ||
+      !data.expires_in ||
+      (collector && collector !== String(data.user_id))
+    )
+      throw Error("Cuenta inválida")
+    const iv = crypto.getRandomValues(new Uint8Array(12))
+    const encrypted = await crypto.subtle.encrypt(
+      { name: "AES-GCM", iv, additionalData: encoder.encode(property) },
+      await encryptionKey(),
+      encoder.encode(
+        JSON.stringify({
+          access: data.access_token,
+          refresh: data.refresh_token || grant.refresh_token,
+        }),
+      ),
+    )
+    await db("mp_accounts", {
+      property_id: property,
+      collector: String(data.user_id),
+      ciphertext: base64(iv) + "." + base64(new Uint8Array(encrypted)),
+      expires_at: new Date(Date.now() + data.expires_in * 1000).toISOString(),
+    })
+    return data.access_token as string
+  }
+  async function account(property: string) {
+    const [row] = await db("mp_accounts?property_id=eq." + encodeURIComponent(property))
+    const [iv, cipher] = row.ciphertext.split(".")
+    const plain = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: bytes(iv), additionalData: encoder.encode(property) },
+      await encryptionKey(),
+      bytes(cipher),
+    )
+    const tokens = JSON.parse(new TextDecoder().decode(plain))
+    const access =
+      Date.parse(row.expires_at) > Date.now() + 60000
+        ? tokens.access
+        : await exchange(
+            property,
+            { grant_type: "refresh_token", refresh_token: tokens.refresh },
+            row.collector,
+          )
+    return { access, collector: row.collector }
+  }
+  async function preference(token: string) {
+    const c = await rpc("mp_checkout", { p_token: token })
+    const { access } = await account(c.property)
+    const amount = Number(c.deposit)
+    if (!Number.isSafeInteger(amount) || amount <= 0) throw Error("Seña inválida")
+    const back = env("APP_URL") + "/" + c.slug
+    const result = await request(
+      api + "/checkout/preferences",
+      access,
+      {
+        external_reference: c.reference,
+        items: [
+          {
+            title: "Seña de reserva " + c.code,
+            quantity: 1,
+            currency_id: "ARS",
+            unit_price: amount / 100,
+          },
+        ],
+        expires: true,
+        expiration_date_from: new Date().toISOString(),
+        expiration_date_to: new Date(c.expires).toISOString(),
+        notification_url:
+          url + "/functions/v1/payments?property=" + c.property + "&source_news=webhooks",
+        back_urls: { success: back, pending: back, failure: back },
+      },
+      { "X-Idempotency-Key": c.reference },
+    )
+    const checkout = sandbox() ? result.sandbox_init_point : result.init_point
+    if (!checkout || new URL(checkout).protocol !== "https:")
+      throw Error("Preferencia inválida")
+    return { checkout }
+  }
+  async function webhook(req: Request, params: URLSearchParams) {
+    const id = params.get("data.id") || ""
+    if (!(await signed(req, id, env("MP_WEBHOOK_SECRET"))))
+      return new Response(null, { status: 401 })
+    const property = params.get("property")
+    if (!property || !/^[-a-f0-9]{36}$/.test(property))
+      return new Response(null, { status: 400 })
+    const { access, collector } = await account(property)
+    const payment = await request(api + "/v1/payments/" + id, access)
+    if (payment.status !== "approved") return new Response(null, { status: 200 })
+    const amount = Math.round(payment.transaction_amount * 100)
+    if (
+      String(payment.id) !== id ||
+      String(payment.collector_id) !== collector ||
+      payment.currency_id !== "ARS" ||
+      payment.live_mode !== !sandbox() ||
+      !Number.isSafeInteger(amount) ||
+      amount <= 0 ||
+      amount / 100 !== payment.transaction_amount ||
+      !payment.external_reference
+    )
+      return new Response(null, { status: 400 })
+    await rpc("mp_credit", {
+      p_property: property,
+      p_collector: collector,
+      p_reference: payment.external_reference,
+      p_payment: id,
+      p_amount: amount,
+    })
+    return new Response(null, { status: 200 })
+  }
+
+  async function deliver(mail: Mail) {
+    let result
+    try {
+      // Resend conserva la clave 24 h. Evitar reenvíos ambiguos tras una caída prolongada.
+      if (mail.attempts > 1 && Date.now() - Date.parse(mail.created_at) > 23 * 3600000)
+        throw Error("Revisar entrega")
+      const sender = mail.sender.replace(/[^\p{L}\p{N} .-]/gu, "").slice(0, 80)
+      const owner = ["Transferencia declarada", "Devolución pendiente"].includes(mail.event)
+      const response = await request(
+        "https://api.resend.com/emails",
+        env("RESEND_API_KEY"),
+        {
+          from: sender + " <" + env("RESEND_FROM") + ">",
+          to: [mail.recipient],
+          subject: mail.event + " · " + sender,
+          text: mail.body + (owner ? "\n" + env("APP_URL") + "/panel" : ""),
+        },
+        { "Idempotency-Key": mail.id },
+      )
+      if (!response.id) throw Error("Falta identificador")
+      result = { status: "sent", sent_at: new Date().toISOString(), provider_id: response.id }
+    } catch {
+      result = {
+        status: mail.attempts >= 5 ? "failed" : "queued",
+        retry_at: new Date(Date.now() + 60000 * 2 ** mail.attempts).toISOString(),
+      }
+    }
+    await db("message_log?id=eq." + mail.id + "&attempts=eq." + mail.attempts, result, "PATCH")
+  }
+  return {
+    webhook,
+    exchange,
+    preference,
+    async mail() {
+      const batch: Mail[] = await rpc("claim_mail")
+      for (const item of batch) await deliver(item)
+    },
+  }
+}
+
+export async function handle(req: Request, env: Env) {
+  if (req.method !== "POST") return new Response(null, { status: 405 })
+  try {
+    const app = service(env)
+    const params = new URL(req.url).searchParams
+    if (params.has("data.id")) return await app.webhook(req, params)
+    if (req.headers.get("x-internal") !== env("PAYMENTS_INTERNAL"))
+      return new Response(null, { status: 401 })
+    const input = await req.json()
+    switch (input.action) {
+      case "connect":
+        await app.exchange(input.property, {
+          grant_type: "authorization_code",
+          code: input.code,
+          redirect_uri: env("APP_URL") + "/panel/mp/callback",
+          code_verifier: input.verifier,
+        })
+        break
+      case "preference":
+        return Response.json(await app.preference(input.token))
+      case "mail":
+        await app.mail()
+        break
+      default:
+        return new Response(null, { status: 400 })
+    }
+    return Response.json({ ok: true })
+  } catch {
+    return new Response(null, { status: 503 })
+  }
+}

@@ -69,7 +69,8 @@ grant execute on function public.panel_detail(uuid,uuid) to authenticated;
 create function private.enqueue(b public.bookings,ev text,audience text default 'guest',suffix text default '')
 returns void language sql set search_path='' as $$
   insert into public.message_log(property_id,booking_id,event,channel,recipient,sender,body,status,delivery_key)
-  select b.property_id,b.id,ev,'email',addr,p.name,private.render(t.body,private.variables(b)),'queued',
+  select b.property_id,b.id,ev,'email',addr,p.name,private.render(t.body,private.variables(b)) ||
+    case when ev='Devolución pendiente' then ' Operación '||suffix||'.' else '' end,'queued',
     concat_ws('/',b.id,ev,lower(addr),suffix)
   from public.properties p join public.message_templates t on t.property_id=p.id
   cross join (
