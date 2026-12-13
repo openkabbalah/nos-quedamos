@@ -1,13 +1,220 @@
+import Link from "next/link"
 import { Shell } from "@/components/shell"
 import { Access } from "@/components/auth/access"
+import { serverClient } from "@/lib/supabase/server"
+import { Button } from "@/components/ui/button"
+import { signOut } from "@/app/auth/actions"
+import { money, type CalendarData } from "@/lib/panel"
+import { manage } from "./actions"
+import "./admin.css"
+
+type Site = {
+  id: string
+  name: string
+  slug: string
+  plan: string
+  email: string
+  monthly: string
+  status: string
+  until: string
+  url: string
+  units: number
+  team: number
+  reservations: number
+}
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ auth?: string }>
+  searchParams: Promise<{ auth?: string; result?: string; view?: string; reason?: string }>
 }) {
+  const q = await searchParams
+  const client = await serverClient(true)
+  if (!client || (await client.auth.getUser()).data.user?.app_metadata.role !== "superadmin")
+    return (
+      <Shell>
+        <Access path="/admin" notice={q.auth} />
+      </Shell>
+    )
+  if (q.view && q.reason) {
+    const { data, error } = await client.rpc("platform_admin", {
+      op: "view",
+      p: q.view,
+      payload: { reason: q.reason },
+    })
+    if (error) throw Error("No se pudo auditar el acceso")
+    const calendar: CalendarData = data.calendar
+    return (
+      <main className="platform">
+        <Link href="/admin">← Salir del modo soporte</Link>
+        <h1>Ver como · {data.name}</h1>
+        <p>Solo lectura · Acceso registrado · Próximos 30 días</p>
+        {calendar.units.map((u) => (
+          <article key={u.id}>
+            <h2>{u.name}</h2>
+            {calendar.bookings
+              .filter((b) => b.unit === u.id)
+              .map((b) => (
+                <p key={b.id}>
+                  {b.start} — {b.end} · {b.name} · {b.code}
+                </p>
+              ))}
+            {calendar.blocks
+              .filter((b) => b.unit === u.id)
+              .map((b) => (
+                <p key={b.id}>
+                  {b.start} — {b.end} · {b.reason}
+                </p>
+              ))}
+          </article>
+        ))}
+      </main>
+    )
+  }
+  const { data, error } = await client.rpc("platform_admin", {
+    op: "list",
+    p: null,
+    payload: {},
+  })
+  if (error) throw Error("No se pudo cargar la plataforma")
   return (
-    <Shell>
-      <Access path="/admin" notice={(await searchParams).auth} />
-    </Shell>
+    <main className="platform">
+      <header className="flex flex-wrap justify-between gap-3">
+        <h1>Alojamientos</h1>
+        <form action={signOut}>
+          <input type="hidden" name="next" value="/admin" />
+          <Button variant="outline">Cerrar sesión</Button>
+        </form>
+      </header>
+      {q.result && (
+        <p role="status">
+          {q.result === "ok"
+            ? "Operación completada."
+            : q.result === "pending"
+              ? "Alojamiento creado. Reintentá la invitación."
+              : "No se completó la operación. Revisá los datos, duplicados y disponibilidad del servicio."}
+        </p>
+      )}
+      <details>
+        <summary>+ Nuevo alojamiento</summary>
+        <form action={manage} className="grid gap-3 sm:grid-cols-2">
+          {[
+            ["name", "Nombre"],
+            ["slug", "Enlace público"],
+            ["location", "Ubicación"],
+            ["email", "Correo del dueño"],
+            ["plan", "Plan"],
+            ["monthly", "Abono mensual en pesos"],
+          ].map(([k, label]) => (
+            <label key={k}>
+              {label}
+              <input name={k} required type={k === "email" ? "email" : "text"} />
+            </label>
+          ))}
+          <label>
+            Unidades CSV opcional
+            <input type="file" name="csv" accept=".csv" />
+            unit,type,capacity,price
+          </label>
+          <Button name="op" value="create">
+            Crear e invitar · 30 días gratis
+          </Button>
+        </form>
+      </details>
+      {(data as Site[]).map((s) => (
+        <article key={s.id}>
+          <div className="flex flex-wrap justify-between gap-2">
+            <h2>{s.name}</h2>
+            <strong className={s.status === "expired" ? "text-destructive" : "text-primary"}>
+              {s.status === "expired"
+                ? "Vencido · solo lectura"
+                : s.status === "active"
+                  ? "Activo"
+                  : "Prueba"}{" "}
+              · {s.until?.slice(0, 10) ?? "Sin vencimiento"}
+            </strong>
+          </div>
+          <p>
+            /{s.slug} · {s.plan} · {s.monthly ? money(s.monthly) : "Sin importe"} · {s.email}
+          </p>
+          <p>
+            {s.units} unidades · {s.team} integrantes · {s.reservations} reservas en 30 días
+          </p>
+          <form action={manage} className="flex flex-wrap gap-2">
+            <input type="hidden" name="p" value={s.id} />
+            {s.email && (
+              <Button variant="outline" name="op" value="invite">
+                Reenviar invitación
+              </Button>
+            )}
+            {s.url ? (
+              <a href={s.url} target="_blank" rel="noreferrer">
+                Enlace de suscripción ↗
+              </a>
+            ) : (
+              s.monthly && (
+                <Button name="op" value="subscribe">
+                  Generar enlace de Mercado Pago
+                </Button>
+              )
+            )}
+          </form>
+          {!s.url && (
+            <details>
+              <summary>Configurar plan y titular</summary>
+              <form action={manage}>
+                <input type="hidden" name="p" value={s.id} />
+                <label>
+                  Correo del dueño
+                  <input name="email" type="email" required defaultValue={s.email ?? ""} />
+                </label>
+                <label>
+                  Plan
+                  <input required name="plan" defaultValue={s.plan} />
+                </label>
+                <label>
+                  Abono mensual en pesos
+                  <input
+                    required
+                    name="monthly"
+                    defaultValue={s.monthly ? Number(s.monthly) / 100 : ""}
+                  />
+                </label>
+                <Button name="op" value="configure">
+                  Guardar plan
+                </Button>
+              </form>
+            </details>
+          )}
+          <details>
+            <summary>Ver como · soporte</summary>
+            <form action="/admin">
+              <input type="hidden" name="view" value={s.id} />
+              <label>
+                Motivo o número de caso
+                <input required name="reason" maxLength={150} />
+              </label>
+              <Button>Abrir calendario auditado</Button>
+            </form>
+          </details>
+          <details>
+            <summary>Importar reservas</summary>
+            <form action={manage}>
+              <input type="hidden" name="p" value={s.id} />
+              <a href="/reservas.csv" download>
+                Descargar plantilla CSV
+              </a>
+              <input required type="file" name="csv" accept=".csv" />
+              <label>
+                <input type="checkbox" required /> Revisé las fechas, unidades e importes para{" "}
+                {s.name}
+              </label>
+              <Button name="op" value="import">
+                Importar reservas
+              </Button>
+            </form>
+          </details>
+        </article>
+      ))}
+    </main>
   )
 }

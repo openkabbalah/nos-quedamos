@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test"
 test("comprueba los módulos y permite recorrerlos", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/estado")
   await expect(page.getByRole("status")).toContainText("Sistema en línea")
   await expect(page.getByText("En línea", { exact: true })).toHaveCount(3)
   expect(
@@ -10,11 +10,12 @@ test("comprueba los módulos y permite recorrerlos", async ({ page }) => {
     await page.getByRole("link", { name: new RegExp(title) }).click()
     await expect(page.getByRole("heading", { name: title })).toBeVisible()
     await page.getByRole("link", { name: /Volvé/ }).click()
+    await page.getByRole("link", { name: "Estado del sistema" }).click()
   }
 })
 test("detecta una falla y reintenta", async ({ page }) => {
   await page.route("**/admin", (route) => route.fulfill({ status: 503 }))
-  await page.goto("/")
+  await page.goto("/estado")
   await expect(page.getByRole("status")).toContainText("Hay rutas sin respuesta")
   await page.unroute("**/admin")
   await page.getByRole("button", { name: "Actualizar estado" }).click()
@@ -30,4 +31,14 @@ test("el panel y superadmin piden acceso sin mostrar datos privados", async ({ p
     await expect(page.getByRole("button", { name: "Enviarme un enlace mágico" })).toBeVisible()
     await expect(page.getByText("Cerrar sesión")).toHaveCount(0)
   }
+})
+
+test("la landing ofrece el sistema y las políticas", async ({ page }) => {
+  await page.goto("/")
+  await expect(page.getByRole("heading", { name: /Tu alojamiento/ })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+    true,
+  )
+  await page.getByRole("link", { name: "Privacidad" }).click()
+  await expect(page.getByRole("heading", { name: "Política de privacidad" })).toBeVisible()
 })
