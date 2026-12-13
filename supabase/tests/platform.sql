@@ -12,7 +12,7 @@ begin
  perform platform_admin('view',p,'{"reason":"Caso 42"}');
  if not exists(select from audit_log where property_id=p and actor_id=auth.uid() and action='view')
  or exists(select from message_log where property_id=p)
- or not exists(select from organizations where property_id=p and expires_at=now()+interval '30 days')
+ or not exists(select from organizations where property_id=p and expires_at=now()+interval '15 days')
  or clock_timestamp()-started>interval '10 minutes' then raise exception 'Alta o auditoría'; end if;
  raise notice 'Alta e importación %',clock_timestamp()-started;
 end $$;

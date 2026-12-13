@@ -31,9 +31,11 @@ function sameUnits(a: Option, b: Option) {
 
 export function Booking({
   property: p,
+  demo = false,
   initial,
 }: {
   property: Property
+  demo?: boolean
   initial?: Partial<StayRequest>
 }) {
   const [step, setStep] = useState(0)
@@ -103,6 +105,7 @@ export function Booking({
     }, "Revisá las cantidades y los cupos disponibles.")
   }
   function reserve(form: FormData) {
+    if (demo) return go(4)
     if (!selected) return
     void run(async () => {
       const result = await begin(r, selected.ref, form)
@@ -175,16 +178,44 @@ export function Booking({
   } as CSSProperties
   return (
     <div style={style} className="[&_button:enabled]:cursor-pointer">
+      {demo && (
+        <aside className="sticky top-0 z-40 bg-stone-900 px-4 py-3 text-center text-sm text-white">
+          Vista previa preparada por Nos Quedamos para {p.name}. No es la página oficial y no
+          acepta reservas.
+        </aside>
+      )}
       <Branding p={p} />
-      <a className="block text-center text-sm underline" href={"/" + p.slug + "/extras"}>
-        Experiencias, regalos, grupos y lista de espera
-      </a>
+      {demo ? (
+        <p className="text-center font-semibold text-primary">Así reservarían tus huéspedes</p>
+      ) : (
+        <a className="block text-center text-sm underline" href={"/" + p.slug + "/extras"}>
+          Experiencias, regalos, grupos y lista de espera
+        </a>
+      )}
       <main className="mx-auto max-w-[1200px] px-4 pt-5 pb-20 sm:px-7 sm:pt-9">
         {step === 0 ? (
           <div className="grid items-start gap-5 lg:grid-cols-[360px_1fr] lg:gap-9">
             <h2 className="sr-only">Página de reservas</h2>
             <div className="lg:col-start-2 lg:row-start-1">
               <Gallery name={p.name} photos={p.gallery} video={p.video} />
+              {demo && (
+                <section className="mt-5 grid gap-4 sm:grid-cols-2">
+                  {p.types.map((t) => (
+                    <article key={t.id} className={card}>
+                      {t.photos?.length ? (
+                        <Gallery small name={t.name ?? ""} photos={t.photos} />
+                      ) : null}
+                      <h2 className="mt-3">{t.name}</h2>
+                      <p>
+                        Hasta {t.capacity} personas · {t.beds}
+                      </p>
+                      <p>{t.description}</p>
+                      <p>{t.amenities?.join(" · ")}</p>
+                      <strong>{money(t.price ?? "0")} por noche · Tarifa estimada</strong>
+                    </article>
+                  ))}
+                </section>
+              )}
               <div className="hidden lg:block">
                 <Details p={p} />
               </div>
@@ -295,7 +326,17 @@ export function Booking({
                   </>
                 )}
                 {step === 3 && <Contact submit={reserve} busy={busy} />}
-                {step === 4 && hold && selected && (
+                {demo && step === 4 && (
+                  <section className={card}>
+                    <h2>Fin de la vista previa</h2>
+                    <p>
+                      No se guardaron tus datos ni se bloqueó una unidad. El pago está
+                      deshabilitado.
+                    </p>
+                    <Button onClick={() => go(0)}>Volver al inicio</Button>
+                  </section>
+                )}
+                {!demo && step === 4 && hold && selected && (
                   <Payment
                     p={p}
                     hold={hold}

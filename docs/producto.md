@@ -282,7 +282,7 @@ Estas 11 funciones son la diferencia con BAMO y el argumento de venta: resuelven
 
 - Alta de un alojamiento nuevo por Fer en minutos: importa datos, crea dueño y envía invitación.
 - Panel de superadministrador: alojamientos, estado del abono, uso, soporte con acceso "ver como" (queda en el registro de auditoría).
-- Cobro del abono mensual por Mercado Pago (suscripción) con 30 días de prueba y bloqueo suave del panel si el abono vence (la página pública sigue funcionando 7 días más).
+- Cobro del abono mensual por Mercado Pago (suscripción) con 15 días de prueba y bloqueo suave del panel si el abono vence (la página pública sigue funcionando 7 días más).
 
 ## Diseño
 
@@ -380,7 +380,7 @@ Leé Funcionalidades extra puntos 6 a 11. Lista de espera con aviso automático 
 **Fase 9 · Plataforma y lanzamiento**
 
 ```
-Leé Funciones de plataforma. Panel /admin de superadmin con alta asistida de alojamientos, estado de abono, uso y acceso ver como auditado. Suscripción mensual por Mercado Pago con 30 días de prueba y bloqueo suave por falta de pago. Landing de venta del sistema. Monitoreo de errores (Sentry), backups verificados, política de privacidad y términos. Migración de las reservas actuales de Alma Calma desde un CSV. Aceptá: alta de un segundo alojamiento de prueba en menos de 10 minutos y ninguna fuga de datos entre ambos en los tests de RLS.
+Leé Funciones de plataforma. Panel /admin de superadmin con alta asistida de alojamientos, estado de abono, uso y acceso ver como auditado. Suscripción mensual por Mercado Pago con 15 días de prueba y bloqueo suave por falta de pago. Landing de venta del sistema. Monitoreo de errores (Sentry), backups verificados, política de privacidad y términos. Migración de las reservas actuales de Alma Calma desde un CSV. Aceptá: alta de un segundo alojamiento de prueba en menos de 10 minutos y ninguna fuga de datos entre ambos en los tests de RLS.
 ```
 
 **Fase 10 (después) · Booking y Airbnb**

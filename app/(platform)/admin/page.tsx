@@ -6,7 +6,19 @@ import { Button } from "@/components/ui/button"
 import { signOut } from "@/app/auth/actions"
 import { money, type CalendarData } from "@/lib/panel"
 import { manage } from "./actions"
+import { appUrl } from "@/lib/supabase/config"
+import { Copy } from "./copy"
 import "./admin.css"
+
+function Addon({ checked = false }: { checked?: boolean }) {
+  return (
+    <label>
+      <input type="checkbox" name="addon" defaultChecked={checked} /> Booking/Airbnb · $29.000
+      por mes
+    </label>
+  )
+}
+type Demo = { id: string; name: string; token: string; phone: string | null; days: number }
 
 type Site = {
   id: string
@@ -14,6 +26,9 @@ type Site = {
   slug: string
   plan: string
   email: string
+  addon: boolean
+  founder: number | null
+  founderUntil: string
   monthly: string
   status: string
   until: string
@@ -75,7 +90,12 @@ export default async function Page({
     p: null,
     payload: {},
   })
-  if (error) throw Error("No se pudo cargar la plataforma")
+  const { data: demos, error: failure } = await client.rpc("platform_admin", {
+    op: "demos",
+    p: null,
+    payload: {},
+  })
+  if (error || failure) throw Error("No se pudo cargar la plataforma")
   return (
     <main className="platform">
       <header className="flex flex-wrap justify-between gap-3">
@@ -94,6 +114,76 @@ export default async function Page({
               : "No se completó la operación. Revisá los datos, duplicados y disponibilidad del servicio."}
         </p>
       )}
+      <section className="mt-6">
+        <h2>Demos · {demos.rows.length}</h2>
+        <p>
+          Fundadores · {demos.founders}/10 asignados. Los primeros 10 reciben 12 meses a
+          $39.000. Abono regular $49.000 por mes.
+        </p>
+        <details>
+          <summary>Preparar demo</summary>
+          <form action={manage}>
+            <label>
+              Datos del alojamiento en JSON
+              <textarea
+                className="block w-full border p-3 font-mono"
+                required
+                rows={8}
+                name="payload"
+              />
+            </label>
+            <Button name="op" value="demo">
+              Crear demo e importar fotos
+            </Button>
+          </form>
+        </details>
+        {demos.rows.map((d: Demo) => {
+          const url = appUrl + "/vista/" + d.token
+          return (
+            <article key={d.id}>
+              <h2>{d.name}</h2>
+              <p>{d.days} días restantes</p>
+              <div className="flex flex-wrap items-center gap-3">
+                <a href={url} target="_blank" rel="noreferrer">
+                  {url}
+                </a>
+                <Copy url={url} />
+                <form action={manage}>
+                  <input type="hidden" name="token" value={d.token} />
+                  <Button variant="outline" name="op" value="photos">
+                    Importar fotos externas
+                  </Button>
+                </form>
+              </div>
+              <form action={manage} className="grid gap-3 sm:grid-cols-2">
+                <input type="hidden" name="p" value={d.id} />
+                <label>
+                  Correo del dueño
+                  <input required type="email" name="email" />
+                </label>
+                <label>
+                  WhatsApp para reservas
+                  <input required type="tel" name="phone" defaultValue={d.phone ?? ""} />
+                </label>
+                <Addon />
+                <Button name="op" value="activate">
+                  Activar
+                </Button>
+              </form>
+              <form action={manage} className="flex flex-wrap items-center gap-3">
+                <input type="hidden" name="p" value={d.id} />
+                <label>
+                  <input type="checkbox" required name="confirm" /> Confirmo borrar la demo y
+                  sus fotos
+                </label>
+                <Button variant="outline" name="op" value="delete-demo">
+                  Eliminar
+                </Button>
+              </form>
+            </article>
+          )
+        })}
+      </section>
       <details>
         <summary>+ Nuevo alojamiento</summary>
         <form action={manage} className="grid gap-3 sm:grid-cols-2">
@@ -103,20 +193,20 @@ export default async function Page({
             ["location", "Ubicación"],
             ["email", "Correo del dueño"],
             ["plan", "Plan"],
-            ["monthly", "Abono mensual en pesos"],
           ].map(([k, label]) => (
             <label key={k}>
               {label}
               <input name={k} required type={k === "email" ? "email" : "text"} />
             </label>
           ))}
+          <Addon />
           <label>
             Unidades CSV opcional
             <input type="file" name="csv" accept=".csv" />
             unit,type,capacity,price
           </label>
           <Button name="op" value="create">
-            Crear e invitar · 30 días gratis
+            Crear e invitar · 15 días gratis
           </Button>
         </form>
       </details>
@@ -137,6 +227,12 @@ export default async function Page({
             /{s.slug} · {s.plan} · {s.monthly ? money(s.monthly) : "Sin importe"} · {s.email}
           </p>
           <p>
+            {s.founder && (
+              <>
+                Fundador #{s.founder} · Precio promocional hasta{" "}
+                {new Date(s.founderUntil).toLocaleDateString("es-AR")} ·{" "}
+              </>
+            )}
             {s.units} unidades · {s.team} integrantes · {s.reservations} reservas en 30 días
           </p>
           <form action={manage} className="flex flex-wrap gap-2">
@@ -171,14 +267,7 @@ export default async function Page({
                   Plan
                   <input required name="plan" defaultValue={s.plan} />
                 </label>
-                <label>
-                  Abono mensual en pesos
-                  <input
-                    required
-                    name="monthly"
-                    defaultValue={s.monthly ? Number(s.monthly) / 100 : ""}
-                  />
-                </label>
+                <Addon checked={s.addon} />
                 <Button name="op" value="configure">
                   Guardar plan
                 </Button>

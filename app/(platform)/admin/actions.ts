@@ -1,9 +1,10 @@
 "use server"
 import { redirect } from "next/navigation"
-import { backend } from "@/lib/booking-server"
+import { backend, rpc } from "@/lib/booking-server"
 import { appUrl } from "@/lib/supabase/config"
 import { serverClient } from "@/lib/supabase/server"
-import { cents, parse } from "@/lib/platform/csv"
+import { importDemo, removePhotos } from "@/lib/platform/demos"
+import { parse } from "@/lib/platform/csv"
 import { subscribe } from "@/lib/platform/billing"
 
 export async function manage(form: FormData) {
@@ -15,13 +16,33 @@ export async function manage(form: FormData) {
     p = value("p")
   let result = "ok"
   try {
-    if (op === "configure") {
+    if (op === "demo") await importDemo(value("payload"))
+    else if (op === "photos") await importDemo("", value("token"))
+    else if (op === "delete-demo") {
+      if (!form.has("confirm")) throw Error()
+      await rpc("remove_demo", { p })
+      await removePhotos(p)
+      await rpc("demo_jobs", { done: p })
+    } else if (op === "activate") {
+      const email = value("email").toLowerCase()
+      const { error } = await client.rpc("platform_admin", {
+        op,
+        p,
+        payload: { email, phone: value("phone"), addon: form.has("addon") },
+      })
+      if (error) throw error
+      try {
+        await invite(email)
+      } catch {
+        result = "pending"
+      }
+    } else if (op === "configure") {
       const { error } = await client.rpc("platform_admin", {
         op,
         p,
         payload: {
           email: value("email"),
-          monthly: cents(value("monthly")),
+          addon: form.has("addon"),
           plan: value("plan"),
         },
       })
@@ -50,7 +71,7 @@ export async function manage(form: FormData) {
               name: value("name"),
               location: value("location"),
               slug: value("slug"),
-              monthly: cents(value("monthly")),
+              addon: form.has("addon"),
               plan: value("plan"),
               email,
               units: file.size ? parse(await file.text(), true) : [],

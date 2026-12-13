@@ -53,7 +53,14 @@ const adminToken = [
 await db.exec(
   `insert into auth.users(id,email,email_confirmed_at) values ('${admin.id}','${admin.email}',now())`,
 )
+const demo = (
+  await db.query(
+    `select private.create_demo('{"name":"Vista Sierra","slug":"vista-sierra","whatsapp":"5491100000000","color":"#334455","types":[{"name":"Cabaña del lago","capacity":3,"base_price":6000000,"units":["C1"]}]}') as demo`,
+  )
+).rows[0].demo
 const procedures = {
+  demo_page: ["token"],
+  import_demo: ["payload"],
   platform_admin: ["op", "p", "payload"],
   panel_properties: [],
   accept_team: [],
@@ -79,6 +86,7 @@ const server = createServer(async (req, res) => {
   }
   try {
     if (req.url === "/") return send(true)
+    if (req.url === "/demo") return send(demo)
     let body = ""
     for await (const chunk of req) body += chunk
     if (
