@@ -1,0 +1,70 @@
+begin;
+
+-- Las cotizaciones pasan por el servidor, incluso para visitantes sin cuenta.
+do $$
+declare signature constant text := 'public.quote(uuid,date,date,integer,integer,integer,integer,jsonb,text,uuid)';
+begin
+  if has_function_privilege('anon',signature,'execute')
+    or has_function_privilege('authenticated',signature,'execute')
+    or not has_function_privilege('service_role',signature,'execute') then
+    raise exception 'Permisos de quote incorrectos';
+  end if;
+end;
+$$;
+
+set local role service_role;
+set local request.jwt.claims = '{"role":"service_role"}';
+do $$
+declare
+  p constant uuid := '10000000-0000-4000-8000-000000000001';
+  d date := (now() at time zone 'America/Argentina/Cordoba')::date + 7;
+  other uuid := gen_random_uuid();
+  activity uuid := gen_random_uuid();
+  slot uuid := gen_random_uuid();
+  guest uuid := gen_random_uuid();
+  voucher uuid := gen_random_uuid();
+  options jsonb;
+  items jsonb;
+begin
+  insert into public.properties(id,organization_id,name,slug)
+    select other,organization_id,'Segunda sede','segunda-sede' from public.properties where id=p;
+  insert into public.promotions(property_id,name,kind,percent,conditions)
+    values(other,'Exclusiva','long_stay',100,'{"min_nights":1}');
+  insert into public.extras(id,property_id,name,kind,price)
+    values(activity,other,'Visita','slot',100000);
+  items := jsonb_build_array(jsonb_build_object('id',activity,'slotId',slot,'quantity',2));
+  begin
+    perform public.quote(p,d,d+1,2,p_extras=>items);
+    raise exception 'Se cotizó un extra de otro alojamiento';
+  exception when invalid_parameter_value then null; end;
+  update public.extras set property_id=p where id=activity;
+  insert into public.extra_slots(id,property_id,extra_id,starts_at,capacity,occupied)
+    values(slot,p,activity,(d+time '12:00') at time zone 'America/Argentina/Cordoba',3,1);
+  options := public.quote(p,d,d+1,2,p_extras=>items);
+  if options#>>'{0,total}' is distinct from '8200000' then
+    raise exception 'Precio o aislamiento incorrectos: %', options;
+  end if;
+  update public.extra_slots set occupied=2 where id=slot;
+  begin
+    perform public.quote(p,d,d+1,2,p_extras=>items);
+    raise exception 'Se superó el cupo';
+  exception when invalid_parameter_value then null; end;
+
+  insert into public.guests(id,property_id,name) values(guest,p,'Ejemplo');
+  insert into public.coupons(id,property_id,code,amount,max_per_guest,travel_from,travel_until)
+    values(voucher,p,'UNICO',200000,1,d,d+1);
+  options := public.quote(p,d,d+2,2,p_coupon=>'UNICO',p_guest_id=>guest);
+  if options#>>'{0,couponStatus}' is distinct from 'applied' then
+    raise exception 'No se aplicó el cupón válido';
+  end if;
+  insert into public.bookings(property_id,code,guest_id,coupon_id,check_in,check_out,total,deposit,balance)
+    values(p,'USADO',guest,voucher,d,d+2,15800000,3160000,12640000);
+  options := public.quote(p,d,d+2,2,p_coupon=>'UNICO',p_guest_id=>guest);
+  if options#>>'{0,couponStatus}' is distinct from 'ineligible' then
+    raise exception 'No se respetó el límite por huésped';
+  end if;
+  update public.properties set min_advance_days=8 where id=p;
+  if public.quote(p,d,d+1,2) <> '[]' then raise exception 'Falta anticipación'; end if;
+end;
+$$;
+rollback;
