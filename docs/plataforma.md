@@ -4,7 +4,7 @@ Aplicá la migración de plataforma después de fase 6. Configurá el rol `super
 
 ## Alta y reservas
 
-1. En **Nuevo alojamiento** indicá nombre, slug único, ubicación, correo del dueño, plan y abono mensual en pesos. Opcionalmente adjuntá un CSV de unidades con encabezado `unit,type,capacity,price`. Las filas del mismo tipo deben coincidir en capacidad y precio. El plazo de 30 días corre desde el alta. Si falla el correo, usá **Reenviar invitación**. Autorizá la URL de redirección de Auth indicada en el README.
+1. En **Nuevo alojamiento** indicá nombre, slug único, ubicación, correo del dueño, plan y adicional opcional. Opcionalmente adjuntá un CSV de unidades con encabezado `unit,type,capacity,price`. Las filas del mismo tipo deben coincidir en capacidad y precio. El plazo de 15 días corre desde el alta. Si falla el correo, usá **Reenviar invitación**. Autorizá la URL de redirección de Auth indicada en el README.
 2. Para una sede existente como Alma Calma configurá el plan y el titular antes de generar el enlace de suscripción. Las sedes anteriores sin vencimiento siguen operativas hasta la configuración.
 3. Antes de importar, prepará un respaldo y verificá una copia en un entorno de prueba. Descargá la plantilla desde **Importar reservas**. Usá UTF-8, coma o punto y coma, una reserva por línea y unidad física existente. Máximo 3000 filas y 2 MB. No se admiten saltos de línea dentro de campos. Los códigos son únicos por sede. Fechas ISO, importes en pesos sin miles y con hasta dos decimales. Estados admitidos en el archivo: pending, confirmed, in_house, completed y cancelled. Ejemplo ficticio:
 

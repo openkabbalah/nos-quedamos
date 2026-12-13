@@ -28,12 +28,14 @@ export default function Landing() {
               Conocé la página de reservas
             </Link>
             {contact && (
-              <a href={"mailto:" + contact + "?subject=Prueba%20de%2030%20días"}>
+              <a href={"mailto:" + contact + "?subject=Prueba%20de%2015%20días"}>
                 Pedí tu prueba →
               </a>
             )}
           </div>
-          <p className="mt-5 text-sm">Alta asistida · 30 días de prueba · Abono mensual</p>
+          <p className="mt-5 text-sm">
+            Sin costo de instalación · Sin comisión por reserva · 15 días gratis
+          </p>
         </div>
         <Image
           priority
@@ -62,6 +64,25 @@ export default function Landing() {
             {body}
           </div>
         ))}
+      </section>
+      <section className="my-8 grid gap-6 rounded-3xl bg-primary p-7 text-white sm:grid-cols-2">
+        <div>
+          <h2 className="text-xl font-semibold">Abono mensual</h2>
+          <p className="my-2 text-4xl font-semibold">
+            $49.000 <span className="text-base">por mes</span>
+          </p>
+          <p>Opcional Booking/Airbnb · $29.000 por mes</p>
+        </div>
+        <div>
+          <h2 className="text-xl font-semibold">Precio fundador</h2>
+          <p className="my-2 text-4xl font-semibold">
+            $39.000 <span className="text-base">por mes</span>
+          </p>
+          <p>
+            Durante 12 meses para los primeros 10 alojamientos activados. Después se aplica el
+            abono regular.
+          </p>
+        </div>
       </section>
       <footer className="flex flex-wrap gap-6 py-8 text-sm">
         <Link href="/privacidad">Privacidad</Link>

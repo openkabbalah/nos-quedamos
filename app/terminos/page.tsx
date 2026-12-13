@@ -15,7 +15,7 @@ export default function Page() {
         información de terceros sin permiso.
       </p>
       <p>
-        La prueba dura 30 días desde el alta. El abono en pesos acordado se renueva
+        La prueba dura 15 días desde el alta. El abono en pesos acordado se renueva
         mensualmente al autorizar Mercado Pago. Podés cancelar futuras renovaciones desde
         Mercado Pago. Al vencer el plazo cubierto, el panel queda en modo consulta y la página
         de reservas se suspende siete días después. Las reservas existentes siguen a cargo del
