@@ -190,7 +190,8 @@ export function Plan({ p }: { p: string }) {
                 {pesos(BigInt(base))} <span className="text-sm font-normal">por mes</span>
               </p>
               <p className="text-sm text-muted-foreground">
-                Página de reservas, calendario, señas por transferencia, equipo, informes.
+                Página de reservas, calendario, señas por transferencia, avisos por mail a
+                huéspedes y a vos, equipo e informes.
               </p>
             </div>
             <div className="rounded-xl border-2 border-primary p-4">
