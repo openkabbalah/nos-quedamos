@@ -40,12 +40,13 @@ export function Savings() {
       <div className="mt-6 grid gap-4 border-t border-white/15 pt-6 sm:grid-cols-2">
         <div>
           <p className="text-sm text-white/70">Hoy pagás en comisiones</p>
-          <p className="text-2xl font-semibold">{ars(commission)} / mes</p>
+          <p className="text-2xl font-semibold">{ars(commission)}</p>
+          <p className="text-sm text-white/70">por mes</p>
         </div>
         <div>
           <p className="text-sm text-white/70">Te quedarías vos</p>
-          <p className="text-3xl font-semibold text-[#e7b48f]">{ars(saved)} / mes</p>
-          <p className="text-sm text-white/70">{ars(saved * 12)} al año</p>
+          <p className="text-3xl font-semibold text-[#e7b48f]">{ars(saved)}</p>
+          <p className="text-sm text-white/70">por mes · {ars(saved * 12)} al año</p>
         </div>
       </div>
       <p className="mt-4 text-xs text-white/60">
