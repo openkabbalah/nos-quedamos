@@ -126,3 +126,51 @@ test("la ficha actualiza notas, pagos y estado de la estadía", async ({ page },
     0,
   )
 })
+
+test("reservas filtradas, ficha, inicio y métricas comparten el historial", async ({
+  page,
+}, info) => {
+  await login(page)
+  const mobile = info.project.name === "mobile"
+  const name = mobile ? "Rosa Estero" : "Inés Pampa"
+  const click = (label: string) =>
+    page
+      .getByRole("button", { name: label, exact: true })
+      .filter({ visible: true })
+      .first()
+      .click({ timeout: 5000 })
+  const go = async (label: string) => {
+    if (mobile && label !== "Reservas") await click("Más")
+    await click(label)
+    await expect(page.getByRole("heading", { name: label, exact: true })).toBeVisible()
+  }
+  const unit = mobile ? "B4" : "B2"
+  await click(unit + " " + shift(localDate(new Date()), 4))
+  await page.getByLabel("Nombre y apellido").fill(name)
+  await click("Crear reserva")
+  await expect(
+    page.getByRole("button", { name: "Reserva " + name + " " + unit }),
+  ).toBeVisible()
+  await go("Reservas")
+  await click("Próximas")
+  await page.getByPlaceholder("Nombre o código").fill(name)
+  await expect(page.getByText("1 reserva", { exact: true })).toBeVisible()
+  const download = page.waitForEvent("download")
+  await click("Exportar CSV")
+  expect((await download).suggestedFilename()).toBe("reservas.csv")
+  await go("Clientes")
+  await page.getByText(name, { exact: true }).click()
+  await page.getByLabel("Preferencias").fill("Sin gluten")
+  await click("Guardar ficha")
+  await expect(page.getByText("Ficha guardada.")).toBeVisible()
+  await click("Cerrar")
+  await go("Inicio")
+  await expect(page.getByText("Próximos 7 días")).toBeVisible()
+  await go("Métricas")
+  await page.getByLabel("Hasta", { exact: true }).fill(shift(localDate(new Date()), 6))
+  await expect(page.getByText("ADR", { exact: true })).toBeVisible()
+  await expect(page.getByText("Directa", { exact: true })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+    true,
+  )
+})
