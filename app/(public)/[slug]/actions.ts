@@ -1,0 +1,94 @@
+"use server"
+import { backend, rpc } from "@/lib/booking-server"
+import type { Hold, Option, StayRequest } from "@/lib/booking"
+import { nights } from "@/lib/dates"
+
+function validate(input: StayRequest) {
+  if (
+    nights(input.checkIn, input.checkOut) > 366 ||
+    !Array.isArray(input.extras) ||
+    ![input.adults, input.children, input.babies, input.pets].every(
+      (x) => Number.isSafeInteger(x) && x >= 0,
+    ) ||
+    input.adults < 1
+  )
+    throw Error("Solicitud inválida")
+}
+
+export async function calendar(property: string, month: string, start: string | null) {
+  if (start && Math.abs(Date.parse(month) - Date.parse(start)) > 366 * 86400000) return {}
+  return rpc<Record<string, string>>("booking_calendar", {
+    p_property: property,
+    p_month: month,
+    p_start: start,
+  })
+}
+
+export async function search(input: StayRequest) {
+  validate(input)
+  return rpc<Option[]>("booking_options", { p_request: input })
+}
+
+export async function begin(input: StayRequest, ref: string, form: FormData) {
+  validate(input)
+  const text = (key: string) => String(form.get(key) ?? "").trim()
+  const email = text("email").toLowerCase()
+  const phone = text("prefix") + text("phone").replace(/\D/g, "")
+  if (
+    !text("name") ||
+    !text("surname") ||
+    !email ||
+    email !== text("emailAgain").toLowerCase() ||
+    phone !== text("prefixAgain") + text("phoneAgain").replace(/\D/g, "") ||
+    !/^\+\d{7,15}$/.test(phone)
+  )
+    return null
+  return rpc<Hold>("begin_checkout", {
+    p_request: input,
+    p_ref: ref,
+    p_contact: {
+      name: text("name") + " " + text("surname"),
+      email,
+      phone,
+      notes: text("notes").slice(0, 1200),
+    },
+  })
+}
+
+export async function finish(token: string, method: "transfer" | "whatsapp", form: FormData) {
+  if (!form.has("terms") || (method === "transfer" && !form.has("declared")))
+    throw Error("Falta aceptar")
+  const file = form.get("receipt")
+  let path: string | null = null
+  const storage = backend().storage.from("booking-receipts")
+  if (method === "transfer" && file instanceof File && file.size) {
+    if (
+      file.size > 5242880 ||
+      !["image/png", "image/jpeg", "application/pdf"].includes(file.type)
+    )
+      return null
+    const head = new Uint8Array(await file.slice(0, 5).arrayBuffer())
+    const signature =
+      file.type === "image/png"
+        ? [137, 80, 78, 71]
+        : file.type === "image/jpeg"
+          ? [255, 216, 255]
+          : [37, 80, 68, 70, 45]
+    if (!signature.every((v, i) => head[i] === v)) return null
+    const folder = await rpc<string | null>("receipt_folder", { p_token: token })
+    if (!folder) return null
+    path = folder + "/" + crypto.randomUUID() + "." + file.type.split("/")[1]
+    const { error } = await storage.upload(path, file, { contentType: file.type })
+    if (error) return null
+  }
+  try {
+    return await rpc<string>("finish_checkout", {
+      p_token: token,
+      p_method: method,
+      p_receipt: path,
+    })
+  } catch (error) {
+    if (path) await storage.remove([path])
+    throw error
+  }
+}
