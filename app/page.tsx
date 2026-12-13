@@ -22,17 +22,16 @@ import { backend } from "@/lib/booking-server"
 import { Savings } from "@/components/landing/savings"
 import { LoopVideo } from "@/components/landing/loop-video"
 import { appUrl } from "@/lib/supabase/config"
-import "@fontsource-variable/fraunces"
 
 export const dynamic = "force-dynamic"
 export const metadata: Metadata = {
   title: "Nos Quedamos · Reservas directas para cabañas y alojamientos",
   description:
-    "Tu página de reservas con calendario, señas y panel de gestión. Sin comisión por reserva. 15 días gratis y precio fundador para los primeros 10 alojamientos.",
+    "Tu propio motor de reservas: el huésped ve fechas libres y precio final, paga la seña y la reserva te llega confirmada. Sin comisión por reserva. 15 días gratis y precio fundador para los primeros 10 alojamientos.",
   robots: { index: true, follow: true },
   metadataBase: new URL(appUrl),
   openGraph: {
-    title: "Nos Quedamos · Que reserven directo con vos",
+    title: "Nos Quedamos · Más reservas directas. Cero comisiones.",
     description: "Sin comisiones. 15 días gratis. Precio fundador para los primeros 10.",
     images: ["/alma-calma/p153.jpg"],
     locale: "es_AR",
@@ -44,11 +43,11 @@ export const metadata: Metadata = {
 function Frame({ children }: { children: React.ReactNode }) {
   return (
     <div className="overflow-hidden rounded-2xl border border-black/10 bg-white shadow-2xl shadow-black/10">
-      <div className="flex items-center gap-2 border-b border-black/5 bg-[#f3efe8] px-4 py-2.5">
+      <div className="flex items-center gap-2 border-b border-black/5 bg-[#F7F7F7] px-4 py-2.5">
         <span className="size-2.5 rounded-full bg-[#e6a39b]" />
         <span className="size-2.5 rounded-full bg-[#e7c98f]" />
         <span className="size-2.5 rounded-full bg-[#a9cba4]" />
-        <span className="mx-auto rounded-md bg-white/80 px-6 py-0.5 text-xs text-[#6b6f69]">
+        <span className="mx-auto rounded-md bg-white/80 px-6 py-0.5 text-xs text-[#717171]">
           nosquedamos.com.ar
         </span>
       </div>
@@ -69,7 +68,11 @@ async function foundersLeft() {
   }
 }
 
-const display = { fontFamily: '"Fraunces Variable", Georgia, serif' }
+// Títulos en Inter bien negrita y apretada, al estilo de las apps de viaje.
+const display = { fontWeight: 700, letterSpacing: "-0.03em" }
+
+// Paleta de la landing: blanco, gris casi negro y un solo acento cian.
+const landingTheme = { "--primary": "#22D3EE" } as React.CSSProperties
 
 function contact(text: string) {
   const phone = (process.env.PLATFORM_WHATSAPP ?? "").replace(/\D/g, "")
@@ -179,14 +182,10 @@ export default async function Landing() {
     "Hola, quiero ser uno de los 10 fundadores de Nos Quedamos. Mi alojamiento es: ",
   )
   return (
-    <div className="overflow-x-clip bg-[#fbf8f3] text-[#1f2421]">
-      <header className="sticky top-0 z-30 border-b border-black/5 bg-[#fbf8f3]/85 backdrop-blur">
+    <div className="overflow-x-clip bg-white text-[#222]" style={landingTheme}>
+      <header className="sticky top-0 z-30 border-b border-black/10 bg-white/85 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
-          <Link
-            href="/"
-            className="text-xl font-semibold whitespace-nowrap text-primary"
-            style={display}
-          >
+          <Link href="/" className="text-xl whitespace-nowrap text-[#0095B3]" style={display}>
             Nos Quedamos
           </Link>
           <nav className="hidden gap-7 text-sm whitespace-nowrap lg:flex">
@@ -202,7 +201,7 @@ export default async function Landing() {
             </Link>
             <a
               href={founderLink}
-              className="rounded-full bg-primary px-4 py-2 font-semibold whitespace-nowrap text-white"
+              className="rounded-full bg-primary px-4 py-2 font-semibold whitespace-nowrap text-[#05333D]"
             >
               Quiero probarlo
             </a>
@@ -215,36 +214,37 @@ export default async function Landing() {
           {left !== null && left > 0 && (
             <a
               href="#fundadores"
-              className="inline-flex items-center gap-2 rounded-full bg-[#f6e3d4] px-4 py-1.5 text-sm font-semibold text-[#874224]"
+              className="inline-flex items-center gap-2 rounded-full bg-[#E6FBFE] px-4 py-1.5 text-sm font-semibold text-[#075E6E]"
             >
               <Sparkles size={15} /> Quedan {left} de 10 lugares de fundador
             </a>
           )}
           <h1
-            className="mt-6 text-[2.7rem] leading-[1.05] tracking-tight text-primary sm:text-6xl"
+            className="mt-6 text-[2.7rem] leading-[1.05] tracking-tight text-[#222] sm:text-6xl"
             style={display}
           >
-            Que tus huéspedes reserven directo con vos.
+            Más reservas directas. Cero comisiones.
           </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#4b514c]">
-            Tu página de reservas con disponibilidad en tiempo real, cobro de seña y un panel
-            para gestionar todo. Sin comisión por reserva, sin idas y vueltas por WhatsApp.
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#484848]">
+            Tu propio motor de reservas: el huésped ve fechas libres y precio final, paga la
+            seña y la reserva te llega confirmada. Sin contestar mil WhatsApp y conectado con
+            Airbnb y Booking.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <a
               href={founderLink}
-              className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-4 font-semibold text-white shadow-lg shadow-primary/20"
+              className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-4 font-semibold text-[#05333D] shadow-lg shadow-primary/30"
             >
               Probalo 15 días gratis <ArrowRight size={18} />
             </a>
             <Link
               href="/alma-calma"
-              className="font-semibold text-primary underline underline-offset-4"
+              className="font-semibold text-[#222] underline underline-offset-4"
             >
               Ver una página real
             </Link>
           </div>
-          <p className="mt-6 flex flex-wrap gap-x-5 gap-y-1 text-sm text-[#6b6f69]">
+          <p className="mt-6 flex flex-wrap gap-x-5 gap-y-1 text-sm text-[#717171]">
             <span>✓ Sin costo de instalación</span>
             <span>✓ Sin permanencia</span>
             <span>✓ Te lo dejamos cargado</span>
@@ -262,14 +262,14 @@ export default async function Landing() {
             />
           </div>
           <div className="absolute -bottom-6 left-4 w-64 rounded-2xl bg-white p-4 shadow-xl sm:-left-8">
-            <p className="flex items-center gap-2 text-sm font-semibold text-primary">
+            <p className="flex items-center gap-2 text-sm font-semibold text-[#222]">
               <BadgeCheck size={18} /> Nueva reserva confirmada
             </p>
             <p className="mt-1 text-sm">Bungalow Superior · 5 noches</p>
-            <p className="text-sm text-[#6b6f69]">Seña cobrada $ 150.000</p>
+            <p className="text-sm text-[#717171]">Seña cobrada $ 150.000</p>
           </div>
           <div className="absolute -top-5 right-4 rounded-2xl bg-white px-4 py-3 text-sm shadow-xl sm:-right-6">
-            <strong className="block text-2xl text-primary" style={display}>
+            <strong className="block text-2xl text-[#222]" style={display}>
               0%
             </strong>
             comisión por reserva
@@ -277,10 +277,10 @@ export default async function Landing() {
         </div>
       </section>
 
-      <section id="por-que" className="scroll-mt-20 bg-primary text-white">
+      <section id="por-que" className="scroll-mt-20 bg-[#222] text-white">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 lg:grid-cols-2">
           <div>
-            <p className="text-sm font-semibold tracking-[0.2em] text-[#e7b48f] uppercase">
+            <p className="text-sm font-semibold tracking-[0.2em] text-[#22D3EE] uppercase">
               La cuenta que nadie te hace
             </p>
             <h2 className="mt-4 text-4xl leading-tight sm:text-5xl" style={display}>
@@ -299,7 +299,7 @@ export default async function Landing() {
                 "No hace falta dejar las plataformas: las conectás",
               ].map((t) => (
                 <li key={t} className="flex gap-2">
-                  <Check size={20} className="mt-0.5 shrink-0 text-[#e7b48f]" /> {t}
+                  <Check size={20} className="mt-0.5 shrink-0 text-[#22D3EE]" /> {t}
                 </li>
               ))}
             </ul>
@@ -310,39 +310,36 @@ export default async function Landing() {
 
       <section className="border-b border-black/5 bg-white">
         <div className="mx-auto max-w-6xl px-5 py-20">
-          <p className="text-sm font-semibold tracking-[0.2em] text-accent uppercase">
+          <p className="text-sm font-semibold tracking-[0.2em] text-[#0095B3] uppercase">
             Por qué Nos Quedamos
           </p>
-          <h2 className="mt-3 max-w-3xl text-4xl leading-tight text-primary" style={display}>
+          <h2 className="mt-3 max-w-3xl text-4xl leading-tight text-[#222]" style={display}>
             Más reservas, menos mensajes y la tranquilidad de que todo funciona solo.
           </h2>
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {reasons.map(([Icon, title, body], i) => (
               <article
                 key={title}
-                className={
-                  "rounded-3xl p-7 " +
-                  (i === 0 ? "bg-[#f6e3d4]" : i === 5 ? "bg-[#e6efe7]" : "bg-[#fbf8f3]")
-                }
+                className={"rounded-3xl p-7 " + (i === 0 ? "bg-[#E6FBFE]" : "bg-[#F7F7F7]")}
               >
-                <span className="grid size-12 place-items-center rounded-2xl bg-white text-primary shadow-sm">
+                <span className="grid size-12 place-items-center rounded-2xl bg-white text-[#222] shadow-sm">
                   <Icon size={22} />
                 </span>
                 <h3 className="mt-5 text-xl">{title}</h3>
-                <p className="mt-2 leading-relaxed text-[#4b514c]">{body}</p>
+                <p className="mt-2 leading-relaxed text-[#484848]">{body}</p>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="demo" className="scroll-mt-20 bg-[#fbf8f3]">
+      <section id="demo" className="scroll-mt-20 bg-[#F7F7F7]">
         <div className="mx-auto max-w-6xl px-5 py-20">
-          <p className="text-sm font-semibold tracking-[0.2em] text-accent uppercase">
+          <p className="text-sm font-semibold tracking-[0.2em] text-[#0095B3] uppercase">
             Miralo funcionando
           </p>
-          <h2 className="mt-3 max-w-3xl text-4xl leading-tight text-primary" style={display}>
-            Así reservan tus huéspedes. Así lo manejás vos.
+          <h2 className="mt-3 max-w-3xl text-4xl leading-tight text-[#222]" style={display}>
+            Así reservan tus huéspedes, sin escribirte.
           </h2>
           <div className="mt-12 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
             <figure>
@@ -354,15 +351,15 @@ export default async function Landing() {
                 />
               </Frame>
               <figcaption className="mt-4">
-                <strong>Tu página de reservas.</strong>{" "}
-                <span className="text-[#4b514c]">
+                <strong>Tu motor de reservas.</strong>{" "}
+                <span className="text-[#484848]">
                   El huésped elige fechas, ve qué está libre y el precio final, y deja la seña.
                   Sin escribirte.
                 </span>
               </figcaption>
             </figure>
             <figure className="mx-auto w-full max-w-[300px]">
-              <div className="overflow-hidden rounded-[2.4rem] border-[10px] border-[#1f2421] bg-[#1f2421] shadow-2xl">
+              <div className="overflow-hidden rounded-[2.4rem] border-[10px] border-[#222] bg-[#222] shadow-2xl">
                 <div className="overflow-hidden rounded-[1.7rem]">
                   <LoopVideo
                     src="/videos/celular.mp4"
@@ -373,47 +370,31 @@ export default async function Landing() {
               </div>
               <figcaption className="mt-4 text-center">
                 <strong>Pensada para el celular,</strong>{" "}
-                <span className="text-[#4b514c]">donde reservan la mayoría.</span>
+                <span className="text-[#484848]">donde reservan la mayoría.</span>
               </figcaption>
             </figure>
           </div>
-          <figure className="mt-14">
-            <Frame>
-              <LoopVideo
-                src="/videos/panel.mp4"
-                poster="/videos/panel.jpg"
-                label="El panel: calendario, ficha de reserva, reseñas y diseño"
-              />
-            </Frame>
-            <figcaption className="mt-4">
-              <strong>Tu panel.</strong>{" "}
-              <span className="text-[#4b514c]">
-                Todas las reservas en un calendario, la ficha de cada huésped con un toque, sus
-                reseñas y el diseño de tu página. Desde la compu o el celular.
-              </span>
-            </figcaption>
-          </figure>
         </div>
       </section>
 
       <section id="como" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
-        <h2 className="text-4xl text-primary" style={display}>
+        <h2 className="text-4xl text-[#222]" style={display}>
           Arrancás en días, no en meses.
         </h2>
         <ol className="mt-10 grid gap-6 md:grid-cols-3">
           {steps.map(([title, body], i) => (
             <li key={title} className="rounded-3xl bg-white p-7 shadow-sm">
-              <span className="text-5xl text-accent" style={display}>
+              <span className="text-5xl text-[#0095B3]" style={display}>
                 {i + 1}
               </span>
               <h3 className="mt-3 text-xl">{title}</h3>
-              <p className="mt-2 text-[#4b514c]">{body}</p>
+              <p className="mt-2 text-[#484848]">{body}</p>
             </li>
           ))}
         </ol>
-        <div className="mt-14 grid items-center gap-8 overflow-hidden rounded-[2rem] bg-primary text-white md:grid-cols-2">
+        <div className="mt-14 grid items-center gap-8 overflow-hidden rounded-[2rem] bg-[#222] text-white md:grid-cols-2">
           <div className="p-8 sm:p-12">
-            <Palette className="text-[#f6e3d4]" />
+            <Palette className="text-[#22D3EE]" />
             <h3 className="mt-4 text-3xl" style={display}>
               Una página que da ganas de reservar.
             </h3>
@@ -423,7 +404,7 @@ export default async function Landing() {
             </p>
             <Link
               href="/alma-calma"
-              className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 font-semibold text-primary"
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-[#05333D]"
             >
               Mirá Alma Calma <ArrowRight size={17} />
             </Link>
@@ -443,10 +424,10 @@ export default async function Landing() {
         </div>
       </section>
 
-      <section id="fundadores" className="scroll-mt-20 bg-[#1f2a24] text-white">
+      <section id="fundadores" className="scroll-mt-20 bg-[#0B2A33] text-white">
         <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 lg:grid-cols-2">
           <div>
-            <p className="text-sm font-semibold tracking-[0.2em] text-[#e7b48f] uppercase">
+            <p className="text-sm font-semibold tracking-[0.2em] text-[#22D3EE] uppercase">
               Programa fundadores
             </p>
             <h2 className="mt-4 text-4xl leading-tight sm:text-5xl" style={display}>
@@ -460,7 +441,7 @@ export default async function Landing() {
                       key={i}
                       className={
                         "h-2.5 flex-1 rounded-full " +
-                        (i < 10 - left ? "bg-[#e7b48f]" : "bg-white/15")
+                        (i < 10 - left ? "bg-[#22D3EE]" : "bg-white/15")
                       }
                     />
                   ))}
@@ -474,7 +455,7 @@ export default async function Landing() {
             )}
             <a
               href={founderLink}
-              className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#e7b48f] px-7 py-4 font-semibold text-[#1f2a24]"
+              className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#22D3EE] px-7 py-4 font-semibold text-[#05333D]"
             >
               <MessageCircle size={18} /> Quiero mi lugar de fundador
             </a>
@@ -505,7 +486,7 @@ export default async function Landing() {
               ] as const
             ).map(([Icon, title, body]) => (
               <li key={title} className="flex gap-4 rounded-2xl bg-white/5 p-5">
-                <Icon className="mt-1 shrink-0 text-[#e7b48f]" />
+                <Icon className="mt-1 shrink-0 text-[#22D3EE]" />
                 <div>
                   <h3 className="text-lg">{title}</h3>
                   <p className="mt-1 text-white/70">{body}</p>
@@ -517,10 +498,10 @@ export default async function Landing() {
       </section>
 
       <section id="planes" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
-        <h2 className="text-center text-4xl text-primary" style={display}>
+        <h2 className="text-center text-4xl text-[#222]" style={display}>
           Precios claros, sin comisiones.
         </h2>
-        <p className="mt-3 text-center text-[#4b514c]">
+        <p className="mt-3 text-center text-[#484848]">
           15 días gratis con todo incluido. Después, mes a mes.
         </p>
         <div className="mx-auto mt-12 grid max-w-4xl gap-6 md:grid-cols-2">
@@ -541,25 +522,27 @@ export default async function Landing() {
               key={name}
               className={
                 "relative rounded-3xl p-8 " +
-                (featured ? "bg-primary text-white shadow-2xl shadow-primary/25" : "bg-white")
+                (featured
+                  ? "bg-[#222] text-white shadow-2xl shadow-black/20"
+                  : "bg-white ring-1 ring-black/10")
               }
             >
               {featured && (
-                <span className="absolute -top-3 right-6 rounded-full bg-[#e7b48f] px-3 py-1 text-xs font-bold text-[#1f2a24]">
+                <span className="absolute -top-3 right-6 rounded-full bg-[#22D3EE] px-3 py-1 text-xs font-bold text-[#05333D]">
                   Recomendado
                 </span>
               )}
               <h3 className="text-2xl" style={display}>
                 {name}
               </h3>
-              <p className={featured ? "text-white/75" : "text-[#6b6f69]"}>{tagline}</p>
+              <p className={featured ? "text-white/75" : "text-[#717171]"}>{tagline}</p>
               <p className="mt-6">
                 <span className="text-4xl font-semibold">
                   $ {founder.toLocaleString("es-AR")}
                 </span>{" "}
                 / mes
               </p>
-              <p className={"text-sm " + (featured ? "text-white/75" : "text-[#6b6f69]")}>
+              <p className={"text-sm " + (featured ? "text-white/75" : "text-[#717171]")}>
                 Precio fundador por 12 meses · <s>$ {regular.toLocaleString("es-AR")}</s>
               </p>
               <ul className="mt-6 space-y-3">
@@ -568,7 +551,7 @@ export default async function Landing() {
                     <Check
                       size={18}
                       className={
-                        "mt-0.5 shrink-0 " + (featured ? "text-[#e7b48f]" : "text-primary")
+                        "mt-0.5 shrink-0 " + (featured ? "text-[#22D3EE]" : "text-[#222]")
                       }
                     />
                     {i}
@@ -579,7 +562,7 @@ export default async function Landing() {
                 href={contact("Hola, quiero probar el plan " + name + " de Nos Quedamos.")}
                 className={
                   "mt-8 block rounded-full py-3.5 text-center font-semibold " +
-                  (featured ? "bg-white text-primary" : "bg-primary text-white")
+                  (featured ? "bg-primary text-[#05333D]" : "bg-[#222] text-white")
                 }
               >
                 Empezar con {name}
@@ -587,10 +570,10 @@ export default async function Landing() {
             </article>
           ))}
         </div>
-        <p className="mx-auto mt-8 w-fit rounded-full bg-[#f6e3d4] px-5 py-2 text-center text-sm font-semibold text-[#874224]">
+        <p className="mx-auto mt-8 w-fit rounded-full bg-[#E6FBFE] px-5 py-2 text-center text-sm font-semibold text-[#075E6E]">
           Pagando el año, te regalamos 2 meses
         </p>
-        <p className="mt-4 flex items-center justify-center gap-2 text-center text-sm text-[#6b6f69]">
+        <p className="mt-4 flex items-center justify-center gap-2 text-center text-sm text-[#717171]">
           <CreditCard size={16} /> El abono se paga con tarjeta por Mercado Pago, en débito
           automático.
         </p>
@@ -598,7 +581,7 @@ export default async function Landing() {
 
       <section id="preguntas" className="scroll-mt-20 border-t border-black/5 bg-white">
         <div className="mx-auto max-w-3xl px-5 py-20">
-          <h2 className="text-4xl text-primary" style={display}>
+          <h2 className="text-4xl text-[#222]" style={display}>
             Preguntas frecuentes
           </h2>
           <div className="mt-8 divide-y">
@@ -606,11 +589,11 @@ export default async function Landing() {
               <details key={q} className="group py-5">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold">
                   {q}
-                  <span className="text-2xl text-primary transition group-open:rotate-45">
+                  <span className="text-2xl text-[#222] transition group-open:rotate-45">
                     +
                   </span>
                 </summary>
-                <p className="mt-3 leading-relaxed text-[#4b514c]">{a}</p>
+                <p className="mt-3 leading-relaxed text-[#484848]">{a}</p>
               </details>
             ))}
           </div>
@@ -618,20 +601,20 @@ export default async function Landing() {
       </section>
 
       <section className="mx-auto max-w-6xl px-5 py-20 text-center">
-        <h2 className="mx-auto max-w-2xl text-4xl text-primary sm:text-5xl" style={display}>
+        <h2 className="mx-auto max-w-2xl text-4xl text-[#222] sm:text-5xl" style={display}>
           Tu próxima reserva puede llegar sola.
         </h2>
         <a
           href={founderLink}
-          className="mt-8 inline-flex items-center gap-2 rounded-full bg-primary px-8 py-4 font-semibold text-white"
+          className="mt-8 inline-flex items-center gap-2 rounded-full bg-primary px-8 py-4 font-semibold text-[#05333D]"
         >
           Probalo 15 días gratis <ArrowRight size={18} />
         </a>
       </section>
 
       <footer className="border-t border-black/5">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-[#6b6f69]">
-          <span style={display} className="text-base text-primary">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-[#717171]">
+          <span style={display} className="text-base text-[#0095B3]">
             Nos Quedamos
           </span>
           <div className="flex flex-wrap gap-6">
