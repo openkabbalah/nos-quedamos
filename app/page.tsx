@@ -156,13 +156,17 @@ export default async function Landing() {
     "Hola, quiero ser uno de los 10 fundadores de Nos Quedamos. Mi alojamiento es: ",
   )
   return (
-    <div className="bg-[#fbf8f3] text-[#1f2421]">
+    <div className="overflow-x-clip bg-[#fbf8f3] text-[#1f2421]">
       <header className="sticky top-0 z-30 border-b border-black/5 bg-[#fbf8f3]/85 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
-          <Link href="/" className="text-xl font-semibold text-primary" style={display}>
+          <Link
+            href="/"
+            className="text-xl font-semibold whitespace-nowrap text-primary"
+            style={display}
+          >
             Nos Quedamos
           </Link>
-          <nav className="hidden gap-7 text-sm md:flex">
+          <nav className="hidden gap-7 text-sm whitespace-nowrap lg:flex">
             <a href="#como">Cómo funciona</a>
             <a href="#planes">Planes</a>
             <a href="#fundadores">Fundadores</a>
@@ -174,7 +178,7 @@ export default async function Landing() {
             </Link>
             <a
               href={founderLink}
-              className="rounded-full bg-primary px-4 py-2 font-semibold text-white"
+              className="rounded-full bg-primary px-4 py-2 font-semibold whitespace-nowrap text-white"
             >
               Quiero probarlo
             </a>

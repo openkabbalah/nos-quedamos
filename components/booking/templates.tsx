@@ -80,7 +80,7 @@ function UnitTile({
   wide?: boolean
 }) {
   return (
-    <button onClick={pick} className="group block w-full text-left">
+    <button onClick={pick} className="group block w-full self-start text-left">
       <div
         className={
           "relative overflow-hidden rounded-2xl bg-secondary " +
@@ -186,31 +186,45 @@ function Fields({
   )
 }
 
-function MobileBar({ p, r, open, submit, busy, demo }: TemplateProps) {
+function MobileBar({
+  p,
+  r,
+  open,
+  submit,
+  busy,
+  demo,
+  narrow = false,
+}: TemplateProps & { narrow?: boolean }) {
   const from = lowest(p)
   const ready = r.checkIn && r.checkOut
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t bg-white px-5 py-3 shadow-[0_-4px_20px_rgb(0_0_0/0.06)]">
-      <button className="min-w-0 text-left" onClick={() => open("Llegada")}>
-        {ready ? (
-          <strong className="block text-sm">{dates(r)}</strong>
-        ) : (
-          from && (
-            <span className="block text-sm">
-              desde <strong className="text-base">{money(from)}</strong> noche
-              {demo && " · estimada"}
-            </span>
-          )
-        )}
-        <span className="text-xs underline">{ready ? party(r) : "Elegí las fechas"}</span>
-      </button>
-      <button
-        disabled={busy}
-        onClick={ready ? submit : () => open("Llegada")}
-        className="shrink-0 rounded-xl bg-primary px-5 py-3 font-semibold text-white"
+    <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-white px-5 py-3 shadow-[0_-4px_20px_rgb(0_0_0/0.06)]">
+      <div
+        className={
+          "mx-auto flex items-center justify-between gap-3 " + (narrow ? "max-w-2xl" : "")
+        }
       >
-        {busy ? "Buscando…" : "Ver disponibilidad"}
-      </button>
+        <button className="min-w-0 text-left" onClick={() => open("Llegada")}>
+          {ready ? (
+            <strong className="block text-sm">{dates(r)}</strong>
+          ) : (
+            from && (
+              <span className="block text-sm">
+                desde <strong className="text-base">{money(from)}</strong> noche
+                {demo && " · estimada"}
+              </span>
+            )
+          )}
+          <span className="text-xs underline">{ready ? party(r) : "Elegí las fechas"}</span>
+        </button>
+        <button
+          disabled={busy}
+          onClick={ready ? submit : () => open("Llegada")}
+          className="shrink-0 rounded-xl bg-primary px-5 py-3 font-semibold text-white"
+        >
+          {busy ? "Buscando…" : "Ver disponibilidad"}
+        </button>
+      </div>
     </div>
   )
 }
@@ -454,7 +468,7 @@ export function CompactaTemplate(props: TemplateProps) {
         </div>
       )}
       <h2 className="mt-7 mb-4 text-xl">Alojamientos</h2>
-      <div className="-mr-4 flex snap-x gap-4 overflow-x-auto pr-4 pb-2 sm:-mr-7">
+      <div className="-mr-4 flex snap-x gap-4 overflow-x-auto pr-4 pb-2 [scrollbar-width:none] sm:-mr-7">
         {p.types.map((t, i) => (
           <div key={t.id} className="w-60 shrink-0 snap-start">
             <UnitTile t={t} i={i} p={p} demo={demo} pick={pick} wide />
@@ -466,8 +480,6 @@ export function CompactaTemplate(props: TemplateProps) {
       <ul className="mt-6 divide-y text-[15px]">
         {(
           [
-            ["Check-in", p.arrival],
-            ["Check-out", p.departure + (p.late ? " · " + p.late : "")],
             ["Seña para reservar", p.percent ? p.percent + "%" : ""],
             ["Reservás con", "los dueños, sin comisiones"],
           ] as const
@@ -483,9 +495,7 @@ export function CompactaTemplate(props: TemplateProps) {
       </ul>
       <Details p={p} compact />
       <Alert error={error} />
-      <div className="mx-auto max-w-2xl">
-        <MobileBar {...props} />
-      </div>
+      <MobileBar {...props} narrow />
     </div>
   )
 }

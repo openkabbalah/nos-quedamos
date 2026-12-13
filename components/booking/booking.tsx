@@ -197,7 +197,10 @@ export function Booking({
               {(Object.keys(templates) as Template[]).map((k) => (
                 <button
                   key={k}
-                  onClick={() => setLook(k)}
+                  onClick={() => {
+                    setLook(k)
+                    window.scrollTo(0, 0)
+                  }}
                   aria-pressed={look === k}
                   className={
                     "rounded-full px-3 py-1 text-xs font-semibold " +

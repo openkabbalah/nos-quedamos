@@ -143,16 +143,8 @@ export function SearchCard({
   error: string
 }) {
   const fields = [
-    [
-      "Llegada",
-      CalendarDays,
-      request.checkIn ? shortDate(request.checkIn) : "Elegí una fecha",
-    ],
-    [
-      "Salida",
-      CalendarDays,
-      request.checkOut ? shortDate(request.checkOut) : "Elegí una fecha",
-    ],
+    ["Llegada", CalendarDays, request.checkIn ? shortDate(request.checkIn) : "Agregá fecha"],
+    ["Salida", CalendarDays, request.checkOut ? shortDate(request.checkOut) : "Agregá fecha"],
     ["Huéspedes", Users, party(request)],
   ] as const
   const pick = (label: Tab) => open(label === "Salida" && !request.checkIn ? "Llegada" : label)
