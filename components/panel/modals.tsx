@@ -258,6 +258,7 @@ const paymentMethods: Record<string, string> = {
 }
 const origins: Record<string, string> = {
   manual: "Manual",
+  mercadopago: "Web · Mercado Pago",
   transfer: "Web · Transferencia",
   whatsapp: "Web · WhatsApp",
 }
@@ -326,7 +327,12 @@ export function BookingModal({
   }
   const body = (templates[template] ?? templates[0]).body.replace(
     /\{(\w+)\}/g,
-    (whole, key) => vars[key] ?? whole,
+    (whole, key) =>
+      Object.hasOwn(b.variables, key)
+        ? (b.variables[key] ?? "")
+        : Object.hasOwn(vars, key)
+          ? vars[key]
+          : whole,
   )
   const cmd = (action: string, fields: Record<string, string> = {}, keep = true) =>
     save({ id: b.id, version: b.version, action, ...fields }, keep)
@@ -539,8 +545,16 @@ export function BookingModal({
           {!b.payments.length && <p>Sin pagos registrados</p>}
           {b.payments.map((pay) => (
             <p key={pay.id}>
-              {when(pay.date)} · {paymentMethods[pay.method] ?? pay.method} ·{" "}
-              {money(pay.amount)} · {pay.status === "pending" ? "Pendiente" : "Acreditado"}{" "}
+              {when(pay.date)} ·{" "}
+              {pay.method === "mercadopago"
+                ? "Mercado Pago"
+                : (paymentMethods[pay.method] ?? pay.method)}{" "}
+              · {money(pay.amount)} ·{" "}
+              {pay.status === "refund_pending"
+                ? "Devolución pendiente"
+                : pay.status === "pending"
+                  ? "Pendiente"
+                  : "Acreditado"}{" "}
               {owner && editable && pay.status === "pending" && (
                 <Button onClick={() => cmd("payment", { payment: pay.id })}>
                   Verificar seña
@@ -597,22 +611,31 @@ export function BookingModal({
             <summary>Mensajes y correos ({b.messages.length})</summary>
             {b.messages.map((m, i) => (
               <p key={i} className="mt-2">
-                {when(m.at)} · {m.event} · {m.status}{" "}
-                {m.channel === "email" && b.email && (
-                  <a
-                    className="underline"
-                    href={
-                      "mailto:" +
-                      encodeURIComponent(b.email) +
-                      "?subject=" +
-                      encodeURIComponent(m.event) +
-                      "&body=" +
-                      encodeURIComponent(m.body)
-                    }
-                  >
-                    Reenviar por correo
-                  </a>
-                )}
+                {when(m.at)} · {m.event} ·{" "}
+                {{
+                  sent: "Enviado",
+                  queued: "En cola",
+                  sending: "Enviando",
+                  failed: "Falló el envío",
+                  opened: "Chat abierto",
+                }[m.status] ?? m.status}{" "}
+                {m.channel === "email" &&
+                  !["Devolución pendiente", "Transferencia declarada"].includes(m.event) &&
+                  b.email && (
+                    <a
+                      className="underline"
+                      href={
+                        "mailto:" +
+                        encodeURIComponent(b.email) +
+                        "?subject=" +
+                        encodeURIComponent(m.event) +
+                        "&body=" +
+                        encodeURIComponent(m.body)
+                      }
+                    >
+                      Reenviar por correo
+                    </a>
+                  )}
               </p>
             ))}
           </details>

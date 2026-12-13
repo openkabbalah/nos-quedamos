@@ -1,7 +1,7 @@
 "use client"
 import { useState, type CSSProperties } from "react"
 import { ArrowLeft, CheckCircle, ChevronRight } from "lucide-react"
-import { begin, search, finish } from "@/app/(public)/[slug]/actions"
+import { begin, search, finish, preference } from "@/app/(public)/[slug]/actions"
 import type { Property, StayRequest, Option, Hold } from "@/lib/booking"
 import { shortDate } from "@/lib/booking"
 import { Button } from "@/components/ui/button"
@@ -135,6 +135,10 @@ export function Booking({ property: p }: { property: Property }) {
     if (win) win.opener = null
     void run(async () => {
       try {
+        if (m === "mercadopago") {
+          window.location.assign(await preference(hold.token, form))
+          return
+        }
         const result = await finish(hold.token, m, form)
         if (!result) {
           win?.close()

@@ -400,6 +400,9 @@ function Workspace({
         {page === "Ajustes" && (
           <div className="space-y-4 rounded-lg border bg-white p-5">
             <h2>{p.name}</h2>
+            <a className="block underline" href={"/panel/comunicaciones?p=" + p.id}>
+              Mercado Pago y plantillas
+            </a>
             <a href={"/" + p.slug} className="block underline">
               Ver página de reservas
             </a>

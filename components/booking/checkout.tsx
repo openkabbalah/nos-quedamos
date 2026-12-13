@@ -376,7 +376,7 @@ export function CopyField({ label, value }: { label: string; value: string }) {
   )
 }
 
-export type Method = "transfer" | "whatsapp"
+export type Method = "transfer" | "whatsapp" | "mercadopago"
 export function Payment({
   p,
   hold,
@@ -393,7 +393,9 @@ export function Payment({
   reset: () => void
 }) {
   const bank = hold.cbu || hold.alias
-  const [method, set] = useState<Method>(bank ? "transfer" : "whatsapp")
+  const [method, set] = useState<Method>(
+    bank ? "transfer" : hold.mercadoPago ? "mercadopago" : "whatsapp",
+  )
   const [expired, expire] = useState(false)
   useEffect(() => {
     const id = setTimeout(
@@ -419,6 +421,15 @@ export function Payment({
     >
       <CountdownBanner expiresAt={hold.expiresAt} />
       <div className="flex flex-wrap gap-2">
+        {hold.mercadoPago && (
+          <Button
+            type="button"
+            variant={method === "mercadopago" ? "default" : "outline"}
+            onClick={() => set("mercadopago")}
+          >
+            Mercado Pago
+          </Button>
+        )}
         {bank && (
           <Button
             type="button"
@@ -440,7 +451,12 @@ export function Payment({
           </Button>
         )}
       </div>
-      {method === "transfer" ? (
+      {method === "mercadopago" ? (
+        <p>
+          Pagá {money(option.deposit)} de seña. Te mandamos la confirmación por correo cuando
+          se acredite el pago.
+        </p>
+      ) : method === "transfer" ? (
         <>
           <h3>Transferí {money(option.deposit)} de seña</h3>
           {p.notes && <p className="text-sm">{p.notes}</p>}
@@ -472,7 +488,11 @@ export function Payment({
         <input type="checkbox" name="terms" required /> Acepto los términos y condiciones.
       </label>
       <Button disabled={busy}>
-        {method === "transfer" ? "Confirmar transferencia" : "Reservar por WhatsApp"}
+        {method === "mercadopago"
+          ? "Pagar con Mercado Pago"
+          : method === "transfer"
+            ? "Confirmar transferencia"
+            : "Reservar por WhatsApp"}
       </Button>
     </form>
   )
