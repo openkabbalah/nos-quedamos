@@ -1,0 +1,45 @@
+begin;
+insert into auth.users(id,email,email_confirmed_at) values
+ ('20000000-0000-4000-8000-000000000001','owner@example.test',now()),
+ ('20000000-0000-4000-8000-000000000002','staff@example.test',null);
+insert into members(property_id,user_id,role)
+ select id,'20000000-0000-4000-8000-000000000001','owner' from properties where slug='alma-calma';
+set local role authenticated;
+set local request.jwt.claims='{"sub":"20000000-0000-4000-8000-000000000001"}';
+do $$
+declare
+ p uuid:=(panel_properties()#>>'{0,id}')::uuid;
+ t uuid:=(panel_settings(p)#>>'{unit_types,0,id}')::uuid;
+begin
+ perform save_setting(p,'properties',p,'{"name":"Prueba"}');
+ perform save_setting(p,'coupons',null,'{"code":"TEST","batch":5,"percent":10}');
+ if (select count(*) from coupons where property_id=p and code like 'TEST-%')<>5 then raise exception 'Lote'; end if;
+ perform save_setting(p,'rates',null,jsonb_build_object('starts_on',current_date,'ends_on',current_date+1,
+    'unit_type_id',t,'price',20000,'min_nights',2,'closed',false,'closed_arrival',true,'closed_departure',true));
+ if (select count(*) from rates where unit_type_id=t and day between current_date and current_date+1 and closed_arrival and closed_departure)<>2 then raise exception 'Rango'; end if;
+ perform save_setting(p,'team_invites',null,'{"email":"staff@example.test","role":"reception"}');
+end;
+$$;
+set local request.jwt.claims='{"sub":"20000000-0000-4000-8000-000000000002"}';
+select accept_team();
+do $$ begin if panel_properties()<>'[]'::jsonb then raise exception 'Sin verificar'; end if; end; $$;
+reset role;
+update auth.users set email_confirmed_at=now() where email='staff@example.test';
+set local role authenticated;
+select accept_team();
+do $$
+declare p uuid:=(panel_properties()#>>'{0,id}')::uuid;
+begin
+ if panel_properties()#>>'{0,role}' is distinct from 'reception' then raise exception 'Rol'; end if;
+ perform panel_report(p);
+ begin
+   perform save_setting(p,'properties',p,'{"name":"No autorizado"}');
+   raise exception 'Recepción pudo editar ajustes';
+ exception when insufficient_privilege then null; end;
+ begin
+   perform panel_settings(p);
+   raise exception 'Recepción pudo leer ajustes';
+ exception when insufficient_privilege then null; end;
+end;
+$$;
+rollback;
