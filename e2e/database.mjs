@@ -34,7 +34,27 @@ await db.exec(`insert into auth.users(id,email,email_confirmed_at) values ('${us
     select organization_id,'Zeta '||device,'zeta-'||device from properties cross join (values('desktop'),('mobile')) d(device) where slug='alma-calma';
   insert into members(property_id,user_id,role) select id,'${user.id}','owner' from properties;
   insert into holidays(property_id,day,name) select id,(now() at time zone 'America/Argentina/Cordoba')::date+3,'Feriado de prueba' from properties;`)
+const admin = {
+  ...user,
+  id: "20000000-0000-4000-8000-000000000009",
+  email: "platform@example.test",
+  app_metadata: { role: "superadmin" },
+}
+const adminToken = [
+  token.split(".")[0],
+  encode({
+    sub: admin.id,
+    role: admin.role,
+    app_metadata: admin.app_metadata,
+    exp: Math.floor(Date.now() / 1000) + 3600,
+  }),
+  "dGVzdA",
+].join(".")
+await db.exec(
+  `insert into auth.users(id,email,email_confirmed_at) values ('${admin.id}','${admin.email}',now())`,
+)
 const procedures = {
+  platform_admin: ["op", "p", "payload"],
   panel_properties: [],
   accept_team: [],
   panel_report: ["p"],
@@ -78,21 +98,23 @@ const server = createServer(async (req, res) => {
     const args = JSON.parse(body || "{}")
     if (req.url.startsWith("/auth/v1/invite") && args.email === "staff@example.test")
       return send({ ...user, email: args.email })
-    const signedIn = req.headers.authorization === "Bearer " + token
+    const platform = req.headers.authorization === "Bearer " + adminToken
+    const identity = platform ? admin : user
+    const signedIn = platform || req.headers.authorization === "Bearer " + token
     if (
       req.url.startsWith("/auth/v1/token") &&
-      args.email === user.email &&
+      [user.email, admin.email].includes(args.email) &&
       args.password === "demo-local"
     ) {
       return send({
-        access_token: token,
+        access_token: args.email === admin.email ? adminToken : token,
         refresh_token: "demo",
         expires_in: 3600,
         token_type: "bearer",
-        user,
+        user: args.email === admin.email ? admin : user,
       })
     }
-    if (req.url === "/auth/v1/user") return signedIn ? send(user) : send({}, 401)
+    if (req.url === "/auth/v1/user") return signedIn ? send(identity) : send({}, 401)
     if (req.url.startsWith("/auth/v1/logout")) return send({})
     if (req.url === "/audit") {
       const { rows } = await db.query(
@@ -130,7 +152,7 @@ const server = createServer(async (req, res) => {
     const { rows } = await db.transaction(async (tx) => {
       if (signedIn)
         await tx.exec(
-          `set local role authenticated;set local request.jwt.claims='{"sub":"${user.id}","role":"authenticated"}'`,
+          `set local role authenticated;set local request.jwt.claims='{"sub":"${identity.id}","app_metadata":${JSON.stringify(identity.app_metadata)},"role":"authenticated"}'`,
         )
       else
         await tx.exec(
