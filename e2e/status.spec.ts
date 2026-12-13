@@ -20,3 +20,14 @@ test("detecta una falla y reintenta", async ({ page }) => {
   await page.getByRole("button", { name: "Actualizar estado" }).click()
   await expect(page.getByRole("status")).toContainText("Sistema en línea")
 })
+
+test("el panel y superadmin piden acceso sin mostrar datos privados", async ({ page }) => {
+  for (const path of ["/panel", "/admin"]) {
+    await page.goto(path)
+    await expect(page.getByLabel("Correo electrónico")).toHaveAttribute("type", "email")
+    await expect(page.getByLabel("Contraseña")).toHaveAttribute("type", "password")
+    await expect(page.getByRole("button", { name: "Iniciar sesión" })).toBeVisible()
+    await expect(page.getByRole("button", { name: "Enviarme un enlace mágico" })).toBeVisible()
+    await expect(page.getByText("Cerrar sesión")).toHaveCount(0)
+  }
+})

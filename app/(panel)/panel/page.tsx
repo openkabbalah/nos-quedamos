@@ -1,9 +1,8 @@
-import { ModulePage } from "@/components/booking/module-page"
-export default function Panel() {
-  return (
-    <ModulePage
-      title="Panel del alojamiento"
-      subtitle="Próximamente vas a poder gestionar las reservas de tu alojamiento."
-    />
-  )
+import { Access } from "@/components/auth/access"
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ auth?: string }>
+}) {
+  return <Access path="/panel" notice={(await searchParams).auth} />
 }
