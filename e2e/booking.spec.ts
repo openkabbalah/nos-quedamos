@@ -122,3 +122,41 @@ test("WhatsApp deja la reserva pendiente y abre el resumen", async ({
   expect(new URL(chat.url()).searchParams.get("text")).toContain(row.code)
   await chat.close()
 })
+
+test("la demo permite cotizar sin publicar el slug ni bloquear unidades", async ({
+  page,
+  request,
+}) => {
+  const { demo_token } = await (await request.get(fixture + "demo")).json()
+  expect((await request.get("/vista-sierra")).status()).toBe(404)
+  await page.goto("/vista/" + demo_token)
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    "content",
+    "noindex,nofollow",
+  )
+  await expect(
+    page.getByText(/Vista previa preparada por Nos Quedamos para Vista Sierra/),
+  ).toBeVisible()
+  await expect(page.getByText("Cabaña del lago", { exact: true })).toBeVisible()
+  const date = arrival(22)
+  await page.getByRole("button", { name: /Llegada/ }).click()
+  await page.getByRole("button", { name: "Mes siguiente" }).click()
+  await page.getByRole("button", { name: date }).click()
+  await page.getByRole("button", { name: arrival(24) }).click()
+  await page.getByRole("button", { name: "Listo" }).click()
+  await page.getByRole("button", { name: "Consultar disponibilidad" }).click()
+  await page.getByRole("button", { name: "Elegir", exact: true }).first().click()
+  await page.getByRole("button", { name: "Continuar", exact: true }).click()
+  for (const [name, value] of Object.entries({
+    name: "Ana",
+    surname: "Pérez",
+    email: "ana@example.test",
+    emailAgain: "ana@example.test",
+    phone: "91111111111",
+    phoneAgain: "91111111111",
+  }))
+    await page.locator('input[name="' + name + '"]').fill(value)
+  await page.getByRole("button", { name: "Continuar al pago" }).click()
+  await expect(page.getByText("Fin de la vista previa")).toBeVisible()
+  await expect(page.getByText("Transferencia", { exact: true })).toHaveCount(0)
+})

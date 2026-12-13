@@ -15,7 +15,6 @@ test("alta asistida, importación y soporte en menos de diez minutos", async ({
     email: "staff@example.test",
     plan: "Inicial",
     location: "Córdoba",
-    monthly: "9000",
   }))
     await form.locator('[name="' + key + '"]').fill(value)
   const file = (csv: string) => ({
@@ -50,4 +49,33 @@ test("alta asistida, importación y soporte en menos de diez minutos", async ({
   await card.getByLabel("Motivo o número de caso").fill("Prueba")
   await card.getByRole("button", { name: "Abrir calendario auditado" }).click()
   await expect(page.getByText(/Luz · DEMO/)).toBeVisible()
+})
+
+test("alta de demo y activación desde administración", async ({ page, request }, info) => {
+  const slug = "prospecto-" + info.project.name
+  await page.goto("/admin")
+  await page.getByLabel("Correo electrónico").fill("platform@example.test")
+  await page.getByLabel("Contraseña").fill("demo-local")
+  await page.getByRole("button", { name: "Iniciar sesión" }).click()
+  await page.getByText("Preparar demo", { exact: true }).click()
+  await page.getByLabel("Datos del alojamiento en JSON").fill(
+    JSON.stringify({
+      name: slug,
+      slug,
+      whatsapp: "5491100000000",
+      types: [{ name: "Doble", capacity: 2, base_price: 5000000, units: ["S1"] }],
+    }),
+  )
+  await page.getByRole("button", { name: "Crear demo e importar fotos" }).click()
+  const row = page.locator("article").filter({ hasText: slug })
+  const link = row.locator('a[href*="/vista/"]')
+  await expect(link).toBeVisible()
+  const path = new URL((await link.getAttribute("href"))!).pathname
+  expect((await request.get(path)).status()).toBe(200)
+  expect((await request.get("/" + slug)).status()).toBe(404)
+  await row.getByLabel("Correo del dueño").fill("staff@example.test")
+  await row.getByRole("button", { name: "Activar", exact: true }).click()
+  await expect(row).toContainText("Fundador #")
+  expect((await request.get(path)).status()).toBe(404)
+  expect((await request.get("/" + slug)).status()).toBe(200)
 })

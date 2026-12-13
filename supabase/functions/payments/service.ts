@@ -240,7 +240,52 @@ function service(env: Env) {
     }
     await db("message_log?id=eq." + mail.id + "&attempts=eq." + mail.attempts, result, "PATCH")
   }
+  async function maintenance() {
+    const jobs = await rpc("demo_jobs", { done: null })
+    // Un fallo del proveedor de abonos no debe frenar el borrado de fotos.
+    let failed = false
+    for (const plan of jobs.plans) {
+      try {
+        if (plan.subscription) {
+          await request(
+            api + "/preapproval/" + encodeURIComponent(plan.subscription),
+            env("PLATFORM_MP_TOKEN"),
+            { auto_recurring: { transaction_amount: plan.amount / 100, currency_id: "ARS" } },
+            {},
+            "PUT",
+          )
+        }
+        await db("organizations?id=eq." + plan.id, { monthly: plan.amount }, "PATCH")
+      } catch {
+        failed = true
+      }
+    }
+    const storage = url + "/storage/v1/object/"
+    for (const p of jobs.photos) {
+      try {
+        const files: { name: string }[] = await request(
+          storage + "list/property-photos",
+          key,
+          { prefix: p + "/", limit: 100 },
+          { apikey: key },
+        )
+        if (files.length)
+          await request(
+            storage + "property-photos",
+            key,
+            { prefixes: files.map((file) => p + "/" + file.name) },
+            { apikey: key },
+            "DELETE",
+          )
+        if (files.length < 100) await rpc("demo_jobs", { done: p })
+      } catch {
+        failed = true
+      }
+    }
+    if (failed) throw Error("Hay tareas pendientes de reintento")
+  }
   return {
+    maintenance,
     webhook,
     exchange,
     preference,
@@ -271,6 +316,9 @@ export async function handle(req: Request, env: Env) {
         break
       case "preference":
         return Response.json(await app.preference(input.token, input.gift))
+      case "maintenance":
+        await app.maintenance()
+        break
       case "mail":
         await app.mail()
         break

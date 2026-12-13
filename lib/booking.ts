@@ -24,7 +24,16 @@ export type Property = {
   color: string
   earliest: string
   promo: string
-  types: { id: string; photos: string[] | null; description: string; beds: string }[]
+  types: {
+    name?: string
+    capacity?: number
+    price?: string
+    amenities?: string[]
+    id: string
+    photos: string[] | null
+    description: string
+    beds: string
+  }[]
   extras: {
     id: string
     name: string
