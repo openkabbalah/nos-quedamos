@@ -1,3 +1,4 @@
+import { WebSocketServer } from "ws"
 import { createServer } from "node:http"
 import { readFileSync, readdirSync } from "node:fs"
 import { PGlite } from "@electric-sql/pglite"
@@ -15,7 +16,29 @@ for (const file of [
 ]) {
   await db.exec(readFileSync("supabase/" + file, "utf8"))
 }
+const user = {
+  id: "20000000-0000-4000-8000-000000000001",
+  email: "panel@example.test",
+  role: "authenticated",
+  app_metadata: {},
+  user_metadata: {},
+}
+const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url")
+const token = [
+  encode({ alg: "HS256", typ: "JWT" }),
+  encode({ sub: user.id, role: user.role, exp: Math.floor(Date.now() / 1000) + 3600 }),
+  "dGVzdA",
+].join(".")
+await db.exec(`insert into auth.users(id) values ('${user.id}');
+  insert into members(property_id,user_id,role) select id,'${user.id}','owner' from properties;
+  insert into holidays(property_id,day,name) select id,(now() at time zone 'America/Argentina/Cordoba')::date+3,'Feriado de prueba' from properties;`)
 const procedures = {
+  panel_properties: [],
+  panel_window: ["p", "d1", "d2"],
+  panel_detail: ["p", "booking"],
+  panel_apply: ["p", "cmd"],
+  cleaning_board: ["p"],
+  set_cleaning: ["p", "unit", "status", "notes"],
   booking_page: ["p_slug"],
   booking_options: ["p_request"],
   booking_calendar: ["p_property", "p_month", "p_start"],
@@ -23,7 +46,7 @@ const procedures = {
   receipt_folder: ["p_token"],
   finish_checkout: ["p_token", "p_method", "p_receipt"],
 }
-createServer(async (req, res) => {
+const server = createServer(async (req, res) => {
   const send = (value, status = 200) => {
     res.writeHead(status, { "Content-Type": "application/json" })
     res.end(JSON.stringify(value))
@@ -40,6 +63,29 @@ createServer(async (req, res) => {
       return send({ Key: req.url })
     }
     const args = JSON.parse(body || "{}")
+    const signedIn = req.headers.authorization === "Bearer " + token
+    if (
+      req.url.startsWith("/auth/v1/token") &&
+      args.email === user.email &&
+      args.password === "demo-local"
+    ) {
+      return send({
+        access_token: token,
+        refresh_token: "demo",
+        expires_in: 3600,
+        token_type: "bearer",
+        user,
+      })
+    }
+    if (req.url === "/auth/v1/user") return signedIn ? send(user) : send({}, 401)
+    if (req.url.startsWith("/auth/v1/logout")) return send({})
+    if (req.url === "/audit") {
+      const { rows } = await db.query(
+        "select action,actor_id from audit_log where entity='calendar' and entity_id=(select id from bookings where code=$1) order by created_at",
+        [args.code],
+      )
+      return send(rows)
+    }
     if (req.url === "/state") {
       const { rows } = await db.query(
         `select b.status,b.code,b.total::text,b.deposit::text,p.method,p.receipt,
@@ -67,7 +113,14 @@ createServer(async (req, res) => {
         : args[key],
     )
     const { rows } = await db.transaction(async (tx) => {
-      await tx.exec("set local role service_role")
+      if (signedIn)
+        await tx.exec(
+          `set local role authenticated;set local request.jwt.claims='{"sub":"${user.id}","role":"authenticated"}'`,
+        )
+      else
+        await tx.exec(
+          `set local role service_role;set local request.jwt.claims='{"role":"service_role"}'`,
+        )
       return tx.query(
         "select public." +
           name +
@@ -80,6 +133,72 @@ createServer(async (req, res) => {
     send(rows[0].data)
   } catch (e) {
     console.error(e.message)
-    send({ message: e.message }, 400)
+    send({ message: e.message, code: e.code }, 400)
   }
 }).listen(3102, "127.0.0.1")
+
+// Traducir cambios confirmados por PostgreSQL al protocolo de Realtime local.
+const sockets = new WebSocketServer({ server, path: "/realtime/v1/websocket" })
+sockets.on("connection", (socket) => {
+  socket.on("message", (raw) => {
+    const [join, ref, topic, event, payload] = JSON.parse(raw.toString())
+    if (event === "phx_join") {
+      const changes = payload.config.postgres_changes.map((rule, i) => ({
+        ...rule,
+        id: i + 1,
+      }))
+      socket.subscription = { topic, join, changes }
+      socket.send(
+        JSON.stringify([
+          join,
+          ref,
+          topic,
+          "phx_reply",
+          { status: "ok", response: { postgres_changes: changes } },
+        ]),
+      )
+    } else if (event === "heartbeat") {
+      socket.send(
+        JSON.stringify([join, ref, topic, "phx_reply", { status: "ok", response: {} }]),
+      )
+    }
+  })
+})
+await db.exec(`create function private.notify_test() returns trigger language plpgsql as $$
+begin
+ perform pg_notify('panel_test',new.property_id::text);
+ return null;
+end;
+$$;
+create trigger emit_test after insert or update on panel_changes
+ for each row execute function private.notify_test();`)
+await db.listen("panel_test", (property) => {
+  for (const socket of sockets.clients) {
+    const sub = socket.subscription
+    if (!sub || socket.readyState !== 1) continue
+    const ids = sub.changes
+      .filter((c) => c.table === "panel_changes" && c.filter === "property_id=eq." + property)
+      .map((c) => c.id)
+    if (ids.length)
+      socket.send(
+        JSON.stringify([
+          sub.join,
+          null,
+          sub.topic,
+          "postgres_changes",
+          {
+            ids,
+            data: {
+              schema: "public",
+              table: "panel_changes",
+              type: "UPDATE",
+              columns: [{ name: "property_id", type: "uuid" }],
+              record: { property_id: property },
+              old_record: {},
+              commit_timestamp: new Date().toISOString(),
+            },
+          },
+        ]),
+      )
+  }
+})

@@ -96,3 +96,27 @@ Para una instancia local de Supabase con el seed inicial podés aplicar una vez 
 - Los comprobantes van al bucket privado `booking-receipts` de Supabase Storage. Se admiten PDF, PNG y JPEG de hasta 5 MB. Si la base de desarrollo no tiene Storage, la migración omite el bucket. El servidor de pruebas simula la recepción de archivos sin guardarlos.
 - En Supabase verificá que exista el trabajo `expire-booking-holds` en `cron.job`. La migración configura la tarea cuando está disponible pg_cron. En PostgreSQL sin la extensión, ejecutá `select public.expire_holds();` para probar manualmente el vencimiento.
 - `npm run test:e2e` usa los puertos locales 3100 y 3102. Ejecuta las migraciones y funciones en PGlite, intercepta WhatsApp y simula las interfaces HTTP de PostgREST y Storage. Las pruebas SQL de `supabase/tests/checkout.sql` cubren varias unidades, liberación de cupos y cupones, confirmación tardía y reintentos.
+
+## Panel y calendario
+
+Después de aplicar las migraciones, iniciá sesión en `/panel` con un usuario de `members`. El selector solo muestra alojamientos habilitados para la cuenta. El dueño y recepción pueden crear reservas, moverlas, cambiar fechas y administrar bloqueos. Las tarifas, los cobros y las correcciones de saldo requieren dueño o superadmin. Limpieza recibe únicamente su tablero operativo.
+
+- El calendario consulta ventanas de 75 días y dibuja las columnas visibles con un margen de dos días. Usá la rueda, arrastrá el fondo o elegí mes y año. Los feriados provienen de `holidays`.
+- Elegí una celda libre para crear una reserva manual o un bloqueo. El precio de la reserva se obtiene con `quote`. Elegí un precio para editar por día o rango inclusivo.
+- Arrastrá el centro de la barra para mover la asignación o los extremos para ajustar fechas. También podés hacerlo en la ficha. En una reserva de varias unidades, las fechas aplican a todas. El traslado conserva los importes congelados. Al estirar se conservan las noches en común y se cobran las nuevas según la tarifa vigente, manteniendo el descuento y la seña originales. Los cambios se rechazan si hay solapamientos, capacidad insuficiente o una versión más nueva.
+- La ficha registra pagos, cambios de estado y notas. WhatsApp prepara el texto y registra la apertura del chat. El reenvío de un correo abre el cliente de correo local. Ninguna de esas acciones registra una entrega confirmada.
+- Las demás entradas del menú son accesos iniciales. Las vistas completas de gestión, métricas y experiencias corresponden a las fases siguientes.
+
+### Tiempo real y pruebas locales
+
+La migración agrega `public.panel_changes` a la publicación `supabase_realtime` cuando existe. En Supabase verificá que esa tabla esté habilitada en Realtime. La señal contiene solamente `property_id` y `revision`. El cliente vuelve a leer los datos con la sesión del equipo, también al recuperar el foco y cada 30 segundos. Las funciones verifican la membresía y el rol independientemente del menú.
+
+Para probar sin servicios externos, ejecutá `npm run build` en un entorno sin variables de un proyecto real y luego `node e2e/database.mjs`. En otra terminal iniciá la app con
+
+```sh
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:3102 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=local SUPABASE_SERVER_URL=http://127.0.0.1:3102 SUPABASE_SECRET_KEY=test-only npm start
+```
+
+Abrí dos ventanas de `/panel` y usá la cuenta ficticia `panel@example.test` con contraseña `demo-local`. Estos datos existen solo en el servidor de prueba local. El servidor usa PGlite y emula Auth, PostgREST y el transporte de Realtime con `ws`, una dependencia de desarrollo. Cerralo al terminar.
+
+`supabase/tests/panel.sql` prueba las RPC, permisos, auditoría, control de versiones y solapamientos. `e2e/panel.spec.ts` comprueba el arrastre, los cambios entre ventanas y la ficha a tamaño de escritorio y a 360 px.
