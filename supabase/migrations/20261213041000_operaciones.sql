@@ -50,6 +50,10 @@ begin
   select coalesce(sum(be.price*be.quantity),0) into nightly_extras
     from public.booking_extras be join public.extras e on e.id=be.extra_id
     where be.booking_id=b.id and e.kind='night';
+  if b.pets>0 then
+    select nightly_extras + case when pet_per_night then b.pets*pet_fee else 0 end
+      into nightly_extras from public.properties where id=b.property_id;
+  end if;
   next_total:=b.total+delta+(n-old_n)*nightly_extras;
   if next_total<b.deposit or next_total<(select coalesce(sum(amount),0) from public.payments
       where booking_id=b.id and status in ('paid','approved')) then
@@ -73,6 +77,8 @@ declare
   opt jsonb;
   adults integer:=coalesce((cmd->>'adults')::integer,1);
   kids integer:=coalesce((cmd->>'children')::integer,0);
+  babies integer:=coalesce((cmd->>'babies')::integer,0);
+  pets integer:=coalesce((cmd->>'pets')::integer,0);
   client uuid;
   b public.bookings;
   paid bigint;
@@ -109,16 +115,16 @@ begin
     end if;
     if nullif(trim(cmd->>'name'),'') is null or (cmd->>'channel') not in ('direct','booking','airbnb')
       then raise invalid_parameter_value; end if;
-    select value into opt from jsonb_array_elements(public.quote(p,d1,d2,adults,kids))
+    select value into opt from jsonb_array_elements(public.quote(p,d1,d2,adults,kids,babies,pets))
       where value#>>'{units,0,typeId}'=typ::text and value#>>'{units,0,quantity}'='1'
         and jsonb_array_length(value->'units')=1 limit 1;
     if opt is null then raise exception 'Sin opción disponible' using errcode='P0401'; end if;
     insert into public.guests(property_id,name,email,whatsapp)
       values(p,trim(cmd->>'name'),nullif(cmd->>'email',''),nullif(cmd->>'phone','')) returning id into client;
     insert into public.bookings(property_id,code,guest_id,check_in,check_out,status,channel,origin,
-      adults,children,notes,total,deposit,balance,promotion_id,discount)
+      adults,children,babies,pets,notes,total,deposit,balance,promotion_id,discount)
     values(p,upper(left(replace(gen_random_uuid()::text,'-',''),12)),client,d1,d2,'confirmed',
-      cmd->>'channel','manual',adults,kids,cmd->>'notes',(opt->>'total')::bigint,
+      cmd->>'channel','manual',adults,kids,babies,pets,cmd->>'notes',(opt->>'total')::bigint,
       (opt->>'deposit')::bigint,(opt->>'total')::bigint,(opt#>>'{promotion,id}')::uuid,
       coalesce((opt#>>'{promotion,discount}')::bigint,0)) returning * into b;
     insert into public.booking_units(property_id,booking_id,unit_id,nightly_prices)
