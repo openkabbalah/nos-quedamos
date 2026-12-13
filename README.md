@@ -73,11 +73,11 @@ const options = await quote({
 
 ### Reglas de cálculo
 
-- Adultos, niños y bebés ocupan una plaza cada uno. Se combinan tipos y cantidades sin unidades sobrantes. Se incluyen todas las plazas salvo que el tipo defina `included_guests`. Los huéspedes adicionales se asignan al recargo más bajo disponible.
+- Solo adultos y niños ocupan plazas. Se combinan tipos y cantidades sin unidades sobrantes. Se incluyen todas las plazas salvo que el tipo defina `included_guests`. Los huéspedes adicionales se asignan al recargo más bajo disponible.
 - Se usa `active_plan_id` o, en su defecto, el primer plan creado. La tarifa diaria prevalece sobre la temporada y luego se usa la base de viernes y sábado si existe o la base habitual. Entre temporadas superpuestas gana la de inicio más reciente. Rige la mayor estadía mínima de las noches involucradas. La salida solo se comprueba por cierre de salida. Las fechas de temporada son inclusivas y los días ISO van de 1 (lunes) a 7 (domingo).
 - La anticipación se mide en días de calendario de Córdoba. Las promociones usan `conditions` según su tipo. Para `long_stay` usá `{"min_nights":5}`, para `early` usá `{"min_days":30}`, para `last_minute` usá `{"max_days":3}` y para `weekdays` usá `{"days":[7,1,2,3,4]}`.
 - El mínimo del cupón se evalúa sobre las noches con recargos de ocupación, antes de descuentos. Un cupón acumulable se calcula sobre el neto de la mejor promoción. Si no se acumula se conserva el mayor ahorro, con preferencia por la promoción en caso de empate. Se exige que todos los tipos estén habilitados y todas las noches dentro de la vigencia de viaje. Un límite individual exige un `guestId` verificado por el servidor.
 - Cada mascota paga `pet_fee` una vez o por noche según `pet_per_night`. Configurá `max_pets` para habilitar mascotas. Los extras aceptan `id`, `quantity` y, cuando corresponda, `slotId`. La cantidad multiplica el precio por estadía, noche, persona o turno. Los turnos deben tener cupo y caer en una fecha de la estadía. Los extras inválidos producen un error.
-- Los descuentos no alcanzan extras ni mascotas. La seña se redondea al múltiplo de $100 más cercano, sin superar el total.
+- Los descuentos no alcanzan extras ni mascotas. La seña se calcula sobre el alojamiento después de ambos descuentos, sin extras ni mascotas. Se redondea al múltiplo de $100 más cercano, sin superar el total.
 
 `npm test` ejecuta las migraciones con PGlite y prueba el cliente TypeScript contra PostgreSQL en memoria. Para verificar permisos, límites y cupos en PostgreSQL local, ejecutá también `psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f supabase/tests/quote.sql` sobre una instancia de prueba con el seed original.

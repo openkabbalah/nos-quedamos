@@ -64,7 +64,7 @@ afterAll(async () => {
 })
 
 it("combina dos unidades para cinco personas y respeta el stock físico", async () => {
-  const options = await quote({ ...request, children: 2, babies: 1 })
+  const options = await quote({ ...request, children: 3, babies: 1 })
   expect(options).toHaveLength(2)
   expect(options[0].units.map((u) => u.quantity)).toEqual([1, 1])
   expect(options[0].total).toBe(60000000n)
@@ -169,7 +169,8 @@ it("cobra mascotas, extras y recargo por ocupación sin descontar los adicionale
     extrasTotal: 600000n,
     promotion: { discount: 3615000n },
     total: 34035000n,
-    deposit: 6810000n,
+    deposit: 6510000n,
+    balance: 27525000n,
   })
   await db.exec("update properties set pet_per_night=false")
   expect((await quote(group))[0].petFee).toBe(300000n)
@@ -200,4 +201,29 @@ it("compara el cupón no acumulable y aplica el acumulable al neto de promoción
 it("conserva los centavos por encima del máximo entero seguro de JavaScript", async () => {
   await db.exec("update unit_types set base_price=9007199254740993")
   expect((await quote(request))[0].total).toBe(27021597764222979n)
+})
+
+it("los bebés no ocupan plazas y la seña excluye adicionales tras ambos descuentos", async () => {
+  const extra = "10000000-0000-4000-8000-000000000007"
+  await db.exec(`
+    update properties set max_pets=1,pet_fee=100000;
+    insert into extras(id,property_id,name,kind,price) values ('${extra}','${propertyId}','Cena','stay',500000);
+    insert into promotions(property_id,name,kind,percent,conditions)
+      values ('${propertyId}','Larga','long_stay',10,'{"min_nights":2}');
+    insert into coupons(property_id,code,amount,stackable) values ('${propertyId}','CUPON',1000000,true);`)
+  const [option] = await quote({
+    ...request,
+    babies: 2,
+    pets: 1,
+    coupon: "CUPON",
+    extras: [{ id: extra, quantity: 1 }],
+  })
+  expect(option.units).toHaveLength(1)
+  expect(option.units[0]).toMatchObject({ typeId: standard, quantity: 1 })
+  expect(option).toMatchObject({
+    lodging: 24000000n,
+    total: 21400000n,
+    deposit: 4120000n,
+    balance: 17280000n,
+  })
 })
