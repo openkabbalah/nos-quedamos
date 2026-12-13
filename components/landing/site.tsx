@@ -43,6 +43,18 @@ export function softwareJsonLd() {
     url: site,
     applicationCategory: "BusinessApplication",
     applicationSubCategory: "Motor de reservas para alojamientos",
+    featureList: [
+      "Motor de reservas directas con la marca del alojamiento",
+      "0% de comisión por reserva",
+      "Calendario y panel de gestión",
+      "Cobro de señas por transferencia bancaria",
+      "Carga de comprobantes de transferencia",
+      "Integración con Mercado Pago en el plan Pro",
+      "Confirmación automática de reservas con pagos aprobados de Mercado Pago",
+      "Sincronización de calendarios con Airbnb y Booking por iCal en el plan Pro",
+      "Tarifas por temporada, promociones y cupones",
+      "Avisos automáticos por mail",
+    ],
     operatingSystem: "Web",
     inLanguage: "es-AR",
     areaServed: { "@type": "Country", name: "Argentina" },
@@ -111,6 +123,7 @@ export function breadcrumbJsonLd(path: string, name: string) {
 export const recursos = [
   ["/motor-de-reservas-para-cabanas", "Motor de reservas para cabañas"],
   ["/motor-de-reservas-sin-comisiones", "Reservas directas sin comisiones"],
+  ["/motor-de-reservas-mercado-pago", "Motor de reservas con Mercado Pago"],
 ] as const
 
 export function faqJsonLd(faqs: readonly (readonly [string, string])[]) {

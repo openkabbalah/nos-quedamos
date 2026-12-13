@@ -12,6 +12,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
+      url: site + "/motor-de-reservas-mercado-pago",
+      lastModified: actualizado,
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
+    {
       url: site + "/alma-calma",
       lastModified: actualizado,
       changeFrequency: "monthly",

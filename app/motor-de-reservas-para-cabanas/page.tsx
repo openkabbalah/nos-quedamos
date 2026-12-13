@@ -313,6 +313,16 @@ export default function MotorParaCabanas() {
               </li>
             ))}
           </ol>
+          <p className="mt-8 text-lg text-[#484848]">
+            Conocé cómo funciona nuestro{" "}
+            <Link
+              href="/motor-de-reservas-mercado-pago"
+              className="font-semibold text-[#0095B3] underline underline-offset-4"
+            >
+              motor de reservas con Mercado Pago
+            </Link>{" "}
+            y cómo se confirma la reserva sola cuando se aprueba la seña.
+          </p>
           <div className="mt-10">
             <Cta link={link} />
           </div>
