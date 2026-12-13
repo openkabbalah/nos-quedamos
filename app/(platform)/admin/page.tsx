@@ -13,8 +13,8 @@ import "./admin.css"
 function Addon({ checked = false }: { checked?: boolean }) {
   return (
     <label>
-      <input type="checkbox" name="addon" defaultChecked={checked} /> Booking/Airbnb · $29.000
-      por mes
+      <input type="checkbox" name="addon" defaultChecked={checked} /> Plan Pro · $79.000 por
+      mes ($59.000 fundadores). Sin tildar: Base · $49.000 ($39.000 fundadores)
     </label>
   )
 }
@@ -27,6 +27,7 @@ type Site = {
   plan: string
   email: string
   addon: boolean
+  upgrade: string | null
   founder: number | null
   founderUntil: string
   monthly: string
@@ -224,8 +225,14 @@ export default async function Page({
             </strong>
           </div>
           <p>
-            /{s.slug} · {s.plan} · {s.monthly ? money(s.monthly) : "Sin importe"} · {s.email}
+            /{s.slug} · {s.addon ? "Pro" : "Base"} ·{" "}
+            {s.monthly ? money(s.monthly) : "Sin importe"} · {s.email}
           </p>
+          {s.upgrade && !s.addon && (
+            <p className="font-semibold text-accent">
+              Pidió pasarse a Pro el {new Date(s.upgrade).toLocaleDateString("es-AR")}
+            </p>
+          )}
           <p>
             {s.founder && (
               <>

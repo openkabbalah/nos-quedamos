@@ -2,7 +2,7 @@ import { notFound } from "next/navigation"
 import { rpc } from "@/lib/booking-server"
 import type { Property } from "@/lib/booking"
 import { Booking } from "@/components/booking/booking"
-import "@fontsource/cormorant-garamond/latin-600.css"
+import "@fontsource-variable/fraunces"
 
 export const metadata = { robots: "noindex,nofollow", referrer: "no-referrer" }
 export const dynamic = "force-dynamic"

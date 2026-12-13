@@ -24,6 +24,8 @@ export type Property = {
   color: string
   earliest: string
   promo: string
+  pro?: boolean
+  template?: Template
   types: {
     name?: string
     capacity?: number
@@ -42,6 +44,22 @@ export type Property = {
     capacity: number | null
     slots: { id: string; date: string; free: number }[]
   }[]
+}
+export const templates = {
+  clasica: ["Clásica", "Buscador al costado y galería grande. Incluida en todos los planes."],
+  galeria: [
+    "Galería",
+    "Mosaico de fotos y tarjeta de reserva fija, al estilo de las grandes plataformas.",
+  ],
+  explorar: ["Explorar", "Foto de portada, buscador en píldora y unidades en tarjetas."],
+  compacta: [
+    "Compacta",
+    "Una columna con barra de reserva fija. Ideal si la mayoría entra del celular.",
+  ],
+} as const
+export type Template = keyof typeof templates
+export function isTemplate(v: unknown): v is Template {
+  return typeof v === "string" && v in templates
 }
 export type Hold = {
   mercadoPago: boolean

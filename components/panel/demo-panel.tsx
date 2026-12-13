@@ -39,6 +39,27 @@ export function DemoPanel({
             ? { groups: [] }
             : { alerts: [] },
       updateOperation: async () => false,
+      loadPlan: async () => ({
+        pro: true,
+        contracted: false,
+        trial: true,
+        until: new Date(Date.now() + 15 * 86400000).toISOString(),
+        founder: null,
+        founderUntil: null,
+        monthly: null,
+        template: "clasica",
+        slug: "",
+        upgrade: null,
+        mercadoPago: false,
+        units: data.settings.units.map((u) => ({
+          id: String(u.id),
+          name: String(u.name),
+          token: "00000000-0000-4000-8000-000000000000",
+        })),
+        feeds: [],
+      }),
+      updatePlan: async () => notice,
+      syncNow: async () => notice,
     }),
     [data],
   )

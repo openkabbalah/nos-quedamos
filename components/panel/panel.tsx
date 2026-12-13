@@ -18,6 +18,7 @@ import {
   Sunrise,
   Wifi,
   WifiOff,
+  Sparkles,
 } from "lucide-react"
 import { Operations } from "./operations"
 import { Button } from "@/components/ui/button"
@@ -38,6 +39,7 @@ import {
 import { Timeline } from "./timeline"
 import { BookingModal, Dialog, EditorModal, type Editor } from "./modals"
 import { Settings } from "./settings"
+import { Plan } from "./plan"
 import { Reports } from "./reports"
 import "./panel.css"
 
@@ -50,6 +52,7 @@ const navigation = [
   ["Limpieza", Brush],
   ["Experiencias", Compass],
   ["Grupos", UsersRound],
+  ["Plan y diseño", Sparkles],
   ["Ajustes", SettingsIcon],
   ["Ayuda", CircleHelp],
 ] as const
@@ -201,7 +204,9 @@ function Workspace({
     }
   }
   const nav = navigation.filter(([name]) =>
-    cleaner ? name === "Limpieza" : owner || !["Ajustes", "Métricas"].includes(name),
+    cleaner
+      ? name === "Limpieza"
+      : owner || !["Ajustes", "Métricas", "Plan y diseño"].includes(name),
   )
   const menu = (
     <>
@@ -408,6 +413,7 @@ function Workspace({
             la ficha y editar la estadía.
           </p>
         )}
+        {page === "Plan y diseño" && owner && <Plan p={p.id} />}
         {page === "Ajustes" && owner && (
           <>
             <a className="mb-4 block underline" href={"/panel/comunicaciones?p=" + p.id}>

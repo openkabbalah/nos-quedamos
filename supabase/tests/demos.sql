@@ -55,7 +55,7 @@ begin
    id_created:=(platform_admin('create',null,jsonb_build_object('name','Sede','plan','Base','slug','sede-'||i,
     'email','owner@example.test','addon',i=10))#>>'{}')::uuid;
    if not exists(select from organizations where property_id=id_created and monthly=
-     case when i=11 then 4900000 when i=10 then 6800000 else 3900000 end)
+     case when i=11 then 4900000 when i=10 then 5900000 else 3900000 end)
    then raise exception 'Precio incorrecto para activación %',i; end if;
  end loop;
  if platform_admin('demos',null,'{}')->>'founders'<>'10' then raise exception 'Cupo'; end if;

@@ -23,7 +23,8 @@ beforeEach(async () => {
   await db.exec(`begin;
  insert into auth.users(id,email) values ('20000000-0000-4000-8000-000000000001','owner@example.test');
  insert into members(property_id,user_id,role) values ('${property}','20000000-0000-4000-8000-000000000001','owner');
- update message_templates set body='Hola {nombre}, saldo {saldo}' where event='Confirmación' and channel='email';`)
+ update message_templates set body='Hola {nombre}, saldo {saldo}' where event='Confirmación' and channel='email';
+ update organizations set channel_addon=true;`)
 })
 afterEach(async () => {
   vi.unstubAllGlobals()
