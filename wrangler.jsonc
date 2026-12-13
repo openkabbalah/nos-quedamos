@@ -5,5 +5,10 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "binding": "ASSETS", "directory": ".open-next/assets" },
+  // Variables públicas (no secretas). Las del dashboard se pierden en cada deploy.
+  "vars": {
+    "PLATFORM_WHATSAPP": "5493534117558",
+    "DEMO_PHOTO_HOSTS": "www.welcomeargentina.com",
+  },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "nos-quedamos" }],
 }

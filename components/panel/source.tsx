@@ -11,6 +11,7 @@ import {
   uploadPhoto,
 } from "@/app/(panel)/panel/actions"
 import { loadOperations, updateOperation } from "@/app/(panel)/panel/operations"
+import { loadPlan, updatePlan, syncNow } from "@/app/(panel)/panel/plan"
 
 // Origen de datos del panel. El panel real usa las acciones del servidor; el panel de
 // muestra de las demos usa datos de ejemplo en memoria y nunca escribe en la base.
@@ -26,6 +27,9 @@ export type PanelSource = {
   uploadPhoto: typeof uploadPhoto
   loadOperations: typeof loadOperations
   updateOperation: typeof updateOperation
+  loadPlan: typeof loadPlan
+  updatePlan: typeof updatePlan
+  syncNow: typeof syncNow
 }
 
 const live: PanelSource = {
@@ -40,6 +44,9 @@ const live: PanelSource = {
   uploadPhoto,
   loadOperations,
   updateOperation,
+  loadPlan,
+  updatePlan,
+  syncNow,
 }
 
 const Source = createContext<PanelSource>(live)

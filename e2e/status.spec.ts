@@ -9,7 +9,7 @@ test("comprueba los módulos y permite recorrerlos", async ({ page }) => {
   for (const title of ["Página de reservas", "Panel del alojamiento", "Superadmin"]) {
     await page.getByRole("link", { name: new RegExp(title) }).click()
     await expect(page.getByRole("heading", { name: title })).toBeVisible()
-    await page.getByRole("link", { name: /Volvé/ }).click()
+    await page.getByRole("link", { name: /Volvé|Reservas con Nos Quedamos/ }).click()
     await page.getByRole("link", { name: "Estado del sistema" }).click()
   }
 })
@@ -35,7 +35,7 @@ test("el panel y superadmin piden acceso sin mostrar datos privados", async ({ p
 
 test("la landing ofrece el sistema y las políticas", async ({ page }) => {
   await page.goto("/")
-  await expect(page.getByRole("heading", { name: /Tu alojamiento/ })).toBeVisible()
+  await expect(page.getByRole("heading", { name: /reserven directo/ })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
     true,
   )

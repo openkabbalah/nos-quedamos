@@ -2,8 +2,9 @@
 import { useState, type CSSProperties } from "react"
 import { ArrowLeft, CheckCircle, ChevronRight } from "lucide-react"
 import { begin, search, finish, preference, redeem } from "@/app/(public)/[slug]/actions"
-import type { Property, StayRequest, Option, Hold } from "@/lib/booking"
-import { shortDate } from "@/lib/booking"
+import type { Property, StayRequest, Option, Hold, Template } from "@/lib/booking"
+import { shortDate, templates } from "@/lib/booking"
+import { TemplateView } from "./templates"
 import { Button } from "@/components/ui/button"
 import { DateRangeModal, type Tab } from "./selectors"
 import { Branding, Gallery, Details, SearchCard, party } from "./property"
@@ -61,6 +62,7 @@ export function Booking({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
   const [dirty, setDirty] = useState(false)
+  const [look, setLook] = useState<Template>(p.template ?? "clasica")
   function go(n: number) {
     setError("")
     setStep(n)
@@ -175,7 +177,7 @@ export function Booking({
     }, "No se pudo confirmar la reserva. Verificá que el bloqueo siga vigente.")
   }
   const style = {
-    "--display": p.logo ? "inherit" : '"Cormorant Garamond", Georgia, serif',
+    "--display": '"Fraunces Variable", Georgia, serif',
     "--primary": p.color || "#2F5D4E",
   } as CSSProperties
   return (
@@ -189,6 +191,28 @@ export function Booking({
               Ver mi panel →
             </a>
           )}
+          {step === 0 && (
+            <span className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
+              <span className="mr-1 text-white/70">Probá los diseños:</span>
+              {(Object.keys(templates) as Template[]).map((k) => (
+                <button
+                  key={k}
+                  onClick={() => {
+                    setLook(k)
+                    window.scrollTo(0, 0)
+                  }}
+                  aria-pressed={look === k}
+                  className={
+                    "rounded-full px-3 py-1 text-xs font-semibold " +
+                    (look === k ? "bg-white text-stone-900" : "bg-white/15 text-white")
+                  }
+                >
+                  {templates[k][0]}
+                  {k !== "clasica" && " · Pro"}
+                </button>
+              ))}
+            </span>
+          )}
         </aside>
       )}
       <Branding p={p} />
@@ -200,7 +224,34 @@ export function Booking({
         </a>
       )}
       <main className="mx-auto max-w-[1200px] px-4 pt-5 pb-20 sm:px-7 sm:pt-9">
-        {step === 0 ? (
+        {step === 0 && look !== "clasica" ? (
+          <>
+            <TemplateView
+              template={look}
+              p={p}
+              r={r}
+              open={open}
+              submit={lookup}
+              busy={busy}
+              error={error}
+              demo={demo}
+            />
+            {modal && (
+              <DateRangeModal
+                initial={modal.tab}
+                property={p}
+                request={r}
+                explore={modal.explore}
+                onClose={() => setModal(undefined)}
+                apply={(v) => {
+                  setRequest(v)
+                  setModal(undefined)
+                  setError("")
+                }}
+              />
+            )}
+          </>
+        ) : step === 0 ? (
           <div className="grid items-start gap-5 lg:grid-cols-[360px_1fr] lg:gap-9">
             <h2 className="sr-only">Página de reservas</h2>
             <div className="lg:col-start-2 lg:row-start-1">

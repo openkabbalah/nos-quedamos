@@ -4,7 +4,7 @@ import { getProperty } from "@/lib/booking-server"
 import { appUrl } from "@/lib/supabase/config"
 import { Booking } from "@/components/booking/booking"
 import { ModulePage } from "@/components/booking/module-page"
-import "@fontsource/cormorant-garamond/latin-600.css"
+import "@fontsource-variable/fraunces"
 
 type Props = { params: Promise<{ slug: string }> }
 export const dynamic = "force-dynamic"
