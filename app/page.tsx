@@ -4,20 +4,22 @@ import Image from "next/image"
 import {
   ArrowRight,
   BadgeCheck,
-  CalendarCheck,
   CalendarSync,
   Check,
   CreditCard,
   Handshake,
+  HeartHandshake,
+  Leaf,
   MessageCircle,
+  MessageCircleOff,
+  Moon,
   Palette,
   Percent,
-  Smartphone,
   Sparkles,
-  Users,
   Wallet,
 } from "lucide-react"
 import { backend } from "@/lib/booking-server"
+import { Savings } from "@/components/landing/savings"
 import { appUrl } from "@/lib/supabase/config"
 import "@fontsource-variable/fraunces"
 
@@ -65,36 +67,36 @@ function contact(text: string) {
   )
 }
 
-const benefits = [
+const reasons = [
   [
-    Percent,
-    "Cero comisión por reserva",
-    "Pagás un abono fijo. Cada reserva directa es plata que queda en tu bolsillo, no en una plataforma.",
+    Moon,
+    "Reservan a cualquier hora",
+    "A las 2 de la mañana, en la playa o en el trabajo: ven precio y disponibilidad, eligen y reservan. Quien pregunta y espera respuesta, muchas veces termina reservando en otro lado.",
   ],
   [
-    CalendarCheck,
-    "Se acabó el “¿tenés lugar?”",
-    "Tus huéspedes ven disponibilidad y precio exacto, eligen la cabaña y dejan la seña. Vos te enterás con la reserva hecha.",
+    MessageCircleOff,
+    "Chau a las mil consultas por WhatsApp",
+    "Se terminan el “¿tenés lugar?”, “¿cuánto sale?” y “pasame el CBU”. Tu teléfono deja de ser un call center y vos recuperás tu tiempo.",
   ],
   [
     Wallet,
-    "La seña, directo a tu cuenta",
-    "Por transferencia con comprobante, o con tarjeta por Mercado Pago y confirmación automática.",
+    "La seña entra sola",
+    "Con tarjeta por Mercado Pago la reserva se confirma automáticamente. Con transferencia, el huésped sube el comprobante y vos solo verificás.",
   ],
   [
     CalendarSync,
-    "Un solo calendario",
-    "Reservas de tu página, de WhatsApp, de Airbnb y de Booking en el mismo lugar. Sin sobreventas.",
+    "Todo en un solo lugar, cero sobreventas",
+    "Tu página, tus reservas por WhatsApp, Airbnb y Booking en el mismo calendario. Una reserva en cualquier lado bloquea las fechas en todos.",
   ],
   [
-    Users,
-    "Tu equipo conectado",
-    "Recepción ve las llegadas, limpieza ve qué unidad preparar. Cada uno con su permiso.",
+    HeartHandshake,
+    "Los huéspedes son tuyos",
+    "En las plataformas, el cliente es de ellas. Acá sus datos quedan en tu panel y podés invitarlos a volver con un cupón.",
   ],
   [
-    Smartphone,
-    "Pensado para el celular",
-    "La mayoría reserva desde el teléfono y vos gestionás desde el tuyo.",
+    Leaf,
+    "Más paz mental",
+    "Recordatorios automáticos, check-in online, reseñas que se piden solas y todo el negocio en tu celular. Menos planillas, menos olvidos, menos estrés.",
   ],
 ] as const
 
@@ -125,6 +127,8 @@ const pro = [
   "Cobro con tarjeta por Mercado Pago y confirmación automática",
   "Tu dominio .com.ar incluido: lo registramos y lo dejamos funcionando",
   "20% de descuento si querés una web a medida",
+  "Reseñas verificadas y de Google en tu página",
+  "Mensajes automáticos por WhatsApp (en desarrollo, listos el 23/12)",
 ]
 
 const faqs = [
@@ -167,6 +171,7 @@ export default async function Landing() {
             Nos Quedamos
           </Link>
           <nav className="hidden gap-7 text-sm whitespace-nowrap lg:flex">
+            <a href="#por-que">Por qué</a>
             <a href="#como">Cómo funciona</a>
             <a href="#planes">Planes</a>
             <a href="#fundadores">Fundadores</a>
@@ -253,23 +258,62 @@ export default async function Landing() {
         </div>
       </section>
 
-      <section className="border-y border-black/5 bg-white">
-        <div className="mx-auto grid max-w-6xl gap-x-10 gap-y-12 px-5 py-20 sm:grid-cols-2 lg:grid-cols-3">
-          <h2
-            className="text-4xl leading-tight text-primary sm:col-span-2 lg:col-span-3 lg:max-w-2xl"
-            style={display}
-          >
-            Todo lo que hoy hacés a mano, resuelto en un solo lugar.
+      <section id="por-que" className="scroll-mt-20 bg-primary text-white">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 lg:grid-cols-2">
+          <div>
+            <p className="text-sm font-semibold tracking-[0.2em] text-[#e7b48f] uppercase">
+              La cuenta que nadie te hace
+            </p>
+            <h2 className="mt-4 text-4xl leading-tight sm:text-5xl" style={display}>
+              Cada reserva en Booking o Airbnb te cuesta un 15%.
+            </h2>
+            <p className="mt-5 text-lg leading-relaxed text-white/80">
+              Booking cobra alrededor del 15% por reserva y Airbnb pasó en 2026 a cobrarle a la
+              mayoría de los anfitriones un 15,5%. En una estadía de $ 500.000, eso son unos $
+              75.000 que se van. Con Nos Quedamos pagás un abono fijo y cada reserva directa
+              queda entera para vos.
+            </p>
+            <ul className="mt-6 space-y-2 text-white/90">
+              {[
+                "0% de comisión por reserva, siempre",
+                "Con un par de reservas directas por mes, el abono se paga solo",
+                "No hace falta dejar las plataformas: las conectás",
+              ].map((t) => (
+                <li key={t} className="flex gap-2">
+                  <Check size={20} className="mt-0.5 shrink-0 text-[#e7b48f]" /> {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <Savings />
+        </div>
+      </section>
+
+      <section className="border-b border-black/5 bg-white">
+        <div className="mx-auto max-w-6xl px-5 py-20">
+          <p className="text-sm font-semibold tracking-[0.2em] text-accent uppercase">
+            Por qué Nos Quedamos
+          </p>
+          <h2 className="mt-3 max-w-3xl text-4xl leading-tight text-primary" style={display}>
+            Más reservas, menos mensajes y la tranquilidad de que todo funciona solo.
           </h2>
-          {benefits.map(([Icon, title, body]) => (
-            <div key={title}>
-              <span className="grid size-12 place-items-center rounded-2xl bg-[#e6efe7] text-primary">
-                <Icon size={22} />
-              </span>
-              <h3 className="mt-4 text-lg">{title}</h3>
-              <p className="mt-2 leading-relaxed text-[#4b514c]">{body}</p>
-            </div>
-          ))}
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {reasons.map(([Icon, title, body], i) => (
+              <article
+                key={title}
+                className={
+                  "rounded-3xl p-7 " +
+                  (i === 0 ? "bg-[#f6e3d4]" : i === 5 ? "bg-[#e6efe7]" : "bg-[#fbf8f3]")
+                }
+              >
+                <span className="grid size-12 place-items-center rounded-2xl bg-white text-primary shadow-sm">
+                  <Icon size={22} />
+                </span>
+                <h3 className="mt-5 text-xl">{title}</h3>
+                <p className="mt-2 leading-relaxed text-[#4b514c]">{body}</p>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 

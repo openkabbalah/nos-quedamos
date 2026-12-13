@@ -24,6 +24,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { shortDate, type Property, type StayRequest } from "@/lib/booking"
 import { Modal, type Tab } from "./selectors"
+import { Reviews } from "./reviews"
 
 export function Branding({ p }: { p: Property }) {
   const [copied, setCopied] = useState(false)
@@ -276,6 +277,7 @@ export function Details({ p, compact = false }: { p: Property; compact?: boolean
           )}
         </>
       )}
+      <Reviews p={p} />
       {compact && <h2 className="mt-10 mb-1 text-2xl">Lo que tenés que saber</h2>}
       <div className="my-7 grid gap-3 sm:grid-cols-2">
         {cards.map(

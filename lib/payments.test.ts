@@ -356,26 +356,22 @@ it("la venta externa consume cupo sin exceder la capacidad", async () => {
     ),
   ).rejects.toThrow("Sin cupo")
 })
-it.each([2, 5])(
-  "reseña de %i puntos, un único cupón y destino según puntaje",
-  async (score) => {
-    await db.exec(`update properties set review_url='https://g.page/example';
+it.each([2, 5])("reseña de %i puntos: se publica y siempre ofrece Google", async (score) => {
+  await db.exec(`update properties set review_url='https://g.page/example';
  insert into guests(property_id,name,email) select id,'Ana','ana@example.test' from properties;
  insert into bookings(property_id,guest_id,code,status,check_in,check_out,total,deposit,balance)
  select property_id,id,'A','completed',d-3,d-1,10000,2000,0 from guests cross join
  (select (now() at time zone 'America/Argentina/Cordoba')::date d) x;
  select private.reminders();select private.reminders();`)
-    expect((await db.query("select max_uses from coupons")).rows).toEqual([{ max_uses: 1 }])
-    const result = await db.query(
-      "select visit_link(review,$1) as result from private.visits",
-      [{ rating: score, feedback: "Prueba" }],
-    )
-    expect(result.rows).toEqual([
-      { result: score < 4 ? {} : { url: "https://g.page/example" } },
-    ])
-    expect(
-      (await db.query("select recipient from message_log where event='Comentario privado'"))
-        .rows,
-    ).toHaveLength(score < 4 ? 1 : 0)
-  },
-)
+  expect((await db.query("select max_uses from coupons")).rows).toEqual([{ max_uses: 1 }])
+  const result = await db.query("select visit_link(review,$1) as result from private.visits", [
+    { rating: score, feedback: "Prueba" },
+  ])
+  expect(result.rows).toEqual([{ result: { url: "https://g.page/example" } }])
+  expect(
+    (await db.query("select recipient from message_log where event='Nueva reseña'")).rows,
+  ).toHaveLength(1)
+  expect((await db.query("select rating,author,body from reviews")).rows).toEqual([
+    { rating: score, author: "Ana", body: "Prueba" },
+  ])
+})

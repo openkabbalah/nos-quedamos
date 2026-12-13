@@ -60,8 +60,34 @@ export function DemoPanel({
       }),
       updatePlan: async () => notice,
       syncNow: async () => notice,
+      loadReviews: async () => ({
+        pro: true,
+        place: null,
+        placeName: null,
+        reviewUrl: null,
+        average: 4.8,
+        items: [
+          [
+            "Lucía P.",
+            5,
+            "Un lugar soñado. Todo impecable y la atención, de diez. Volvemos seguro.",
+          ],
+          ["Martín G.", 5, "Las cabañas son tal cual las fotos. Reservar fue facilísimo."],
+          ["Carla R.", 4, "Muy lindo y tranquilo. Sumaría más toallas, el resto perfecto."],
+        ].map(([author, rating, body], i) => ({
+          id: "demo-" + i,
+          author: String(author),
+          rating: Number(rating),
+          body: String(body),
+          reply: i === 0 ? "¡Gracias, Lucía! Los esperamos de nuevo." : null,
+          stay: today,
+          created: today,
+        })),
+      }),
+      updateReviews: async () => notice,
+      findPlaces: async () => notice,
     }),
-    [data],
+    [data, today],
   )
   const property = data.settings.properties[0]
   return (

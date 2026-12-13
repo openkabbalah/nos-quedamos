@@ -61,3 +61,19 @@ export function toIcs(name: string, events: { id: string; start: string; end: st
     "",
   ].join("\r\n")
 }
+export type ReviewsData = {
+  pro: boolean
+  place: string | null
+  placeName: string | null
+  reviewUrl: string | null
+  average: number | null
+  items: {
+    id: string
+    author: string
+    rating: number
+    body: string | null
+    reply: string | null
+    stay: string
+    created: string
+  }[]
+}

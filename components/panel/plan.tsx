@@ -202,7 +202,8 @@ export function Plan({ p }: { p: string }) {
               </p>
               <p className="text-sm text-muted-foreground">
                 Todo lo de Base + 4 diseños de página, sincronización con Airbnb y Booking,
-                cobro con tarjeta por Mercado Pago y tu dominio .com.ar incluido.
+                cobro con tarjeta por Mercado Pago, reseñas en tu página, tu dominio .com.ar
+                incluido y mensajes por WhatsApp (en desarrollo, listos el 23/12).
               </p>
               {plan.upgrade ? (
                 <p className="mt-3 flex items-center gap-1 text-sm font-semibold text-primary">

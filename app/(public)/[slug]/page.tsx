@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { getProperty } from "@/lib/booking-server"
+import { googleReviews } from "@/lib/google"
 import { appUrl } from "@/lib/supabase/config"
 import { Booking } from "@/components/booking/booking"
 import { ModulePage } from "@/components/booking/module-page"
@@ -57,5 +58,6 @@ export default async function Page({
           adults: Math.max(1, Math.min(100, parseInt(q.personas) || 2)),
         }
       : undefined
-  return <Booking initial={initial} key={property.id} property={property} />
+  const google = await googleReviews(property.googlePlace)
+  return <Booking initial={initial} key={property.id} property={{ ...property, google }} />
 }

@@ -25,6 +25,20 @@ export type Property = {
   earliest: string
   promo: string
   pro?: boolean
+  googlePlace?: string | null
+  google?: GoogleReviews | null
+  reviews?: {
+    average: number | null
+    count: number
+    items: {
+      id: string
+      author: string
+      rating: number
+      body: string | null
+      reply: string | null
+      stay: string
+    }[]
+  } | null
   template?: Template
   types: {
     name?: string
@@ -43,6 +57,19 @@ export type Property = {
     kind: "stay" | "night" | "person" | "slot"
     capacity: number | null
     slots: { id: string; date: string; free: number }[]
+  }[]
+}
+export type GoogleReviews = {
+  rating: number | null
+  count: number
+  url: string
+  items: {
+    rating: number
+    text: string
+    when: string
+    author: string
+    authorUrl: string | null
+    photo: string | null
   }[]
 }
 export const templates = {
