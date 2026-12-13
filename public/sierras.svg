@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 460 200">
+<defs>
+<path id="pine" d="M0 0 -10 27 -5 25 -16 47 -8 44 -20 68 -2 65 -2 76 2 76 2 65 20 68 8 44 16 47 5 25 10 27Z"/>
+<linearGradient id="mist"><stop stop-color="#e6efe7"/><stop offset=".35" stop-color="#e6efe7" stop-opacity="0"/></linearGradient>
+</defs>
+<circle cx="310" cy="74" r="39" fill="#df9364"/>
+<path fill="#c4d6c5" d="M0 140 110 85 135 92 200 60 261 96 348 75 367 80 430 47 460 56V200H0Z"/>
+<path fill="#98b7a5" d="M0 155 85 122 123 125 204 97 230 103 279 92 335 117 460 72V200H0Z"/>
+<path fill="#6e9887" d="M0 148Q90 112 204 139T460 96V200H0"/>
+<g stroke="#2f5d4e" fill="none" stroke-width="2" stroke-linecap="round"><path d="M161 45q7 -2 10 4 3 -7 10 -8M191 28q5 0 7 3 3 -5 7 -5M207 48q4 -1 6 2 2 -4 6 -4"/></g>
+<g fill="#427564"><use xlink:href="#pine" transform="translate(205 98) scale(.8)"/><use xlink:href="#pine" transform="translate(179 117) scale(.6)"/><use xlink:href="#pine" transform="translate(364 78) scale(.95)"/></g>
+<path fill="#427564" d="M0 200Q190 130 460 127V200"/>
+<path fill="#fff2d7" d="M234 156V120L265 89 297 120V156Z"/>
+<path fill="#cf996a" d="M297 120H353V156H297Z"/>
+<path fill="#994f38" d="M314 105V78H325V105Z"/>
+<path fill="#c9774b" d="M265 89H332L362 123H295Z"/>
+<path d="M226 126 265 86 301 125H362" fill="none" stroke="#264e44" stroke-width="5"/>
+<path fill="#30564a" d="M258 155V129H273V155M243 128h9v11h-9M310 130h13v10h-13M332 130h13v10h-13"/>
+<circle fill="#d58b52" cx="265" cy="110" r="6"/>
+<path fill="#82a285" d="M0 163Q80 190 209 158T460 169V200H0"/>
+<path fill="#f1dbb2" d="M266 151Q200 166 242 174T215 200H263Q311 178 260 171T271 151"/>
+<g fill="#2f5d4e"><use xlink:href="#pine" transform="translate(395 62) scale(1.4)"/><use xlink:href="#pine" transform="translate(433 30) scale(1.9)"/><use xlink:href="#pine" transform="translate(121 110) scale(1.1)"/><use xlink:href="#pine" transform="translate(155 137) scale(.8)"/>
+<path d="M0 172Q119 157 212 200H0M270 200Q385 139 460 142V200"/></g>
+<path fill="#214c41" d="M330 200Q401 161 460 167V200"/>
+<path fill="url(#mist)" d="M0 0H460V200H0Z"/>
+</svg>
