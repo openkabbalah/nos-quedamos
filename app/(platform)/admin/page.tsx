@@ -1,9 +1,8 @@
-import { ModulePage } from "@/components/booking/module-page"
-export default function Admin() {
-  return (
-    <ModulePage
-      title="Superadmin"
-      subtitle="La administración de alojamientos y planes está en preparación."
-    />
-  )
+import { Access } from "@/components/auth/access"
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ auth?: string }>
+}) {
+  return <Access path="/admin" notice={(await searchParams).auth} />
 }
