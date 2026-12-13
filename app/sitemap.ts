@@ -1,22 +1,17 @@
 import type { MetadataRoute } from "next"
-import { site } from "@/components/landing/site"
+import { recursos, site } from "@/components/landing/site"
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const actualizado = new Date("2026-12-13")
   return [
     { url: site + "/", lastModified: actualizado, changeFrequency: "weekly", priority: 1 },
-    {
-      url: site + "/motor-de-reservas-para-cabanas",
+    // Cada página de contenido publicada entra sola desde la lista de recursos.
+    ...recursos.map(([path]) => ({
+      url: site + path,
       lastModified: actualizado,
-      changeFrequency: "monthly",
+      changeFrequency: "monthly" as const,
       priority: 0.9,
-    },
-    {
-      url: site + "/motor-de-reservas-mercado-pago",
-      lastModified: actualizado,
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
+    })),
     {
       url: site + "/alma-calma",
       lastModified: actualizado,
