@@ -19,6 +19,7 @@ import {
   Wifi,
   WifiOff,
 } from "lucide-react"
+import { Operations } from "./operations"
 import { Button } from "@/components/ui/button"
 import { signOut } from "@/app/auth/actions"
 import { loadBooking, loadCalendar, loadCleaning, apply } from "@/app/(panel)/panel/actions"
@@ -194,9 +195,7 @@ function Workspace({
     }
   }
   const nav = navigation.filter(([name]) =>
-    cleaner
-      ? ["Limpieza", "Ayuda"].includes(name)
-      : owner || !["Ajustes", "Métricas"].includes(name),
+    cleaner ? name === "Limpieza" : owner || !["Ajustes", "Métricas"].includes(name),
   )
   const menu = (
     <>
@@ -362,6 +361,9 @@ function Workspace({
             email={email}
           />
         )}
+        {(page === "Grupos" || (page === "Inicio" && owner)) && (
+          <Operations p={p.id} page={page} epoch={epoch} />
+        )}
         {page === "Grupos" && (
           <>
             <p className="mb-3 text-sm text-muted-foreground">
@@ -404,9 +406,7 @@ function Workspace({
             <Settings p={p.id} refresh={refresh} />
           </>
         )}
-        {page === "Experiencias" && (
-          <p>La agenda de experiencias estará disponible en la fase de operación.</p>
-        )}
+        {page === "Experiencias" && <Operations p={p.id} page={page} epoch={epoch} />}
       </main>
       <nav className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t bg-white px-1 py-3 text-[11px] lg:hidden">
         {!cleaner && (
@@ -434,10 +434,12 @@ function Workspace({
           <Brush />
           Limpieza
         </button>
-        <button onClick={() => setMore(true)}>
-          <Ellipsis />
-          Más
-        </button>
+        {!cleaner && (
+          <button onClick={() => setMore(true)}>
+            <Ellipsis />
+            Más
+          </button>
+        )}
       </nav>
       {more && (
         <Dialog title="Más" close={() => setMore(false)} error="">

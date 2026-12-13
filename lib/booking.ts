@@ -2,6 +2,7 @@ import type { QuoteOption, QuoteRequest } from "./pricing"
 export type StayRequest = Omit<QuoteRequest, "guestId">
 export type Option = QuoteOption<string> & { ref: string }
 export type Property = {
+  slug: string
   id: string
   name: string
   location: string

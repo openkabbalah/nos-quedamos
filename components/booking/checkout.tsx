@@ -376,7 +376,7 @@ export function CopyField({ label, value }: { label: string; value: string }) {
   )
 }
 
-export type Method = "transfer" | "whatsapp" | "mercadopago"
+export type Method = "transfer" | "whatsapp" | "mercadopago" | "voucher"
 export function Payment({
   p,
   hold,
@@ -421,6 +421,15 @@ export function Payment({
     >
       <CountdownBanner expiresAt={hold.expiresAt} />
       <div className="flex flex-wrap gap-2">
+        {Number(option.deposit) > 0 && (
+          <Button
+            type="button"
+            variant={method === "voucher" ? "default" : "outline"}
+            onClick={() => set("voucher")}
+          >
+            Voucher
+          </Button>
+        )}
         {hold.mercadoPago && (
           <Button
             type="button"
@@ -451,7 +460,12 @@ export function Payment({
           </Button>
         )}
       </div>
-      {method === "mercadopago" ? (
+      {method === "voucher" ? (
+        <label>
+          Pagá la seña de {money(option.deposit)} con tu código de regalo
+          <input required className={field} name="gift" />
+        </label>
+      ) : method === "mercadopago" ? (
         <p>
           Pagá {money(option.deposit)} de seña. Te mandamos la confirmación por correo cuando
           se acredite el pago.
@@ -488,11 +502,13 @@ export function Payment({
         <input type="checkbox" name="terms" required /> Acepto los términos y condiciones.
       </label>
       <Button disabled={busy}>
-        {method === "mercadopago"
-          ? "Pagar con Mercado Pago"
-          : method === "transfer"
-            ? "Confirmar transferencia"
-            : "Reservar por WhatsApp"}
+        {method === "voucher"
+          ? "Canjear voucher"
+          : method === "mercadopago"
+            ? "Pagar con Mercado Pago"
+            : method === "transfer"
+              ? "Confirmar transferencia"
+              : "Reservar por WhatsApp"}
       </Button>
     </form>
   )
