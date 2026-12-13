@@ -10,7 +10,7 @@ import {
   Brush,
   Compass,
   UsersRound,
-  Settings,
+  Settings as SettingsIcon,
   CircleHelp,
   LogOut,
   Plus,
@@ -23,13 +23,11 @@ import { Button } from "@/components/ui/button"
 import { signOut } from "@/app/auth/actions"
 import { loadBooking, loadCalendar, loadCleaning, apply } from "@/app/(panel)/panel/actions"
 import {
-  active,
   states,
   cleaningStates,
   shift,
   offset,
   dateLabel,
-  money,
   type Property,
   type Detail,
   type CalendarData,
@@ -38,6 +36,8 @@ import {
 } from "@/lib/panel"
 import { Timeline } from "./timeline"
 import { BookingModal, Dialog, EditorModal, type Editor } from "./modals"
+import { Settings } from "./settings"
+import { Reports } from "./reports"
 import "./panel.css"
 
 const navigation = [
@@ -49,7 +49,7 @@ const navigation = [
   ["Limpieza", Brush],
   ["Experiencias", Compass],
   ["Grupos", UsersRound],
-  ["Ajustes", Settings],
+  ["Ajustes", SettingsIcon],
   ["Ayuda", CircleHelp],
 ] as const
 type Page = (typeof navigation)[number][0]
@@ -244,7 +244,7 @@ function Workspace({
   )
   const all = data?.bookings ?? []
   const list = all.filter((b, i) => all.findIndex((x) => x.id === b.id) === i)
-  const activeList = list.filter(active)
+
   const add = () => {
     if (data?.units.length) edit(data.units[0].id, day)
   }
@@ -349,21 +349,20 @@ function Workspace({
             ))}
           </div>
         )}
-        {page === "Inicio" && (
-          <div className="mb-5 grid grid-cols-3 gap-2">
-            {[
-              ["Llegadas", activeList.filter((b) => b.start === today).length],
-              ["Salidas", activeList.filter((b) => b.end === today).length],
-              ["En casa", activeList.filter((b) => b.status === "in_house").length],
-            ].map(([title, count]) => (
-              <div key={title} className="rounded-lg border bg-white p-4 text-sm">
-                {title}
-                <strong className="block text-2xl">{count}</strong>
-              </div>
-            ))}
-          </div>
+        {data && ["Inicio", "Reservas", "Clientes", "Métricas"].includes(page) && (
+          <Reports
+            p={p.id}
+            page={page}
+            today={today}
+            units={data.units}
+            open={open}
+            epoch={epoch}
+            refresh={refresh}
+            clean={() => go("Limpieza")}
+            email={email}
+          />
         )}
-        {["Inicio", "Reservas", "Clientes", "Grupos", "Métricas"].includes(page) && (
+        {page === "Grupos" && (
           <>
             <p className="mb-3 text-sm text-muted-foreground">
               Estadías del {dateLabel(start)} al {dateLabel(shift(end, -1))}
@@ -383,7 +382,7 @@ function Workspace({
                     {dateLabel(b.start)} — {dateLabel(b.end)}
                   </span>
                   <span>{states[b.status]}</span>
-                  {page === "Métricas" ? money(b.total) : b.code}
+                  {b.code}
                 </button>
               ))}
               {!list.length && <p className="p-4">Sin reservas en el período.</p>}
@@ -397,17 +396,7 @@ function Workspace({
             la ficha y editar la estadía.
           </p>
         )}
-        {page === "Ajustes" && (
-          <div className="space-y-4 rounded-lg border bg-white p-5">
-            <h2>{p.name}</h2>
-            <a href={"/" + p.slug} className="block underline">
-              Ver página de reservas
-            </a>
-            <button className="control" onClick={() => go("Calendario")}>
-              Editar tarifas en el calendario
-            </button>
-          </div>
-        )}
+        {page === "Ajustes" && owner && <Settings p={p.id} refresh={refresh} />}
         {page === "Experiencias" && (
           <p>La agenda de experiencias estará disponible en la fase de operación.</p>
         )}
