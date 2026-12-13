@@ -1,3 +1,7 @@
+import { serverClient } from "@/lib/supabase/server"
+import { supabaseUrl, publishableKey } from "@/lib/supabase/config"
+import { localDate } from "@/lib/dates"
+import { Panel } from "@/components/panel/panel"
 import { Shell } from "@/components/shell"
 import { Access } from "@/components/auth/access"
 export default async function Page({
@@ -5,6 +9,22 @@ export default async function Page({
 }: {
   searchParams: Promise<{ auth?: string }>
 }) {
+  const client = await serverClient(true)
+  const user = client && (await client.auth.getUser()).data.user
+  if (client && user && supabaseUrl && publishableKey) {
+    const { data, error } = await client.rpc("panel_properties")
+    if (error) throw Error("Error al consultar tus alojamientos.")
+    if (data?.length)
+      return (
+        <Panel
+          properties={data}
+          email={user.email ?? ""}
+          today={localDate(new Date())}
+          url={supabaseUrl}
+          anonKey={publishableKey}
+        />
+      )
+  }
   return (
     <Shell>
       <Access path="/panel" notice={(await searchParams).auth} />

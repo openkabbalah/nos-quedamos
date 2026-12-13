@@ -1,0 +1,644 @@
+import { useEffect, useRef, useState, type ReactNode } from "react"
+import { X, Printer, MessageCircle } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import {
+  active,
+  channels,
+  dateLabel,
+  decimal,
+  money,
+  offset,
+  shift,
+  states,
+  values,
+  type CalendarData,
+  type Detail,
+  type Rate,
+  type Save,
+} from "@/lib/panel"
+
+export type Editor =
+  | { kind: "new"; unit: string; date: string }
+  | { kind: "price"; type: string; date: string; rate: Rate }
+  | { kind: "block"; id: string }
+
+export function Dialog({
+  title,
+  children,
+  close,
+  wide = false,
+  error,
+}: {
+  title: string
+  children: ReactNode
+  close: () => void
+  wide?: boolean
+  error: string
+}) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const el = ref.current!
+    el.showModal()
+    return () => el.close()
+  }, [])
+  return (
+    <dialog
+      ref={ref}
+      aria-label={title}
+      onCancel={close}
+      className={
+        "m-auto max-h-[92dvh] rounded-lg bg-white text-foreground shadow-xl backdrop:bg-black/40 " +
+        (wide ? "w-[min(94vw,980px)]" : "w-[min(94vw,520px)]")
+      }
+    >
+      <div className="sticky top-0 z-10 border-b bg-white">
+        <div className="flex items-center justify-between px-5 py-3">
+          <h2 className="text-lg">{title}</h2>
+          <button className="control" aria-label="Cerrar" onClick={close}>
+            <X size={16} />
+          </button>
+        </div>
+        {error && (
+          <p role="alert" className="bg-red-50 px-5 py-3 text-sm text-destructive">
+            {error}
+          </p>
+        )}
+      </div>
+      {children}
+    </dialog>
+  )
+}
+
+type Common = {
+  data: CalendarData
+  save: Save
+  close: () => void
+  busy: boolean
+  error: string
+}
+export function EditorModal({
+  data,
+  save,
+  close,
+  busy,
+  error,
+  editor: e,
+}: Common & { editor: Editor }) {
+  const [blocking, toggle] = useState(false)
+  const block = data.blocks.find((b) => e.kind === "block" && b.id === e.id)
+  if (e.kind === "block")
+    return (
+      <Dialog error={error} title="Bloqueo" close={close}>
+        <div className="space-y-4 p-5">
+          <p>
+            {block?.reason} · {block?.start} — {block?.end}
+          </p>
+          <Button disabled={busy} onClick={() => save({ action: "unblock", id: e.id })}>
+            Quitar bloqueo
+          </Button>
+        </div>
+      </Dialog>
+    )
+  const rate = e.kind === "price"
+  return (
+    <Dialog
+      title={rate ? "Editar tarifa" : blocking ? "Nuevo bloqueo" : "Nueva reserva"}
+      close={close}
+      error={error}
+    >
+      <form
+        onSubmit={(ev) => {
+          ev.preventDefault()
+          const fields = values(ev.currentTarget)
+          void save(
+            rate
+              ? { action: "rate", type: e.type, ...fields }
+              : { action: blocking ? "block" : "create", ...fields },
+          )
+        }}
+      >
+        <fieldset disabled={busy} className="grid gap-4 p-5">
+          {!rate && (
+            <>
+              <div className="flex gap-2">
+                {["Reserva", "Bloqueo"].map((text, i) => (
+                  <Button
+                    key={text}
+                    type="button"
+                    variant={blocking === !!i ? "default" : "outline"}
+                    onClick={() => toggle(!!i)}
+                  >
+                    {text}
+                  </Button>
+                ))}
+              </div>
+              <label>
+                Unidad
+                <select name="unit" defaultValue={e.unit} required>
+                  {data.units.map((u) => (
+                    <option key={u.id} disabled={u.cleaning === "out_of_service"} value={u.id}>
+                      {u.name} · {data.types.find((t) => t.id === u.type)?.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </>
+          )}
+          <div className="pair">
+            <label>
+              {rate ? "Desde" : "Ingreso"}
+              <input name="start" type="date" defaultValue={e.date} required />
+            </label>
+            <label>
+              {rate ? "Hasta inclusive" : "Salida"}
+              <input
+                name="end"
+                type="date"
+                defaultValue={rate ? e.date : shift(e.date, 1)}
+                required
+              />
+            </label>
+          </div>
+          {rate ? (
+            <div className="pair">
+              <label>
+                Precio por noche ($)
+                <input
+                  name="price"
+                  type="number"
+                  required
+                  min="0"
+                  step="0.01"
+                  defaultValue={e.rate.price ? decimal(e.rate.price) : ""}
+                />
+              </label>
+              <label>
+                Estadía mínima
+                <input name="min" type="number" min="1" required defaultValue={e.rate.min} />
+              </label>
+            </div>
+          ) : blocking ? (
+            <label>
+              Motivo
+              <input name="reason" placeholder="Mantenimiento" />
+            </label>
+          ) : (
+            <>
+              <label>
+                Nombre y apellido
+                <input name="name" required maxLength={100} />
+              </label>
+              <div className="pair">
+                <label>
+                  Adultos
+                  <input type="number" name="adults" min={1} defaultValue={2} required />
+                </label>
+                <label>
+                  Niños
+                  <input type="number" name="children" min={0} defaultValue={0} required />
+                </label>
+              </div>
+              <div className="pair">
+                <label>
+                  Bebés
+                  <input type="number" name="babies" min={0} defaultValue={0} required />
+                </label>
+                <label>
+                  Mascotas
+                  <input type="number" name="pets" min={0} defaultValue={0} required />
+                </label>
+              </div>
+              <div className="pair">
+                <label>
+                  Email
+                  <input name="email" type="email" />
+                </label>
+                <label>
+                  WhatsApp
+                  <input name="phone" type="tel" placeholder="+54…" />
+                </label>
+              </div>
+              <label>
+                Canal
+                <select name="channel">
+                  {Object.entries(channels).map(([id, name]) => (
+                    <option key={id} value={id}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Notas internas
+                <textarea name="notes" />
+              </label>
+            </>
+          )}
+          <Button>
+            {rate ? "Guardar tarifa" : blocking ? "Crear bloqueo" : "Crear reserva"}
+          </Button>
+        </fieldset>
+      </form>
+    </Dialog>
+  )
+}
+
+const when = (date: string) =>
+  dateLabel(date, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  })
+const paymentMethods: Record<string, string> = {
+  cash: "Efectivo",
+  transfer: "Transferencia",
+  card: "Tarjeta",
+}
+const origins: Record<string, string> = {
+  manual: "Manual",
+  transfer: "Web · Transferencia",
+  whatsapp: "Web · WhatsApp",
+}
+const entities: Record<string, string> = {
+  bookings: "Reserva",
+  booking_units: "Unidad",
+  booking_extras: "Adicional",
+  payments: "Pago",
+  holds: "Bloqueo temporal",
+  checkins: "Check-in",
+}
+const operations: Record<string, string> = { INSERT: "Alta", UPDATE: "Cambio", DELETE: "Baja" }
+function historyLabel(h: Detail["history"][number]) {
+  if (h.description) return h.description
+  const change = [h.before, h.after]
+    .filter((value): value is string => Boolean(value))
+    .map(
+      (value) =>
+        states[value] ??
+        (
+          { paid: "Pagado", in_payment: "En pago", expired: "Vencida" } as Record<
+            string,
+            string
+          >
+        )[value] ??
+        value,
+    )
+  return [
+    entities[h.entity] ?? h.entity,
+    operations[h.action] ?? h.action,
+    [...new Set(change)].join(" → "),
+  ]
+    .filter(Boolean)
+    .join(" · ")
+}
+
+export function BookingModal({
+  data,
+  save,
+  close,
+  busy,
+  error,
+  booking: b,
+  owner,
+  property,
+}: Common & { booking: Detail; owner: boolean; property: string }) {
+  const [cancel, setCancel] = useState(false)
+  const [template, setTemplate] = useState(0)
+  const templates = b.templates.length
+    ? b.templates
+    : [
+        {
+          event: "Estadía",
+          body: "Hola {nombre}, te escribimos desde {alojamiento} por tu reserva {codigo}, del {fecha_ingreso} al {fecha_salida}. El saldo es de {saldo}.",
+        },
+      ]
+  const vars: Record<string, string> = {
+    nombre: b.name,
+    alojamiento: property,
+    codigo: b.code,
+    fecha_ingreso: b.start,
+    fecha_salida: b.end,
+    saldo: money(b.balance),
+    total: money(b.total),
+    sena: money(b.deposit),
+  }
+  const body = (templates[template] ?? templates[0]).body.replace(
+    /\{(\w+)\}/g,
+    (whole, key) => vars[key] ?? whole,
+  )
+  const cmd = (action: string, fields: Record<string, string> = {}, keep = true) =>
+    save({ id: b.id, version: b.version, action, ...fields }, keep)
+  const editable = active(b)
+  return (
+    <Dialog title={"Reserva · " + b.code} wide close={close} error={error}>
+      <fieldset disabled={busy} className="grid min-w-0 text-sm md:grid-cols-[40%_60%]">
+        <div className="min-w-0 space-y-5 bg-background p-5 sm:p-7">
+          <details>
+            <summary className="cursor-pointer text-2xl font-semibold text-primary">
+              {b.name}
+            </summary>
+            <div className="mt-3 space-y-1 break-words">
+              <p>{b.email}</p>
+              <p>{b.whatsapp}</p>
+              <p>DNI · {b.dni ?? "Sin cargar"}</p>
+              <p>{b.stays} estadías</p>
+              <p>{b.guestNotes}</p>
+            </div>
+          </details>
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={
+                "rounded-full px-3 py-1 font-medium " +
+                (b.status === "cancelled"
+                  ? "bg-red-100 text-red-800"
+                  : b.status === "pending"
+                    ? "bg-amber-100 text-amber-900"
+                    : "bg-secondary text-primary")
+              }
+            >
+              {states[b.status] ?? b.status}
+            </span>
+            <span>
+              {channels[b.channel] ?? b.channel} · {origins[b.origin] ?? b.origin}
+            </span>
+          </div>
+          <p>
+            {BigInt(b.paid) >= BigInt(b.deposit) ? "Seña pagada" : "Seña pendiente"} ·{" "}
+            {money(b.deposit)}
+          </p>
+          <div className="rounded-lg border bg-white p-4">
+            <div className="flex justify-between">
+              <div>
+                Ingreso<strong className="block">{dateLabel(b.start)}</strong>
+                {b.arrival?.slice(0, 5)}
+              </div>
+              <div>
+                Salida<strong className="block">{dateLabel(b.end)}</strong>
+                {b.departure?.slice(0, 5)}
+              </div>
+            </div>
+            <p className="mt-3 border-t pt-3">
+              {offset(b.start, b.end)} noche(s) · {b.units.map((u) => u.name).join(", ")}
+            </p>
+          </div>
+          {editable && (
+            <details>
+              <summary>Editar unidades y fechas</summary>
+              {b.units.map((unit) => (
+                <form
+                  key={unit.id + b.version}
+                  className="mt-3 grid gap-3"
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    void cmd("move", { fromUnit: unit.id, ...values(e.currentTarget) })
+                  }}
+                >
+                  <label>
+                    Unidad {unit.name}
+                    <select name="unit" defaultValue={unit.id}>
+                      {data.units.map((u) => (
+                        <option key={u.id} value={u.id}>
+                          {u.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Ingreso
+                    <input type="date" name="start" required defaultValue={b.start} />
+                  </label>
+                  <label>
+                    Salida
+                    <input type="date" name="end" required defaultValue={b.end} />
+                  </label>
+                  <p>Las fechas se aplican a toda la reserva.</p>
+                  <Button>Guardar estadía</Button>
+                </form>
+              ))}
+            </details>
+          )}
+          <p className="text-muted-foreground">Creada el {when(b.created)}</p>
+          {b.whatsapp && (
+            <div className="grid gap-2">
+              <label>
+                Plantilla de WhatsApp
+                <select value={template} onChange={(e) => setTemplate(Number(e.target.value))}>
+                  {templates.map((t, i) => (
+                    <option value={i} key={t.event}>
+                      {t.event}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <p className="whitespace-pre-line break-words">{body}</p>
+              <Button asChild>
+                <a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href={
+                    "https://wa.me/" +
+                    b.whatsapp.replace(/\D/g, "") +
+                    "?text=" +
+                    encodeURIComponent(body)
+                  }
+                  onClick={() => void cmd("whatsapp", { body })}
+                >
+                  <MessageCircle />
+                  Abrir WhatsApp
+                </a>
+              </Button>
+            </div>
+          )}
+          <div className="grid gap-2 print:hidden">
+            {b.status === "confirmed" && (
+              <Button onClick={() => cmd("checkin")}>Marcar check-in</Button>
+            )}
+            {b.status === "in_house" && (
+              <Button onClick={() => cmd("checkout")}>Marcar check-out</Button>
+            )}
+            <Button variant="outline" onClick={() => window.print()}>
+              <Printer />
+              Imprimir
+            </Button>
+            {editable &&
+              (cancel ? (
+                <div className="space-y-2">
+                  <p>¿Querés cancelar la reserva y liberar las unidades?</p>
+                  <Button className="bg-destructive" onClick={() => cmd("cancel", {}, false)}>
+                    Confirmar cancelación
+                  </Button>{" "}
+                  <button onClick={() => setCancel(false)}>Volver</button>
+                </div>
+              ) : (
+                <button className="py-2 text-destructive" onClick={() => setCancel(true)}>
+                  Cancelar reserva
+                </button>
+              ))}
+          </div>
+        </div>
+        <div className="min-w-0 space-y-5 p-5 sm:p-7">
+          <h3>Huéspedes</h3>
+          <p>
+            {b.adults} adultos · {b.children} niños · {b.babies} bebés · {b.pets} mascotas
+          </p>
+          <h3>Extras</h3>
+          {!b.extras.length && <p>Sin adicionales</p>}
+          {b.extras.map((e, i) => (
+            <p key={i}>
+              {e.quantity} × {e.name} · {money(e.price)} {e.at && when(e.at)}
+            </p>
+          ))}
+          <details className="border-y py-4">
+            <summary>Total de la estadía · {money(b.total)}</summary>
+            {b.units.map((u) => (
+              <div className="mt-3" key={u.id}>
+                <strong>{u.name}</strong>
+                {u.prices.map((v, i) => (
+                  <p key={i}>
+                    {dateLabel(shift(b.start, i))} · {money(v)}
+                  </p>
+                ))}
+              </div>
+            ))}
+            <p>Descuentos · {money(b.discount)}</p>
+          </details>
+          <p>Pagos acreditados · {money(b.paid)}</p>
+          <p className="text-lg font-semibold text-primary">
+            A pagar en el alojamiento · {money(b.balance)}
+          </p>
+          {owner && editable && (
+            <details>
+              <summary>Editar saldo</summary>
+              <form
+                key={b.version}
+                className="mt-2 flex flex-wrap items-end gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  void cmd("balance", values(e.currentTarget))
+                }}
+              >
+                <label>
+                  Saldo ($)
+                  <input
+                    required
+                    type="number"
+                    name="amount"
+                    defaultValue={decimal(b.balance)}
+                    min="0"
+                    max={decimal(b.total)}
+                    step="0.01"
+                  />
+                </label>
+                <Button>Guardar saldo</Button>
+              </form>
+            </details>
+          )}
+          <h3>Pagos registrados</h3>
+          {!b.payments.length && <p>Sin pagos registrados</p>}
+          {b.payments.map((pay) => (
+            <p key={pay.id}>
+              {when(pay.date)} · {paymentMethods[pay.method] ?? pay.method} ·{" "}
+              {money(pay.amount)} · {pay.status === "pending" ? "Pendiente" : "Acreditado"}{" "}
+              {owner && editable && pay.status === "pending" && (
+                <Button onClick={() => cmd("payment", { payment: pay.id })}>
+                  Verificar seña
+                </Button>
+              )}
+            </p>
+          ))}
+          {owner && editable && (
+            <details>
+              <summary>Registrar pago</summary>
+              <form
+                className="mt-2 grid gap-3"
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  const form = e.currentTarget
+                  void cmd("payment", values(form)).then((ok) => {
+                    if (ok) form.reset()
+                  })
+                }}
+              >
+                <div className="pair">
+                  <label>
+                    Importe ($)
+                    <input required name="amount" type="number" min="0.01" step="0.01" />
+                  </label>
+                  <label>
+                    Medio
+                    <select name="method">
+                      {Object.entries(paymentMethods).map(([k, v]) => (
+                        <option key={k} value={k}>
+                          {v}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                <Button>Guardar pago</Button>
+              </form>
+            </details>
+          )}
+          <h3>Check-in online</h3>
+          <p>
+            {b.checkin
+              ? [
+                  b.checkin.accepted ? "Normas aceptadas" : "Sin aceptar normas",
+                  b.checkin.arrival && when(b.checkin.arrival),
+                  b.checkin.plate,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")
+              : "Sin completar"}
+          </p>
+          <details>
+            <summary>Mensajes y correos ({b.messages.length})</summary>
+            {b.messages.map((m, i) => (
+              <p key={i} className="mt-2">
+                {when(m.at)} · {m.event} · {m.status}{" "}
+                {m.channel === "email" && b.email && (
+                  <a
+                    className="underline"
+                    href={
+                      "mailto:" +
+                      encodeURIComponent(b.email) +
+                      "?subject=" +
+                      encodeURIComponent(m.event) +
+                      "&body=" +
+                      encodeURIComponent(m.body)
+                    }
+                  >
+                    Reenviar por correo
+                  </a>
+                )}
+              </p>
+            ))}
+          </details>
+          <form
+            className="space-y-2"
+            onSubmit={(e) => {
+              e.preventDefault()
+              void cmd("notes", values(e.currentTarget))
+            }}
+          >
+            <label>
+              Notas internas
+              <textarea key={b.notes} name="notes" rows={3} defaultValue={b.notes ?? ""} />
+            </label>
+            <Button variant="outline">Guardar notas</Button>
+          </form>
+          <details open>
+            <summary>Historial de cambios</summary>
+            {b.history.map((h, i) => (
+              <p key={i} className="border-b py-2 text-xs">
+                {when(h.at)} · {historyLabel(h)} · {h.actor?.slice(0, 8) ?? "Sistema"}
+              </p>
+            ))}
+          </details>
+        </div>
+      </fieldset>
+    </Dialog>
+  )
+}
