@@ -21,21 +21,35 @@ import {
 import { backend } from "@/lib/booking-server"
 import { Savings } from "@/components/landing/savings"
 import { LoopVideo } from "@/components/landing/loop-video"
-import { appUrl } from "@/lib/supabase/config"
+import {
+  JsonLd,
+  SiteFooter,
+  SiteHeader,
+  contact,
+  display,
+  faqJsonLd,
+  landingTheme,
+  site,
+  softwareJsonLd,
+} from "@/components/landing/site"
 
 export const dynamic = "force-dynamic"
 export const metadata: Metadata = {
-  title: "Nos Quedamos · Reservas directas para cabañas y alojamientos",
+  title:
+    "Nos Quedamos · Motor de reservas sin comisiones para cabañas y alojamientos en Argentina",
   description:
-    "Tu propio motor de reservas: el huésped ve fechas libres y precio final, paga la seña y la reserva te llega confirmada. Sin comisión por reserva. 15 días gratis y precio fundador para los primeros 10 alojamientos.",
+    "Tu propio motor de reservas: el huésped ve fechas libres y precio final, paga la seña y la reserva te llega confirmada. Sin comisión por reserva, con Mercado Pago y sincronizado con Airbnb y Booking. Desde $49.000 por mes. 15 días gratis.",
   robots: { index: true, follow: true },
-  metadataBase: new URL(appUrl),
+  metadataBase: new URL(site),
+  alternates: { canonical: "/" },
   openGraph: {
-    title: "Nos Quedamos · Más reservas directas. Cero comisiones.",
-    description: "Sin comisiones. 15 días gratis. Precio fundador para los primeros 10.",
+    title: "Nos Quedamos · Menos esfuerzo, más reservas confirmadas",
+    description:
+      "Motor de reservas sin comisiones para cabañas y alojamientos. 15 días gratis.",
     images: ["/alma-calma/p153.jpg"],
     locale: "es_AR",
     type: "website",
+    url: site,
   },
 }
 
@@ -66,26 +80,6 @@ async function foundersLeft() {
   } catch {
     return null
   }
-}
-
-// Títulos en Inter bien negrita y apretada, al estilo de las apps de viaje.
-const display = { fontWeight: 700, letterSpacing: "-0.03em" }
-
-// Paleta de la landing: blanco, gris casi negro y un solo acento cian.
-const landingTheme = { "--primary": "#22D3EE" } as React.CSSProperties
-
-function contact(text: string) {
-  const phone = (process.env.PLATFORM_WHATSAPP ?? "").replace(/\D/g, "")
-  if (phone) return "https://wa.me/" + phone + "?text=" + encodeURIComponent(text)
-  const mail = process.env.PLATFORM_CONTACT || "fer.raspo@gmail.com"
-  return (
-    "mailto:" +
-    mail +
-    "?subject=" +
-    encodeURIComponent("Nos Quedamos") +
-    "&body=" +
-    encodeURIComponent(text)
-  )
 }
 
 const reasons = [
@@ -122,7 +116,10 @@ const reasons = [
 ] as const
 
 const steps = [
-  ["Te armamos la página", "Con tus fotos, tus unidades y tus tarifas. Vos revisás y listo."],
+  [
+    "Te lo dejamos funcionando",
+    "Con tus fotos, tus unidades y tus tarifas. Vos revisás y listo.",
+  ],
   [
     "Compartís tu enlace",
     "En Instagram, en tu WhatsApp, en Google. nosquedamos.com.ar/tu-alojamiento o tu propio dominio.",
@@ -134,7 +131,7 @@ const steps = [
 ] as const
 
 const base = [
-  "Página de reservas con tu marca",
+  "Motor de reservas con tu marca",
   "Calendario y panel de gestión",
   "Señas por transferencia y WhatsApp",
   "Tarifas por temporada, promociones y cupones",
@@ -144,7 +141,7 @@ const base = [
 ]
 const pro = [
   "Todo lo de Base",
-  "4 diseños de página a elección",
+  "4 diseños a elección",
   "Sincronización con Airbnb y Booking",
   "Cobro con tarjeta por Mercado Pago y confirmación automática",
   "Tu dominio .com.ar incluido: lo registramos y lo dejamos funcionando",
@@ -172,7 +169,7 @@ const faqs = [
   ],
   [
     "¿Necesito tener página web?",
-    "No. Tu página de reservas ya es tu web. Con Pro te incluimos un dominio .com.ar (tunombre.com.ar) configurado. Si querés una web a medida con diseño propio, como almacalma.com.ar, tenés 20% de descuento.",
+    "No. Tu motor de reservas ya funciona como tu web. Con Pro te incluimos un dominio .com.ar (tunombre.com.ar) configurado. Si querés una web a medida con diseño propio, como almacalma.com.ar, tenés 20% de descuento.",
   ],
 ] as const
 
@@ -183,31 +180,27 @@ export default async function Landing() {
   )
   return (
     <div className="overflow-x-clip bg-white text-[#222]" style={landingTheme}>
-      <header className="sticky top-0 z-30 border-b border-black/10 bg-white/85 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
-          <Link href="/" className="text-xl whitespace-nowrap text-[#0095B3]" style={display}>
-            Nos Quedamos
-          </Link>
-          <nav className="hidden gap-7 text-sm whitespace-nowrap lg:flex">
-            <a href="#por-que">Por qué</a>
-            <a href="#demo">Miralo</a>
-            <a href="#planes">Planes</a>
-            <a href="#fundadores">Fundadores</a>
-            <a href="#preguntas">Preguntas</a>
-          </nav>
-          <div className="flex items-center gap-3 text-sm">
-            <Link href="/panel" className="hidden sm:block">
-              Ingresá
-            </Link>
-            <a
-              href={founderLink}
-              className="rounded-full bg-primary px-4 py-2 font-semibold whitespace-nowrap text-[#05333D]"
-            >
-              Quiero probarlo
-            </a>
-          </div>
-        </div>
-      </header>
+      <JsonLd data={softwareJsonLd()} />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: "Nos Quedamos",
+          url: site,
+          areaServed: "AR",
+        }}
+      />
+      <JsonLd data={faqJsonLd(faqs)} />
+      <SiteHeader
+        cta={founderLink}
+        nav={[
+          ["#por-que", "Por qué"],
+          ["#demo", "Miralo"],
+          ["#planes", "Planes"],
+          ["#fundadores", "Fundadores"],
+          ["#preguntas", "Preguntas"],
+        ]}
+      />
 
       <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pt-12 pb-16 lg:grid-cols-[1.05fr_1fr] lg:pt-20">
         <div>
@@ -219,16 +212,19 @@ export default async function Landing() {
               <Sparkles size={15} /> Quedan {left} de 10 lugares de fundador
             </a>
           )}
+          <p className="mt-6 text-sm font-semibold tracking-wide text-[#0095B3]">
+            Motor de reservas directas para cabañas y alojamientos en Argentina
+          </p>
           <h1
-            className="mt-6 text-[2.7rem] leading-[1.05] tracking-tight text-[#222] sm:text-6xl"
+            className="mt-3 text-[2.7rem] leading-[1.05] tracking-tight text-[#222] sm:text-6xl"
             style={display}
           >
-            Más reservas directas. Cero comisiones.
+            Menos esfuerzo, más reservas confirmadas.
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#484848]">
-            Tu propio motor de reservas: el huésped ve fechas libres y precio final, paga la
-            seña y la reserva te llega confirmada. Sin contestar mil WhatsApp y conectado con
-            Airbnb y Booking.
+            Tu propio motor de reservas, sin comisiones. El huésped ve fechas libres y precio
+            final, paga la seña y la reserva te llega confirmada. Conectado con Airbnb y
+            Booking.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <a
@@ -245,9 +241,10 @@ export default async function Landing() {
             </Link>
           </div>
           <p className="mt-6 flex flex-wrap gap-x-5 gap-y-1 text-sm text-[#717171]">
-            <span>✓ Sin costo de instalación</span>
-            <span>✓ Sin permanencia</span>
-            <span>✓ Te lo dejamos cargado</span>
+            <span>Desde $49.000 por mes</span>
+            <span>✓ Sin comisión por reserva</span>
+            <span>✓ Sin instalación ni permanencia</span>
+            <span>✓ 15 días gratis</span>
           </p>
         </div>
         <div className="relative">
@@ -612,19 +609,7 @@ export default async function Landing() {
         </a>
       </section>
 
-      <footer className="border-t border-black/5">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-[#717171]">
-          <span style={display} className="text-base text-[#0095B3]">
-            Nos Quedamos
-          </span>
-          <div className="flex flex-wrap gap-6">
-            <Link href="/panel">Ingresá a tu panel</Link>
-            <Link href="/privacidad">Privacidad</Link>
-            <Link href="/terminos">Términos</Link>
-            <Link href="/estado">Estado del sistema</Link>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   )
 }

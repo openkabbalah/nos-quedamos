@@ -1,0 +1,142 @@
+import Link from "next/link"
+
+// Piezas compartidas entre la portada y las páginas de contenido (GEO).
+
+export const site = "https://nosquedamos.com.ar"
+
+// Títulos en Inter bien negrita y apretada, al estilo de las apps de viaje.
+export const display = { fontWeight: 700, letterSpacing: "-0.03em" }
+
+// Paleta de la landing: blanco, gris casi negro y un solo acento cian.
+export const landingTheme = { "--primary": "#22D3EE" } as React.CSSProperties
+
+export function contact(text: string) {
+  const phone = (process.env.PLATFORM_WHATSAPP ?? "").replace(/\D/g, "")
+  if (phone) return "https://wa.me/" + phone + "?text=" + encodeURIComponent(text)
+  const mail = process.env.PLATFORM_CONTACT || "fer.raspo@gmail.com"
+  return (
+    "mailto:" +
+    mail +
+    "?subject=" +
+    encodeURIComponent("Nos Quedamos") +
+    "&body=" +
+    encodeURIComponent(text)
+  )
+}
+
+export const trialText = "Hola, quiero probar Nos Quedamos 15 días gratis. Mi alojamiento es: "
+
+export const plans = {
+  base: { name: "Base", price: 49000, founder: 39000 },
+  pro: { name: "Pro", price: 79000, founder: 59000 },
+}
+
+export const ars = (n: number) => "$" + n.toLocaleString("es-AR")
+
+// Datos estructurados que repiten todas las páginas públicas de la plataforma.
+export function softwareJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "Nos Quedamos",
+    url: site,
+    applicationCategory: "BusinessApplication",
+    applicationSubCategory: "Motor de reservas para alojamientos",
+    operatingSystem: "Web",
+    inLanguage: "es-AR",
+    areaServed: { "@type": "Country", name: "Argentina" },
+    description:
+      "Motor de reservas directas sin comisiones para cabañas, bungalows y posadas de Argentina. El huésped ve fechas libres y precio final, paga la seña por transferencia o Mercado Pago y la reserva llega confirmada. Sincroniza con Airbnb y Booking.",
+    offers: Object.values(plans).map((p) => ({
+      "@type": "Offer",
+      name: "Plan " + p.name,
+      price: p.price,
+      priceCurrency: "ARS",
+      url: site + "/#planes",
+      priceSpecification: {
+        "@type": "UnitPriceSpecification",
+        price: p.price,
+        priceCurrency: "ARS",
+        unitText: "MONTH",
+      },
+    })),
+    publisher: { "@type": "Organization", name: "Nos Quedamos", url: site },
+  }
+}
+
+export function faqJsonLd(faqs: readonly (readonly [string, string])[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map(([q, a]) => ({
+      "@type": "Question",
+      name: q,
+      acceptedAnswer: { "@type": "Answer", text: a },
+    })),
+  }
+}
+
+export function JsonLd({ data }: { data: object }) {
+  return (
+    <script
+      type="application/ld+json"
+      // El contenido es nuestro y estático; escapamos "<" por las dudas.
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}
+    />
+  )
+}
+
+export function SiteHeader({
+  cta,
+  nav,
+}: {
+  cta: string
+  nav: readonly (readonly [string, string])[]
+}) {
+  return (
+    <header className="sticky top-0 z-30 border-b border-black/10 bg-white/85 backdrop-blur">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
+        <Link href="/" className="text-xl whitespace-nowrap text-[#0095B3]" style={display}>
+          Nos Quedamos
+        </Link>
+        <nav className="hidden gap-7 text-sm whitespace-nowrap lg:flex">
+          {nav.map(([href, label]) => (
+            <a key={href} href={href}>
+              {label}
+            </a>
+          ))}
+        </nav>
+        <div className="flex items-center gap-3 text-sm">
+          <Link href="/panel" className="hidden sm:block">
+            Ingresá
+          </Link>
+          <a
+            href={cta}
+            className="rounded-full bg-primary px-4 py-2 font-semibold whitespace-nowrap text-[#05333D]"
+          >
+            Quiero probarlo
+          </a>
+        </div>
+      </div>
+    </header>
+  )
+}
+
+export function SiteFooter() {
+  return (
+    <footer className="border-t border-black/5">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-[#717171]">
+        <span style={display} className="text-base text-[#0095B3]">
+          Nos Quedamos
+        </span>
+        <div className="flex flex-wrap gap-6">
+          <Link href="/motor-de-reservas-para-cabanas">Motor de reservas para cabañas</Link>
+          <Link href="/panel">Ingresá a tu panel</Link>
+          <Link href="/privacidad">Privacidad</Link>
+          <Link href="/terminos">Términos</Link>
+          <Link href="/estado">Estado del sistema</Link>
+        </div>
+      </div>
+    </footer>
+  )
+}

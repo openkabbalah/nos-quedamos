@@ -1,0 +1,23 @@
+import type { MetadataRoute } from "next"
+import { site } from "@/components/landing/site"
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const actualizado = new Date("2026-12-13")
+  return [
+    { url: site + "/", lastModified: actualizado, changeFrequency: "weekly", priority: 1 },
+    {
+      url: site + "/motor-de-reservas-para-cabanas",
+      lastModified: actualizado,
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
+    {
+      url: site + "/alma-calma",
+      lastModified: actualizado,
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
+    { url: site + "/privacidad", changeFrequency: "yearly", priority: 0.1 },
+    { url: site + "/terminos", changeFrequency: "yearly", priority: 0.1 },
+  ]
+}
