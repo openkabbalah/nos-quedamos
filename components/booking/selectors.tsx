@@ -1,0 +1,260 @@
+import { useEffect, useRef, useState } from "react"
+import { ChevronLeft, ChevronRight, Minus, Plus, X } from "lucide-react"
+import { calendar } from "@/app/(public)/[slug]/actions"
+import { Button } from "@/components/ui/button"
+import { nights } from "@/lib/dates"
+import type { StayRequest, Property } from "@/lib/booking"
+import { pesos } from "@/lib/money"
+
+export function Modal({
+  children,
+  onClose,
+  title,
+}: {
+  children: React.ReactNode
+  onClose: () => void
+  title: string
+}) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const el = ref.current!
+    el.showModal()
+    return () => el.close()
+  }, [])
+  return (
+    <dialog
+      ref={ref}
+      aria-label={title}
+      onCancel={onClose}
+      onClick={(e) => {
+        if (e.target === ref.current) onClose()
+      }}
+      className="m-auto w-[min(94vw,32rem)] rounded-lg bg-card text-foreground backdrop:bg-black/50"
+    >
+      <div className="relative p-4 sm:p-6">
+        <button
+          type="button"
+          aria-label="Cerrar"
+          className="absolute top-2 right-2 rounded-full p-2 hover:bg-secondary"
+          onClick={onClose}
+        >
+          <X size={20} />
+        </button>
+        {children}
+      </div>
+    </dialog>
+  )
+}
+
+export function GuestCounter({
+  request,
+  property,
+  update,
+}: {
+  request: StayRequest
+  property: Property
+  update: (value: StayRequest) => void
+}) {
+  const rows = [
+    ["adults", "Adultos", "Desde 13 años", 1],
+    ["children", "Niños", "De 3 a 12 años", 0],
+    ["babies", "Bebés", "Menores de 3 años", 0],
+    ["pets", "Mascotas", property.pets || "No admitidas", 0],
+  ] as const
+  return (
+    <div className="divide-y">
+      {rows.map(([key, title, note, min]) => (
+        <div key={key} className="flex items-center justify-between gap-3 py-4">
+          <div>
+            {title}
+            <p className="text-xs text-muted-foreground">{note}</p>
+          </div>
+          <div className="flex items-center gap-3">
+            {[-1, 1].map((delta) => (
+              <span key={delta} className="contents">
+                {delta === 1 && request[key]}
+                <button
+                  className="rounded-full border p-2 text-primary disabled:opacity-30"
+                  aria-label={(delta > 0 ? "Sumar " : "Restar ") + title}
+                  disabled={
+                    delta < 0
+                      ? request[key] <= min
+                      : key === "pets" && request.pets >= property.maxPets
+                  }
+                  onClick={() => update({ ...request, [key]: request[key] + delta })}
+                >
+                  {delta > 0 ? <Plus size={17} /> : <Minus size={17} />}
+                </button>
+              </span>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export type Tab = "Llegada" | "Salida" | "Huéspedes"
+export function DateRangeModal({
+  initial,
+  property,
+  request,
+  onClose,
+  apply,
+  explore,
+}: {
+  initial: Tab
+  property: Property
+  request: StayRequest
+  onClose: () => void
+  apply: (request: StayRequest) => void
+  explore: boolean
+}) {
+  const [tab, setTab] = useState(initial)
+  const [draft, update] = useState(request)
+  const first = property.earliest.slice(0, 7) + "-01"
+  const [month, setMonth] = useState(
+    ((initial === "Salida" && request.checkOut) || request.checkIn || first).slice(0, 7) +
+      "-01",
+  )
+  const [days, setDays] = useState<{ key: string; data: Record<string, string> | null }>()
+  const start = tab === "Salida" ? draft.checkIn : null
+  const key = month + start
+  useEffect(() => {
+    if (tab === "Huéspedes") return
+    let active = true
+    calendar(property.id, month, start)
+      .then((data) => {
+        if (active) setDays({ key, data })
+      })
+      .catch(() => {
+        if (active) setDays({ key, data: null })
+      })
+    return () => {
+      active = false
+    }
+  }, [month, start, property.id, key, tab])
+  const date = new Date(month + "T12:00:00Z")
+  const move = (delta: number) =>
+    new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + delta, 1))
+      .toISOString()
+      .slice(0, 10)
+  const count = nights(month, move(1))
+  const tabClass = "py-3 border-b-2 text-sm"
+  return (
+    <Modal title="Elegí tu estadía" onClose={onClose}>
+      <div className="flex gap-3 border-b pr-5">
+        {(["Llegada", "Salida", "Huéspedes"] as const).map((name) => (
+          <button
+            className={
+              tabClass +
+              (tab === name
+                ? " border-primary font-semibold text-primary"
+                : " border-transparent")
+            }
+            key={name}
+            disabled={name === "Salida" && !draft.checkIn}
+            onClick={() => setTab(name)}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      <h2 className="my-4 text-xl">
+        {tab === "Llegada"
+          ? "¿Qué día llegás?"
+          : tab === "Salida"
+            ? "¿Qué día te vas?"
+            : "¿Quiénes viajan?"}
+      </h2>
+      {tab === "Huéspedes" ? (
+        <GuestCounter property={property} request={draft} update={update} />
+      ) : (
+        <>
+          <div className="mb-3 flex justify-between items-center capitalize text-sm">
+            <button
+              aria-label="Mes anterior"
+              className="disabled:opacity-25 p-2"
+              disabled={month <= first}
+              onClick={() => setMonth(move(-1))}
+            >
+              <ChevronLeft />
+            </button>
+            {date.toLocaleString("es-AR", { month: "long", year: "numeric", timeZone: "UTC" })}
+            <button
+              className="p-2"
+              aria-label="Mes siguiente"
+              onClick={() => setMonth(move(1))}
+            >
+              <ChevronRight />
+            </button>
+          </div>
+          <div className="grid grid-cols-7 text-center text-sm gap-y-1">
+            {"LMXJVSD".split("").map((d) => (
+              <span className="text-muted-foreground" key={d}>
+                {d}
+              </span>
+            ))}
+            {Array.from({ length: count }, (_, i) => {
+              const d = month.slice(0, 8) + String(i + 1).padStart(2, "0")
+              const price = days?.key === key && days.data?.[d]
+              const selected = d === draft.checkIn || d === draft.checkOut
+              return (
+                <button
+                  key={d}
+                  style={
+                    i === 0 ? { gridColumnStart: ((date.getUTCDay() + 6) % 7) + 1 } : undefined
+                  }
+                  aria-label={d}
+                  title={price ? pesos(BigInt(price)) : undefined}
+                  className={
+                    "min-h-11 rounded-lg enabled:hover:bg-secondary enabled:hover:text-primary " +
+                    (selected ? "bg-primary text-white" : "disabled:text-stone-300")
+                  }
+                  disabled={!price}
+                  onClick={() => {
+                    if (tab === "Llegada") {
+                      update({ ...draft, checkIn: d, checkOut: "" })
+                      setTab("Salida")
+                    } else update({ ...draft, checkOut: d })
+                  }}
+                >
+                  {i + 1}
+                  {explore && price && tab === "Llegada" && (
+                    <span className="block text-[9px] sm:text-xs">
+                      {pesos(BigInt(price)).replace(" ", "")}
+                    </span>
+                  )}
+                </button>
+              )
+            })}
+          </div>
+          <p className="my-3 text-xs text-muted-foreground" role="status">
+            {days?.key !== key
+              ? "Consultando disponibilidad…"
+              : !days.data
+                ? "No pudimos consultar el calendario."
+                : explore && tab === "Llegada"
+                  ? "Precio desde por unidad y noche."
+                  : "En gris, fechas no disponibles."}
+          </p>
+        </>
+      )}
+      <div className="mt-4 flex items-center justify-between gap-2 border-t pt-4 text-sm">
+        <button
+          className="underline"
+          onClick={() => {
+            update({ ...draft, checkIn: "", checkOut: "" })
+            setTab("Llegada")
+          }}
+        >
+          Borrar
+        </button>
+        {draft.checkOut && <span>{nights(draft.checkIn, draft.checkOut)} noche(s)</span>}
+        <Button disabled={tab !== "Huéspedes" && !draft.checkOut} onClick={() => apply(draft)}>
+          Listo
+        </Button>
+      </div>
+    </Modal>
+  )
+}

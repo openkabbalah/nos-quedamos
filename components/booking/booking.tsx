@@ -1,0 +1,323 @@
+"use client"
+import { useState, type CSSProperties } from "react"
+import { ArrowLeft, CheckCircle, ChevronRight } from "lucide-react"
+import { begin, search, finish } from "@/app/(public)/[slug]/actions"
+import type { Property, StayRequest, Option, Hold } from "@/lib/booking"
+import { shortDate } from "@/lib/booking"
+import { Button } from "@/components/ui/button"
+import { DateRangeModal, type Tab } from "./selectors"
+import { Branding, Gallery, Details, SearchCard, party } from "./property"
+import {
+  StepProgress,
+  BookingSummary,
+  Additional,
+  Contact,
+  Payment,
+  UnitCard,
+  labels,
+  card,
+  money,
+  type Method,
+} from "./checkout"
+
+function sameUnits(a: Option, b: Option) {
+  return (
+    a.units.length === b.units.length &&
+    a.units.every(
+      (u, i) => u.typeId === b.units[i].typeId && u.quantity === b.units[i].quantity,
+    )
+  )
+}
+
+export function Booking({ property: p }: { property: Property }) {
+  const [step, setStep] = useState(0)
+  const [r, setRequest] = useState<StayRequest>({
+    propertyId: p.id,
+    checkIn: "",
+    checkOut: "",
+    adults: 2,
+    children: 0,
+    babies: 0,
+    pets: 0,
+    extras: [],
+  })
+  const [modal, setModal] = useState<{ tab: Tab; explore: boolean }>()
+  const [options, setOptions] = useState<Option[]>([])
+  const [selected, select] = useState<Option>()
+  const [hold, setHold] = useState<Hold>()
+  const [method, setMethod] = useState<Method>()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState("")
+  const [dirty, setDirty] = useState(false)
+  function go(n: number) {
+    setError("")
+    setStep(n)
+    window.scrollTo(0, 0)
+  }
+  function open(tab: Tab, explore = false) {
+    setModal({ tab, explore })
+  }
+  async function run(action: () => Promise<void>, message: string) {
+    if (busy) return
+    setBusy(true)
+    setError("")
+    try {
+      await action()
+    } catch {
+      setError(message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  function lookup() {
+    if (!r.checkIn || !r.checkOut) return open("Llegada")
+    const input = { ...r, extras: [], coupon: "" }
+    void run(async () => {
+      const found = await search(input)
+      if (!found.length)
+        return setError("No hay lugar para esa estadía. Probá otras fechas o cantidades.")
+      setRequest(input)
+      setOptions(found)
+      select(undefined)
+      setDirty(false)
+      go(1)
+    }, "No pudimos consultar esas fechas. Volvé a intentar.")
+  }
+  function updateExtras(advance: boolean) {
+    void run(async () => {
+      const found = (await search(r)).find((o) => selected && sameUnits(o, selected))
+      if (!found) return setError("Cambió la disponibilidad. Volvé a buscar.")
+      select(found)
+      setDirty(false)
+      if (found.couponStatus === "ineligible")
+        return setError("El cupón no aplica. Revisá el código o borralo para continuar.")
+      if (advance) go(3)
+    }, "Revisá las cantidades y los cupos disponibles.")
+  }
+  function reserve(form: FormData) {
+    if (!selected) return
+    void run(async () => {
+      const result = await begin(r, selected.ref, form)
+      if (!result)
+        return setError(
+          "Revisá que coincidan los emails y los números de WhatsApp con su prefijo.",
+        )
+      setHold(result)
+      go(4)
+    }, "Cambió la disponibilidad o no se pudo bloquear la unidad. Volvé a consultar.")
+  }
+  const url =
+    "https://wa.me/" +
+    (p.whatsapp ?? "").replace(/\D/g, "") +
+    "?text=" +
+    encodeURIComponent(
+      "Hola, mi reserva " +
+        hold?.code +
+        " en " +
+        p.name +
+        " es del " +
+        r.checkIn +
+        " al " +
+        r.checkOut +
+        " para " +
+        party(r) +
+        ". " +
+        selected?.units.map((u) => u.quantity + " × " + u.name).join(", ") +
+        ". Total " +
+        money(selected?.total ?? "0") +
+        ", seña " +
+        money(selected?.deposit ?? "0") +
+        ".",
+    )
+  function confirm(m: Method, form: FormData) {
+    if (!hold || busy) return
+    const win = m === "whatsapp" ? window.open("about:blank", "_blank") : null
+    if (win) win.opener = null
+    void run(async () => {
+      try {
+        const result = await finish(hold.token, m, form)
+        if (!result) {
+          win?.close()
+          return setError(
+            "No pudimos subir el comprobante. Verificá el formato y tamaño o continuá sin archivo.",
+          )
+        }
+        setMethod(m)
+        go(5)
+        if (win) win.location.href = url
+      } catch (e) {
+        win?.close()
+        throw e
+      }
+    }, "No se pudo confirmar la reserva. Verificá que el bloqueo siga vigente.")
+  }
+  const style = {
+    "--display": p.logo ? "inherit" : '"Cormorant Garamond", Georgia, serif',
+    "--primary": p.color || "#2F5D4E",
+  } as CSSProperties
+  return (
+    <div style={style} className="[&_button:enabled]:cursor-pointer">
+      <Branding p={p} />
+      <main className="mx-auto max-w-[1200px] px-4 pt-5 pb-20 sm:px-7 sm:pt-9">
+        {step === 0 ? (
+          <div className="grid items-start gap-5 lg:grid-cols-[360px_1fr] lg:gap-9">
+            <h2 className="sr-only">Página de reservas</h2>
+            <div className="lg:col-start-2 lg:row-start-1">
+              <Gallery name={p.name} photos={p.gallery} video={p.video} />
+              <div className="hidden lg:block">
+                <Details p={p} />
+              </div>
+            </div>
+            <div className="lg:col-start-1 lg:row-start-1 lg:sticky lg:top-6">
+              <SearchCard
+                p={p}
+                request={r}
+                open={open}
+                submit={lookup}
+                busy={busy}
+                error={error}
+              />
+            </div>
+            <div className="lg:hidden">
+              <Details p={p} />
+            </div>
+            {modal && (
+              <DateRangeModal
+                initial={modal.tab}
+                property={p}
+                request={r}
+                explore={modal.explore}
+                onClose={() => setModal(undefined)}
+                apply={(v) => {
+                  setRequest(v)
+                  setModal(undefined)
+                  setError("")
+                }}
+              />
+            )}
+          </div>
+        ) : (
+          <>
+            {step < 5 && <StepProgress step={step} />}
+            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_350px]">
+              <div className="min-w-0 space-y-4">
+                {step < 4 && (
+                  <button
+                    className="flex items-center gap-2 text-sm text-primary"
+                    disabled={busy}
+                    onClick={() => {
+                      if (step === 2) {
+                        select(undefined)
+                        setRequest({ ...r, extras: [], coupon: "" })
+                        setDirty(false)
+                      }
+                      go(step - 1)
+                    }}
+                  >
+                    <ArrowLeft size={16} />
+                    {step === 1 ? "Cambiar fechas o huéspedes" : "Volver"}
+                  </button>
+                )}
+                {step !== 5 && <h1 className="text-2xl">{labels[step - 1]}</h1>}
+                {step === 1 && (
+                  <>
+                    <p>
+                      {shortDate(r.checkIn)} — {shortDate(r.checkOut)} · {party(r)}
+                    </p>
+                    {options.map((o) => (
+                      <UnitCard
+                        key={o.ref}
+                        option={o}
+                        p={p}
+                        selected={selected?.ref === o.ref}
+                        choose={() => {
+                          select(o)
+                          go(2)
+                        }}
+                      />
+                    ))}
+                  </>
+                )}
+                {step === 2 && (
+                  <>
+                    <fieldset disabled={busy}>
+                      <Additional
+                        p={p}
+                        r={r}
+                        onChange={(v) => {
+                          setRequest(v)
+                          setDirty(true)
+                          setError("")
+                        }}
+                      />
+                    </fieldset>
+                    <div className="flex flex-wrap justify-between gap-2">
+                      <Button
+                        variant="outline"
+                        disabled={busy}
+                        onClick={() => updateExtras(false)}
+                      >
+                        Aplicar cambios
+                      </Button>
+                      <Button disabled={busy} onClick={() => updateExtras(true)}>
+                        Continuar
+                        <ChevronRight />
+                      </Button>
+                    </div>
+                    {dirty && (
+                      <p className="text-sm">Aplicá los cambios para actualizar el total.</p>
+                    )}
+                    {!dirty && selected?.couponStatus === "applied" && <p>Cupón aplicado</p>}
+                    {!dirty && selected?.couponStatus === "not_better" && (
+                      <p>Conservamos la promoción que te da el mayor ahorro.</p>
+                    )}
+                  </>
+                )}
+                {step === 3 && <Contact submit={reserve} busy={busy} />}
+                {step === 4 && hold && selected && (
+                  <Payment
+                    p={p}
+                    hold={hold}
+                    option={selected}
+                    busy={busy}
+                    submit={confirm}
+                    reset={() => go(0)}
+                  />
+                )}
+                {error && (
+                  <p role="alert" className="rounded-xl bg-white p-3 text-destructive">
+                    {error}
+                  </p>
+                )}
+                {step === 5 && (
+                  <section className={card + " space-y-4"}>
+                    <CheckCircle className="text-primary" size={36} />
+                    <h1 className="text-2xl">Pendiente de verificación</h1>
+                    <p>
+                      Recibimos tu reserva. Guardá el código <strong>{hold?.code}</strong>.
+                    </p>
+                    <p>
+                      {method === "transfer"
+                        ? "El alojamiento va a verificar tu transferencia y confirmar la reserva."
+                        : "Coordiná el pago con el alojamiento para confirmar tu reserva."}
+                    </p>
+                    {p.whatsapp && (
+                      <Button asChild>
+                        <a href={url} target="_blank" rel="noopener noreferrer">
+                          {method === "transfer"
+                            ? "Enviar comprobante por WhatsApp"
+                            : "Abrir WhatsApp"}
+                        </a>
+                      </Button>
+                    )}
+                  </section>
+                )}
+              </div>
+              <BookingSummary r={r} p={p} option={selected} final={step === 5} />
+            </div>
+          </>
+        )}
+      </main>
+    </div>
+  )
+}

@@ -44,7 +44,7 @@ where u.email = 'equipo@example.test' and p.slug = 'alma-calma';
 
 - La organización puede tener varias sedes. Su `property_id` indica la sede principal. Creá organización y primera propiedad en una transacción con UUID conocidos. La clave diferida comprueba su relación al confirmar. En `properties`, `property_id` es el propio `id`.
 - El dueño administra su sede y equipo. Las altas con precios congelados quedan reservadas al servidor. Recepción gestiona huéspedes, check-ins, bloqueos, mensajes y reservas, sin acceso a pagos, auditoría ni ajustes. Limpieza consulta llegadas y salidas de Córdoba mediante `cleaning_board` y escribe con `set_cleaning`. Solo el backend escribe la auditoría. Los importes se expresan en centavos y las reservas conservan precios por noche.
-- La exclusión compartida en `private.occupancy` usa intervalos de llegada inclusiva y salida exclusiva. En pago, el hold protege la unidad. Para confirmar, eliminá el hold y activá la reserva en la misma transacción. Una nueva ocupación retira holds vencidos del índice de esa unidad. La cotización filtra `expires_at > statement_timestamp()` y la limpieza periódica de la tabla de holds corresponde a la fase 3.
+- La exclusión compartida en `private.occupancy` usa intervalos de llegada inclusiva y salida exclusiva. En pago, el hold protege la unidad. Para confirmar, eliminá el hold y activá la reserva en la misma transacción. Una nueva ocupación retira holds vencidos del índice de esa unidad. La cotización filtra `expires_at > statement_timestamp()` y pg_cron ejecuta `public.expire_holds()` cada minuto.
 
 ### Pruebas SQL
 
@@ -69,15 +69,30 @@ const options = await quote({
 })
 ```
 
-`quote` devuelve alternativas ordenadas por total. Una lista vacía indica que no hay opciones para esa solicitud. Cada alternativa incluye cantidades por tipo, stock disponible durante toda la estadía, capacidad por unidad y precios por noche y unidad con su origen. El recargo por ocupación es por tipo y noche para la cantidad elegida. Los montos son centavos en `bigint` y viajan como texto en JSON. La cotización no genera holds ni consume cupones. Al reservar habrá que verificar el stock, los cupos y los descuentos otra vez dentro de la transacción.
+`quote` devuelve alternativas ordenadas por total. Una lista vacía indica que no hay opciones para esa solicitud. Cada alternativa incluye cantidades por tipo, stock disponible durante toda la estadía, capacidad por unidad y precios por noche y unidad con su origen. El recargo por ocupación es por tipo y noche para la cantidad elegida. Los montos son centavos en `bigint` y viajan como texto en JSON. La cotización no genera holds ni consume cupones. La creación del hold vuelve a verificar stock, cupos e importes en una sola transacción.
 
 ### Reglas de cálculo
 
-- Adultos, niños y bebés ocupan una plaza cada uno. Se combinan tipos y cantidades sin unidades sobrantes. Se incluyen todas las plazas salvo que el tipo defina `included_guests`. Los huéspedes adicionales se asignan al recargo más bajo disponible.
+- Solo adultos y niños ocupan plazas. Se combinan tipos y cantidades sin unidades sobrantes. Se incluyen todas las plazas salvo que el tipo defina `included_guests`. Los huéspedes adicionales se asignan al recargo más bajo disponible.
 - Se usa `active_plan_id` o, en su defecto, el primer plan creado. La tarifa diaria prevalece sobre la temporada y luego se usa la base de viernes y sábado si existe o la base habitual. Entre temporadas superpuestas gana la de inicio más reciente. Rige la mayor estadía mínima de las noches involucradas. La salida solo se comprueba por cierre de salida. Las fechas de temporada son inclusivas y los días ISO van de 1 (lunes) a 7 (domingo).
 - La anticipación se mide en días de calendario de Córdoba. Las promociones usan `conditions` según su tipo. Para `long_stay` usá `{"min_nights":5}`, para `early` usá `{"min_days":30}`, para `last_minute` usá `{"max_days":3}` y para `weekdays` usá `{"days":[7,1,2,3,4]}`.
 - El mínimo del cupón se evalúa sobre las noches con recargos de ocupación, antes de descuentos. Un cupón acumulable se calcula sobre el neto de la mejor promoción. Si no se acumula se conserva el mayor ahorro, con preferencia por la promoción en caso de empate. Se exige que todos los tipos estén habilitados y todas las noches dentro de la vigencia de viaje. Un límite individual exige un `guestId` verificado por el servidor.
 - Cada mascota paga `pet_fee` una vez o por noche según `pet_per_night`. Configurá `max_pets` para habilitar mascotas. Los extras aceptan `id`, `quantity` y, cuando corresponda, `slotId`. La cantidad multiplica el precio por estadía, noche, persona o turno. Los turnos deben tener cupo y caer en una fecha de la estadía. Los extras inválidos producen un error.
-- Los descuentos no alcanzan extras ni mascotas. La seña se redondea al múltiplo de $100 más cercano, sin superar el total.
+- Los descuentos no alcanzan extras ni mascotas. La seña se calcula sobre el alojamiento después de ambos descuentos, sin extras ni mascotas. Se redondea al múltiplo de $100 más cercano, sin superar el total.
 
 `npm test` ejecuta las migraciones con PGlite y prueba el cliente TypeScript contra PostgreSQL en memoria. Para verificar permisos, límites y cupos en PostgreSQL local, ejecutá también `psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f supabase/tests/quote.sql` sobre una instancia de prueba con el seed original.
+
+## Reservas públicas
+
+Para ver la demo sin credenciales, ejecutá `npm run build` y abrí dos terminales. En la primera corré `node e2e/database.mjs`. En la segunda ejecutá `SUPABASE_SERVER_URL=http://127.0.0.1:3102 SUPABASE_SECRET_KEY=test-only npm start`. Entrá a http://localhost:3000/alma-calma. La base en memoria se reinicia al cerrar la primera terminal. Usá solo datos de prueba. El cupón de ejemplo es `SIERRAS`.
+
+Para una instancia local de Supabase con el seed inicial podés aplicar una vez `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/demo.sql`. Las imágenes de la demo son ilustraciones generadas y el video es una secuencia de esas imágenes. Los datos bancarios y de contacto de la demo son ficticios. No cargues el archivo de demo en producción.
+
+### Configuración de un alojamiento
+
+- Configurá las variables de Supabase y el origen público de la aplicación. El servidor consulta las RPC con la clave secreta. El navegador solo recibe campos públicos, opciones cotizadas y los datos de pago del hold que creó.
+- Configurá `gallery`, `video_url`, `logo_url`, `brand_color`, datos informativos y políticas en `properties`. Para habilitar transferencias guardá `alias` y `cbu` en `bank_details`. Para WhatsApp usá el número internacional del alojamiento con código de país. La galería y el video deben usar URLs accesibles públicamente.
+- Al entrar al pago, `begin_checkout` recalcula la alternativa elegida, congela los importes y retiene unidades, turnos y usos de cupón por `hold_minutes` minutos. `finish_checkout` transforma el bloqueo en una reserva pendiente. Una declaración de transferencia no acredita el pago. WhatsApp abre el resumen para que el huésped lo envíe.
+- Los comprobantes van al bucket privado `booking-receipts` de Supabase Storage. Se admiten PDF, PNG y JPEG de hasta 5 MB. Si la base de desarrollo no tiene Storage, la migración omite el bucket. El servidor de pruebas simula la recepción de archivos sin guardarlos.
+- En Supabase verificá que exista el trabajo `expire-booking-holds` en `cron.job`. La migración configura la tarea cuando está disponible pg_cron. En PostgreSQL sin la extensión, ejecutá `select public.expire_holds();` para probar manualmente el vencimiento.
+- `npm run test:e2e` usa los puertos locales 3100 y 3102. Ejecuta las migraciones y funciones en PGlite, intercepta WhatsApp y simula las interfaces HTTP de PostgREST y Storage. Las pruebas SQL de `supabase/tests/checkout.sql` cubren varias unidades, liberación de cupos y cupones, confirmación tardía y reintentos.

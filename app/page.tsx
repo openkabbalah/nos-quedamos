@@ -1,4 +1,5 @@
 "use client"
+import { Shell } from "@/components/shell"
 import Link from "next/link"
 import { useEffect, useState } from "react"
 import {
@@ -52,7 +53,7 @@ export default function Status() {
   const healthy = report?.results.every(Boolean)
   const Icon = !report ? LoaderCircle : healthy ? Check : TriangleAlert
   return (
-    <>
+    <Shell>
       <div className="mb-7 flex justify-between items-center gap-2">
         <h1 className="text-2xl sm:text-4xl">Estado del sistema</h1>
         <Button
@@ -118,9 +119,8 @@ export default function Status() {
         ))}
       </ul>
       <p className="mt-5 text-sm text-muted-foreground">
-        La verificación comprueba el acceso a las páginas. Las reservas aún no están
-        habilitadas.
+        La verificación comprueba el acceso a las páginas.
       </p>
-    </>
+    </Shell>
   )
 }
