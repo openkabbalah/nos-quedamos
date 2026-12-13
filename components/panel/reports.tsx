@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react"
 import { Download, ChevronRight } from "lucide-react"
-import { loadReport, saveSetting } from "@/app/(panel)/panel/actions"
+import { useSource } from "./source"
 import { active, channels, states, shift, dateLabel, money, type Unit } from "@/lib/panel"
 import {
   clients,
@@ -215,6 +215,7 @@ function Customers({
   open,
   refresh,
 }: View & { p: string; refresh: () => void }) {
+  const { saveSetting } = useSource()
   const [q, search] = useState(""),
     [selected, choose] = useState(""),
     [message, notify] = useState("")
@@ -548,6 +549,7 @@ export function Reports(props: {
   clean: () => void
   email: string
 }) {
+  const { loadReport } = useSource()
   const [report, set] = useState<Report>()
   const [error, fail] = useState(false)
   const { p, page, epoch } = props
@@ -566,7 +568,7 @@ export function Reports(props: {
     return () => {
       current = false
     }
-  }, [p, epoch])
+  }, [p, epoch, loadReport])
   if (error)
     return (
       <button className="control" onClick={props.refresh}>

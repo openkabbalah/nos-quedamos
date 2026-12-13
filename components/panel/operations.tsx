@@ -1,8 +1,9 @@
 "use client"
 import { useState, useEffect } from "react"
-import { loadOperations, updateOperation } from "@/app/(panel)/panel/operations"
+import { useSource } from "./source"
 import { Button } from "@/components/ui/button"
 export function Operations({ p, page, epoch }: { p: string; page: string; epoch: number }) {
+  const { loadOperations, updateOperation } = useSource()
   const [data, set] = useState<Awaited<ReturnType<typeof loadOperations>>>()
   const [message, show] = useState("")
   const [revision, bump] = useState(0)
@@ -16,7 +17,7 @@ export function Operations({ p, page, epoch }: { p: string; page: string; epoch:
     return () => {
       active = false
     }
-  }, [p, page, epoch, revision])
+  }, [p, page, epoch, revision, loadOperations])
   async function submit(form: FormData) {
     const ok = await updateOperation(p, form)
     show(ok ? "Cambios guardados" : "Revisá los permisos y el importe.")

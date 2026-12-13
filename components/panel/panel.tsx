@@ -22,7 +22,7 @@ import {
 import { Operations } from "./operations"
 import { Button } from "@/components/ui/button"
 import { signOut } from "@/app/auth/actions"
-import { loadBooking, loadCalendar, loadCleaning, apply } from "@/app/(panel)/panel/actions"
+import { useSource } from "./source"
 import {
   states,
   cleaningStates,
@@ -76,6 +76,7 @@ function Workspace({
   property: p,
   select,
 }: Props & { property: Property; select: (id: string) => void }) {
+  const src = useSource()
   const owner = p.role === "owner"
   const cleaner = p.role === "housekeeping"
   const [page, setPage] = useState<Page>(cleaner ? "Limpieza" : "Calendario")
@@ -115,6 +116,8 @@ function Workspace({
   }
 
   useEffect(() => {
+    // El panel de muestra no tiene sesión ni tiempo real.
+    if (src.demo) return
     const client = createBrowserClient(url, anonKey)
     let timer: ReturnType<typeof setTimeout>
     const channel = client
@@ -144,7 +147,7 @@ function Workspace({
       window.removeEventListener("focus", refresh)
       void client.removeChannel(channel)
     }
-  }, [p.id, refresh, url, anonKey])
+  }, [p.id, refresh, url, anonKey, src.demo])
   useEffect(() => {
     let current = true
     const fail = () => {
@@ -152,19 +155,22 @@ function Workspace({
         showError("No pudimos actualizar el panel. Revisá tu sesión e intentá de nuevo.")
     }
     if (!cleaner)
-      loadCalendar(p.id, start, end)
+      src
+        .loadCalendar(p.id, start, end)
         .then((v) => {
           if (current) setData(v)
         })
         .catch(fail)
     if (page === "Limpieza")
-      loadCleaning(p.id)
+      src
+        .loadCleaning(p.id)
         .then((v) => {
           if (current) setClean(v)
         })
         .catch(fail)
     if (selected)
-      loadBooking(p.id, selected)
+      src
+        .loadBooking(p.id, selected)
         .then((v) => {
           if (current) setDetail(v)
         })
@@ -172,13 +178,13 @@ function Workspace({
     return () => {
       current = false
     }
-  }, [start, end, p.id, epoch, page, selected, cleaner])
+  }, [start, end, p.id, epoch, page, selected, cleaner, src])
   const save: Save = async (cmd, keep = false) => {
     if (busy) return false
     setBusy(true)
     showError("")
     try {
-      const message = await apply(p.id, cmd)
+      const message = await src.apply(p.id, cmd)
       if (message) {
         showError(message)
         refresh()
@@ -229,16 +235,20 @@ function Workspace({
           </button>
         ))}
       </nav>
-      <form
-        action={signOut}
-        className="mt-auto flex items-center justify-between gap-2 border-t pt-4 text-sm"
-      >
-        <span className="truncate">{email}</span>
-        <input type="hidden" name="next" value="/panel" />
-        <button className="control" aria-label="Cerrar sesión">
-          <LogOut size={16} />
-        </button>
-      </form>
+      {src.demo ? (
+        <p className="mt-auto border-t pt-4 text-sm text-muted-foreground">{email}</p>
+      ) : (
+        <form
+          action={signOut}
+          className="mt-auto flex items-center justify-between gap-2 border-t pt-4 text-sm"
+        >
+          <span className="truncate">{email}</span>
+          <input type="hidden" name="next" value="/panel" />
+          <button className="control" aria-label="Cerrar sesión">
+            <LogOut size={16} />
+          </button>
+        </form>
+      )}
     </>
   )
   const all = data?.bookings ?? []
