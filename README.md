@@ -13,7 +13,7 @@ Usá Node.js 24 y ejecutá `npm ci` y `npm run dev`. Abrí http://localhost:3000
 ## Estructura y dependencias
 
 - App Router y React sirven las tres áreas. Tailwind y PostCSS generan los estilos. Fontsource sirve Inter localmente y Lucide aporta los íconos. El botón shadcn/ui usa Radix Slot para enlaces, CVA para variantes y clsx con tailwind-merge para combinar clases.
-- `lib/` define fechas civiles de Córdoba, montos en centavos y contratos de solicitud y respuesta. El cálculo de disponibilidad y precios se implementará en el servidor.
+- `lib/` define fechas civiles de Córdoba, montos en centavos y contratos de solicitud y respuesta. El servidor calcula disponibilidad y precios con la función SQL `public.quote`.
 - ESLint, TypeScript, Prettier, Vitest y Playwright verifican tipos, convenciones y comportamiento en CI.
 
 ## Cloudflare Workers
@@ -43,9 +43,41 @@ where u.email = 'equipo@example.test' and p.slug = 'alma-calma';
 ### Datos y permisos
 
 - La organización puede tener varias sedes. Su `property_id` indica la sede principal. Creá organización y primera propiedad en una transacción con UUID conocidos. La clave diferida comprueba su relación al confirmar. En `properties`, `property_id` es el propio `id`.
-- El dueño administra su sede y equipo. Las altas con precios congelados quedan reservadas al backend de cotización de la fase 2. Recepción gestiona huéspedes, check-ins, bloqueos, mensajes y reservas, sin acceso a pagos, auditoría ni ajustes. Limpieza consulta llegadas y salidas de Córdoba mediante `cleaning_board` y escribe con `set_cleaning`. Solo el backend escribe la auditoría. Los importes se expresan en centavos y las reservas conservan precios por noche.
-- La exclusión compartida en `private.occupancy` usa intervalos de llegada inclusiva y salida exclusiva. En pago, el hold protege la unidad. Para confirmar, eliminá el hold y activá la reserva en la misma transacción. Una nueva ocupación retira holds vencidos del índice de esa unidad. La consulta de disponibilidad deberá filtrar `expires_at > now()` y la limpieza periódica de la tabla de holds corresponde a la fase 3.
+- El dueño administra su sede y equipo. Las altas con precios congelados quedan reservadas al servidor. Recepción gestiona huéspedes, check-ins, bloqueos, mensajes y reservas, sin acceso a pagos, auditoría ni ajustes. Limpieza consulta llegadas y salidas de Córdoba mediante `cleaning_board` y escribe con `set_cleaning`. Solo el backend escribe la auditoría. Los importes se expresan en centavos y las reservas conservan precios por noche.
+- La exclusión compartida en `private.occupancy` usa intervalos de llegada inclusiva y salida exclusiva. En pago, el hold protege la unidad. Para confirmar, eliminá el hold y activá la reserva en la misma transacción. Una nueva ocupación retira holds vencidos del índice de esa unidad. La cotización filtra `expires_at > statement_timestamp()` y la limpieza periódica de la tabla de holds corresponde a la fase 3.
 
 ### Pruebas SQL
 
 En Supabase local con migraciones y seed aplicados ejecutá `psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f supabase/tests/access.sql`. La prueba revierte sus datos al terminar. El workflow usa PostgreSQL 17 vacío e instala primero `supabase/tests/bootstrap.sql` para simular los roles y funciones de Auth. Nunca ejecutes ese bootstrap sobre Supabase.
+
+## Cotización de una estadía
+
+Aplicá las migraciones y configurá `SUPABASE_SECRET_KEY` solo en el servidor. Desde código de servidor podés pedir una cotización para el seed de Alma Calma.
+
+```ts
+import { quote } from "@/lib/pricing"
+
+const options = await quote({
+  propertyId: "10000000-0000-4000-8000-000000000001",
+  checkIn: "2099-05-22",
+  checkOut: "2099-05-25",
+  adults: 3,
+  children: 2,
+  babies: 0,
+  pets: 0,
+  extras: [],
+})
+```
+
+`quote` devuelve alternativas ordenadas por total. Una lista vacía indica que no hay opciones para esa solicitud. Cada alternativa incluye cantidades por tipo, stock disponible durante toda la estadía, capacidad por unidad y precios por noche y unidad con su origen. El recargo por ocupación es por tipo y noche para la cantidad elegida. Los montos son centavos en `bigint` y viajan como texto en JSON. La cotización no genera holds ni consume cupones. Al reservar habrá que verificar el stock, los cupos y los descuentos otra vez dentro de la transacción.
+
+### Reglas de cálculo
+
+- Adultos, niños y bebés ocupan una plaza cada uno. Se combinan tipos y cantidades sin unidades sobrantes. Se incluyen todas las plazas salvo que el tipo defina `included_guests`. Los huéspedes adicionales se asignan al recargo más bajo disponible.
+- Se usa `active_plan_id` o, en su defecto, el primer plan creado. La tarifa diaria prevalece sobre la temporada y luego se usa la base de viernes y sábado si existe o la base habitual. Entre temporadas superpuestas gana la de inicio más reciente. Rige la mayor estadía mínima de las noches involucradas. La salida solo se comprueba por cierre de salida. Las fechas de temporada son inclusivas y los días ISO van de 1 (lunes) a 7 (domingo).
+- La anticipación se mide en días de calendario de Córdoba. Las promociones usan `conditions` según su tipo. Para `long_stay` usá `{"min_nights":5}`, para `early` usá `{"min_days":30}`, para `last_minute` usá `{"max_days":3}` y para `weekdays` usá `{"days":[7,1,2,3,4]}`.
+- El mínimo del cupón se evalúa sobre las noches con recargos de ocupación, antes de descuentos. Un cupón acumulable se calcula sobre el neto de la mejor promoción. Si no se acumula se conserva el mayor ahorro, con preferencia por la promoción en caso de empate. Se exige que todos los tipos estén habilitados y todas las noches dentro de la vigencia de viaje. Un límite individual exige un `guestId` verificado por el servidor.
+- Cada mascota paga `pet_fee` una vez o por noche según `pet_per_night`. Configurá `max_pets` para habilitar mascotas. Los extras aceptan `id`, `quantity` y, cuando corresponda, `slotId`. La cantidad multiplica el precio por estadía, noche, persona o turno. Los turnos deben tener cupo y caer en una fecha de la estadía. Los extras inválidos producen un error.
+- Los descuentos no alcanzan extras ni mascotas. La seña se redondea al múltiplo de $100 más cercano, sin superar el total.
+
+`npm test` ejecuta las migraciones con PGlite y prueba el cliente TypeScript contra PostgreSQL en memoria. Para verificar permisos, límites y cupos en PostgreSQL local, ejecutá también `psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f supabase/tests/quote.sql` sobre una instancia de prueba con el seed original.
