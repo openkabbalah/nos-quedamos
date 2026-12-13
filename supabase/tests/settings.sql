@@ -11,6 +11,11 @@ declare
  p uuid:=(panel_properties()#>>'{0,id}')::uuid;
  t uuid:=(panel_settings(p)#>>'{unit_types,0,id}')::uuid;
 begin
+ insert into storage.objects values('property-photos',p::text||'/foto.jpg');
+ begin
+   insert into storage.objects values('property-photos',gen_random_uuid()::text||'/ajena.jpg');
+   raise exception 'Se subió una imagen en otra carpeta';
+ exception when insufficient_privilege then null; end;
  perform save_setting(p,'properties',p,'{"name":"Prueba"}');
  perform save_setting(p,'coupons',null,'{"code":"TEST","batch":5,"percent":10}');
  if (select count(*) from coupons where property_id=p and code like 'TEST-%')<>5 then raise exception 'Lote'; end if;
