@@ -1,126 +1,73 @@
-"use client"
-import { Shell } from "@/components/shell"
 import Link from "next/link"
-import { useEffect, useState } from "react"
-import {
-  CalendarDays,
-  Check,
-  ChevronRight,
-  LayoutDashboard,
-  RefreshCw,
-  ShieldCheck,
-  TriangleAlert,
-  LoaderCircle,
-} from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { localTime } from "@/lib/dates"
-
-const modules = [
-  { href: "/alma-calma", title: "Página de reservas", icon: CalendarDays },
-  { href: "/panel", title: "Panel del alojamiento", icon: LayoutDashboard },
-  { href: "/admin", title: "Superadmin", icon: ShieldCheck },
-]
-
-export default function Status() {
-  const [attempt, retry] = useState(0)
-  const [report, setReport] = useState<{ results: boolean[]; time: string }>()
-  useEffect(() => {
-    const controller = new AbortController()
-    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(8000)])
-    async function check() {
-      const results = await Promise.all(
-        modules.map(async ({ href }) => {
-          try {
-            return (
-              await fetch(href, {
-                method: "HEAD",
-                cache: "no-store",
-                redirect: "error",
-                signal,
-              })
-            ).ok
-          } catch {
-            return false
-          }
-        }),
-      )
-      if (!controller.signal.aborted)
-        setReport({ results, time: localTime.format(new Date()) })
-    }
-    void check()
-    return () => controller.abort()
-  }, [attempt])
-  const healthy = report?.results.every(Boolean)
-  const Icon = !report ? LoaderCircle : healthy ? Check : TriangleAlert
+import Image from "next/image"
+import { Sunrise, CalendarRange, Wallet, Users } from "lucide-react"
+export default function Landing() {
+  const contact = process.env.PLATFORM_CONTACT
   return (
-    <Shell>
-      <div className="mb-7 flex justify-between items-center gap-2">
-        <h1 className="text-2xl sm:text-4xl">Estado del sistema</h1>
-        <Button
-          variant="outline"
-          aria-label="Actualizar estado"
-          disabled={!report}
-          onClick={() => {
-            setReport(undefined)
-            retry(attempt + 1)
-          }}
-        >
-          <RefreshCw className={!report ? "animate-spin" : ""} />
-          <span className="hidden sm:inline">Actualizar</span>
-        </Button>
-      </div>
-      <section
-        role="status"
-        className="flex items-center gap-4 rounded-lg border border-primary/15 bg-secondary p-5 sm:p-8 min-h-48 pb-32 sm:pb-8 bg-[url('/sierras.svg')] bg-no-repeat bg-bottom-right bg-[length:auto_115px] sm:bg-[length:50%_auto]"
-      >
-        <span
-          className={`rounded-full text-white p-3 ${healthy === false ? "bg-destructive" : "bg-primary"}`}
-        >
-          <Icon size={26} strokeWidth={2.6} className={!report ? "animate-spin" : ""} />
-        </span>
+    <main className="mx-auto max-w-7xl px-5 sm:px-10">
+      <header className="flex items-center justify-between py-7 text-primary">
+        <strong className="flex items-center gap-2">
+          <Sunrise />
+          Nos Quedamos
+        </strong>
+        <Link href="/panel">Ingresá →</Link>
+      </header>
+      <section className="grid items-center gap-9 py-10 lg:grid-cols-2">
         <div>
-          <h2 className="text-xl sm:text-2xl text-primary">
-            {!report
-              ? "Verificando rutas…"
-              : healthy
-                ? "Sistema en línea"
-                : "Hay rutas sin respuesta"}
-          </h2>
-          <p className="text-sm mt-1 text-primary">
-            {report ? `Última verificación · ${report.time}` : "Consultando los módulos"}
+          <p className="text-sm font-semibold tracking-widest text-primary">
+            RESERVAS DIRECTAS
           </p>
-        </div>
-      </section>
-      <h2 className="text-xl mt-10 mb-4">Módulos del sistema</h2>
-      <ul className="bg-card rounded-lg border divide-y overflow-hidden">
-        {modules.map(({ href, title, icon: ModuleIcon }, i) => (
-          <li key={href}>
-            <Link
-              href={href}
-              prefetch={false}
-              className="flex items-center gap-3 sm:gap-5 px-3 sm:px-6 py-5 hover:bg-secondary/40 focus-visible:outline-offset-[-3px]"
-            >
-              <span className="p-2.5 bg-background text-primary rounded-xl">
-                <ModuleIcon size={22} />
-              </span>
-              <div className="grow">
-                <h3 className="text-sm sm:text-base">{title}</h3>
-                <p className="text-muted-foreground text-sm mt-1">{href}</p>
-              </div>
-              <span
-                className={`inline-flex items-center gap-2 rounded-full px-2.5 py-1 text-xs font-medium ${!report ? "bg-background" : report.results[i] ? "text-confirmed bg-secondary" : "text-destructive bg-red-50"}`}
-              >
-                <span className="size-1.5 rounded-full bg-current" />
-                {!report ? "…" : report.results[i] ? "En línea" : "Error"}
-              </span>
-              <ChevronRight size={18} className="hidden sm:block text-muted-foreground" />
+          <h1 className="my-6 text-5xl leading-tight font-semibold tracking-tight sm:text-6xl">
+            Tu alojamiento, de la consulta al check-out.
+          </h1>
+          <p className="max-w-md text-lg text-muted-foreground">
+            Mostrá tus unidades, recibí señas y organizá cada estadía desde un solo calendario.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-5">
+            <Link className="rounded-full bg-primary px-6 py-4 text-white" href="/alma-calma">
+              Conocé la página de reservas
             </Link>
-          </li>
+            {contact && (
+              <a href={"mailto:" + contact + "?subject=Prueba%20de%2030%20días"}>
+                Pedí tu prueba →
+              </a>
+            )}
+          </div>
+          <p className="mt-5 text-sm">Alta asistida · 30 días de prueba · Abono mensual</p>
+        </div>
+        <Image
+          priority
+          src="/demo/alma-0.jpg"
+          alt="Alojamiento entre las sierras"
+          width={900}
+          height={760}
+          className="aspect-[6/5] w-full rounded-3xl object-cover"
+        />
+      </section>
+      <section className="grid gap-8 border-y py-10 md:grid-cols-3">
+        {(
+          [
+            [
+              CalendarRange,
+              "Un calendario compartido",
+              "Cambiá fechas, ajustá tarifas y bloqueá unidades.",
+            ],
+            [Wallet, "Señas en tu cuenta", "Cobrá por transferencia o Mercado Pago."],
+            [Users, "Tu equipo conectado", "Asigná permisos a recepción y limpieza."],
+          ] as const
+        ).map(([Icon, title, body]) => (
+          <div key={title}>
+            <Icon className="text-primary" />
+            <h2 className="my-3 text-xl font-semibold">{title}</h2>
+            {body}
+          </div>
         ))}
-      </ul>
-      <p className="mt-5 text-sm text-muted-foreground">
-        La verificación comprueba el acceso a las páginas.
-      </p>
-    </Shell>
+      </section>
+      <footer className="flex flex-wrap gap-6 py-8 text-sm">
+        <Link href="/privacidad">Privacidad</Link>
+        <Link href="/terminos">Términos</Link>
+        <Link href="/estado">Estado del sistema</Link>
+      </footer>
+    </main>
   )
 }

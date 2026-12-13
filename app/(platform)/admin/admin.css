@@ -1,0 +1,45 @@
+.platform {
+  max-width: 960px;
+  margin: auto;
+  padding: 4vw;
+  overflow-wrap: anywhere;
+}
+.platform h1 {
+  font-size: 2rem;
+  font-weight: 700;
+}
+.platform h2 {
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+.platform details,
+.platform article {
+  margin-top: 1rem;
+  background: white;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.platform summary,
+.platform a {
+  color: var(--primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+.platform input:not([type="checkbox"], [type="hidden"]) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.6rem;
+  margin: 0.5rem 0;
+}
+.platform form,
+.platform p {
+  margin: 0.8rem 0;
+  font-size: 0.92rem;
+}
+.platform label {
+  min-width: 0;
+}
