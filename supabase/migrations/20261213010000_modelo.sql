@@ -403,4 +403,3 @@ create table public.audit_log (
   after_data jsonb,
   unique (property_id, id)
 );
-

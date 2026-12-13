@@ -12,7 +12,6 @@ insert into public.members(property_id, user_id, role) values
   ('10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000003','reception'),
   ('10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000004','housekeeping');
 
-set local role authenticated;
 set local request.jwt.claims = '{"sub":"20000000-0000-4000-8000-000000000001"}';
 do $$
 declare
@@ -66,6 +65,19 @@ begin
   update public.bookings set status='confirmed',check_in=d,check_out=d+2 where id=second_id;
   if not exists (select from public.audit_log where actor_id=auth.uid() and entity_id=second_id and action='UPDATE')
     then raise exception 'Falta auditoría'; end if;
+end;
+$$;
+
+set local role authenticated;
+do $$
+begin
+  if (select count(*) from public.bookings) <> 2 then raise exception 'Reservas propias invisibles'; end if;
+  begin
+    update public.booking_units set nightly_prices='{1,1}';
+    raise exception 'Se reemplazaron precios congelados';
+  exception when insufficient_privilege then null; end;
+  update public.bookings set notes='Revisada' where code='B';
+  if not found then raise exception 'El dueño no puede editar'; end if;
 end;
 $$;
 

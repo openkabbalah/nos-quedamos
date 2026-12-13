@@ -117,3 +117,10 @@ revoke all on function public.cleaning_board(uuid),
   public.set_cleaning(uuid,uuid,public.cleaning_status,text) from public, anon;
 grant execute on function public.cleaning_board(uuid),
   public.set_cleaning(uuid,uuid,public.cleaning_status,text) to authenticated;
+
+-- La creación de reservas y sus importes congelados requiere el backend de cotización.
+-- Las actualizaciones de fechas y estado se propagan por la FK, sin permisos de
+-- escritura directa sobre los precios de las unidades o extras.
+revoke insert on public.bookings from authenticated;
+revoke insert, update, delete on public.booking_units, public.booking_extras from authenticated;
+grant update (unit_id) on public.booking_units to authenticated;
