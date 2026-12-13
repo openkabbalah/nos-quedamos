@@ -39,4 +39,4 @@ jobs:
           PGUSER: postgres
           PGPASSWORD: postgres
         run: |
-          cat supabase/tests/bootstrap.sql supabase/migrations/*.sql supabase/seed.sql supabase/seed.sql supabase/tests/access.sql supabase/tests/quote.sql | psql -X -v ON_ERROR_STOP=1
+          cat supabase/tests/bootstrap.sql supabase/migrations/*.sql supabase/seed.sql supabase/seed.sql supabase/tests/access.sql supabase/tests/quote.sql supabase/tests/checkout.sql | psql -X -v ON_ERROR_STOP=1

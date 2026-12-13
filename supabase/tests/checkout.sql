@@ -1,0 +1,64 @@
+begin;
+set local role service_role;
+set local request.jwt.claims = '{"role":"service_role"}';
+
+do $$
+declare
+  p uuid := '10000000-0000-4000-8000-000000000001';
+  d date := (now() at time zone 'America/Argentina/Cordoba')::date + 40;
+  x uuid := gen_random_uuid();
+  slot uuid := gen_random_uuid();
+  contact jsonb := '{"name":"Prueba","email":"prueba@example.test","phone":"+5491100000000"}';
+  payload jsonb;
+  opt jsonb;
+  h jsonb;
+  bid uuid;
+  expired_token uuid;
+begin
+  update public.properties set hold_minutes=8, bank_details='{"alias":"prueba"}',
+    whatsapp='5490000000000' where id=p;
+  if public.booking_page('alma-calma') ?| array['alias','bank_details','cbu'] then
+    raise exception 'Datos bancarios expuestos antes del pago';
+  end if;
+  insert into public.coupons(property_id,code,max_uses,amount) values(p,'ULTIMO',1,10000);
+  insert into public.extras(property_id,id,name,kind,price) values(p,x,'Visita','slot',500000);
+  insert into public.extra_slots(property_id,id,extra_id,starts_at,capacity)
+    values(p,slot,x,(d+time '12:00') at time zone 'America/Argentina/Cordoba',1);
+  payload:=jsonb_build_object('propertyId',p,'checkIn',d,'checkOut',d+2,
+    'adults',3,'children',2,'babies',1,'pets',0,'coupon','ULTIMO',
+    'extras',jsonb_build_array(jsonb_build_object('id',x,'slotId',slot,'quantity',1)));
+  opt:=public.booking_options(payload)->0;
+  h:=public.begin_checkout(payload,opt->>'ref',contact);
+  expired_token:=(h->>'token')::uuid;
+  select id into strict bid from public.bookings where code=h->>'code';
+  if (select count(*) from public.holds where booking_id=bid)<>2
+     or (h->>'expiresAt')::timestamptz not between now()+interval '7 minutes' and now()+interval '9 minutes'
+     or (select occupied from public.extra_slots where id=slot)<>1
+     or (select uses from public.coupons where property_id=p and code='ULTIMO')<>1
+     then raise exception 'Reserva temporal incompleta'; end if;
+
+  update public.holds set expires_at=now()-interval '1 second' where booking_id=bid;
+  perform public.expire_holds();
+  perform public.expire_holds();
+  if not exists(select from public.bookings where id=bid and status='expired')
+    or exists(select from public.holds where booking_id=bid)
+    or (select occupied from public.extra_slots where id=slot)<>0
+    or (select uses from public.coupons where property_id=p and code='ULTIMO')<>0
+    then raise exception 'Recursos no liberados'; end if;
+  begin
+    perform public.finish_checkout(expired_token,'whatsapp');
+    raise exception 'Se aceptó un pago tardío';
+  exception when raise_exception then
+    if sqlerrm <> 'El bloqueo venció' then raise; end if;
+  end;
+  h:=public.begin_checkout(payload,opt->>'ref',contact);
+  perform public.finish_checkout((h->>'token')::uuid,'transfer','recibo.pdf');
+  perform public.finish_checkout((h->>'token')::uuid,'transfer','recibo.pdf');
+  select id into strict bid from public.bookings where code=h->>'code' and status='pending';
+  if (select count(*) from public.payments where booking_id=bid)<>1
+    or (select count(*) from public.booking_units where booking_id=bid and status='pending')<>2
+    or exists(select from public.holds where booking_id=bid)
+    then raise exception 'Conversión incorrecta del hold'; end if;
+end;
+$$;
+rollback;
