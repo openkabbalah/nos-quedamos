@@ -48,6 +48,23 @@ async function save(property: string, id: string, form: FormData) {
   if (error) throw Error("No se pudo guardar")
   redirect("/panel/comunicaciones?p=" + property + "&saved=1")
 }
+async function saveReview(p: string, f: FormData) {
+  "use server"
+  const session = await owner(p)
+  if (!session) notFound()
+  const url = new URL(String(f.get("url")))
+  if (
+    url.protocol !== "https:" ||
+    !/(^|\.)(google\.com|g\.page|google\.com\.ar|goo\.gl)$/.test(url.hostname)
+  )
+    throw Error("Ingresá un enlace de Google")
+  const { error } = await session.client
+    .from("properties")
+    .update({ review_url: url.href })
+    .eq("id", p)
+  if (error) throw Error("No se pudo guardar")
+  redirect("/panel/comunicaciones?p=" + p)
+}
 export default async function Page({
   searchParams,
 }: {
@@ -70,7 +87,7 @@ export default async function Page({
     .maybeSingle()
   const { data: property } = await session.client
     .from("properties")
-    .select("name")
+    .select("name,review_url,slug")
     .eq("id", p)
     .single()
   return (
@@ -83,6 +100,29 @@ export default async function Page({
       <form action={connect.bind(null, p)}>
         <Button>{account ? "Reconectar Mercado Pago" : "Conectar Mercado Pago"}</Button>
       </form>
+      <form action={saveReview.bind(null, p)}>
+        <label>
+          Reseñas en Google
+          <input
+            type="url"
+            className="block w-full border p-2"
+            required
+            name="url"
+            defaultValue={property?.review_url ?? ""}
+          />
+        </label>
+        <Button>Guardar enlace</Button>
+      </form>
+      <details>
+        <summary>Insertá el buscador en tu web</summary>
+        <code className="break-all">
+          {'<script src="' +
+            process.env.NEXT_PUBLIC_APP_URL +
+            "/" +
+            property?.slug +
+            '/buscador.js"></script>'}
+        </code>
+      </details>
       <p>Variables disponibles</p>
       <p className="break-words text-sm">
         {

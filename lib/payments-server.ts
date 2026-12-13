@@ -18,7 +18,7 @@ export async function owner(property: string) {
   return { client, user }
 }
 
-export async function payments(input: Record<string, string>) {
+export async function payments(input: Record<string, unknown>) {
   const secret = process.env.PAYMENTS_INTERNAL
   if (!secret) throw Error("Falta configurar pagos")
   const response = await fetch(

@@ -1,7 +1,7 @@
 "use client"
 import { useState, type CSSProperties } from "react"
 import { ArrowLeft, CheckCircle, ChevronRight } from "lucide-react"
-import { begin, search, finish, preference } from "@/app/(public)/[slug]/actions"
+import { begin, search, finish, preference, redeem } from "@/app/(public)/[slug]/actions"
 import type { Property, StayRequest, Option, Hold } from "@/lib/booking"
 import { shortDate } from "@/lib/booking"
 import { Button } from "@/components/ui/button"
@@ -29,7 +29,13 @@ function sameUnits(a: Option, b: Option) {
   )
 }
 
-export function Booking({ property: p }: { property: Property }) {
+export function Booking({
+  property: p,
+  initial,
+}: {
+  property: Property
+  initial?: Partial<StayRequest>
+}) {
   const [step, setStep] = useState(0)
   const [r, setRequest] = useState<StayRequest>({
     propertyId: p.id,
@@ -40,10 +46,12 @@ export function Booking({ property: p }: { property: Property }) {
     babies: 0,
     pets: 0,
     extras: [],
+    ...initial,
   })
   const [modal, setModal] = useState<{ tab: Tab; explore: boolean }>()
   const [options, setOptions] = useState<Option[]>([])
   const [selected, select] = useState<Option>()
+  const [remaining, setRemaining] = useState("0")
   const [hold, setHold] = useState<Hold>()
   const [method, setMethod] = useState<Method>()
   const [busy, setBusy] = useState(false)
@@ -135,6 +143,12 @@ export function Booking({ property: p }: { property: Property }) {
     if (win) win.opener = null
     void run(async () => {
       try {
+        if (m === "voucher") {
+          setRemaining(await redeem(hold.token, form))
+          setMethod(m)
+          go(5)
+          return
+        }
         if (m === "mercadopago") {
           window.location.assign(await preference(hold.token, form))
           return
@@ -162,6 +176,9 @@ export function Booking({ property: p }: { property: Property }) {
   return (
     <div style={style} className="[&_button:enabled]:cursor-pointer">
       <Branding p={p} />
+      <a className="block text-center text-sm underline" href={"/" + p.slug + "/extras"}>
+        Experiencias, regalos, grupos y lista de espera
+      </a>
       <main className="mx-auto max-w-[1200px] px-4 pt-5 pb-20 sm:px-7 sm:pt-9">
         {step === 0 ? (
           <div className="grid items-start gap-5 lg:grid-cols-[360px_1fr] lg:gap-9">
@@ -296,14 +313,20 @@ export function Booking({ property: p }: { property: Property }) {
                 {step === 5 && (
                   <section className={card + " space-y-4"}>
                     <CheckCircle className="text-primary" size={36} />
-                    <h1 className="text-2xl">Pendiente de verificación</h1>
+                    <h1 className="text-2xl">
+                      {method === "voucher"
+                        ? "Reserva confirmada"
+                        : "Pendiente de verificación"}
+                    </h1>
                     <p>
                       Recibimos tu reserva. Guardá el código <strong>{hold?.code}</strong>.
                     </p>
                     <p>
-                      {method === "transfer"
-                        ? "El alojamiento va a verificar tu transferencia y confirmar la reserva."
-                        : "Coordiná el pago con el alojamiento para confirmar tu reserva."}
+                      {method === "voucher"
+                        ? "Saldo del voucher " + money(remaining)
+                        : method === "transfer"
+                          ? "El alojamiento va a verificar tu transferencia y confirmar la reserva."
+                          : "Coordiná el pago con el alojamiento para confirmar tu reserva."}
                     </p>
                     {p.whatsapp && (
                       <Button asChild>

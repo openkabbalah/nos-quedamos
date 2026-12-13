@@ -47,138 +47,170 @@ async function hold() {
   return rows[0].token
 }
 
-it("OAuth, seña, webhook firmado duplicado y un solo mail de confirmación", async () => {
-  const config: Record<string, string> = {
-    MP_MODE: "sandbox",
-    SUPABASE_URL: "https://db.test",
-    MP_TOKEN_KEY: btoa("a".repeat(32)),
-  }
-  const env = (key: string) => config[key] || "test"
-  const post = (body: object) =>
-    handle(
-      new Request("https://db.test/functions/v1/payments", {
-        method: "POST",
-        headers: { "x-internal": "test" },
-        body: JSON.stringify(body),
-      }),
-      env,
-    )
-  const sent: string[] = []
-  let reference = ""
-  let failure: unknown
-  vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
-    try {
-      const path = new URL(url).pathname
-      const input = init.body ? JSON.parse(String(init.body)) : {}
-      switch (path) {
-        case "/oauth/token":
-          return Response.json({
-            user_id: 42,
-            access_token: "sensitive",
-            refresh_token: "refresh",
-            expires_in: 7200,
-          })
-        case "/rest/v1/mp_accounts":
-          if (init.method === "GET")
-            return Response.json((await db.query("select * from mp_accounts")).rows)
-          expect(input.ciphertext).not.toContain("sensitive")
-          await db.query(
-            "insert into mp_accounts select * from jsonb_populate_record(null::mp_accounts,$1)",
-            [input],
-          )
-          return new Response(null, { status: 201 })
-        case "/rest/v1/rpc/mp_checkout":
-          return Response.json(
-            (await db.query<{ c: unknown }>("select mp_checkout($1) c", [input.p_token]))
-              .rows[0].c,
-          )
-        case "/checkout/preferences":
-          expect(new Headers(init.headers).get("Authorization")).toBe("Bearer sensitive")
-          expect(input.items[0]).toMatchObject({ currency_id: "ARS", unit_price: 48000 })
-          reference = input.external_reference
-          return Response.json({ sandbox_init_point: "https://sandbox.test/pay" })
-        case "/v1/payments/123":
-          return Response.json({
-            id: 123,
-            status: "approved",
-            live_mode: false,
-            collector_id: 42,
-            currency_id: "ARS",
-            transaction_amount: 48000,
-            external_reference: reference,
-          })
-        case "/rest/v1/rpc/mp_credit":
-          await db.query("select mp_credit($1,$2,$3,$4,$5)", [
-            input.p_property,
-            input.p_collector,
-            input.p_reference,
-            input.p_payment,
-            input.p_amount,
-          ])
-          return Response.json("ok")
-        case "/rest/v1/rpc/claim_mail":
-          return Response.json(
-            (
-              await db.query(
-                "select id,sender,event,recipient,body,attempts,created_at from claim_mail()",
-              )
-            ).rows,
-          )
-        case "/emails":
-          if (input.to[0] === "ana@example.test") sent.push(input.text)
-          return Response.json({ id: crypto.randomUUID() })
-        case "/rest/v1/message_log":
-          await db.query("update message_log set status=$1,provider_id=$2 where id=$3", [
-            input.status,
-            input.provider_id,
-            new URL(url).searchParams.get("id")?.slice(3),
-          ])
-          return new Response(null, { status: 204 })
-        default:
-          throw Error(path)
-      }
-    } catch (error) {
-      failure = error
-      throw error
+it.each([false, true])(
+  "OAuth, webhook firmado duplicado y un solo mail de confirmación (voucher = %s)",
+  async (gift) => {
+    const amount = gift ? 60000 : 48000
+    const config: Record<string, string> = {
+      MP_MODE: "sandbox",
+      SUPABASE_URL: "https://db.test",
+      MP_TOKEN_KEY: btoa("a".repeat(32)),
     }
-  })
-  expect(
-    (await post({ action: "connect", property, code: "code", verifier: "proof" })).status,
-  ).toBe(200)
-  const response = await post({ action: "preference", token: await hold() })
-  if (failure) throw failure
-  expect(await response.json()).toEqual({ checkout: "https://sandbox.test/pay" })
-  const signature = createHmac("sha256", "test")
-    .update("id:123;request-id:abc;ts:123;")
-    .digest("hex")
-  const notify = (hash: string) =>
-    handle(
-      new Request("https://db.test/functions/v1/payments?data.id=123&property=" + property, {
-        method: "POST",
-        headers: { "x-request-id": "abc", "x-signature": "ts=123,v1=" + hash },
-      }),
-      env,
-    )
-  expect((await notify("bad")).status).toBe(401)
-  for (let i = 0; i < 2; i++) {
-    const result = await notify(signature)
-    if (failure) throw failure
-    expect(result.status).toBe(200)
-    await post({ action: "mail" })
-    if (failure) throw failure
-  }
-  expect(sent).toEqual(["Hola Ana, saldo $ 192.000"])
-  expect(
-    (
-      await db.query(
-        "select b.status,p.status paid from bookings b join payments p on b.id=p.booking_id",
+    const env = (key: string) => config[key] || "test"
+    const post = (body: object) =>
+      handle(
+        new Request("https://db.test/functions/v1/payments", {
+          method: "POST",
+          headers: { "x-internal": "test" },
+          body: JSON.stringify(body),
+        }),
+        env,
       )
-    ).rows,
-  ).toEqual([{ status: "confirmed", paid: "approved" }])
-  expect(
-    (await db.query("select status from message_log where event='Confirmación'")).rows,
-  ).toEqual([{ status: "sent" }])
-})
+    const sent: string[] = []
+    let reference = ""
+    let failure: unknown
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      try {
+        const path = new URL(url).pathname
+        const input = init.body ? JSON.parse(String(init.body)) : {}
+        switch (path) {
+          case "/oauth/token":
+            return Response.json({
+              user_id: 42,
+              access_token: "sensitive",
+              refresh_token: "refresh",
+              expires_in: 7200,
+            })
+          case "/rest/v1/mp_accounts":
+            if (init.method === "GET")
+              return Response.json((await db.query("select * from mp_accounts")).rows)
+            expect(input.ciphertext).not.toContain("sensitive")
+            await db.query(
+              "insert into mp_accounts select * from jsonb_populate_record(null::mp_accounts,$1)",
+              [input],
+            )
+            return new Response(null, { status: 201 })
+          case "/rest/v1/rpc/gift_order":
+            return Response.json(
+              (
+                await db.query<{ c: unknown }>("select gift_order($1,$2,$3,$4) c", [
+                  input.p,
+                  input.buyer_email,
+                  input.for_name,
+                  input.pesos,
+                ])
+              ).rows[0].c,
+            )
+          case "/rest/v1/rpc/mp_checkout":
+            return Response.json(
+              (await db.query<{ c: unknown }>("select mp_checkout($1) c", [input.p_token]))
+                .rows[0].c,
+            )
+          case "/checkout/preferences":
+            expect(new Headers(init.headers).get("Authorization")).toBe("Bearer sensitive")
+            expect(input.items[0]).toMatchObject({ currency_id: "ARS", unit_price: amount })
+            reference = input.external_reference
+            return Response.json({ sandbox_init_point: "https://sandbox.test/pay" })
+          case "/v1/payments/123":
+            return Response.json({
+              id: 123,
+              status: "approved",
+              live_mode: false,
+              collector_id: 42,
+              currency_id: "ARS",
+              transaction_amount: amount,
+              external_reference: reference,
+            })
+          case "/rest/v1/rpc/mp_credit":
+            await db.query("select mp_credit($1,$2,$3,$4,$5)", [
+              input.p_property,
+              input.p_collector,
+              input.p_reference,
+              input.p_payment,
+              input.p_amount,
+            ])
+            return Response.json("ok")
+          case "/rest/v1/rpc/claim_mail":
+            return Response.json(
+              (
+                await db.query(
+                  "select id,sender,event,recipient,body,attempts,created_at from claim_mail()",
+                )
+              ).rows,
+            )
+          case "/emails":
+            if (input.to[0] === "ana@example.test") sent.push(input.text)
+            return Response.json({ id: crypto.randomUUID() })
+          case "/rest/v1/message_log":
+            await db.query("update message_log set status=$1,provider_id=$2 where id=$3", [
+              input.status,
+              input.provider_id,
+              new URL(url).searchParams.get("id")?.slice(3),
+            ])
+            return new Response(null, { status: 204 })
+          default:
+            throw Error(path)
+        }
+      } catch (error) {
+        failure = error
+        throw error
+      }
+    })
+    expect(
+      (await post({ action: "connect", property, code: "code", verifier: "proof" })).status,
+    ).toBe(200)
+    const token = await hold()
+    const response = await post({
+      action: "preference",
+      token,
+      gift: gift
+        ? { p: property, buyer_email: "buyer@example.test", for_name: "Ana", pesos: amount }
+        : undefined,
+    })
+    if (failure) throw failure
+    expect(await response.json()).toEqual({ checkout: "https://sandbox.test/pay" })
+    const signature = createHmac("sha256", "test")
+      .update("id:123;request-id:abc;ts:123;")
+      .digest("hex")
+    const notify = (hash: string) =>
+      handle(
+        new Request("https://db.test/functions/v1/payments?data.id=123&property=" + property, {
+          method: "POST",
+          headers: { "x-request-id": "abc", "x-signature": "ts=123,v1=" + hash },
+        }),
+        env,
+      )
+    expect((await notify("bad")).status).toBe(401)
+    for (let i = 0; i < 2; i++) {
+      const result = await notify(signature)
+      if (failure) throw failure
+      expect(result.status).toBe(200)
+      await post({ action: "mail" })
+      if (failure) throw failure
+    }
+    if (gift) {
+      expect(
+        (await db.query("select status from message_log where event='Tu regalo'")).rows,
+      ).toEqual([{ status: "sent" }])
+      await db.query("select redeem($1,code) from vouchers", [token])
+      expect((await db.query("select balance::int from vouchers")).rows).toEqual([
+        { balance: 1200000 },
+      ])
+      await post({ action: "mail" })
+    }
+    expect(sent).toEqual([expect.stringContaining("Hola Ana, saldo $ 192.000")])
+    expect(
+      (
+        await db.query(
+          "select b.status,p.status paid from bookings b join payments p on b.id=p.booking_id",
+        )
+      ).rows,
+    ).toEqual([{ status: "confirmed", paid: gift ? "paid" : "approved" }])
+    expect(
+      (await db.query("select status from message_log where event='Confirmación'")).rows,
+    ).toEqual([{ status: "sent" }])
+  },
+)
 
 it.each([false, true])("pago tardío con todas las unidades ocupadas = %s", async (full) => {
   await db.query("insert into mp_accounts values ($1,'42','cipher',now())", [property])
@@ -242,3 +274,107 @@ it("impide al dueño leer el token, acreditar por RPC o insertar correos", async
  has_table_privilege('message_log','insert') as enqueue`)
   expect(result.rows).toEqual([{ token: false, credit: false, enqueue: false }])
 })
+it("activa un regalo una sola vez y conserva el remanente tras canjear la seña", async () => {
+  await db.query("insert into mp_accounts values ($1,'42','cipher',now())", [property])
+  const token = await hold()
+  await db.query("select gift_order($1,'buyer@example.test','Ana',60000)", [property])
+  await db.exec("select mp_credit(property_id,collector,reference,'987',amount) from vouchers")
+  for (let i = 0; i < 2; i++) await db.query("select redeem($1,code) from vouchers", [token])
+  await db.exec("select mp_credit(property_id,collector,reference,'987',amount) from vouchers")
+  expect((await db.query("select balance::int from vouchers")).rows).toEqual([
+    { balance: 1200000 },
+  ])
+  expect((await db.query("select status from bookings")).rows).toEqual([
+    { status: "confirmed" },
+  ])
+  expect((await db.query("select amount::int from payments")).rows).toEqual([
+    { amount: 4800000 },
+  ])
+})
+
+it("check-in único y check-out con tablero restringido a limpieza", async () => {
+  await db.query("insert into mp_accounts values ($1,'42','cipher',now())", [property])
+  const token = await hold()
+  await db.query("select mp_checkout($1)", [token])
+  await db.exec(`select mp_credit(property_id,mp_collector,mp_reference,'123',4800000) from private.checkouts;
+ select visit_link(arrival,'{"rules":"on","dni":"12345678,98765432","signature":"data:image/png;base64,abc","time":"16:00"}') from private.visits;
+ insert into auth.users(id) values ('20000000-0000-4000-8000-000000000002');
+ insert into members(property_id,user_id,role) values ('${property}','20000000-0000-4000-8000-000000000002','housekeeping');
+ set local role authenticated;
+ set local request.jwt.claims='{"sub":"20000000-0000-4000-8000-000000000001"}';
+ select panel_apply(property_id,jsonb_build_object('id',id,'version',version,'action','checkin')) from bookings;
+ select panel_apply(property_id,jsonb_build_object('id',id,'version',version,'action','checkout')) from bookings;
+ set local request.jwt.claims='{"sub":"20000000-0000-4000-8000-000000000002"}';`)
+  expect(
+    (await db.query("select name from cleaning_board($1) where status='dirty'", [property]))
+      .rows,
+  ).toEqual([{ name: "B1" }])
+  for (const table of ["guests", "bookings", "checkins", "payments", "message_log", "units"])
+    expect((await db.query("select * from " + table)).rows).toEqual([])
+  await db.exec("reset role")
+  expect((await db.query("select arrival from private.visits")).rows).toEqual([
+    { arrival: null },
+  ])
+})
+
+it("notifica en orden y avanza tras dos horas sin duplicar el resumen semanal", async () => {
+  await db.exec(`update properties set whatsapp='5491100000000';
+ insert into waitlist(property_id,check_in,check_out,guests,contact,created_at)
+ select id,'2099-05-22','2099-05-25',2,i||'@example.test',now()+i*interval '1 minute'
+ from properties cross join generate_series(1,2) i;`)
+  const token = await hold()
+  await db.query("select finish_checkout($1,'whatsapp')", [token])
+  await db.exec("update bookings set status='cancelled';select private.next_waiting()")
+  expect(
+    (await db.query("select contact from waitlist where notified_at is not null")).rows,
+  ).toEqual([{ contact: "1@example.test" }])
+  await db.exec(
+    "update waitlist set notified_at=now()-interval '121 minutes' where notified_at is not null;select private.next_waiting();select private.weekly();select private.weekly()",
+  )
+  expect(
+    (
+      await db.query(
+        "select recipient from message_log where event='Se liberó lugar' order by recipient",
+      )
+    ).rows,
+  ).toEqual([{ recipient: "1@example.test" }, { recipient: "2@example.test" }])
+  expect(
+    (await db.query("select recipient from message_log where event='Resumen semanal'")).rows,
+  ).toEqual([{ recipient: "owner@example.test" }])
+})
+it("la venta externa consume cupo sin exceder la capacidad", async () => {
+  await db.exec(`insert into extras(property_id,kind,name,price) select id,'slot','Yoga',200000 from properties;
+ insert into extra_slots(property_id,extra_id,starts_at,capacity) select property_id,id,now()+interval '1 day',2 from extras;
+ select reserve_experience(property_id,id,2,'yoga@example.test') from extra_slots`)
+  expect((await db.query("select amount::int from experience_sales")).rows).toEqual([
+    { amount: 400000 },
+  ])
+  await expect(
+    db.exec(
+      "select reserve_experience(property_id,id,1,'other@example.test') from extra_slots",
+    ),
+  ).rejects.toThrow("Sin cupo")
+})
+it.each([2, 5])(
+  "reseña de %i puntos, un único cupón y destino según puntaje",
+  async (score) => {
+    await db.exec(`update properties set review_url='https://g.page/example';
+ insert into guests(property_id,name,email) select id,'Ana','ana@example.test' from properties;
+ insert into bookings(property_id,guest_id,code,status,check_in,check_out,total,deposit,balance)
+ select property_id,id,'A','completed',d-3,d-1,10000,2000,0 from guests cross join
+ (select (now() at time zone 'America/Argentina/Cordoba')::date d) x;
+ select private.reminders();select private.reminders();`)
+    expect((await db.query("select max_uses from coupons")).rows).toEqual([{ max_uses: 1 }])
+    const result = await db.query(
+      "select visit_link(review,$1) as result from private.visits",
+      [{ rating: score, feedback: "Prueba" }],
+    )
+    expect(result.rows).toEqual([
+      { result: score < 4 ? {} : { url: "https://g.page/example" } },
+    ])
+    expect(
+      (await db.query("select recipient from message_log where event='Comentario privado'"))
+        .rows,
+    ).toHaveLength(score < 4 ? 1 : 0)
+  },
+)

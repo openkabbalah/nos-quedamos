@@ -142,8 +142,10 @@ function service(env: Env) {
           )
     return { access, collector: row.collector }
   }
-  async function preference(token: string) {
-    const c = await rpc("mp_checkout", { p_token: token })
+  async function preference(token: string, gift?: Record<string, string>) {
+    const c = gift
+      ? await rpc("gift_order", gift)
+      : await rpc("mp_checkout", { p_token: token })
     const { access } = await account(c.property)
     const amount = Number(c.deposit)
     if (!Number.isSafeInteger(amount) || amount <= 0) throw Error("Seña inválida")
@@ -155,7 +157,7 @@ function service(env: Env) {
         external_reference: c.reference,
         items: [
           {
-            title: "Seña de reserva " + c.code,
+            title: gift ? "Voucher de regalo" : "Seña de reserva " + c.code,
             quantity: 1,
             currency_id: "ARS",
             unit_price: amount / 100,
@@ -222,7 +224,9 @@ function service(env: Env) {
           from: sender + " <" + env("RESEND_FROM") + ">",
           to: [mail.recipient],
           subject: mail.event + " · " + sender,
-          text: mail.body + (owner ? "\n" + env("APP_URL") + "/panel" : ""),
+          text:
+            mail.body.replaceAll("{app}", env("APP_URL")) +
+            (owner ? "\n" + env("APP_URL") + "/panel" : ""),
         },
         { "Idempotency-Key": mail.id },
       )
@@ -266,7 +270,7 @@ export async function handle(req: Request, env: Env) {
         })
         break
       case "preference":
-        return Response.json(await app.preference(input.token))
+        return Response.json(await app.preference(input.token, input.gift))
       case "mail":
         await app.mail()
         break

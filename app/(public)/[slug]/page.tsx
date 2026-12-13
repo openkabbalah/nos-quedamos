@@ -30,7 +30,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
   }
 }
-export default async function Page({ params }: Props) {
+export default async function Page({
+  params,
+  searchParams,
+}: Props & { searchParams: Promise<Record<string, string>> }) {
   if (!process.env.SUPABASE_SECRET_KEY)
     return (
       <ModulePage
@@ -41,5 +44,18 @@ export default async function Page({ params }: Props) {
   const { slug } = await params
   const property = await getProperty(slug)
   if (!property) notFound()
-  return <Booking key={property.id} property={property} />
+  const q = await searchParams
+  const initial =
+    /^\d{4}-\d{2}-\d{2}$/.test(q.desde) &&
+    /^\d{4}-\d{2}-\d{2}$/.test(q.hasta) &&
+    q.hasta > q.desde &&
+    Number.isFinite(Date.parse(q.hasta)) &&
+    Number.isFinite(Date.parse(q.desde))
+      ? {
+          checkIn: q.desde,
+          checkOut: q.hasta,
+          adults: Math.max(1, Math.min(100, parseInt(q.personas) || 2)),
+        }
+      : undefined
+  return <Booking initial={initial} key={property.id} property={property} />
 }

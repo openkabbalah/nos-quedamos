@@ -17,5 +17,7 @@ export async function rpc<T>(name: string, args: Record<string, unknown>): Promi
   return data
 }
 export const getProperty = cache((slug: string) =>
-  rpc<Property | null>("booking_page", { p_slug: slug }),
+  rpc<Property | null>("booking_page", { p_slug: slug }).then((p) =>
+    p ? { ...p, slug } : null,
+  ),
 )

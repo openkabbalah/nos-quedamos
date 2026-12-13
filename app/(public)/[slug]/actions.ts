@@ -98,3 +98,7 @@ export async function preference(token: string, form: FormData): Promise<string>
   const { payments } = await import("@/lib/payments-server")
   return (await payments({ action: "preference", token })).checkout
 }
+export async function redeem(t: string, f: FormData) {
+  if (!f.has("terms")) throw Error("Falta aceptar")
+  return String(await rpc<number>("redeem", { t, gift: String(f.get("gift")) }))
+}
