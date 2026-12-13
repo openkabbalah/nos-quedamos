@@ -22,7 +22,7 @@ export function Savings() {
           step={250000}
           value={revenue}
           onChange={(e) => setRevenue(Number(e.target.value))}
-          className="mt-3 w-full accent-[#e7b48f]"
+          className="mt-3 w-full accent-[#22D3EE]"
         />
       </label>
       <label className="mt-6 block text-sm text-white/80">
@@ -34,7 +34,7 @@ export function Savings() {
           step={10}
           value={share}
           onChange={(e) => setShare(Number(e.target.value))}
-          className="mt-3 w-full accent-[#e7b48f]"
+          className="mt-3 w-full accent-[#22D3EE]"
         />
       </label>
       <div className="mt-6 grid gap-4 border-t border-white/15 pt-6 sm:grid-cols-2">
@@ -45,7 +45,7 @@ export function Savings() {
         </div>
         <div>
           <p className="text-sm text-white/70">Te quedarías vos</p>
-          <p className="text-3xl font-semibold text-[#e7b48f]">{ars(saved)}</p>
+          <p className="text-3xl font-semibold text-[#22D3EE]">{ars(saved)}</p>
           <p className="text-sm text-white/70">por mes · {ars(saved * 12)} al año</p>
         </div>
       </div>
