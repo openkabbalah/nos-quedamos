@@ -45,3 +45,67 @@ export async function apply(p: string, cmd: Command) {
         "No pudimos guardar. Revisá los datos de la reserva y las fechas.")
     : null
 }
+
+import { backend } from "@/lib/booking-server"
+import { appUrl } from "@/lib/supabase/config"
+import type { Report } from "@/lib/reports"
+import type { SettingsData } from "@/lib/settings"
+
+export async function loadReport(p: string) {
+  return read<Report>("panel_report", { p })
+}
+export async function loadSettings(p: string) {
+  return read<SettingsData>("panel_settings", { p })
+}
+export async function saveSetting(
+  p: string,
+  section: string,
+  item: string | null,
+  fields: Record<string, unknown>,
+  removing = false,
+) {
+  const client = await serverClient()
+  if (!client) return "Iniciá sesión otra vez."
+  const { error } = await client.rpc("save_setting", { p, section, item, fields, removing })
+  if (error)
+    return (
+      (
+        {
+          "23505": "Ese nombre, código o enlace ya existe.",
+          "23503": "Hay datos vinculados. Revisá las reservas y unidades asociadas.",
+          "42501": "Tu rol no permite esta operación.",
+        } as Record<string, string>
+      )[error.code] ?? "No pudimos guardar. Revisá los valores, descuentos y fechas."
+    )
+  if (section === "team_invites" && !removing) {
+    const email = String(fields.email).trim().toLowerCase()
+    const redirectTo = new URL("/auth/invitacion", appUrl).href
+    const auth = backend().auth
+    const invite = await auth.admin.inviteUserByEmail(email, { redirectTo })
+    if (invite.error) {
+      const result = await auth.signInWithOtp({
+        email,
+        options: { shouldCreateUser: false, emailRedirectTo: redirectTo },
+      })
+      if (result.error)
+        return "La invitación quedó pendiente. Falló el envío, volvé a intentar o revocala."
+    }
+  }
+  return ""
+}
+
+export async function uploadPhoto(p: string, file: File) {
+  const client = await serverClient()
+  if (!client || !file.size || file.size > 5242880) return null
+  const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer())
+  const header = String.fromCharCode(...bytes)
+  const valid =
+    (file.type === "image/png" && header.startsWith("\x89PNG\r\n\x1a\n")) ||
+    (file.type === "image/jpeg" && header.startsWith("\xff\xd8\xff")) ||
+    (file.type === "image/webp" && header.startsWith("RIFF") && header.slice(8) === "WEBP")
+  if (!valid) return null
+  const bucket = client.storage.from("property-photos")
+  const path = p + "/" + crypto.randomUUID() + "." + file.type.split("/")[1]
+  const { error } = await bucket.upload(path, file, { contentType: file.type })
+  return error ? null : bucket.getPublicUrl(path).data.publicUrl
+}

@@ -63,6 +63,15 @@ begin
   if options#>>'{0,couponStatus}' is distinct from 'ineligible' then
     raise exception 'No se respetó el límite por huésped';
   end if;
+  update public.guests set email='rosa@example.test' where id=guest;
+  insert into public.guests(property_id,email,name) values(p,'ROSA@example.test','Rosa') returning id into guest;
+  begin
+    insert into public.bookings(property_id,code,guest_id,coupon_id,check_in,check_out,total,deposit,balance)
+      values(p,'SEGUNDO',guest,voucher,d,d+2,15800000,3160000,12640000);
+    raise exception 'El cupón pudo reutilizarse con otra ficha';
+  exception when raise_exception then
+    if sqlerrm<>'Límite de cupón alcanzado' then raise; end if;
+  end;
   update public.properties set min_advance_days=8 where id=p;
   if public.quote(p,d,d+1,2) <> '[]' then raise exception 'Falta anticipación'; end if;
 end;

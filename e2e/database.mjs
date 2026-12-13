@@ -29,11 +29,17 @@ const token = [
   encode({ sub: user.id, role: user.role, exp: Math.floor(Date.now() / 1000) + 3600 }),
   "dGVzdA",
 ].join(".")
-await db.exec(`insert into auth.users(id) values ('${user.id}');
+await db.exec(`insert into auth.users(id,email,email_confirmed_at) values ('${user.id}','${user.email}',now());
+  insert into properties(organization_id,name,slug)
+    select organization_id,'Zeta '||device,'zeta-'||device from properties cross join (values('desktop'),('mobile')) d(device) where slug='alma-calma';
   insert into members(property_id,user_id,role) select id,'${user.id}','owner' from properties;
   insert into holidays(property_id,day,name) select id,(now() at time zone 'America/Argentina/Cordoba')::date+3,'Feriado de prueba' from properties;`)
 const procedures = {
   panel_properties: [],
+  accept_team: [],
+  panel_report: ["p"],
+  panel_settings: ["p"],
+  save_setting: ["p", "section", "item", "fields", "removing"],
   panel_window: ["p", "d1", "d2"],
   panel_detail: ["p", "booking"],
   panel_apply: ["p", "cmd"],
@@ -62,7 +68,16 @@ const server = createServer(async (req, res) => {
     ) {
       return send({ Key: req.url })
     }
+    if (
+      req.url.startsWith("/storage/v1/object/property-photos/") &&
+      req.method === "POST" &&
+      req.headers.authorization === "Bearer " + token &&
+      body.includes("PNG")
+    )
+      return send({ Key: req.url })
     const args = JSON.parse(body || "{}")
+    if (req.url.startsWith("/auth/v1/invite") && args.email === "staff@example.test")
+      return send({ ...user, email: args.email })
     const signedIn = req.headers.authorization === "Bearer " + token
     if (
       req.url.startsWith("/auth/v1/token") &&

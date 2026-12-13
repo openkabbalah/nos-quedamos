@@ -105,7 +105,6 @@ Después de aplicar las migraciones, iniciá sesión en `/panel` con un usuario 
 - Elegí una celda libre para crear una reserva manual o un bloqueo. El precio de la reserva se obtiene con `quote`. Elegí un precio para editar por día o rango inclusivo.
 - Arrastrá el centro de la barra para mover la asignación o los extremos para ajustar fechas. También podés hacerlo en la ficha. En una reserva de varias unidades, las fechas aplican a todas. El traslado conserva los importes congelados. Al estirar se conservan las noches en común y se cobran las nuevas según la tarifa vigente, manteniendo el descuento y la seña originales. Los cambios se rechazan si hay solapamientos, capacidad insuficiente o una versión más nueva.
 - La ficha registra pagos, cambios de estado y notas. WhatsApp prepara el texto y registra la apertura del chat. El reenvío de un correo abre el cliente de correo local. Ninguna de esas acciones registra una entrega confirmada.
-- Las demás entradas del menú son accesos iniciales. Las vistas completas de gestión, métricas y experiencias corresponden a las fases siguientes.
 
 ### Tiempo real y pruebas locales
 
@@ -120,3 +119,21 @@ NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:3102 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_
 Abrí dos ventanas de `/panel` y usá la cuenta ficticia `panel@example.test` con contraseña `demo-local`. Estos datos existen solo en el servidor de prueba local. El servidor usa PGlite y emula Auth, PostgREST y el transporte de Realtime con `ws`, una dependencia de desarrollo. Cerralo al terminar.
 
 `supabase/tests/panel.sql` prueba las RPC, permisos, auditoría, control de versiones y solapamientos. `e2e/panel.spec.ts` comprueba el arrastre, los cambios entre ventanas y la ficha a tamaño de escritorio y a 360 px.
+
+## Gestión del alojamiento · fase 5
+
+Con una cuenta de dueño asignada a una sede vacía, entrá en **Panel → Ajustes**.
+
+1. Completá Alojamiento y Cobros. Usá un enlace único, horarios locales y al menos un método de cobro. Podés pegar URL de imágenes o subir fotos públicas a Storage. Usá una URL para el video.
+2. Creá tipos con su precio base y asignales unidades físicas. Configurá temporadas y usá Tarifas para reemplazar o quitar excepciones diarias por rango inclusivo. Un día prevalece sobre la temporada para el precio. Se siguen respetando las restricciones de llegada y la estadía mínima de la temporada.
+3. Agregá promociones, cupones, extras y plantillas. Para un lote, indicá un prefijo y una cantidad de hasta 200. Los códigos quedan disponibles para exportar. El límite por huésped se valida al comenzar el pago con el correo del contacto.
+4. En Equipo elegí el rol y el correo. Agregá la ruta `/auth/invitacion` del origen configurado con `NEXT_PUBLIC_APP_URL` a las URL de redirección de Supabase Auth. Las plantillas de invitación y enlace mágico deben usar `{{ .ConfirmationURL }}`. La invitación pendiente otorga acceso al entrar al panel con ese correo verificado dentro de los 7 días. Se puede revocar antes del ingreso. Configurá las variables públicas al compilar.
+5. Revisá la página pública desde Ajustes. El correo de Mercado Pago es de referencia hasta la conexión OAuth de fase 6. El dominio propio se guarda como dato de configuración hasta la fase de integración.
+
+### Cómo se cuentan las estadías
+
+Reservas y Clientes consultan el historial del alojamiento, sin el límite de fechas del calendario. Los contactos se agrupan por correo normalizado o, si falta, teléfono o identificador de ficha. El gasto y la etiqueta Recurrente cuentan estadías en casa y finalizadas. Inicio recuerda la última visita por cuenta, sede y navegador.
+
+Métricas incluye las reservas confirmadas, en casa y finalizadas que cruzan el período. Una reserva múltiple cuenta una vez por canal y cupón. Cada noche de cada unidad se cuenta por separado. Los ingresos representan ventas, no cobros de caja. Se distribuyen según los precios congelados de las noches, conservando los centavos al separar unidades o períodos. ADR y RevPAR excluyen los adicionales y descuentan promociones y cupones. La disponibilidad usa el inventario actual menos bloqueos registrados. La comparación ajusta el 29 de febrero al 28 del año anterior.
+
+Las pruebas locales simulan el transporte de Storage y Auth. Las pruebas SQL verifican permisos sobre carpetas de fotos, activación por correo verificado y restricciones de rol. No se envían correos reales.
