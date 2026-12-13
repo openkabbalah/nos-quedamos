@@ -86,3 +86,28 @@
     display: none;
   }
 }
+.staff .sheet {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: clamp(14px, 2vw, 26px);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.staff .sheet h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.staff .control[aria-pressed="true"] {
+  background: var(--primary);
+  color: white;
+}
+.staff .sheet input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+.staff .sheet input[type="color"] {
+  height: 48px;
+}

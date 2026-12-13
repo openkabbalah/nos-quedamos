@@ -12,6 +12,8 @@ export default async function Page({
   const client = await serverClient(true)
   const user = client && (await client.auth.getUser()).data.user
   if (client && user && supabaseUrl && publishableKey) {
+    const { error: inviteError } = await client.rpc("accept_team")
+    if (inviteError) throw Error("No se pudieron consultar las invitaciones.")
     const { data, error } = await client.rpc("panel_properties")
     if (error) throw Error("Error al consultar tus alojamientos.")
     if (data?.length)
