@@ -1,0 +1,88 @@
+.staff button:enabled,
+.staff summary {
+  cursor: pointer;
+}
+.staff button:disabled {
+  opacity: 0.6;
+}
+.staff .control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: white;
+  color: var(--primary);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 14px;
+  min-height: 40px;
+}
+.staff .control:hover {
+  background: var(--secondary);
+}
+.staff label:not(.flex) {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  min-width: 0;
+}
+.staff input:not([type="month"]),
+.staff select,
+.staff textarea {
+  background: white;
+  display: block;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  margin-top: 6px;
+  font-size: 16px;
+}
+.staff .pair {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.staff > nav button {
+  display: grid;
+  place-items: center;
+  gap: 4px;
+  min-width: 48px;
+}
+.staff summary,
+.staff h3 {
+  font-weight: 600;
+}
+.staff summary {
+  color: var(--primary);
+}
+.staff dialog {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 460px) {
+  .staff .pair {
+    grid-template-columns: 1fr;
+  }
+}
+@media print {
+  body:has(.staff dialog[open]) * {
+    visibility: hidden;
+  }
+  .staff dialog[open],
+  .staff dialog[open] * {
+    visibility: visible;
+  }
+  .staff dialog[open] {
+    position: absolute;
+    top: 0;
+    max-height: none;
+    width: 100%;
+    overflow: visible;
+  }
+  .staff dialog button,
+  .staff dialog a {
+    display: none;
+  }
+}

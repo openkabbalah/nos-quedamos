@@ -1,0 +1,482 @@
+"use client"
+import { useCallback, useEffect, useState } from "react"
+import { createBrowserClient } from "@supabase/ssr"
+import {
+  CalendarDays,
+  LayoutDashboard,
+  CalendarCheck,
+  ChartColumn,
+  Users,
+  Brush,
+  Compass,
+  UsersRound,
+  Settings,
+  CircleHelp,
+  LogOut,
+  Plus,
+  Ellipsis,
+  Sunrise,
+  Wifi,
+  WifiOff,
+} from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { signOut } from "@/app/auth/actions"
+import { loadBooking, loadCalendar, loadCleaning, apply } from "@/app/(panel)/panel/actions"
+import {
+  active,
+  states,
+  cleaningStates,
+  shift,
+  offset,
+  dateLabel,
+  money,
+  type Property,
+  type Detail,
+  type CalendarData,
+  type CleaningRow,
+  type Save,
+} from "@/lib/panel"
+import { Timeline } from "./timeline"
+import { BookingModal, Dialog, EditorModal, type Editor } from "./modals"
+import "./panel.css"
+
+const navigation = [
+  ["Inicio", LayoutDashboard],
+  ["Calendario", CalendarDays],
+  ["Reservas", CalendarCheck],
+  ["Métricas", ChartColumn],
+  ["Clientes", Users],
+  ["Limpieza", Brush],
+  ["Experiencias", Compass],
+  ["Grupos", UsersRound],
+  ["Ajustes", Settings],
+  ["Ayuda", CircleHelp],
+] as const
+type Page = (typeof navigation)[number][0]
+type Props = {
+  properties: Property[]
+  email: string
+  today: string
+  url: string
+  anonKey: string
+}
+export function Panel(props: Props) {
+  const [id, select] = useState(props.properties[0].id)
+  const property = props.properties.find((p) => p.id === id) ?? props.properties[0]
+  return <Workspace {...props} key={property.id} property={property} select={select} />
+}
+
+function Workspace({
+  properties,
+  email,
+  today,
+  url,
+  anonKey,
+  property: p,
+  select,
+}: Props & { property: Property; select: (id: string) => void }) {
+  const owner = p.role === "owner"
+  const cleaner = p.role === "housekeeping"
+  const [page, setPage] = useState<Page>(cleaner ? "Limpieza" : "Calendario")
+  const [more, setMore] = useState(false)
+  const [day, onDay] = useState(today)
+  const [data, setData] = useState<CalendarData>()
+  const [clean, setClean] = useState<CleaningRow[]>([])
+  const [detail, setDetail] = useState<Detail>()
+  const [selected, choose] = useState("")
+  const [editor, setEditor] = useState<Editor>()
+  const [error, showError] = useState("")
+  const [busy, setBusy] = useState(false)
+  const [live, setLive] = useState(false)
+  const [epoch, bump] = useState(0)
+  const refresh = useCallback(() => bump((i) => i + 1), [])
+  const start = shift(today, Math.floor(offset(today, day) / 30) * 30 - 10)
+  const end = shift(start, 75)
+  const close = () => {
+    choose("")
+    setDetail(undefined)
+    setEditor(undefined)
+    showError("")
+  }
+  const go = (value: Page) => {
+    close()
+    setMore(false)
+    setPage(value)
+    onDay(today)
+  }
+  const open = (id: string) => {
+    showError("")
+    choose(id)
+  }
+  const edit = (unit: string, date: string) => {
+    showError("")
+    setEditor({ kind: "new", unit, date })
+  }
+
+  useEffect(() => {
+    const client = createBrowserClient(url, anonKey)
+    let timer: ReturnType<typeof setTimeout>
+    const channel = client
+      .channel("calendar-" + p.id)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "panel_changes",
+          filter: "property_id=eq." + p.id,
+        },
+        () => {
+          clearTimeout(timer)
+          timer = setTimeout(refresh, 100)
+        },
+      )
+      .subscribe((state) => {
+        setLive(state === "SUBSCRIBED")
+        if (state === "SUBSCRIBED") refresh()
+      })
+    const fallback = setInterval(refresh, 30000)
+    window.addEventListener("focus", refresh)
+    return () => {
+      clearTimeout(timer)
+      clearInterval(fallback)
+      window.removeEventListener("focus", refresh)
+      void client.removeChannel(channel)
+    }
+  }, [p.id, refresh, url, anonKey])
+  useEffect(() => {
+    let current = true
+    const fail = () => {
+      if (current)
+        showError("No pudimos actualizar el panel. Revisá tu sesión e intentá de nuevo.")
+    }
+    if (!cleaner)
+      loadCalendar(p.id, start, end)
+        .then((v) => {
+          if (current) setData(v)
+        })
+        .catch(fail)
+    if (page === "Limpieza")
+      loadCleaning(p.id)
+        .then((v) => {
+          if (current) setClean(v)
+        })
+        .catch(fail)
+    if (selected)
+      loadBooking(p.id, selected)
+        .then((v) => {
+          if (current) setDetail(v)
+        })
+        .catch(fail)
+    return () => {
+      current = false
+    }
+  }, [start, end, p.id, epoch, page, selected, cleaner])
+  const save: Save = async (cmd, keep = false) => {
+    if (busy) return false
+    setBusy(true)
+    showError("")
+    try {
+      const message = await apply(p.id, cmd)
+      if (message) {
+        showError(message)
+        refresh()
+        return false
+      }
+      if (!keep) close()
+      refresh()
+      return true
+    } catch {
+      showError("No se guardó el cambio. Revisá tu conexión.")
+      return false
+    } finally {
+      setBusy(false)
+    }
+  }
+  const nav = navigation.filter(([name]) =>
+    cleaner
+      ? ["Limpieza", "Ayuda"].includes(name)
+      : owner || !["Ajustes", "Métricas"].includes(name),
+  )
+  const menu = (
+    <>
+      <label className="block text-xs font-medium text-muted-foreground">
+        Alojamiento
+        <select
+          value={p.id}
+          onChange={(e) => select(e.target.value)}
+          className="font-semibold text-foreground"
+        >
+          {properties.map((prop) => (
+            <option value={prop.id} key={prop.id}>
+              {prop.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <nav className="my-6 grid gap-1">
+        {nav.map(([title, Icon]) => (
+          <button
+            key={title}
+            aria-current={page === title ? "page" : undefined}
+            onClick={() => go(title)}
+            className={
+              "flex items-center gap-3 rounded-xl p-3 text-sm font-medium " +
+              (page === title ? "bg-secondary text-primary" : "hover:bg-background")
+            }
+          >
+            <Icon size={18} />
+            {title}
+          </button>
+        ))}
+      </nav>
+      <form
+        action={signOut}
+        className="mt-auto flex items-center justify-between gap-2 border-t pt-4 text-sm"
+      >
+        <span className="truncate">{email}</span>
+        <input type="hidden" name="next" value="/panel" />
+        <button className="control" aria-label="Cerrar sesión">
+          <LogOut size={16} />
+        </button>
+      </form>
+    </>
+  )
+  const all = data?.bookings ?? []
+  const list = all.filter((b, i) => all.findIndex((x) => x.id === b.id) === i)
+  const activeList = list.filter(active)
+  const add = () => {
+    if (data?.units.length) edit(data.units[0].id, day)
+  }
+  return (
+    <div className="staff flex min-h-dvh">
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col overflow-auto border-r bg-white p-5 lg:flex">
+        <div className="mb-8 flex items-center gap-2 text-lg font-bold tracking-tight text-primary">
+          <Sunrise />
+          Nos Quedamos
+        </div>
+        {menu}
+      </aside>
+      <main className="min-w-0 flex-1 px-3 pt-5 pb-28 sm:px-7 lg:p-9">
+        <header className="mb-7 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="mb-1 flex items-center gap-2 text-sm text-primary">
+              {p.name}
+              {live ? (
+                <Wifi size={15} aria-label="En vivo" />
+              ) : (
+                <WifiOff size={15} aria-label="Actualización periódica" />
+              )}
+            </p>
+            <h1 className="text-3xl">{page}</h1>
+          </div>
+          {!cleaner && (
+            <Button
+              className="hidden sm:inline-flex"
+              disabled={!data?.units.length}
+              onClick={add}
+            >
+              <Plus />
+              Nueva reserva
+            </Button>
+          )}
+        </header>
+        {error && !editor && !selected && (
+          <div
+            role="alert"
+            className="mb-4 rounded-lg border bg-white p-4 text-sm text-destructive"
+          >
+            {error}{" "}
+            <button
+              className="underline"
+              onClick={() => {
+                showError("")
+                refresh()
+              }}
+            >
+              Actualizar
+            </button>
+          </div>
+        )}
+        {!data && !cleaner && !error && <p>Cargando…</p>}
+        {data && page === "Calendario" && (
+          <Timeline
+            data={data}
+            save={save}
+            today={today}
+            onDay={onDay}
+            edit={edit}
+            open={open}
+            price={(type, date, rate) => {
+              showError("")
+              setEditor({ kind: "price", type, date, rate })
+            }}
+            block={(id) => setEditor({ kind: "block", id })}
+            owner={owner}
+            busy={busy}
+          />
+        )}
+        {page === "Limpieza" && (
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {clean.map((u) => (
+              <article className="rounded-lg border bg-white p-5" key={u.unit_id}>
+                <h2>{u.name}</h2>
+                <p className="my-3 text-sm">
+                  {u.arrival ? "Llegada hoy · " : ""}
+                  {u.departure ? "Salida hoy" : ""}
+                </p>
+                <select
+                  aria-label={"Estado " + u.name}
+                  value={u.status}
+                  disabled={busy || (!owner && !cleaner)}
+                  onChange={(e) =>
+                    save({
+                      action: "clean",
+                      unit: u.unit_id,
+                      status: e.target.value,
+                      notes: u.notes ?? "",
+                    })
+                  }
+                >
+                  {Object.entries(cleaningStates).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+                {u.notes}
+              </article>
+            ))}
+          </div>
+        )}
+        {page === "Inicio" && (
+          <div className="mb-5 grid grid-cols-3 gap-2">
+            {[
+              ["Llegadas", activeList.filter((b) => b.start === today).length],
+              ["Salidas", activeList.filter((b) => b.end === today).length],
+              ["En casa", activeList.filter((b) => b.status === "in_house").length],
+            ].map(([title, count]) => (
+              <div key={title} className="rounded-lg border bg-white p-4 text-sm">
+                {title}
+                <strong className="block text-2xl">{count}</strong>
+              </div>
+            ))}
+          </div>
+        )}
+        {["Inicio", "Reservas", "Clientes", "Grupos", "Métricas"].includes(page) && (
+          <>
+            <p className="mb-3 text-sm text-muted-foreground">
+              Estadías del {dateLabel(start)} al {dateLabel(shift(end, -1))}
+            </p>
+            <div className="divide-y rounded-lg border bg-white">
+              {(page === "Grupos"
+                ? list.filter((b) => all.filter((x) => x.id === b.id).length > 1)
+                : list
+              ).map((b) => (
+                <button
+                  key={b.id}
+                  className="flex w-full flex-wrap items-center justify-between gap-3 p-4 text-left text-sm hover:bg-secondary"
+                  onClick={() => open(b.id)}
+                >
+                  <strong>{b.name}</strong>
+                  <span>
+                    {dateLabel(b.start)} — {dateLabel(b.end)}
+                  </span>
+                  <span>{states[b.status]}</span>
+                  {page === "Métricas" ? money(b.total) : b.code}
+                </button>
+              ))}
+              {!list.length && <p className="p-4">Sin reservas en el período.</p>}
+            </div>
+          </>
+        )}
+        {page === "Ayuda" && (
+          <p className="rounded-lg border bg-white p-5">
+            Elegí una celda libre para reservar o bloquear. Arrastrá la barra para cambiar la
+            unidad o la fecha. Usá los extremos para modificar la duración. También podés abrir
+            la ficha y editar la estadía.
+          </p>
+        )}
+        {page === "Ajustes" && (
+          <div className="space-y-4 rounded-lg border bg-white p-5">
+            <h2>{p.name}</h2>
+            <a href={"/" + p.slug} className="block underline">
+              Ver página de reservas
+            </a>
+            <button className="control" onClick={() => go("Calendario")}>
+              Editar tarifas en el calendario
+            </button>
+          </div>
+        )}
+        {page === "Experiencias" && (
+          <p>La agenda de experiencias estará disponible en la fase de operación.</p>
+        )}
+      </main>
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t bg-white px-1 py-3 text-[11px] lg:hidden">
+        {!cleaner && (
+          <>
+            <button onClick={() => go("Calendario")}>
+              <CalendarDays />
+              Calendario
+            </button>
+            <button onClick={() => go("Reservas")}>
+              <CalendarCheck />
+              Reservas
+            </button>
+            <button
+              onClick={add}
+              disabled={!data?.units.length}
+              className="font-semibold text-primary"
+              aria-label="Nueva reserva"
+            >
+              <Plus />
+              Nueva
+            </button>
+          </>
+        )}
+        <button onClick={() => go("Limpieza")}>
+          <Brush />
+          Limpieza
+        </button>
+        <button onClick={() => setMore(true)}>
+          <Ellipsis />
+          Más
+        </button>
+      </nav>
+      {more && (
+        <Dialog title="Más" close={() => setMore(false)} error="">
+          <div className="p-5">{menu}</div>
+        </Dialog>
+      )}
+      {data && editor && (
+        <EditorModal
+          error={error}
+          data={data}
+          save={save}
+          close={close}
+          editor={editor}
+          busy={busy}
+        />
+      )}
+      {data &&
+        selected &&
+        (detail?.id === selected ? (
+          <BookingModal
+            key={selected}
+            property={p.name}
+            owner={owner}
+            booking={detail}
+            data={data}
+            save={save}
+            close={close}
+            busy={busy}
+            error={error}
+          />
+        ) : (
+          <Dialog title="Reserva" close={close} error={error}>
+            <p className="p-5">Cargando la ficha…</p>
+          </Dialog>
+        ))}
+    </div>
+  )
+}
