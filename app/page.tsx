@@ -29,14 +29,15 @@ import {
   display,
   faqJsonLd,
   landingTheme,
+  organizationJsonLd,
+  webPageJsonLd,
   site,
   softwareJsonLd,
 } from "@/components/landing/site"
 
 export const dynamic = "force-dynamic"
 export const metadata: Metadata = {
-  title:
-    "Nos Quedamos · Motor de reservas sin comisiones para cabañas y alojamientos en Argentina",
+  title: "Nos Quedamos | Motor de reservas sin comisiones en Argentina",
   description:
     "Tu propio motor de reservas: el huésped ve fechas libres y precio final, paga la seña y la reserva te llega confirmada. Sin comisión por reserva, con Mercado Pago y sincronizado con Airbnb y Booking. Desde $49.000 por mes. 15 días gratis.",
   robots: { index: true, follow: true },
@@ -181,15 +182,8 @@ export default async function Landing() {
   return (
     <div className="overflow-x-clip bg-white text-[#222]" style={landingTheme}>
       <JsonLd data={softwareJsonLd()} />
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "Organization",
-          name: "Nos Quedamos",
-          url: site,
-          areaServed: "AR",
-        }}
-      />
+      <JsonLd data={organizationJsonLd()} />
+      <JsonLd data={webPageJsonLd("/", metadata.title as string, metadata.description!)} />
       <JsonLd data={faqJsonLd(faqs)} />
       <SiteHeader
         cta={founderLink}
@@ -223,8 +217,8 @@ export default async function Landing() {
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#484848]">
             Tu propio motor de reservas, sin comisiones. El huésped ve fechas libres y precio
-            final, paga la seña y la reserva te llega confirmada. Conectado con Airbnb y
-            Booking.
+            final, paga la seña y la reserva te llega confirmada. Sincronizá Airbnb y Booking
+            con el plan Pro.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <a

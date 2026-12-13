@@ -4,6 +4,9 @@ import Image from "next/image"
 import { ArrowRight, Check, Minus } from "lucide-react"
 import {
   JsonLd,
+  breadcrumbJsonLd,
+  organizationJsonLd,
+  webPageJsonLd,
   SiteFooter,
   SiteHeader,
   ars,
@@ -196,21 +199,9 @@ export default function MotorParaCabanas() {
     <div className="overflow-x-clip bg-white text-[#222]" style={landingTheme}>
       <JsonLd data={softwareJsonLd()} />
       <JsonLd data={faqJsonLd(faqs)} />
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "BreadcrumbList",
-          itemListElement: [
-            { "@type": "ListItem", position: 1, name: "Nos Quedamos", item: site + "/" },
-            {
-              "@type": "ListItem",
-              position: 2,
-              name: "Motor de reservas para cabañas",
-              item: site + path,
-            },
-          ],
-        }}
-      />
+      <JsonLd data={organizationJsonLd()} />
+      <JsonLd data={webPageJsonLd(path, metadata.title as string, metadata.description!)} />
+      <JsonLd data={breadcrumbJsonLd(path, "Motor de reservas para cabañas")} />
       <SiteHeader
         cta={link}
         nav={[
@@ -383,6 +374,17 @@ export default function MotorParaCabanas() {
               <p className="mt-4 text-white/80">
                 Con solo dos reservas directas de $300.000 que antes pagaban un 15%, evitás
                 $90.000 en comisiones: más que el abono mensual del plan Pro.
+              </p>
+              <p className="mt-6 text-white/80">
+                ¿Querés calcular cuánto podrías ahorrar y cómo conseguir más reservas directas?
+                Conocé nuestro{" "}
+                <Link
+                  href="/motor-de-reservas-sin-comisiones"
+                  className="font-semibold text-[#22D3EE] underline underline-offset-4"
+                >
+                  motor de reservas sin comisiones
+                </Link>
+                .
               </p>
             </div>
             <div>
