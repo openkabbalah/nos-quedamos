@@ -2,12 +2,12 @@ import { rpc } from "@/lib/booking-server"
 import { redirect, notFound } from "next/navigation"
 import { Signature } from "./signature"
 import { Button } from "@/components/ui/button"
+import { ReviewForm } from "./review"
 async function send(t: string, f: FormData) {
   "use server"
   const answer = Object.fromEntries(f)
   if (answer.dni) answer.dni = f.getAll("dni").join(",")
   const result = await rpc<{ url?: string }>("visit_link", { t, answer }).catch(() => null)
-  if (result?.url?.startsWith("https://")) redirect(result.url)
   redirect("/visita/" + t + (result ? "?ok=1" : "?error=1"))
 }
 export default async function Page({
@@ -20,10 +20,27 @@ export default async function Page({
   const { token } = await params,
     q = await searchParams
   if (q.ok) return <p className="p-8">¡Gracias! Registramos tus datos.</p>
-  const v = await rpc<{ kind: string; name: string; rules: string; adults: number }>(
-    "visit_link",
-    { t: token },
-  ).catch(() => notFound())
+  const v = await rpc<{
+    kind: string
+    name: string
+    rules: string
+    adults: number
+    guest?: string
+  }>("visit_link", { t: token }).catch(() => notFound())
+  if (v.kind === "review") {
+    async function review(rating: number, feedback: string) {
+      "use server"
+      return rpc<{ url?: string | null }>("visit_link", {
+        t: token,
+        answer: { rating, feedback },
+      }).catch(() => null)
+    }
+    return (
+      <main className="mx-auto max-w-lg px-5 py-12">
+        <ReviewForm name={v.name} guest={v.guest ?? ""} submit={review} />
+      </main>
+    )
+  }
   return (
     <form
       action={send.bind(null, token)}
@@ -31,47 +48,28 @@ export default async function Page({
     >
       <h1>{v.name}</h1>
       {q.error && <p>Revisá los datos y la firma.</p>}
-      {v.kind === "arrival" ? (
-        <>
-          <h2>Check-in online</h2>
-          {Array.from({ length: v.adults }, (_, i) => (
-            <label key={i}>
-              DNI adulto {i + 1}{" "}
-              <input required name="dni" pattern="[0-9]{6,10}" inputMode="numeric" />
-            </label>
-          ))}
-          <label>
-            Patente <input name="plate" />
-          </label>
-          <label>
-            Hora de llegada <input required type="time" name="time" />
-          </label>
-          <label>
-            Alergias <input name="allergies" />
-          </label>
-          <p>{v.rules}</p>
-          <label>
-            <input type="checkbox" required name="rules" /> Acepto las normas
-          </label>
-          Firmá acá
-          <Signature />
-        </>
-      ) : (
-        <>
-          <label>
-            ¿Cómo fue tu estadía?{" "}
-            <select name="rating">
-              {[5, 4, 3, 2, 1].map((n) => (
-                <option key={n}>{n}</option>
-              ))}
-            </select>
-          </label>
-          <textarea
-            name="feedback"
-            placeholder="Comentario privado para el alojamiento (1 a 3 puntos)"
-          />
-        </>
-      )}
+      <h2>Check-in online</h2>
+      {Array.from({ length: v.adults }, (_, i) => (
+        <label key={i}>
+          DNI adulto {i + 1}{" "}
+          <input required name="dni" pattern="[0-9]{6,10}" inputMode="numeric" />
+        </label>
+      ))}
+      <label>
+        Patente <input name="plate" />
+      </label>
+      <label>
+        Hora de llegada <input required type="time" name="time" />
+      </label>
+      <label>
+        Alergias <input name="allergies" />
+      </label>
+      <p>{v.rules}</p>
+      <label>
+        <input type="checkbox" required name="rules" /> Acepto las normas
+      </label>
+      Firmá acá
+      <Signature />
       <Button>Enviar</Button>
     </form>
   )
