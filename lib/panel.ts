@@ -71,6 +71,7 @@ export type Detail = Pick<
   extras: { name: string; price: string; quantity: number; at: string | null }[]
   payments: { id: string; amount: string; method: string; status: string; date: string }[]
   checkin: { arrival: string; accepted: boolean; plate: string } | null
+  variables: Record<string, string | null>
   messages: { channel: string; event: string; status: string; body: string; at: string }[]
   templates: { event: string; body: string }[]
   history: {

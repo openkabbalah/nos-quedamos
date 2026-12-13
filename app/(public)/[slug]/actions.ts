@@ -92,3 +92,9 @@ export async function finish(token: string, method: "transfer" | "whatsapp", for
     throw error
   }
 }
+
+export async function preference(token: string, form: FormData): Promise<string> {
+  if (!form.has("terms")) throw Error("Falta aceptar")
+  const { payments } = await import("@/lib/payments-server")
+  return (await payments({ action: "preference", token })).checkout
+}

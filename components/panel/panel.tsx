@@ -396,7 +396,14 @@ function Workspace({
             la ficha y editar la estadía.
           </p>
         )}
-        {page === "Ajustes" && owner && <Settings p={p.id} refresh={refresh} />}
+        {page === "Ajustes" && owner && (
+          <>
+            <a className="mb-4 block underline" href={"/panel/comunicaciones?p=" + p.id}>
+              Mercado Pago y plantillas
+            </a>
+            <Settings p={p.id} refresh={refresh} />
+          </>
+        )}
         {page === "Experiencias" && (
           <p>La agenda de experiencias estará disponible en la fase de operación.</p>
         )}

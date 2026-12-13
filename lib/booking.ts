@@ -34,6 +34,7 @@ export type Property = {
   }[]
 }
 export type Hold = {
+  mercadoPago: boolean
   token: string
   expiresAt: string
   code: string
