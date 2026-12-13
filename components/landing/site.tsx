@@ -38,6 +38,7 @@ export function softwareJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
+    "@id": site + "/#software",
     name: "Nos Quedamos",
     url: site,
     applicationCategory: "BusinessApplication",
@@ -60,9 +61,57 @@ export function softwareJsonLd() {
         unitText: "MONTH",
       },
     })),
-    publisher: { "@type": "Organization", name: "Nos Quedamos", url: site },
+    publisher: { "@id": site + "/#organization" },
   }
 }
+
+export function organizationJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": site + "/#organization",
+    name: "Nos Quedamos",
+    url: site,
+    areaServed: { "@type": "Country", name: "Argentina" },
+  }
+}
+
+export function webPageJsonLd(path: string, name: string, description: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": site + path + "#webpage",
+    url: site + path,
+    name,
+    description,
+    inLanguage: "es-AR",
+    isPartOf: {
+      "@type": "WebSite",
+      "@id": site + "/#website",
+      url: site,
+      name: "Nos Quedamos",
+    },
+    about: { "@id": site + "/#software" },
+    publisher: { "@id": site + "/#organization" },
+  }
+}
+
+export function breadcrumbJsonLd(path: string, name: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Nos Quedamos", item: site + "/" },
+      { "@type": "ListItem", position: 2, name, item: site + path },
+    ],
+  }
+}
+
+// Páginas de contenido publicadas: alimentan el pie, el sitemap y llms.txt.
+export const recursos = [
+  ["/motor-de-reservas-para-cabanas", "Motor de reservas para cabañas"],
+  ["/motor-de-reservas-sin-comisiones", "Reservas directas sin comisiones"],
+] as const
 
 export function faqJsonLd(faqs: readonly (readonly [string, string])[]) {
   return {
@@ -125,12 +174,24 @@ export function SiteHeader({
 export function SiteFooter() {
   return (
     <footer className="border-t border-black/5">
+      <div className="mx-auto max-w-6xl px-5 pt-10 text-sm">
+        <p className="font-semibold text-[#222]">Recursos para alojamientos</p>
+        <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-[#484848]">
+          {recursos.map(([href, label]) => (
+            <li key={href}>
+              <Link href={href}>{label}</Link>
+            </li>
+          ))}
+          <li>
+            <Link href="/alma-calma">Ejemplo real: Alma Calma</Link>
+          </li>
+        </ul>
+      </div>
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-[#717171]">
         <span style={display} className="text-base text-[#0095B3]">
           Nos Quedamos
         </span>
         <div className="flex flex-wrap gap-6">
-          <Link href="/motor-de-reservas-para-cabanas">Motor de reservas para cabañas</Link>
           <Link href="/panel">Ingresá a tu panel</Link>
           <Link href="/privacidad">Privacidad</Link>
           <Link href="/terminos">Términos</Link>
