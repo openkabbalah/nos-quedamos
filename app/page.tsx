@@ -20,6 +20,7 @@ import {
 } from "lucide-react"
 import { backend } from "@/lib/booking-server"
 import { Savings } from "@/components/landing/savings"
+import { LoopVideo } from "@/components/landing/loop-video"
 import { appUrl } from "@/lib/supabase/config"
 import "@fontsource-variable/fraunces"
 
@@ -37,6 +38,23 @@ export const metadata: Metadata = {
     locale: "es_AR",
     type: "website",
   },
+}
+
+// Marco de navegador para los videos de escritorio.
+function Frame({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="overflow-hidden rounded-2xl border border-black/10 bg-white shadow-2xl shadow-black/10">
+      <div className="flex items-center gap-2 border-b border-black/5 bg-[#f3efe8] px-4 py-2.5">
+        <span className="size-2.5 rounded-full bg-[#e6a39b]" />
+        <span className="size-2.5 rounded-full bg-[#e7c98f]" />
+        <span className="size-2.5 rounded-full bg-[#a9cba4]" />
+        <span className="mx-auto rounded-md bg-white/80 px-6 py-0.5 text-xs text-[#6b6f69]">
+          nosquedamos.com.ar
+        </span>
+      </div>
+      {children}
+    </div>
+  )
 }
 
 async function foundersLeft() {
@@ -118,7 +136,8 @@ const base = [
   "Señas por transferencia y WhatsApp",
   "Tarifas por temporada, promociones y cupones",
   "Equipo con permisos (recepción, limpieza)",
-  "Informes, clientes y mensajes automáticos",
+  "Informes y fichas de clientes",
+  "Avisos por mail a huéspedes y a vos: reserva, confirmación, recordatorio, llegada y reseña",
 ]
 const pro = [
   "Todo lo de Base",
@@ -172,7 +191,7 @@ export default async function Landing() {
           </Link>
           <nav className="hidden gap-7 text-sm whitespace-nowrap lg:flex">
             <a href="#por-que">Por qué</a>
-            <a href="#como">Cómo funciona</a>
+            <a href="#demo">Miralo</a>
             <a href="#planes">Planes</a>
             <a href="#fundadores">Fundadores</a>
             <a href="#preguntas">Preguntas</a>
@@ -314,6 +333,66 @@ export default async function Landing() {
               </article>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section id="demo" className="scroll-mt-20 bg-[#fbf8f3]">
+        <div className="mx-auto max-w-6xl px-5 py-20">
+          <p className="text-sm font-semibold tracking-[0.2em] text-accent uppercase">
+            Miralo funcionando
+          </p>
+          <h2 className="mt-3 max-w-3xl text-4xl leading-tight text-primary" style={display}>
+            Así reservan tus huéspedes. Así lo manejás vos.
+          </h2>
+          <div className="mt-12 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+            <figure>
+              <Frame>
+                <LoopVideo
+                  src="/videos/huesped.mp4"
+                  poster="/videos/huesped.jpg"
+                  label="Un huésped elige fechas y reserva en la página de Alma Calma"
+                />
+              </Frame>
+              <figcaption className="mt-4">
+                <strong>Tu página de reservas.</strong>{" "}
+                <span className="text-[#4b514c]">
+                  El huésped elige fechas, ve qué está libre y el precio final, y deja la seña.
+                  Sin escribirte.
+                </span>
+              </figcaption>
+            </figure>
+            <figure className="mx-auto w-full max-w-[300px]">
+              <div className="overflow-hidden rounded-[2.4rem] border-[10px] border-[#1f2421] bg-[#1f2421] shadow-2xl">
+                <div className="overflow-hidden rounded-[1.7rem]">
+                  <LoopVideo
+                    src="/videos/celular.mp4"
+                    poster="/videos/celular.jpg"
+                    label="La misma reserva desde el celular"
+                  />
+                </div>
+              </div>
+              <figcaption className="mt-4 text-center">
+                <strong>Pensada para el celular,</strong>{" "}
+                <span className="text-[#4b514c]">donde reservan la mayoría.</span>
+              </figcaption>
+            </figure>
+          </div>
+          <figure className="mt-14">
+            <Frame>
+              <LoopVideo
+                src="/videos/panel.mp4"
+                poster="/videos/panel.jpg"
+                label="El panel: calendario, ficha de reserva, reseñas y diseño"
+              />
+            </Frame>
+            <figcaption className="mt-4">
+              <strong>Tu panel.</strong>{" "}
+              <span className="text-[#4b514c]">
+                Todas las reservas en un calendario, la ficha de cada huésped con un toque, sus
+                reseñas y el diseño de tu página. Desde la compu o el celular.
+              </span>
+            </figcaption>
+          </figure>
         </div>
       </section>
 
