@@ -32,10 +32,12 @@ function sameUnits(a: Option, b: Option) {
 export function Booking({
   property: p,
   demo = false,
+  panel,
   initial,
 }: {
   property: Property
   demo?: boolean
+  panel?: string
   initial?: Partial<StayRequest>
 }) {
   const [step, setStep] = useState(0)
@@ -182,6 +184,11 @@ export function Booking({
         <aside className="sticky top-0 z-40 bg-stone-900 px-4 py-3 text-center text-sm text-white">
           Vista previa preparada por Nos Quedamos para {p.name}. No es la página oficial y no
           acepta reservas.
+          {panel && (
+            <a href={panel} className="ml-3 font-semibold underline">
+              Ver mi panel →
+            </a>
+          )}
         </aside>
       )}
       <Branding p={p} />

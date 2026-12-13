@@ -11,5 +11,5 @@ export default async function Preview({ params }: { params: Promise<{ token: str
   if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(token)) notFound()
   const p = await rpc<Property | null>("demo_page", { token })
   if (!p) notFound()
-  return <Booking property={p} demo />
+  return <Booking property={p} demo panel={"/vista/" + token + "/panel"} />
 }

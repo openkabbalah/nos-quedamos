@@ -2,7 +2,7 @@ import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { Plus, Pencil, Trash2, ExternalLink } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { loadSettings, saveSetting, uploadPhoto } from "@/app/(panel)/panel/actions"
+import { useSource } from "./source"
 import {
   sections,
   initial,
@@ -120,6 +120,7 @@ function Fields({ section, row, data }: { section: string; row: Row; data: Setti
 }
 
 export function Settings({ p, refresh }: { p: string; refresh: () => void }) {
+  const { loadSettings, saveSetting, uploadPhoto } = useSource()
   const [data, set] = useState<SettingsData>()
   const [tab, change] = useState("properties")
   const [edit, select] = useState<Row>()
@@ -137,7 +138,7 @@ export function Settings({ p, refresh }: { p: string; refresh: () => void }) {
     return () => {
       ok = false
     }
-  }, [p])
+  }, [p, loadSettings])
   if (!data) return <p>{message || "Cargando ajustes…"}</p>
   const property = data.properties[0]
   const single = ["properties", "integration", "payment"].includes(tab)
