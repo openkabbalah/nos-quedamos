@@ -9,7 +9,7 @@ test("comprueba los módulos y permite recorrerlos", async ({ page }) => {
   for (const title of ["Página de reservas", "Panel del alojamiento", "Superadmin"]) {
     await page.getByRole("link", { name: new RegExp(title) }).click()
     await expect(page.getByRole("heading", { name: title })).toBeVisible()
-    await page.getByRole("link", { name: /Volvé/ }).click()
+    await page.getByRole("link", { name: /Volvé|Reservas con Nos Quedamos/ }).click()
     await page.getByRole("link", { name: "Estado del sistema" }).click()
   }
 })
