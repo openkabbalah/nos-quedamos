@@ -122,9 +122,9 @@ const pro = [
   "Todo lo de Base",
   "4 diseños de página a elección",
   "Sincronización con Airbnb y Booking",
-  "Cobro con tarjeta por Mercado Pago",
-  "Confirmación automática de reservas",
-  "Prioridad en soporte y en nuevas funciones",
+  "Cobro con tarjeta por Mercado Pago y confirmación automática",
+  "Tu dominio .com.ar incluido: lo registramos y lo dejamos funcionando",
+  "20% de descuento si querés una web a medida",
 ]
 
 const faqs = [
@@ -138,7 +138,7 @@ const faqs = [
   ],
   [
     "¿Hay permanencia o costo de instalación?",
-    "No. Es mes a mes, sin costo de instalación. Si no te sirve, lo das de baja.",
+    "No. Es mes a mes, sin costo de instalación. Si no te sirve, lo das de baja. Si pagás el año por adelantado, te regalamos 2 meses.",
   ],
   [
     "¿Qué pasa después de los 15 días gratis?",
@@ -146,7 +146,7 @@ const faqs = [
   ],
   [
     "¿Necesito tener página web?",
-    "No. Tu página de reservas ya es tu web. Si tenés una, la podés enlazar o insertar el buscador.",
+    "No. Tu página de reservas ya es tu web. Con Pro te incluimos un dominio .com.ar (tunombre.com.ar) configurado. Si querés una web a medida con diseño propio, como almacalma.com.ar, tenés 20% de descuento.",
   ],
 ] as const
 
@@ -464,7 +464,10 @@ export default async function Landing() {
             </article>
           ))}
         </div>
-        <p className="mt-8 flex items-center justify-center gap-2 text-center text-sm text-[#6b6f69]">
+        <p className="mx-auto mt-8 w-fit rounded-full bg-[#f6e3d4] px-5 py-2 text-center text-sm font-semibold text-[#874224]">
+          Pagando el año, te regalamos 2 meses
+        </p>
+        <p className="mt-4 flex items-center justify-center gap-2 text-center text-sm text-[#6b6f69]">
           <CreditCard size={16} /> El abono se paga con tarjeta por Mercado Pago, en débito
           automático.
         </p>

@@ -201,8 +201,8 @@ export function Plan({ p }: { p: string }) {
                 {pesos(BigInt(pro))} <span className="text-sm font-normal">por mes</span>
               </p>
               <p className="text-sm text-muted-foreground">
-                Todo lo de Base + 4 diseños de página, sincronización con Airbnb y Booking y
-                cobro con tarjeta por Mercado Pago.
+                Todo lo de Base + 4 diseños de página, sincronización con Airbnb y Booking,
+                cobro con tarjeta por Mercado Pago y tu dominio .com.ar incluido.
               </p>
               {plan.upgrade ? (
                 <p className="mt-3 flex items-center gap-1 text-sm font-semibold text-primary">
