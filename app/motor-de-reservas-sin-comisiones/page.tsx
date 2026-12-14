@@ -5,6 +5,7 @@ import {
   JsonLd,
   SiteFooter,
   SiteHeader,
+  MarketingExitLink,
   ars,
   breadcrumbJsonLd,
   contact,
@@ -621,12 +622,12 @@ export default function SinComisiones() {
               motor de reservas para cabañas
             </Link>
             . También podés recorrer el motor de reservas de{" "}
-            <Link
+            <MarketingExitLink
               href="/alma-calma"
               className="font-semibold text-[#0095B3] underline underline-offset-4"
             >
               Alma Calma
-            </Link>
+            </MarketingExitLink>
             , bungalows en Agua de Oro, Sierras Chicas, Córdoba.
           </p>
         </section>

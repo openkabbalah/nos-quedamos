@@ -9,6 +9,7 @@ import {
   webPageJsonLd,
   SiteFooter,
   SiteHeader,
+  MarketingExitLink,
   ars,
   contact,
   display,
@@ -523,12 +524,12 @@ export default function MotorParaCabanas() {
                 motor de reservas: mirá las unidades y las fotos, y probá distintas fechas para
                 ver la disponibilidad y los precios.
               </p>
-              <Link
+              <MarketingExitLink
                 href="/alma-calma"
                 className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#222] px-6 py-3 font-semibold text-white"
               >
                 Ver el motor de reservas de Alma Calma <ArrowRight size={17} />
-              </Link>
+              </MarketingExitLink>
             </div>
           </div>
         </section>

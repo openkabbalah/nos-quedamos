@@ -7,6 +7,7 @@ import {
   JsonLd,
   SiteFooter,
   SiteHeader,
+  MarketingExitLink,
   ars,
   breadcrumbJsonLd,
   contact,
@@ -241,12 +242,12 @@ export default function Cordoba() {
                 reservas desde el celular: mirá las unidades, elegí fechas y consultá la
                 disponibilidad, sin tener que completar una reserva.
               </p>
-              <Link
+              <MarketingExitLink
                 href="/alma-calma"
                 className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-[#05333D]"
               >
                 Ver Alma Calma funcionando <ArrowRight size={17} />
-              </Link>
+              </MarketingExitLink>
               {almaCalma.publicado && (
                 <p className="mt-5">
                   <Link className="underline underline-offset-4" href={rutaCasoAlmaCalma}>

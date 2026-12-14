@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import Image from "next/image"
 import {
   ArrowRight,
@@ -25,6 +24,7 @@ import {
   JsonLd,
   SiteFooter,
   SiteHeader,
+  MarketingExitLink,
   contact,
   display,
   faqJsonLd,
@@ -227,12 +227,12 @@ export default async function Landing() {
             >
               Probalo 15 días gratis <ArrowRight size={18} />
             </a>
-            <Link
+            <MarketingExitLink
               href="/alma-calma"
               className="font-semibold text-[#222] underline underline-offset-4"
             >
               Ver una página real
-            </Link>
+            </MarketingExitLink>
           </div>
           <p className="mt-6 flex flex-wrap gap-x-5 gap-y-1 text-sm text-[#717171]">
             <span>Desde $49.000 por mes</span>
@@ -393,12 +393,12 @@ export default async function Landing() {
               Elegí entre 4 diseños (Clásica, Galería, Explorar y Compacta) y cambialo cuando
               quieras desde tu panel. Tus fotos, tus colores, tu logo.
             </p>
-            <Link
+            <MarketingExitLink
               href="/alma-calma"
               className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-[#05333D]"
             >
               Mirá Alma Calma <ArrowRight size={17} />
-            </Link>
+            </MarketingExitLink>
           </div>
           <div className="grid h-full grid-cols-2 gap-2 p-2 md:p-0">
             {["p170", "p125", "p169", "p121"].map((f) => (
