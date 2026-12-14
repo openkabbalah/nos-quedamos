@@ -66,11 +66,32 @@ test("un dueño configura una sede vacía y publica una tarifa reservable", asyn
   await click("Ajustes")
   await fill({
     name: "Zeta Sierra " + device,
-    location: "Agua de Oro",
     description: "Una posada entre sierras.",
     check_in: "15:00",
     check_out: "10:00",
   })
+  await save()
+  await menu()
+  await click("Ubicación")
+  await fill({
+    location: "Agua de Oro",
+    coordinates:
+      device === "mobile"
+        ? "-31.1, -64.2"
+        : "https://www.google.com/maps/place/Posada/@-31,-64,15z/data=!3d-31.1!4d-64.2",
+  })
+  await save()
+  await expect(input("coordinates")).toHaveValue("-31.1, -64.2")
+  await menu()
+  await click("Fotos")
+  await input("video").setInputFiles({
+    name: "prueba.mp4",
+    mimeType: "video/mp4",
+    buffer: Buffer.from("no es un archivo mp4"),
+  })
+  await click("Guardar cambios")
+  await expect(page.getByText("Elegí un video MP4 de hasta 50 MB.")).toBeVisible()
+  await input("video").setInputFiles("e2e/fixtures/video.mp4")
   await input("files").setInputFiles({
     name: "prueba.png",
     mimeType: "image/png",
@@ -81,6 +102,9 @@ test("un dueño configura una sede vacía y publica una tarifa reservable", asyn
   })
   await save()
   await expect(input("gallery")).toHaveValue(/property-photos/)
+  await expect(page.locator("main video")).toHaveAttribute("src", /property-videos.*video.mp4/)
+  await menu()
+  await click("Ajustes")
   await add("Tipos")
   await fill({ name: "Doble", base_price: "75000" })
   await save()
@@ -120,7 +144,24 @@ test("un dueño configura una sede vacía y publica una tarifa reservable", asyn
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
     true,
   )
+  await page.route("https://www.google.com/maps**", (route) => route.fulfill({ body: "Mapa" }))
   await page.goto("/zeta-" + device)
+  const video = page.locator("video")
+  await expect(video).toBeVisible()
+  await expect(video).toHaveAttribute("poster", /property-photos/)
+  await expect(video).toHaveAttribute("preload", "metadata")
+  await click("Foto siguiente")
+  await expect(video).toHaveCount(0)
+  await click("Foto anterior")
+  await expect(video).toBeVisible()
+  await expect(page.locator('iframe[title^="Mapa de"]')).toHaveAttribute(
+    "src",
+    "https://www.google.com/maps?q=-31.1,-64.2&output=embed",
+  )
+  await expect(page.getByRole("link", { name: "Cómo llegar" })).toHaveAttribute(
+    "href",
+    "https://www.google.com/maps/dir/?api=1&destination=-31.1,-64.2",
+  )
   await expect(page.getByRole("heading", { name: "Zeta Sierra " + device })).toBeVisible()
   await page.getByRole("button", { name: /Llegada/ }).click()
   if (start.slice(0, 7) !== localDate(new Date()).slice(0, 7)) await click("Mes siguiente")
