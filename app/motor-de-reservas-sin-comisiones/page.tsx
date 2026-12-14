@@ -249,6 +249,16 @@ export default function SinComisiones() {
               ],
             ]}
           />
+          <p className={body}>
+            Si estás evaluando proveedores, consultá nuestra guía de{" "}
+            <Link
+              className="font-semibold text-[#0095B3] underline underline-offset-4"
+              href="/alternativas-a-bamo"
+            >
+              alternativas a BAMO
+            </Link>
+            .
+          </p>
         </section>
 
         <section className="bg-[#F7F7F7]">

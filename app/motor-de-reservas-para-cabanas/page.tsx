@@ -600,6 +600,16 @@ export default function MotorParaCabanas() {
             <p className="mt-3 text-sm text-white/70">
               Durante la prueba usás todas las funciones del plan Pro.
             </p>
+            <p className="mt-5 text-white/90">
+              ¿Estás comparando proveedores? Conocé qué evaluar al buscar{" "}
+              <Link
+                className="font-semibold underline underline-offset-4"
+                href="/alternativas-a-bamo"
+              >
+                alternativas a BAMO
+              </Link>{" "}
+              para tu complejo de cabañas.
+            </p>
           </div>
         </section>
 

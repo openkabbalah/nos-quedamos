@@ -135,6 +135,7 @@ export const recursos = [
   ["/motor-de-reservas-mercado-pago", "Motor de reservas con Mercado Pago"],
   ["/sincronizar-airbnb-booking", "Sincronizar Airbnb y Booking"],
   ["/motor-de-reservas-cabanas-cordoba", "Motor de reservas para cabañas en Córdoba"],
+  ["/alternativas-a-bamo", "Alternativas a BAMO"],
 ] as const
 
 export function faqJsonLd(faqs: readonly (readonly [string, string])[]) {
