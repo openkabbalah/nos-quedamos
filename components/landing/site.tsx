@@ -138,6 +138,7 @@ export function breadcrumbJsonLd(path: string, name: string) {
 
 // El sitemap incluye todos los recursos publicados, aunque no se muestren en el pie.
 export const recursos = [
+  { href: "/guia", label: "Guía", enFooter: true },
   {
     href: "/motor-de-reservas-para-cabanas",
     label: "Motor de reservas para cabañas",
@@ -207,16 +208,21 @@ export function SiteHeader({
   return (
     <header className="sticky top-0 z-30 border-b border-black/10 bg-white/85 backdrop-blur">
       <GoogleTag />
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
-        <Link href="/" className="text-xl whitespace-nowrap text-[#0095B3]" style={display}>
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-4 sm:gap-4 sm:px-5">
+        <Link
+          href="/"
+          className="text-base whitespace-nowrap text-[#0095B3] sm:text-xl"
+          style={display}
+        >
           Nos Quedamos
         </Link>
-        <nav className="hidden gap-7 text-sm whitespace-nowrap lg:flex">
+        <nav className="flex gap-5 text-sm whitespace-nowrap">
           {nav.map(([href, label]) => (
-            <a key={href} href={href}>
+            <a key={href} href={href} className="hidden lg:block">
               {label}
             </a>
           ))}
+          <Link href="/guia">Guía</Link>
         </nav>
         <div className="flex items-center gap-3 text-sm">
           <MarketingExitLink href="/panel" className="hidden sm:block">
@@ -224,7 +230,7 @@ export function SiteHeader({
           </MarketingExitLink>
           <a
             href={cta}
-            className="rounded-full bg-primary px-4 py-2 font-semibold whitespace-nowrap text-[#05333D]"
+            className="rounded-full bg-primary px-3 py-2 text-xs sm:px-4 sm:text-sm font-semibold whitespace-nowrap text-[#05333D]"
           >
             Quiero probarlo
           </a>

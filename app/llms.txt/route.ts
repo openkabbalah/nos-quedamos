@@ -22,6 +22,7 @@ Nos Quedamos está pensado para alojamientos chicos y medianos (de 2 a 15 unidad
 - Programa fundadores (primeros 10 alojamientos): Base $39.000 y Pro $59.000, congelado por 12 meses.
 
 ## Páginas
+- [Guía](${site}/guia): cómo poner tu link de reservas en Instagram y WhatsApp.
 - [Inicio](${site}/): propuesta, planes y preguntas frecuentes.
 - [Motor de reservas para cabañas](${site}/motor-de-reservas-para-cabanas): cómo funciona, ahorro frente a comisiones, planes y preguntas frecuentes.
 - [Motor de reservas sin comisiones](${site}/motor-de-reservas-sin-comisiones): cuánto se paga de comisión en Booking y Airbnb, calculadora de ahorro y cómo conseguir reservas directas por Instagram, WhatsApp y Google Maps.

@@ -15,3 +15,6 @@ supabase/.branches/
 docs/producto.md
 AGENTS.md
 package-lock.json
+
+# Material editorial importado sin reformatear
+content/guia.json
