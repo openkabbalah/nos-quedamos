@@ -1,0 +1,47 @@
+{
+  "linkEjemplo": "nosquedamos.com.ar/tu-cabana",
+  "mensajeSugerido": "¡Hola! Gracias por escribirnos 😊 Mientras te respondemos, podés ver fechas libres y precios y reservar directo acá: [PEGÁ TU LINK]",
+  "guias": [
+    {
+      "id": "instagram",
+      "titulo": "Poné tu link en Instagram",
+      "resumen": "Así tus seguidores reservan con un toque desde tu perfil.",
+      "tiempo": "2 minutos",
+      "pasos": [
+        {"texto": "Entrá a tu perfil: tocá tu foto abajo a la derecha.", "imagen": "ig-1.svg"},
+        {"texto": "Tocá Editar perfil.", "imagen": "ig-2.svg"},
+        {"texto": "Tocá Enlaces.", "imagen": "ig-3.svg"},
+        {"texto": "Tocá Añadir enlace externo.", "imagen": "ig-4.svg"},
+        {"texto": "Pegá tu link y tocá Guardar.", "imagen": "ig-5.svg"}
+      ],
+      "nota": "Instagram permite hasta 5 enlaces en el perfil. Dejá el de reservas primero."
+    },
+    {
+      "id": "whatsapp-perfil",
+      "titulo": "Poné tu link en el perfil de WhatsApp",
+      "resumen": "Quien mire tu perfil de WhatsApp puede entrar a reservar.",
+      "tiempo": "2 minutos",
+      "requisito": "Necesitás WhatsApp Business, la app gratuita para empresas. En el WhatsApp común no existe el perfil de empresa.",
+      "pasos": [
+        {"texto": "Abrí WhatsApp Business y tocá Herramientas. Después tocá Perfil de empresa.", "imagen": "wp-1.svg"},
+        {"texto": "Tocá Sitio web.", "imagen": "wp-2.svg"},
+        {"texto": "Pegá tu link y guardá.", "imagen": "wp-3.svg"}
+      ],
+      "nota": "Los menús pueden cambiar de lugar según la versión de la app."
+    },
+    {
+      "id": "whatsapp-mensaje",
+      "titulo": "Creá un mensaje automático con tu link",
+      "resumen": "Cada persona que te escriba recibe el link para reservar al instante, aunque no puedas contestar.",
+      "tiempo": "3 minutos",
+      "requisito": "Necesitás WhatsApp Business. El celular tiene que estar con internet para que el mensaje se envíe.",
+      "pasos": [
+        {"texto": "En Herramientas, tocá Mensaje de bienvenida (el que reciben quienes te escriben por primera vez).", "imagen": "wm-1.svg"},
+        {"texto": "Activá Enviar mensaje de bienvenida.", "imagen": "wm-2.svg"},
+        {"texto": "Tocá el mensaje, borrá el texto y pegá el que te dejamos acá abajo con tu link.", "imagen": "wm-3.svg", "copiar": true},
+        {"texto": "Elegí a quién se envía y tocá Guardar (en Android puede decir Aceptar).", "imagen": "wm-4.svg"}
+      ],
+      "nota": "También podés usar Mensaje de ausencia: se envía cuando no estás disponible, según el horario que elijas."
+    }
+  ]
+}

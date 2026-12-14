@@ -1,0 +1,8 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 460' role='img'><title>WhatsApp Business: pegá tu link y guardá</title>
+<rect x='20' y='10' width='260' height='440' rx='34' fill='#fff' stroke='#CBD8DD' stroke-width='3'/>
+<rect x='118' y='20' width='64' height='12' rx='6' fill='#CBD8DD'/>
+<text x='150' y='72' text-anchor='middle' font-family='Inter,Arial,sans-serif' font-size='15' font-weight='700' fill='#0B2A33'>Sitio web</text>
+<line x1='36' y1='88' x2='264' y2='88' stroke='#E6EEF1' stroke-width='2'/>
+<rect x='36' y='110' width='228' height='44' rx='10' fill='#E6FBFE' stroke='#22D3EE' stroke-width='3'/><text x='50' y='137' font-family='Inter,Arial,sans-serif' font-size='13' fill='#0B2A33'>nosquedamos.com.ar/tu-cabana</text><rect x='56' y='300' width='188' height='44' rx='22' fill='#22D3EE'/><text x='150' y='328' text-anchor='middle' font-family='Inter,Arial,sans-serif' font-size='15' font-weight='700' fill='#05333D'>Guardar</text>
+<circle cx='232' cy='322' r='10' fill='#22D3EE' opacity='.9'><animate attributeName='r' values='8;26;8' dur='1.8s' repeatCount='indefinite'/><animate attributeName='opacity' values='.9;0;.9' dur='1.8s' repeatCount='indefinite'/></circle>
+<circle cx='232' cy='322' r='7' fill='#0B2A33'/></svg>
