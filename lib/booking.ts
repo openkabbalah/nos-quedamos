@@ -17,6 +17,9 @@ export type Property = {
   privacy: string
   notes: string
   percent: number
+  groups?: boolean
+  waitlist?: boolean
+  gifts?: boolean
   whatsapp: string
   gallery: string[]
   video: string
@@ -103,4 +106,13 @@ export function shortDate(value: string) {
     year: "numeric",
     timeZone: "UTC",
   })
+}
+
+export function bookingOptions(p: Pick<Property, "extras" | "groups" | "gifts" | "waitlist">) {
+  return {
+    slot: p.extras.some((e) => e.slots.some((s) => s.free > 0)),
+    gift: !!p.gifts,
+    group: !!p.groups,
+    wait: !!p.waitlist,
+  }
 }

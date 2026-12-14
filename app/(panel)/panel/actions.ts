@@ -49,6 +49,7 @@ export async function apply(p: string, cmd: Command) {
 import { backend } from "@/lib/booking-server"
 import { appUrl } from "@/lib/supabase/config"
 import type { Report } from "@/lib/reports"
+import { validColor, validLogoURL, logoLimit } from "@/lib/design"
 import type { SettingsData } from "@/lib/settings"
 
 export async function loadReport(p: string) {
@@ -66,6 +67,11 @@ export async function saveSetting(
 ) {
   const client = await serverClient()
   if (!client) return "Iniciá sesión otra vez."
+  if (
+    section === "design" &&
+    (!validColor(String(fields.brand_color)) || !validLogoURL(String(fields.logo_url ?? "")))
+  )
+    return "Revisá el color y el enlace del logo."
   const { error } = await client.rpc("save_setting", { p, section, item, fields, removing })
   if (error)
     return (
@@ -94,18 +100,35 @@ export async function saveSetting(
   return ""
 }
 
-export async function uploadPhoto(p: string, file: File) {
+export async function uploadPhoto(p: string, file: File, logo = false) {
   const client = await serverClient()
-  if (!client || !file.size || file.size > 5242880) return null
+  if (
+    !client ||
+    !file.size ||
+    file.size > (logo ? logoLimit : 5242880) ||
+    !/^[a-f0-9-]{36}$/i.test(p)
+  )
+    return null
   const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer())
   const header = String.fromCharCode(...bytes)
   const valid =
     (file.type === "image/png" && header.startsWith("\x89PNG\r\n\x1a\n")) ||
     (file.type === "image/jpeg" && header.startsWith("\xff\xd8\xff")) ||
     (file.type === "image/webp" && header.startsWith("RIFF") && header.slice(8) === "WEBP")
-  if (!valid) return null
+  const svg = logo && file.type === "image/svg+xml"
+  if (svg) {
+    const xml = await file.text()
+    if (
+      !/^\s*(?:<\?xml[^>]*>\s*)?(?:<!--[\s\S]*?-->\s*)*<svg[\s>]/i.test(xml) ||
+      /<!DOCTYPE|<!ENTITY|<([\w-]+:)?(script|foreignObject)\b|\son[\w-]+\s*=|javascript:/i.test(
+        xml,
+      )
+    )
+      return null
+  } else if (!valid) return null
   const bucket = client.storage.from("property-photos")
-  const path = p + "/" + crypto.randomUUID() + "." + file.type.split("/")[1]
+  const ext = svg ? "svg" : file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1]
+  const path = p + "/" + (logo ? "logo-" + Date.now() : crypto.randomUUID()) + "." + ext
   const { error } = await bucket.upload(path, file, { contentType: file.type })
   return error ? null : bucket.getPublicUrl(path).data.publicUrl
 }

@@ -12,8 +12,12 @@ declare
  t uuid:=(panel_settings(p)#>>'{unit_types,0,id}')::uuid;
 begin
  insert into storage.objects values('property-photos',p::text||'/foto.jpg');
+ insert into storage.objects values('property-photos',p::text||'/logo-123.svg');
+ perform save_setting(p,'design',p,'{"logo_url":"https://example.test/logo.svg","brand_color":"#ABC123"}');
+ perform save_setting(p,'integration',p,'{"show_groups":false,"show_waitlist":false}');
+ if panel_settings(p)#>>'{properties,0,brand_color}' is distinct from '#ABC123' then raise exception 'Diseño'; end if;
  begin
-   insert into storage.objects values('property-photos',gen_random_uuid()::text||'/ajena.jpg');
+   insert into storage.objects values('property-photos',gen_random_uuid()::text||'/logo-124.jpg');
    raise exception 'Se subió una imagen en otra carpeta';
  exception when insufficient_privilege then null; end;
  perform save_setting(p,'properties',p,'{"name":"Prueba"}');
@@ -37,6 +41,14 @@ declare p uuid:=(panel_properties()#>>'{0,id}')::uuid;
 begin
  if panel_properties()#>>'{0,role}' is distinct from 'reception' then raise exception 'Rol'; end if;
  perform panel_report(p);
+ begin
+   insert into storage.objects values('property-photos',p::text||'/logo-125.png');
+   raise exception 'Recepción pudo subir el logo';
+ exception when insufficient_privilege then null; end;
+ begin
+   perform save_setting(p,'design',p,'{"logo_url":"https://example.test/falso.png"}');
+   raise exception 'Recepción pudo guardar el logo';
+ exception when insufficient_privilege then null; end;
  begin
    perform save_setting(p,'properties',p,'{"name":"No autorizado"}');
    raise exception 'Recepción pudo editar ajustes';
