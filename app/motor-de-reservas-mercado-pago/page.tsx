@@ -223,7 +223,14 @@ export default function MercadoPago() {
               <p className="mt-4 text-lg leading-relaxed text-white/80">
                 A la mañana siguiente, la estadía ya está confirmada en tu calendario. No
                 mandaste el alias, no revisaste movimientos ni contestaste mensajes fuera de
-                horario.
+                horario. Con el plan Pro, esas fechas también se bloquean en Airbnb y Booking:{" "}
+                <Link
+                  href="/sincronizar-airbnb-booking"
+                  className="font-semibold text-[#22D3EE] underline underline-offset-4"
+                >
+                  sincronizá tu disponibilidad
+                </Link>
+                .
               </p>
             </div>
             <div>
