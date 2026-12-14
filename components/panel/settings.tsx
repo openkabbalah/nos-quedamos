@@ -60,6 +60,7 @@ function Fields({ section, row, data }: { section: string; row: Row; data: Setti
               <input
                 name={key}
                 type="checkbox"
+                role={key === "listed" ? "switch" : undefined}
                 defaultChecked={value === "true"}
                 onChange={(e) => {
                   if (key === "reset") setReset(e.target.checked)

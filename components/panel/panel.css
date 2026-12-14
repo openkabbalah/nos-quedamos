@@ -108,6 +108,30 @@
   margin: 0;
   accent-color: var(--primary);
 }
+.staff .sheet input[role="switch"] {
+  appearance: none;
+  cursor: pointer;
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  padding: 3px;
+  border: 0;
+  background: var(--muted-foreground);
+}
+.staff .sheet input[role="switch"]::before {
+  content: "";
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: white;
+}
+.staff .sheet input[role="switch"]:checked {
+  background: var(--primary);
+}
+.staff .sheet input[role="switch"]:checked::before {
+  transform: translateX(18px);
+}
 .staff .sheet input[type="color"] {
   height: 48px;
 }
