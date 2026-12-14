@@ -1,0 +1,30 @@
+import { test, expect } from "@playwright/test"
+
+test("el directorio filtra en la URL y nunca lista demos", async ({ page }) => {
+  await page.goto("/alojamientos")
+  const results = page.getByRole("region", { name: "Resultados" })
+  await expect(results.getByText("Alma Calma", { exact: true })).toBeVisible()
+  await expect(results.getByText("Vista Sierra")).toHaveCount(0)
+  await expect(results.locator('a[href="/vista-sierra"]')).toHaveCount(0)
+  await page.getByLabel("Localidad o zona").fill("cordoba")
+  await page.getByLabel("Personas (mín.)").fill("4")
+  await page.getByLabel("Acepta mascotas").check()
+  await page.getByRole("button", { name: "Buscar" }).click()
+  await expect(page).toHaveURL(/zona=cordoba.*personas=4.*mascotas=1/)
+  await expect(results.getByRole("status")).toHaveText("1 alojamiento")
+  await expect(results.getByText(/120.000/)).toBeVisible()
+  await expect(results.locator('a[href="/alma-calma"]')).toHaveCount(1)
+  await page.getByLabel("Personas (mín.)").fill("99")
+  await page.getByRole("button", { name: "Buscar" }).click()
+  await expect(
+    results.getByText("No encontramos alojamientos con esos filtros."),
+  ).toBeVisible()
+  await page.getByRole("link", { name: "Limpiar filtros", exact: true }).click()
+  await expect(page).toHaveURL(/\/alojamientos$/)
+  await expect(
+    page.locator("footer").getByRole("link", { name: "Alojamientos", exact: true }),
+  ).toHaveAttribute("href", "/alojamientos")
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+    true,
+  )
+})
