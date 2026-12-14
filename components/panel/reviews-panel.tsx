@@ -79,7 +79,7 @@ export function ReviewsPanel({ p }: { p: string }) {
             <Lock size={18} className="mt-0.5 shrink-0 text-primary" />
             <div>
               <strong>Incluido en Pro.</strong> Mostrá las reseñas en tu página, sumá las de
-              Google y respondé a cada huésped. Pedilo desde Plan y diseño.
+              Google y respondé a cada huésped. Pedilo desde Plan.
             </div>
           </div>
         )}

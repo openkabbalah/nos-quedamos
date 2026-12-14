@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button"
 import { templates, type Template } from "@/lib/booking"
 import { prices, sources, type PlanData } from "@/lib/plan"
 import { pesos } from "@/lib/money"
+import { Design } from "./design"
 import { useSource } from "./source"
 
 const day = (v: string | null) =>
@@ -106,7 +107,7 @@ function Locked({ children }: { children: React.ReactNode }) {
   )
 }
 
-export function Plan({ p }: { p: string }) {
+export function Plan({ p, design = false }: { p: string; design?: boolean }) {
   const { loadPlan, updatePlan, syncNow } = useSource()
   const [plan, set] = useState<PlanData>()
   const [message, notify] = useState("")
@@ -146,6 +147,74 @@ export function Plan({ p }: { p: string }) {
     void navigator.clipboard?.writeText(text)
     copy(text)
   }
+  if (design)
+    return (
+      <div className="space-y-5">
+        <Design p={p} />
+        {message && (
+          <p role="status" className="rounded-lg bg-secondary p-3 text-sm">
+            {message}
+          </p>
+        )}
+        <section className="sheet space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="flex items-center gap-2">
+              <Palette size={20} /> Plantilla de tu página
+            </h2>
+            <a
+              className="flex items-center gap-1 text-sm text-primary"
+              href={origin + "/" + plan.slug}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Ver página pública <ExternalLink size={16} />
+            </a>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Cambia solo la portada. La búsqueda por fechas y los pasos de reserva son los
+            mismos.
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {(Object.keys(templates) as Template[]).map((k) => {
+              const blocked = k !== "clasica" && !plan.pro
+              const active = plan.template === k
+              return (
+                <button
+                  key={k}
+                  disabled={busy || blocked}
+                  onClick={() =>
+                    !active &&
+                    run(
+                      () => updatePlan(p, "template", { template: k }),
+                      "Listo: tu página ya usa el diseño " + templates[k][0] + ".",
+                    )
+                  }
+                  className={
+                    "rounded-xl border p-3 text-left text-sm transition " +
+                    (active ? "ring-2 ring-primary" : "hover:border-primary") +
+                    (blocked ? " opacity-60" : "")
+                  }
+                >
+                  <Thumb k={k} />
+                  <strong className="mt-2 flex items-center gap-1">
+                    {templates[k][0]}
+                    {k !== "clasica" && (
+                      <span className="ml-auto flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[11px] text-primary">
+                        {blocked && <Lock size={11} />} Pro
+                      </span>
+                    )}
+                  </strong>
+                  <span className="text-muted-foreground">{templates[k][1]}</span>
+                  {active && (
+                    <span className="mt-1 block font-semibold text-primary">En uso</span>
+                  )}
+                </button>
+              )
+            })}
+          </div>
+        </section>
+      </div>
+    )
   return (
     <div className="space-y-5">
       {message && (
@@ -227,63 +296,6 @@ export function Plan({ p }: { p: string }) {
             </div>
           </div>
         )}
-      </section>
-
-      <section className="sheet space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="flex items-center gap-2">
-            <Palette size={20} /> Diseño de tu página
-          </h2>
-          <a
-            className="flex items-center gap-1 text-sm text-primary"
-            href={origin + "/" + plan.slug}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Ver página pública <ExternalLink size={16} />
-          </a>
-        </div>
-        <p className="text-sm text-muted-foreground">
-          Cambia solo la portada. La búsqueda por fechas y los pasos de reserva son los mismos.
-        </p>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {(Object.keys(templates) as Template[]).map((k) => {
-            const blocked = k !== "clasica" && !plan.pro
-            const active = plan.template === k
-            return (
-              <button
-                key={k}
-                disabled={busy || blocked}
-                onClick={() =>
-                  !active &&
-                  run(
-                    () => updatePlan(p, "template", { template: k }),
-                    "Listo: tu página ya usa el diseño " + templates[k][0] + ".",
-                  )
-                }
-                className={
-                  "rounded-xl border p-3 text-left text-sm transition " +
-                  (active ? "ring-2 ring-primary" : "hover:border-primary") +
-                  (blocked ? " opacity-60" : "")
-                }
-              >
-                <Thumb k={k} />
-                <strong className="mt-2 flex items-center gap-1">
-                  {templates[k][0]}
-                  {k !== "clasica" && (
-                    <span className="ml-auto flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[11px] text-primary">
-                      {blocked && <Lock size={11} />} Pro
-                    </span>
-                  )}
-                </strong>
-                <span className="text-muted-foreground">{templates[k][1]}</span>
-                {active && (
-                  <span className="mt-1 block font-semibold text-primary">En uso</span>
-                )}
-              </button>
-            )
-          })}
-        </div>
       </section>
 
       <section className="sheet space-y-4">

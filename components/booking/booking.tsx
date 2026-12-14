@@ -3,7 +3,7 @@ import { useState, type CSSProperties } from "react"
 import { ArrowLeft, CheckCircle, ChevronRight } from "lucide-react"
 import { begin, search, finish, preference, redeem } from "@/app/(public)/[slug]/actions"
 import type { Property, StayRequest, Option, Hold, Template } from "@/lib/booking"
-import { shortDate, templates } from "@/lib/booking"
+import { bookingOptions, shortDate, templates } from "@/lib/booking"
 import { TemplateView } from "./templates"
 import { Button } from "@/components/ui/button"
 import { DateRangeModal, type Tab } from "./selectors"
@@ -219,9 +219,11 @@ export function Booking({
       {demo ? (
         <p className="text-center font-semibold text-primary">Así reservarían tus huéspedes</p>
       ) : (
-        <a className="block text-center text-sm underline" href={"/" + p.slug + "/extras"}>
-          Experiencias, regalos, grupos y lista de espera
-        </a>
+        Object.values(bookingOptions(p)).some(Boolean) && (
+          <a className="block text-center text-sm underline" href={"/" + p.slug + "/extras"}>
+            Más formas de reservar
+          </a>
+        )
       )}
       <main className="mx-auto max-w-[1200px] px-4 pt-5 pb-20 sm:px-7 sm:pt-9">
         {step === 0 && look !== "clasica" ? (

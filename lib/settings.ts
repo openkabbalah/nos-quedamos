@@ -185,8 +185,8 @@ export const sections: Record<string, [string, Field[], string?]> = {
     "Integración",
     [
       ["custom_domain", "Dominio propio (requiere configurar DNS)"],
-      ["brand_color", "Color de marca", "color", "#346458"],
-      ["logo_url", "Logo · URL"],
+      ["show_groups", "Mostrar pedidos de grupos", "check"],
+      ["show_waitlist", "Mostrar lista de espera", "check"],
     ],
   ],
 }

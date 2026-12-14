@@ -160,19 +160,13 @@ export function Settings({ p, refresh }: { p: string; refresh: () => void }) {
     notify("")
     try {
       const fields = form ? parseSettings(section, form) : {}
-      if (form && ["properties", "unit_types", "integration"].includes(section)) {
-        const key =
-          section === "integration"
-            ? "logo_url"
-            : section === "properties"
-              ? "gallery"
-              : "photos"
+      if (form && ["properties", "unit_types"].includes(section)) {
+        const key = section === "properties" ? "gallery" : "photos"
         for (const file of form.getAll("files")) {
           if (!(file instanceof File) || !file.size) continue
           const url = await uploadPhoto(p, file)
           if (!url) throw Error("No pudimos subir la foto. Usá JPG, PNG o WebP de hasta 5 MB.")
-          if (key === "logo_url") fields[key] = url
-          else (fields[key] as string[]).push(url)
+          ;(fields[key] as string[]).push(url)
         }
       }
       const error = await saveSetting(
@@ -274,15 +268,14 @@ export function Settings({ p, refresh }: { p: string; refresh: () => void }) {
             <fieldset disabled={busy} className="min-w-0 space-y-6">
               {row.member ? <p>{String(row.email)}</p> : null}
               <Fields section={section} row={row} data={data} />
-              {["properties", "unit_types", "integration"].includes(section) && (
+              {["properties", "unit_types"].includes(section) && (
                 <label>
-                  {section === "integration" ? "Subir logo" : "Agregar fotos"} · JPG, PNG o
-                  WebP de hasta 5 MB
+                  Agregar fotos · JPG, PNG o WebP de hasta 5 MB
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
                     name="files"
-                    multiple={section !== "integration"}
+                    multiple
                   />
                 </label>
               )}

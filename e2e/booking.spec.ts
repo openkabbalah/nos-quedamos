@@ -130,6 +130,7 @@ test("la demo permite cotizar sin publicar el slug ni bloquear unidades", async 
   const { demo_token } = await (await request.get(fixture + "demo")).json()
   expect((await request.get("/vista-sierra")).status()).toBe(404)
   await page.goto("/vista/" + demo_token)
+  await expect(page.getByRole("link", { name: "Escribinos por WhatsApp" })).toBeVisible()
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
     "content",
     "noindex,nofollow",
@@ -159,4 +160,16 @@ test("la demo permite cotizar sin publicar el slug ni bloquear unidades", async 
   await page.getByRole("button", { name: "Continuar al pago" }).click()
   await expect(page.getByText("Fin de la vista previa")).toBeVisible()
   await expect(page.getByText("Transferencia", { exact: true })).toHaveCount(0)
+})
+
+test("muestra el contacto y las formas de reservar disponibles", async ({ page }) => {
+  await page.goto("/alma-calma")
+  await expect(
+    page.getByRole("link", { name: "Escribinos por WhatsApp" }).locator("svg"),
+  ).toBeVisible()
+  await page.getByRole("link", { name: "Más formas de reservar" }).click()
+  await expect(page.getByRole("heading", { name: "Más formas de reservar" })).toBeVisible()
+  await page.getByText("¿Vienen 10 o más?", { exact: false }).click()
+  await expect(page.getByRole("button", { name: "Pedir presupuesto" })).toBeVisible()
+  await expect(page.getByText("Comprá un voucher para regalar.")).toHaveCount(0)
 })
