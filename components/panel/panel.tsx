@@ -24,6 +24,7 @@ import {
 import { Operations } from "./operations"
 import { Button } from "@/components/ui/button"
 import { signOut } from "@/app/auth/actions"
+import { InstallPanel } from "@/components/panel/install"
 import { useSource } from "./source"
 import {
   states,
@@ -243,6 +244,7 @@ function Workspace({
           </button>
         ))}
       </nav>
+      {!src.demo && <InstallPanel />}
       {src.demo ? (
         <p className="mt-auto border-t pt-4 text-sm text-muted-foreground">{email}</p>
       ) : (
