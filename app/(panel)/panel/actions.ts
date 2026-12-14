@@ -1,4 +1,5 @@
 "use server"
+import { coordinates } from "@/lib/property-media"
 import { serverClient } from "@/lib/supabase/server"
 import type { CalendarData, Detail, Command, CleaningRow } from "@/lib/panel"
 
@@ -131,4 +132,29 @@ export async function uploadPhoto(p: string, file: File, logo = false) {
   const path = p + "/" + (logo ? "logo-" + Date.now() : crypto.randomUUID()) + "." + ext
   const { error } = await bucket.upload(path, file, { contentType: file.type })
   return error ? null : bucket.getPublicUrl(path).data.publicUrl
+}
+
+// Los enlaces de Compartir en Maps pueden venir acortados. Nunca seguimos
+// una redirección a un destino arbitrario desde el servidor.
+export async function resolveMap(input: string) {
+  const direct = coordinates(input)
+  if (direct || !URL.canParse(input)) return direct
+  const url = new URL(input)
+  if (
+    url.protocol !== "https:" ||
+    url.port ||
+    url.username ||
+    url.password ||
+    !(
+      url.hostname === "maps.app.goo.gl" ||
+      (url.hostname === "goo.gl" && url.pathname.startsWith("/maps/"))
+    )
+  )
+    return null
+  try {
+    const result = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(5000) })
+    return coordinates(result.headers.get("location") || "")
+  } catch {
+    return null
+  }
 }
