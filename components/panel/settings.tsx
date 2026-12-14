@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react"
+import { resolveMap } from "@/app/(panel)/panel/actions"
+import { validVideo, mp4Header, videoError } from "@/lib/property-media"
 import { useRouter } from "next/navigation"
 import { Plus, Pencil, Trash2, ExternalLink } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -119,10 +121,18 @@ function Fields({ section, row, data }: { section: string; row: Row; data: Setti
   )
 }
 
-export function Settings({ p, refresh }: { p: string; refresh: () => void }) {
-  const { loadSettings, saveSetting, uploadPhoto } = useSource()
+export function Settings({
+  p,
+  refresh,
+  standalone,
+}: {
+  p: string
+  refresh: () => void
+  standalone?: "photos" | "location"
+}) {
+  const { loadSettings, saveSetting, uploadPhoto, demo } = useSource()
   const [data, set] = useState<SettingsData>()
-  const [tab, change] = useState("properties")
+  const [tab, change] = useState<string>(standalone ?? "properties")
   const [edit, select] = useState<Row>()
   const [message, notify] = useState("")
   const [revision, bump] = useState(0)
@@ -141,7 +151,7 @@ export function Settings({ p, refresh }: { p: string; refresh: () => void }) {
   }, [p, loadSettings])
   if (!data) return <p>{message || "Cargando ajustes…"}</p>
   const property = data.properties[0]
-  const single = ["properties", "integration", "payment"].includes(tab)
+  const single = ["properties", "photos", "location", "integration", "payment"].includes(tab)
   const section = edit?.member ? "members" : tab
   const row = single ? property : (edit ?? blank)
   const [title, , hint] = sections[section]
@@ -160,8 +170,16 @@ export function Settings({ p, refresh }: { p: string; refresh: () => void }) {
     notify("")
     try {
       const fields = form ? parseSettings(section, form) : {}
-      if (form && ["properties", "unit_types"].includes(section)) {
-        const key = section === "properties" ? "gallery" : "photos"
+      const video = section === "photos" && !demo ? form?.get("video") : null
+      if (
+        video instanceof File &&
+        video.name &&
+        (!validVideo(video.type, video.size) ||
+          !mp4Header(new Uint8Array(await video.slice(0, 12).arrayBuffer())))
+      )
+        throw Error(videoError)
+      if (form && ["photos", "unit_types"].includes(section)) {
+        const key = section === "photos" ? "gallery" : "photos"
         for (const file of form.getAll("files")) {
           if (!(file instanceof File) || !file.size) continue
           const url = await uploadPhoto(p, file)
@@ -169,9 +187,31 @@ export function Settings({ p, refresh }: { p: string; refresh: () => void }) {
           ;(fields[key] as string[]).push(url)
         }
       }
+      if (form && section === "photos" && !demo) {
+        if (video instanceof File && video.name) {
+          const response = await fetch("/api/video/" + p, { method: "PUT", body: video })
+          if (!response.ok)
+            throw Error(
+              response.status === 400
+                ? videoError
+                : "No pudimos subir el video. Revisá tus permisos y volvé a intentar.",
+            )
+          fields.video_url = (await response.json()).url
+        } else if (form.has("removeVideo")) fields.video_url = null
+      }
+      if (form && section === "location" && !demo) {
+        const input = String(form.get("coordinates") || "").trim()
+        const point = input ? await resolveMap(input) : null
+        if (input && !point)
+          throw Error(
+            "No pudimos leer la ubicación. Pegá las coordenadas en formato latitud, longitud.",
+          )
+        fields.lat = point?.lat ?? null
+        fields.lng = point?.lng ?? null
+      }
       const error = await saveSetting(
         p,
-        target.member ? "members" : tab,
+        target.member ? "members" : tab === "photos" ? "properties" : tab,
         target.id || null,
         fields,
         !form,
@@ -205,25 +245,27 @@ export function Settings({ p, refresh }: { p: string; refresh: () => void }) {
   }
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap gap-2">
-        {Object.entries(sections)
-          .filter(([k]) => k !== "members")
-          .map(([k, [label]]) => (
-            <button
-              disabled={busy}
-              key={k}
-              className="control"
-              aria-pressed={k === tab}
-              onClick={() => {
-                select(undefined)
-                change(k)
-                notify("")
-              }}
-            >
-              {label}
-            </button>
-          ))}
-      </div>
+      {!standalone && (
+        <div className="flex flex-wrap gap-2">
+          {Object.entries(sections)
+            .filter(([k]) => !["members", "photos", "location"].includes(k))
+            .map(([k, [label]]) => (
+              <button
+                disabled={busy}
+                key={k}
+                className="control"
+                aria-pressed={k === tab}
+                onClick={() => {
+                  select(undefined)
+                  change(k)
+                  notify("")
+                }}
+              >
+                {label}
+              </button>
+            ))}
+        </div>
+      )}
       <section className="sheet space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2>{title}</h2>
@@ -268,7 +310,7 @@ export function Settings({ p, refresh }: { p: string; refresh: () => void }) {
             <fieldset disabled={busy} className="min-w-0 space-y-6">
               {row.member ? <p>{String(row.email)}</p> : null}
               <Fields section={section} row={row} data={data} />
-              {["properties", "unit_types"].includes(section) && (
+              {["photos", "unit_types"].includes(section) && (
                 <label>
                   Agregar fotos · JPG, PNG o WebP de hasta 5 MB
                   <input
@@ -277,6 +319,60 @@ export function Settings({ p, refresh }: { p: string; refresh: () => void }) {
                     name="files"
                     multiple
                   />
+                </label>
+              )}
+              {tab === "photos" && (
+                <div className="space-y-3">
+                  {typeof row.video_url === "string" && row.video_url && (
+                    <>
+                      <video
+                        controls
+                        playsInline
+                        preload="metadata"
+                        className="max-h-64 w-full rounded-xl"
+                        src={row.video_url}
+                      />
+                      <label>
+                        <input type="checkbox" name="removeVideo" /> Quitar video
+                      </label>
+                    </>
+                  )}
+                  <label className="block">
+                    Video · MP4 de hasta 50 MB
+                    <input
+                      className="block w-full"
+                      name="video"
+                      type="file"
+                      accept="video/mp4"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0]
+                        if (f && !validVideo(f.type, f.size)) {
+                          e.target.value = ""
+                          notify(videoError)
+                        } else notify("")
+                      }}
+                    />
+                  </label>
+                  <p className="text-sm text-muted-foreground">
+                    Si subís otro video, reemplaza al anterior.
+                  </p>
+                </div>
+              )}
+              {tab === "location" && (
+                <label className="block">
+                  Link de Google Maps o coordenadas
+                  <input
+                    className="block w-full"
+                    name="coordinates"
+                    placeholder="Latitud, longitud"
+                    defaultValue={
+                      row.lat != null && row.lng != null ? row.lat + ", " + row.lng : ""
+                    }
+                  />
+                  <span className="text-sm text-muted-foreground">
+                    Pegá el enlace del lugar o las coordenadas separadas por una coma. Dejá el
+                    campo vacío para quitar el mapa.
+                  </span>
                 </label>
               )}
               {tab === "integration" && (

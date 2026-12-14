@@ -11,6 +11,20 @@ declare
  p uuid:=(panel_properties()#>>'{0,id}')::uuid;
  t uuid:=(panel_settings(p)#>>'{unit_types,0,id}')::uuid;
 begin
+ insert into storage.objects values('property-videos',p::text||'/video.mp4');
+ begin
+   insert into storage.objects values('property-videos',p::text||'/otro.mp4');
+   raise exception 'Se admitió un segundo video';
+ exception when insufficient_privilege then null; end;
+ begin
+   insert into storage.objects values('property-videos',gen_random_uuid()::text||'/video.mp4');
+   raise exception 'Se admitió un video en otra propiedad';
+ exception when insufficient_privilege then null; end;
+ perform save_setting(p,'location',p,'{"lat":0,"lng":0}');
+ begin
+   perform save_setting(p,'location',p,'{"lat":91,"lng":0}');
+   raise exception 'Latitud inválida';
+ exception when check_violation then null; end;
  insert into storage.objects values('property-photos',p::text||'/foto.jpg');
  insert into storage.objects values('property-photos',p::text||'/logo-123.svg');
  perform save_setting(p,'design',p,'{"logo_url":"https://example.test/logo.svg","brand_color":"#ABC123"}');
@@ -41,6 +55,14 @@ declare p uuid:=(panel_properties()#>>'{0,id}')::uuid;
 begin
  if panel_properties()#>>'{0,role}' is distinct from 'reception' then raise exception 'Rol'; end if;
  perform panel_report(p);
+ begin
+   insert into storage.objects values('property-videos',p::text||'/video.mp4');
+   raise exception 'Recepción pudo subir un video';
+ exception when insufficient_privilege then null; end;
+ begin
+   perform save_setting(p,'location',p,'{"lat":0,"lng":0}');
+   raise exception 'Recepción pudo cambiar las coordenadas';
+ exception when insufficient_privilege then null; end;
  begin
    insert into storage.objects values('property-photos',p::text||'/logo-125.png');
    raise exception 'Recepción pudo subir el logo';

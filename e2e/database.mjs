@@ -104,6 +104,27 @@ const server = createServer(async (req, res) => {
       body.includes("PNG")
     )
       return send({ Key: req.url })
+    const video = req.url.match(
+      /^\/storage\/v1\/object\/property-videos\/([a-f0-9-]{36}\/video\.mp4)$/,
+    )
+    if (
+      video &&
+      req.method === "POST" &&
+      req.headers.authorization === "Bearer " + token &&
+      req.headers["content-type"] === "video/mp4" &&
+      body.includes("ftyp")
+    ) {
+      await db.transaction(async (tx) => {
+        await tx.exec(
+          `set local role authenticated;set local request.jwt.claims='{"sub":"${user.id}"}'`,
+        )
+        await tx.query(
+          "insert into storage.objects(bucket_id,name) values('property-videos',$1)",
+          [video[1]],
+        )
+      })
+      return send({ Key: req.url })
+    }
     const logo = req.url.match(
       /^\/storage\/v1\/object\/property-photos\/([a-f0-9-]{36}\/logo-\d+\.svg)$/,
     )

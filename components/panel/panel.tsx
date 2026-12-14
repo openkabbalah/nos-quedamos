@@ -20,6 +20,8 @@ import {
   WifiOff,
   Sparkles,
   Palette,
+  Images,
+  MapPin,
   Star,
 } from "lucide-react"
 import { Operations } from "./operations"
@@ -57,6 +59,8 @@ const navigation = [
   ["Experiencias", Compass],
   ["Grupos", UsersRound],
   ["Reseñas", Star],
+  ["Fotos", Images],
+  ["Ubicación", MapPin],
   ["Diseño", Palette],
   ["Plan", Sparkles],
   ["Ajustes", SettingsIcon],
@@ -214,7 +218,10 @@ function Workspace({
   const nav = navigation.filter(([name]) =>
     cleaner
       ? name === "Limpieza"
-      : owner || !["Ajustes", "Métricas", "Plan", "Diseño", "Reseñas"].includes(name),
+      : owner ||
+        !["Fotos", "Ubicación", "Ajustes", "Métricas", "Plan", "Diseño", "Reseñas"].includes(
+          name,
+        ),
   )
   const menu = (
     <>
@@ -422,6 +429,14 @@ function Workspace({
             unidad o la fecha. Usá los extremos para modificar la duración. También podés abrir
             la ficha y editar la estadía.
           </p>
+        )}
+        {owner && (page === "Fotos" || page === "Ubicación") && (
+          <Settings
+            key={p.id + page}
+            p={p.id}
+            refresh={refresh}
+            standalone={page === "Fotos" ? "photos" : "location"}
+          />
         )}
         {page === "Diseño" && owner && <Plan key={p.id} p={p.id} design />}
         {page === "Plan" && owner && <Plan p={p.id} />}
