@@ -1,3 +1,4 @@
+import { almaCalma, rutaCasoAlmaCalma } from "@/content/casos/alma-calma"
 import type { Metadata } from "next"
 import Link from "next/link"
 import Image from "next/image"
@@ -246,6 +247,13 @@ export default function Cordoba() {
               >
                 Ver Alma Calma funcionando <ArrowRight size={17} />
               </Link>
+              {almaCalma.publicado && (
+                <p className="mt-5">
+                  <Link className="underline underline-offset-4" href={rutaCasoAlmaCalma}>
+                    Leé cómo Alma Calma recibe reservas directas
+                  </Link>
+                </p>
+              )}
             </div>
           </div>
         </section>

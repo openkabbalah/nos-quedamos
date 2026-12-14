@@ -1,3 +1,4 @@
+import { almaCalma, rutaCasoAlmaCalma } from "@/content/casos/alma-calma"
 import Link from "next/link"
 
 // Piezas compartidas entre la portada y las páginas de contenido (GEO).
@@ -128,15 +129,38 @@ export function breadcrumbJsonLd(path: string, name: string) {
   }
 }
 
-// Páginas de contenido publicadas: alimentan el pie, el sitemap y llms.txt.
+// El sitemap incluye todos los recursos publicados, aunque no se muestren en el pie.
 export const recursos = [
-  ["/motor-de-reservas-para-cabanas", "Motor de reservas para cabañas"],
-  ["/motor-de-reservas-sin-comisiones", "Reservas directas sin comisiones"],
-  ["/motor-de-reservas-mercado-pago", "Motor de reservas con Mercado Pago"],
-  ["/sincronizar-airbnb-booking", "Sincronizar Airbnb y Booking"],
-  ["/motor-de-reservas-cabanas-cordoba", "Motor de reservas para cabañas en Córdoba"],
-  ["/alternativas-a-bamo", "Alternativas a BAMO"],
-] as const
+  {
+    href: "/motor-de-reservas-para-cabanas",
+    label: "Motor de reservas para cabañas",
+    enFooter: true,
+  },
+  {
+    href: "/motor-de-reservas-sin-comisiones",
+    label: "Reservas directas sin comisiones",
+    enFooter: true,
+  },
+  {
+    href: "/motor-de-reservas-mercado-pago",
+    label: "Motor de reservas con Mercado Pago",
+    enFooter: true,
+  },
+  {
+    href: "/sincronizar-airbnb-booking",
+    label: "Sincronizar Airbnb y Booking",
+    enFooter: true,
+  },
+  {
+    href: "/motor-de-reservas-cabanas-cordoba",
+    label: "Motor de reservas para cabañas en Córdoba",
+    enFooter: true,
+  },
+  { href: "/alternativas-a-bamo", label: "Alternativas a BAMO", enFooter: false },
+  ...(almaCalma.publicado
+    ? [{ href: rutaCasoAlmaCalma, label: "Caso de éxito de Alma Calma", enFooter: true }]
+    : []),
+]
 
 export function faqJsonLd(faqs: readonly (readonly [string, string])[]) {
   return {
@@ -202,11 +226,13 @@ export function SiteFooter() {
       <div className="mx-auto max-w-6xl px-5 pt-10 text-sm">
         <p className="font-semibold text-[#222]">Recursos para alojamientos</p>
         <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-[#484848]">
-          {recursos.map(([href, label]) => (
-            <li key={href}>
-              <Link href={href}>{label}</Link>
-            </li>
-          ))}
+          {recursos
+            .filter(({ enFooter }) => enFooter)
+            .map(({ href, label }) => (
+              <li key={href}>
+                <Link href={href}>{label}</Link>
+              </li>
+            ))}
           <li>
             <Link href="/alma-calma">Ejemplo real: Alma Calma</Link>
           </li>

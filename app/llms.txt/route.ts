@@ -1,3 +1,4 @@
+import { almaCalma, rutaCasoAlmaCalma } from "@/content/casos/alma-calma"
 import { site } from "@/components/landing/site"
 
 // Resumen del producto en texto plano para asistentes de IA (https://llmstxt.org).
@@ -28,7 +29,7 @@ Nos Quedamos está pensado para alojamientos chicos y medianos (de 2 a 15 unidad
 - [Sincronizar Airbnb y Booking](${site}/sincronizar-airbnb-booking): sincronización por iCal (importación cada 15 minutos, enlace por unidad), qué sincroniza y qué no, buenas prácticas contra reservas dobles.
 - [Motor de reservas para cabañas en Córdoba](${site}/motor-de-reservas-cabanas-cordoba): Sierras Chicas, Punilla, Traslasierra y Calamuchita, tarifas por temporada y el caso real de Alma Calma.
 - [Alternativas a BAMO](${site}/alternativas-a-bamo): guía para elegir un motor de reservas y comparar costos mensuales con Nos Quedamos.
-- [Alma Calma](${site}/alma-calma): motor de reservas real de un alojamiento de bungalows en Agua de Oro, Córdoba.
+${almaCalma.publicado ? `- [Caso de éxito de Alma Calma](${site}${rutaCasoAlmaCalma}): cómo recibe reservas directas con Nos Quedamos.\n` : ""}- [Alma Calma](${site}/alma-calma): motor de reservas real de un alojamiento de bungalows en Agua de Oro, Córdoba.
 
 ## Contacto
 Por WhatsApp con el equipo que lo desarrolla, desde ${site}.
