@@ -69,7 +69,7 @@ export function InstallPanel() {
         }}
         className="mt-4 flex w-full items-center gap-3 rounded-xl border bg-secondary/60 p-3 text-left text-sm"
       >
-        <Smartphone size={18} className="shrink-0 text-primary" />
+        <Smartphone size={18} className="shrink-0 text-link" />
         <span>
           <strong className="block">Instalá el panel</strong>
           <span className="text-muted-foreground">Abrilo como una app desde tu celular.</span>
@@ -187,9 +187,9 @@ export function NotifyPanel({ vapid }: { vapid?: string }) {
         className="flex w-full items-center gap-3 rounded-xl border p-3 text-left text-sm"
       >
         {state === "on" ? (
-          <BellRing size={18} className="shrink-0 text-primary" />
+          <BellRing size={18} className="shrink-0 text-link" />
         ) : (
-          <Bell size={18} className="shrink-0 text-primary" />
+          <Bell size={18} className="shrink-0 text-link" />
         )}
         <span>
           <strong className="block">

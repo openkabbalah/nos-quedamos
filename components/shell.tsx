@@ -7,7 +7,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <div className="mx-auto flex h-20 max-w-5xl items-center justify-between px-5">
           <Link
             href="/"
-            className="flex items-center gap-2 text-xl tracking-tight font-bold text-primary"
+            className="flex items-center gap-2 text-xl tracking-tight font-bold text-link"
           >
             <svg
               aria-hidden="true"

@@ -1,0 +1,252 @@
+/* Sólo los layouts internos heredan los colores compartidos con la landing. */
+.internal {
+  color-scheme: light;
+  --background: white;
+  --foreground: var(--nq-ink);
+  --card: var(--background);
+  --primary-foreground: var(--nq-on-primary);
+  --accent: var(--primary);
+  --accent-foreground: var(--primary-foreground);
+  --ring: var(--nq-cyan);
+  /* El cian de foco no alcanza 4.5:1 sobre blanco para texto normal. */
+  --link: color-mix(in srgb, var(--ring) 65%, var(--primary-foreground));
+  --muted: #f4f7f8;
+  --muted-foreground: #50616a;
+  --secondary: #e0f7fb;
+  --secondary-foreground: var(--primary-foreground);
+  --line: #d6e1e5;
+  --border: var(--line);
+  --input: #78898f;
+  --sidebar: var(--nq-night);
+  --sidebar-foreground: white;
+  --confirmed: #116344;
+  --pending: #804400;
+  --destructive: #a22431;
+  --group-row: #e9eff2;
+  --blocked: var(--border);
+  --holiday: #fff5e4;
+  --holiday-ink: var(--pending);
+  --booked: var(--secondary);
+  --booked-ink: var(--primary-foreground);
+  --awaiting: #ffedc3;
+  --awaiting-ink: var(--pending);
+  --confirmed-dot: var(--confirmed);
+  --pending-dot: var(--pending);
+  --arrival-dot: #17468c;
+  --chart: var(--link);
+  --chart-alt: var(--muted-foreground);
+  --rating: var(--pending);
+  --error-ink: var(--destructive);
+  --danger-surface: #fff0f1;
+  --shadow: 0 4px 18px rgb(11 42 51 / 5%);
+}
+
+.internal :is(h1, h2, h3),
+.internal .staff .sheet h2 {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.internal :focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.internal :is(input, select, textarea):not([type="hidden"]),
+.internal .staff input:not([type="month"]) {
+  border-color: var(--input);
+  accent-color: var(--link);
+}
+.internal :is(input, textarea)::placeholder {
+  color: var(--muted-foreground);
+}
+.internal .staff input[aria-invalid="true"],
+.internal [aria-invalid="true"] {
+  border-color: var(--destructive);
+}
+.internal :is(button, [data-slot="button"], summary) {
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    color 150ms;
+}
+.internal [data-slot="button"] {
+  font-weight: 600;
+}
+.internal [data-slot="button"].bg-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--primary) 84%, var(--ring));
+}
+.internal :is(.control, [data-slot="button"].bg-card) {
+  border-color: var(--input);
+}
+.internal .staff .control[aria-pressed="true"] {
+  border-color: var(--link);
+  font-weight: 600;
+}
+.internal :is(button, input, select, textarea):disabled {
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+.internal :is(button.control, [data-slot="button"]):disabled {
+  background: var(--muted);
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+.internal [role="alert"] {
+  color: var(--destructive);
+  background-color: var(--danger-surface);
+}
+.internal :is(.staff, .platform) [role="status"] {
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  border-radius: var(--radius);
+  padding: 0.8rem;
+}
+.internal .staff .sheet,
+.internal .platform :is(article, details) {
+  box-shadow: var(--shadow);
+}
+.internal .staff button.sheet:hover,
+.internal .platform details[open] {
+  border-color: var(--ring);
+}
+.internal .staff button.sheet:hover,
+.internal tbody tr:hover,
+.internal thead {
+  background: var(--muted);
+}
+.internal .staff a:not([data-slot]) {
+  color: var(--link);
+}
+.internal a:not([data-slot]):hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Barra de marca, ingreso e invitación. */
+.internal > header,
+.internal .platform > header,
+.internal .staff > aside,
+.internal .staff > nav {
+  background: var(--sidebar);
+  color: var(--sidebar-foreground);
+  border-color: var(--sidebar);
+}
+.internal > header .text-link,
+.internal .staff > aside > .text-link,
+.internal .staff > nav .text-link {
+  color: var(--primary);
+}
+.internal > header .text-muted-foreground,
+.internal .staff > aside > label,
+.internal .staff > aside > p {
+  color: var(--line);
+}
+.internal .login-card,
+.internal > main.mt-24 {
+  border-radius: 1.5rem;
+  box-shadow: 0 12px 48px rgb(11 42 51 / 9%);
+}
+.internal .login-card h1 {
+  font-size: 1.75rem;
+  line-height: 1.15;
+}
+.internal .login-card label {
+  font-weight: 600;
+}
+.internal .login-card input {
+  font-size: 1rem;
+  font-weight: 400;
+}
+.internal .platform > header {
+  padding: 1.25rem;
+  align-items: center;
+  border-radius: 1rem;
+}
+.internal .platform > header form {
+  margin: 0;
+}
+
+/* El menú móvil y el del escritorio comparten el mismo estado activo. */
+.internal .staff > aside {
+  --border: #44606a;
+}
+.internal .staff > aside > nav button:hover {
+  background: #174451;
+}
+.internal .staff nav button[aria-current="page"],
+.internal .staff nav button[aria-current="page"]:hover {
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-weight: 700;
+}
+.internal .staff > nav button {
+  border-radius: 0.75rem;
+  padding: 0.4rem 0.3rem;
+}
+.internal .staff > nav {
+  padding-block: 0.4rem calc(0.4rem + env(safe-area-inset-bottom));
+}
+.internal .staff > aside > button,
+.internal .staff > aside > div > button,
+.internal .staff > aside [role="dialog"] > div {
+  background: var(--card);
+  color: var(--foreground);
+}
+.internal .staff button[aria-pressed="true"]:not(.control) {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.internal .staff button[aria-pressed="true"]:not(.control) :is(span, svg) {
+  color: inherit;
+}
+.internal .staff > aside :focus-visible {
+  outline-color: var(--primary);
+}
+.internal .staff > aside > div > p {
+  color: #ffcaca;
+}
+.internal .staff dialog > .sticky {
+  background: var(--sidebar);
+  color: var(--sidebar-foreground);
+}
+.internal .staff dialog::backdrop {
+  background: color-mix(in srgb, var(--sidebar) 55%, transparent);
+}
+
+.internal .staff .control:focus-visible,
+.internal .staff input:focus-visible {
+  border-color: var(--ring);
+}
+.internal .staff > aside > button:hover,
+.internal .staff > aside > div > button:hover {
+  background: var(--secondary);
+}
+.internal .staff :is(button, summary).text-link:hover,
+.internal .platform summary:hover {
+  text-decoration: underline;
+}
+.internal .staff .sheet input[type="checkbox"] {
+  accent-color: var(--link);
+}
+.internal .staff .sheet input[type="checkbox"]:checked {
+  outline: 1px solid var(--link);
+}
+.internal .staff label:has(> input[type="month"]:focus-visible) {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+.internal .staff button.sheet[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+  border-color: var(--link);
+}
+.internal .staff button.sheet[aria-pressed="true"] strong {
+  color: inherit;
+}
+.internal > main > a:not([data-slot]) {
+  color: var(--link);
+}
+.internal .platform input:not([type="checkbox"], [type="hidden"]) {
+  border-color: var(--input);
+}

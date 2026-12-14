@@ -71,22 +71,22 @@ export default function Status() {
       </div>
       <section
         role="status"
-        className="flex items-center gap-4 rounded-lg border border-primary/15 bg-secondary p-5 sm:p-8 min-h-48 pb-32 sm:pb-8 bg-[url('/sierras.svg')] bg-no-repeat bg-bottom-right bg-[length:auto_115px] sm:bg-[length:50%_auto]"
+        className="flex items-center gap-4 rounded-lg border border-primary/15 bg-secondary p-5 sm:p-8 min-h-40"
       >
         <span
-          className={`rounded-full text-white p-3 ${healthy === false ? "bg-destructive" : "bg-primary"}`}
+          className={`rounded-full p-3 ${healthy === false ? "bg-destructive text-white" : "bg-primary text-primary-foreground"}`}
         >
           <Icon size={26} strokeWidth={2.6} className={!report ? "animate-spin" : ""} />
         </span>
         <div>
-          <h2 className="text-xl sm:text-2xl text-primary">
+          <h2 className="text-xl sm:text-2xl text-link">
             {!report
               ? "Verificando rutas…"
               : healthy
                 ? "Sistema en línea"
                 : "Hay rutas sin respuesta"}
           </h2>
-          <p className="text-sm mt-1 text-primary">
+          <p className="text-sm mt-1 text-link">
             {report ? `Última verificación · ${report.time}` : "Consultando los módulos"}
           </p>
         </div>
@@ -100,7 +100,7 @@ export default function Status() {
               prefetch={false}
               className="flex items-center gap-3 sm:gap-5 px-3 sm:px-6 py-5 hover:bg-secondary/40 focus-visible:outline-offset-[-3px]"
             >
-              <span className="p-2.5 bg-background text-primary rounded-xl">
+              <span className="p-2.5 bg-background text-link rounded-xl">
                 <ModuleIcon size={22} />
               </span>
               <div className="grow">

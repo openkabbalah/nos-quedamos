@@ -215,7 +215,7 @@ export default async function Page({
         <article key={s.id}>
           <div className="flex flex-wrap justify-between gap-2">
             <h2>{s.name}</h2>
-            <strong className={s.status === "expired" ? "text-destructive" : "text-primary"}>
+            <strong className={s.status === "expired" ? "text-destructive" : "text-link"}>
               {s.status === "expired"
                 ? "Vencido · solo lectura"
                 : s.status === "active"
@@ -229,7 +229,7 @@ export default async function Page({
             {s.monthly ? money(s.monthly) : "Sin importe"} · {s.email}
           </p>
           {s.upgrade && !s.addon && (
-            <p className="font-semibold text-accent">
+            <p className="font-semibold text-pending">
               Pidió pasarse a Pro el {new Date(s.upgrade).toLocaleDateString("es-AR")}
             </p>
           )}

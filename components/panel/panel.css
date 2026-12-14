@@ -10,8 +10,8 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  background: white;
-  color: var(--primary);
+  background: var(--card);
+  color: var(--link, var(--primary));
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 10px;
@@ -30,7 +30,7 @@
 .staff input:not([type="month"]),
 .staff select,
 .staff textarea {
-  background: white;
+  background: var(--card);
   display: block;
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -56,7 +56,7 @@
   font-weight: 600;
 }
 .staff summary {
-  color: var(--primary);
+  color: var(--link, var(--primary));
 }
 .staff dialog {
   overflow-wrap: anywhere;
@@ -87,7 +87,7 @@
   }
 }
 .staff .sheet {
-  background: white;
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: 16px;
   padding: clamp(14px, 2vw, 26px);
@@ -100,7 +100,7 @@
 }
 .staff .control[aria-pressed="true"] {
   background: var(--primary);
-  color: white;
+  color: var(--primary-foreground, white);
 }
 .staff .sheet input[type="checkbox"] {
   width: 18px;

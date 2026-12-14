@@ -10,7 +10,13 @@ export const site = "https://nosquedamos.com.ar"
 export const display = { fontWeight: 700, letterSpacing: "-0.03em" }
 
 // Paleta de la landing: blanco, gris casi negro y un solo acento cian.
-export const landingTheme = { "--primary": "#22D3EE" } as React.CSSProperties
+export const landingTheme = {
+  "--primary": "#22D3EE",
+  "--nq-ink": "#222",
+  "--nq-on-primary": "#05333D",
+  "--nq-cyan": "#0095B3",
+  "--nq-night": "#0B2A33",
+} as React.CSSProperties
 
 export function contact(text: string) {
   const phone = (process.env.PLATFORM_WHATSAPP ?? "").replace(/\D/g, "")

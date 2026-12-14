@@ -41,7 +41,7 @@ function List({ rows, open, units }: { rows: Reservation[] } & Pick<View, "open"
             {dateLabel(b.start)} – {dateLabel(b.end)} · {b.end.slice(0, 4)}
             <small className="block">{unitNames(b, units)}</small>
           </span>
-          <span className="w-fit rounded-lg bg-secondary px-2 py-1 text-xs text-primary">
+          <span className="w-fit rounded-lg bg-secondary px-2 py-1 text-xs text-link">
             {b.verify && active(b) ? "Por verificar" : states[b.status]}
           </span>
           <span>
@@ -259,9 +259,7 @@ function Customers({
           >
             <strong className="text-base">{b.name}</strong>{" "}
             {stays >= 2 && (
-              <span className="rounded-lg bg-secondary p-1 text-xs text-primary">
-                Recurrente
-              </span>
+              <span className="rounded-lg bg-secondary p-1 text-xs text-link">Recurrente</span>
             )}
             <p>{b.email ?? b.phone}</p>
             <p>
@@ -374,7 +372,7 @@ function Statistics({ report, units, today }: View) {
             {Object.entries(cards[0]).map(([key, value]) => (
               <div key={key} className="sheet space-y-2 text-sm">
                 <p>{key}</p>
-                <strong className="block text-lg text-primary lg:text-2xl">{value}</strong>
+                <strong className="block text-lg text-link lg:text-2xl">{value}</strong>
                 <p className="text-xs text-muted-foreground">
                   Año anterior · {cards[1][key as keyof (typeof cards)[number]]}
                 </p>
@@ -397,7 +395,7 @@ function Statistics({ report, units, today }: View) {
                       {data.map((m, i) => (
                         <div
                           key={i}
-                          className={"my-1 h-2 rounded " + (i ? "bg-slate-300" : "bg-primary")}
+                          className={"my-1 h-2 rounded " + (i ? "bg-chart-alt" : "bg-chart")}
                           style={{
                             width:
                               (100 * (m[key].get(k) ?? 0)) /
@@ -469,10 +467,11 @@ function Home({
             <button
               key={label}
               className="sheet text-left text-sm"
+              aria-pressed={selected === label}
               onClick={() => show(label)}
             >
               {label}
-              <strong className="block text-2xl text-primary">
+              <strong className="block text-2xl text-link">
                 {label === "En casa"
                   ? house.reduce((n, b) => n + b.people, 0)
                   : bookings.length}
@@ -481,7 +480,7 @@ function Home({
           ))}
         <button className="sheet text-left text-sm" onClick={clean}>
           Por limpiar
-          <strong className="block text-2xl text-primary">
+          <strong className="block text-2xl text-link">
             {units.filter((u) => u.cleaning === "dirty").length}
           </strong>
         </button>
@@ -501,7 +500,7 @@ function Home({
                 <div key={day}>
                   <strong>{pct}%</strong>
                   <div className="mx-auto my-2 flex h-20 w-5 items-end overflow-hidden rounded bg-secondary">
-                    <div className="w-full bg-primary" style={{ height: pct + "%" }} />
+                    <div className="w-full bg-chart" style={{ height: pct + "%" }} />
                   </div>
                   {dateLabel(day, { weekday: "short", day: "numeric" })}
                 </div>
@@ -516,13 +515,13 @@ function Home({
           <h2>Alertas</h2>
           <p>{report.holds} bloqueos de pago vencen en 5 minutos</p>
           <button
-            className="text-left text-primary underline"
+            className="text-left text-link underline"
             onClick={() => show("Señas por verificar")}
           >
             {verify.length} transferencias por verificar
           </button>
           <button
-            className="text-left text-primary underline"
+            className="text-left text-link underline"
             onClick={() => show("Check-in incompleto")}
           >
             {groups["Check-in incompleto"].length} check-ins incompletos

@@ -15,14 +15,14 @@
 .platform details,
 .platform article {
   margin-top: 1rem;
-  background: white;
+  background: var(--card);
   padding: 1rem;
   border: 1px solid var(--border);
   border-radius: 16px;
 }
 .platform summary,
 .platform a {
-  color: var(--primary);
+  color: var(--link);
   font-weight: 600;
   cursor: pointer;
 }

@@ -342,7 +342,7 @@ export function BookingModal({
       <fieldset disabled={busy} className="grid min-w-0 text-sm md:grid-cols-[40%_60%]">
         <div className="min-w-0 space-y-5 bg-background p-5 sm:p-7">
           <details>
-            <summary className="cursor-pointer text-2xl font-semibold text-primary">
+            <summary className="cursor-pointer text-2xl font-semibold text-link">
               {b.name}
             </summary>
             <div className="mt-3 space-y-1 break-words">
@@ -358,10 +358,10 @@ export function BookingModal({
               className={
                 "rounded-full px-3 py-1 font-medium " +
                 (b.status === "cancelled"
-                  ? "bg-red-100 text-red-800"
+                  ? "bg-error-bg text-error-ink"
                   : b.status === "pending"
-                    ? "bg-amber-100 text-amber-900"
-                    : "bg-secondary text-primary")
+                    ? "bg-warning-bg text-warning-ink"
+                    : "bg-secondary text-link")
               }
             >
               {states[b.status] ?? b.status}
@@ -511,7 +511,7 @@ export function BookingModal({
             <p>Descuentos · {money(b.discount)}</p>
           </details>
           <p>Pagos acreditados · {money(b.paid)}</p>
-          <p className="text-lg font-semibold text-primary">
+          <p className="text-lg font-semibold text-link">
             A pagar en el alojamiento · {money(b.balance)}
           </p>
           {owner && editable && (

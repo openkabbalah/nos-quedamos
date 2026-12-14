@@ -1,3 +1,4 @@
+import { InternalTheme } from "@/components/internal-theme"
 import type { Metadata, Viewport } from "next"
 import { RegisterPanelApp } from "@/components/panel/install"
 
@@ -12,9 +13,9 @@ export const viewport: Viewport = { themeColor: "#0B2A33" }
 
 export default function PanelLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
+    <InternalTheme>
       {children}
       <RegisterPanelApp />
-    </>
+    </InternalTheme>
   )
 }

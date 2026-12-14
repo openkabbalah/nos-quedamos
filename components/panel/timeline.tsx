@@ -76,7 +76,7 @@ export function Timeline({
     const holiday = data.holidays[day]
     const weekend = [0, 6].includes(new Date(day).getUTCDay())
     const tint =
-      day === today ? "bg-secondary" : holiday ? "bg-orange-50" : weekend ? "bg-stone-100" : ""
+      day === today ? "bg-secondary" : holiday ? "bg-holiday" : weekend ? "bg-weekend" : ""
     return { day, tint, holiday, style: { left: fixed + (pos + center) * width, width } }
   })
   const left = (day: string) => fixed + (center + offset(today, day)) * width
@@ -237,13 +237,13 @@ export function Timeline({
                   <strong
                     className={
                       "mx-auto mt-1 grid size-8 place-items-center rounded-full " +
-                      (day === today ? "bg-primary text-white" : "")
+                      (day === today ? "bg-primary text-primary-foreground" : "")
                     }
                   >
                     {Number(day.slice(-2))}
                   </strong>
                   {holiday && (
-                    <span className="flex max-w-24 items-center gap-1 truncate text-[10px] text-orange-800">
+                    <span className="flex max-w-24 items-center gap-1 truncate text-[10px] text-holiday-ink">
                       <Flag size={10} />
                       {holiday}
                     </span>
@@ -253,9 +253,9 @@ export function Timeline({
             </div>
             {data.types.map((type) => (
               <section key={type.id}>
-                <div className="relative h-16 border-b bg-[#f4f2ed]">
+                <div className="relative h-16 border-b bg-group-row">
                   <div
-                    className={label + " bg-[#f4f2ed] text-xs text-primary sm:text-sm"}
+                    className={label + " bg-group-row text-xs text-link sm:text-sm"}
                     style={{ width: fixed }}
                   >
                     {type.name}
@@ -328,7 +328,7 @@ export function Timeline({
                           ) : (
                             <Plus
                               size={16}
-                              className="invisible text-primary group-hover:visible"
+                              className="invisible text-link group-hover:visible"
                             />
                           )}
                         </button>
@@ -338,7 +338,7 @@ export function Timeline({
                         .map((b) => (
                           <button
                             key={b.id}
-                            className="absolute top-2 h-12 truncate rounded-lg border border-dashed border-stone-400 bg-stone-200 px-3 text-left text-xs"
+                            className="absolute top-2 h-12 truncate rounded-lg border border-dashed border-block-line bg-blocked px-3 text-left text-xs"
                             disabled={b.kind === "holds"}
                             style={{
                               left: left(b.start) + 3,
@@ -365,10 +365,10 @@ export function Timeline({
                                 : House
                           const color =
                             b.status === "pending"
-                              ? "bg-[#fae4b8] text-amber-950"
+                              ? "bg-awaiting text-awaiting-ink"
                               : b.status === "in_house"
-                                ? "bg-primary text-white"
-                                : "bg-[#cce5d7] text-[#164332]"
+                                ? "bg-primary text-primary-foreground"
+                                : "bg-booked text-booked-ink"
                           return (
                             <button
                               key={b.id}
@@ -421,19 +421,19 @@ export function Timeline({
                                 {b.depositPaid && (
                                   <span
                                     title="Seña pagada"
-                                    className="size-2 rounded-full bg-emerald-500"
+                                    className="size-2 rounded-full bg-paid-dot"
                                   />
                                 )}
                                 {b.due && (
                                   <span
                                     title="Saldo pendiente"
-                                    className="size-2 rounded-full bg-amber-500"
+                                    className="size-2 rounded-full bg-due-dot"
                                   />
                                 )}
                                 {b.checked && (
                                   <span
                                     title="Check-in hecho"
-                                    className="size-2 rounded-full bg-sky-400"
+                                    className="size-2 rounded-full bg-arrival-dot"
                                   />
                                 )}
                               </span>
@@ -470,9 +470,9 @@ export function Timeline({
       </div>
       <div className="mt-4 flex flex-wrap gap-4 text-xs text-muted-foreground">
         {[
-          ["bg-emerald-500", "Seña pagada"],
-          ["bg-amber-500", "Saldo pendiente"],
-          ["bg-sky-400", "Check-in hecho"],
+          ["bg-paid-dot", "Seña pagada"],
+          ["bg-due-dot", "Saldo pendiente"],
+          ["bg-arrival-dot", "Check-in hecho"],
         ].map(([color, name]) => (
           <span key={name} className="flex items-center gap-2">
             <span className={"size-2 rounded-full " + color} />
