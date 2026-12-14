@@ -3,10 +3,19 @@ import { payments } from "@/lib/payments-server"
 import { notFound, redirect } from "next/navigation"
 import { Button } from "@/components/ui/button"
 
-async function submit(slug: string, kind: string, f: FormData) {
+import { bookingOptions } from "@/lib/booking"
+import { pesos } from "@/lib/money"
+const blocks = [
+  ["slot", "Experiencias", "Sumá actividades a tu estadía o reservalas por separado."],
+  ["gift", "Regalar una estadía", "Comprá un voucher para regalar."],
+  ["group", "Grupos", "¿Vienen 10 o más? Pedí un presupuesto para el grupo."],
+  ["wait", "Lista de espera", "¿No hay lugar en tus fechas? Te avisamos si se libera."],
+] as const
+
+async function submit(slug: string, kind: (typeof blocks)[number][0], f: FormData) {
   "use server"
   const p = await getProperty(slug)
-  if (!p) notFound()
+  if (!p || !bookingOptions(p)[kind]) notFound()
   const text = (key: string) => String(f.get(key) || "").trim()
   const contact = text("email")
   const n = Number(text("people"))
@@ -67,34 +76,36 @@ export default async function Extras({
     p = await getProperty(slug)
   if (!p) notFound()
   const q = await searchParams
-  const { data: mp } = await backend()
-    .from("mp_accounts")
-    .select("property_id")
-    .eq("property_id", p.id)
-    .maybeSingle()
+  const options = bookingOptions(p)
   const slots = p.extras.flatMap((e) =>
     e.slots
       .filter((s) => s.free > 0)
       .map((s) => (
         <option key={s.id} value={s.id}>
-          {e.name} · {s.date} · $ {Number(e.price) / 100} · {s.free} lugares
+          {e.name} · {s.date} · {pesos(BigInt(e.price))} · {s.free} lugares
         </option>
       )),
   )
   return (
     <main className="mx-auto max-w-xl space-y-4 p-5 [&_form]:grid [&_form]:gap-3 [&_input]:w-full [&_input]:rounded [&_input]:border [&_input]:p-2">
       <a href={"/" + slug}>← {p.name}</a>
+      <h1 className="text-3xl font-bold">Más formas de reservar</h1>
+      <p>Elegí una opción y completá tus datos para enviar tu pedido a {p.name}.</p>
+      {!Object.values(options).some(Boolean) && <p>Por ahora no hay opciones disponibles.</p>}
       {q.ok && <p role="status">Registramos tu pedido.</p>}
       {q.error && <p role="alert">Revisá las fechas y los cupos e intentá de nuevo.</p>}
-      {Object.entries({
-        slot: "Experiencias sin alojamiento",
-        gift: "Regalá una escapada",
-        group: "Grupos y eventos",
-        wait: "Lista de espera",
-      }).map(([k, title]) =>
-        (k === "slot" && !slots.length) || (k === "gift" && !mp) ? null : (
+      {blocks.map(([k, title, description]) =>
+        !options[k] ? null : (
           <details key={k} className="rounded-xl border bg-white p-5">
-            <summary className="cursor-pointer font-semibold">{title}</summary>
+            <summary className="cursor-pointer font-semibold">
+              {title}
+              <span className="mt-1 block text-sm font-normal text-muted-foreground">
+                {description}
+              </span>
+              <span className="mt-3 inline-block rounded-lg bg-primary px-4 py-2 text-sm text-white">
+                Ver formulario
+              </span>
+            </summary>
             <form action={submit.bind(null, slug, k)} className="mt-4">
               <label>
                 Correo

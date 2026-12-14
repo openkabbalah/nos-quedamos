@@ -66,6 +66,7 @@ const procedures = {
   accept_team: [],
   panel_report: ["p"],
   panel_settings: ["p"],
+  panel_plan: ["p"],
   save_setting: ["p", "section", "item", "fields", "removing"],
   panel_window: ["p", "d1", "d2"],
   panel_detail: ["p", "booking"],
@@ -103,6 +104,26 @@ const server = createServer(async (req, res) => {
       body.includes("PNG")
     )
       return send({ Key: req.url })
+    const logo = req.url.match(
+      /^\/storage\/v1\/object\/property-photos\/([a-f0-9-]{36}\/logo-\d+\.svg)$/,
+    )
+    if (
+      logo &&
+      req.method === "POST" &&
+      req.headers.authorization === "Bearer " + token &&
+      body.includes("<svg")
+    ) {
+      await db.transaction(async (tx) => {
+        await tx.exec(
+          `set local role authenticated;set local request.jwt.claims='{"sub":"${user.id}"}'`,
+        )
+        await tx.query(
+          "insert into storage.objects(bucket_id,name) values('property-photos',$1)",
+          [logo[1]],
+        )
+      })
+      return send({ Key: req.url })
+    }
     const args = JSON.parse(body || "{}")
     if (req.url.startsWith("/auth/v1/invite") && args.email === "staff@example.test")
       return send({ ...user, email: args.email })

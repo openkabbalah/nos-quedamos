@@ -40,6 +40,29 @@ test("un dueño configura una sede vacía y publica una tarifa reservable", asyn
     .selectOption({ label: "Zeta " + device })
   await expect(page.locator("main header")).toContainText("Zeta " + device)
   await menu()
+  await click("Diseño")
+  await page.getByLabel("Color hexadecimal").fill("#123")
+  await expect(btn("Guardar diseño")).toBeDisabled()
+  await page.getByLabel("Color hexadecimal").fill("#123abc")
+  await expect(page.getByLabel("Elegí un color")).toHaveValue("#123abc")
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "logo.svg",
+    mimeType: "image/svg+xml",
+    buffer: Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><circle r="15" cx="20" cy="20"/></svg>',
+    ),
+  })
+  await expect(page.getByAltText("Logo de tu alojamiento")).toBeVisible()
+  await click("Guardar diseño")
+  await expect(page.getByAltText("Logo de tu alojamiento")).toHaveAttribute(
+    "src",
+    /property-photos\/[a-f0-9-]+\/logo-\d+\.svg$/,
+  )
+  await click("Quitar logo")
+  await expect(page.getByAltText("Logo de tu alojamiento")).toHaveCount(0)
+  await click("Guardar diseño")
+  await expect(page.getByText("Guardamos tu diseño.")).toBeVisible()
+  await menu()
   await click("Ajustes")
   await fill({
     name: "Zeta Sierra " + device,
