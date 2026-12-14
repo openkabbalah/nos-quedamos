@@ -86,7 +86,14 @@ export function organizationJsonLd() {
     "@id": site + "/#organization",
     name: "Nos Quedamos",
     url: site,
-    areaServed: { "@type": "Country", name: "Argentina" },
+    areaServed: [
+      { "@type": "Country", name: "Argentina" },
+      {
+        "@type": "AdministrativeArea",
+        name: "Provincia de Córdoba",
+        containedInPlace: { "@type": "Country", name: "Argentina" },
+      },
+    ],
   }
 }
 
@@ -127,6 +134,7 @@ export const recursos = [
   ["/motor-de-reservas-sin-comisiones", "Reservas directas sin comisiones"],
   ["/motor-de-reservas-mercado-pago", "Motor de reservas con Mercado Pago"],
   ["/sincronizar-airbnb-booking", "Sincronizar Airbnb y Booking"],
+  ["/motor-de-reservas-cabanas-cordoba", "Motor de reservas para cabañas en Córdoba"],
 ] as const
 
 export function faqJsonLd(faqs: readonly (readonly [string, string])[]) {

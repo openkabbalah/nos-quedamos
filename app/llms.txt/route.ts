@@ -26,6 +26,7 @@ Nos Quedamos está pensado para alojamientos chicos y medianos (de 2 a 15 unidad
 - [Motor de reservas sin comisiones](${site}/motor-de-reservas-sin-comisiones): cuánto se paga de comisión en Booking y Airbnb, calculadora de ahorro y cómo conseguir reservas directas por Instagram, WhatsApp y Google Maps.
 - [Motor de reservas con Mercado Pago](${site}/motor-de-reservas-mercado-pago): cobro de señas con Mercado Pago y confirmación automática, comparación con transferencia, cancelaciones y simulador de señas.
 - [Sincronizar Airbnb y Booking](${site}/sincronizar-airbnb-booking): sincronización por iCal (importación cada 15 minutos, enlace por unidad), qué sincroniza y qué no, buenas prácticas contra reservas dobles.
+- [Motor de reservas para cabañas en Córdoba](${site}/motor-de-reservas-cabanas-cordoba): Sierras Chicas, Punilla, Traslasierra y Calamuchita, tarifas por temporada y el caso real de Alma Calma.
 - [Alma Calma](${site}/alma-calma): motor de reservas real de un alojamiento de bungalows en Agua de Oro, Córdoba.
 
 ## Contacto

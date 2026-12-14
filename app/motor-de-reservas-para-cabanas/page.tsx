@@ -483,7 +483,15 @@ export default function MotorParaCabanas() {
             <p className={body}>
               Tres cabañas en Traslasierra, seis bungalows en Sierras Chicas o una posada en
               Calamuchita: lo manejás sin conocimientos técnicos, con precios en pesos y
-              atención directa por WhatsApp con el equipo que lo desarrolla.
+              atención directa por WhatsApp con el equipo que lo desarrolla. Si estás en las
+              sierras, mirá nuestro{" "}
+              <Link
+                href="/motor-de-reservas-cabanas-cordoba"
+                className="font-semibold text-[#0095B3] underline underline-offset-4"
+              >
+                motor de reservas para cabañas en Córdoba
+              </Link>
+              .
             </p>
           </div>
         </section>
