@@ -87,7 +87,8 @@ declare
   t text;
   leaked boolean;
 begin
-  for t in select tablename from pg_tables where schemaname='public'
+  -- push_subscriptions es por persona (RLS por user_id), no por alojamiento.
+  for t in select tablename from pg_tables where schemaname='public' and tablename<>'push_subscriptions'
   loop
     execute format('select exists(select from public.%I where property_id=$1)',t)
       into leaked using '10000000-0000-4000-8000-000000000001'::uuid;
@@ -142,3 +143,22 @@ begin
 end;
 $$;
 rollback;
+
+-- Cada persona ve solo sus propios dispositivos.
+reset role;
+insert into public.push_subscriptions(user_id,endpoint,p256dh,auth)
+  select id,'https://push.example/'||id,'k','a' from auth.users limit 2;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"20000000-0000-4000-8000-000000000002"}';
+do $$ begin
+  if exists(select from public.push_subscriptions where user_id<>'20000000-0000-4000-8000-000000000002')
+    then raise exception 'Fuga de dispositivos'; end if;
+end $$;
+reset role;
+-- push_targets devuelve solo los dispositivos de ese correo.
+do $$ begin
+  if (select count(*) from public.push_targets((select email from auth.users order by id limit 1)))
+     > (select count(*) from public.push_subscriptions s join auth.users u on u.id=s.user_id
+        where u.email=(select email from auth.users order by id limit 1))
+    then raise exception 'push_targets devuelve de más'; end if;
+end $$;

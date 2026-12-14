@@ -24,7 +24,7 @@ import {
 import { Operations } from "./operations"
 import { Button } from "@/components/ui/button"
 import { signOut } from "@/app/auth/actions"
-import { InstallPanel } from "@/components/panel/install"
+import { InstallPanel, NotifyPanel } from "@/components/panel/install"
 import { useSource } from "./source"
 import {
   states,
@@ -67,6 +67,7 @@ type Props = {
   today: string
   url: string
   anonKey: string
+  vapid?: string
 }
 export function Panel(props: Props) {
   const [id, select] = useState(props.properties[0].id)
@@ -80,6 +81,7 @@ function Workspace({
   today,
   url,
   anonKey,
+  vapid,
   property: p,
   select,
 }: Props & { property: Property; select: (id: string) => void }) {
@@ -245,6 +247,7 @@ function Workspace({
         ))}
       </nav>
       {!src.demo && <InstallPanel />}
+      {!src.demo && <NotifyPanel vapid={vapid} />}
       {src.demo ? (
         <p className="mt-auto border-t pt-4 text-sm text-muted-foreground">{email}</p>
       ) : (

@@ -1,6 +1,6 @@
 // Service worker del panel. No guarda datos en caché: el panel siempre trae información
 // fresca (reservas y pagos) y los datos de huéspedes no quedan en el dispositivo.
-// Existe para que el panel se pueda instalar y, más adelante, para las notificaciones.
+// Existe para que el panel se pueda instalar y para las notificaciones push.
 self.addEventListener("install", () => self.skipWaiting())
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()))
 
@@ -15,5 +15,34 @@ self.addEventListener("fetch", (event) => {
           { headers: { "content-type": "text/html; charset=utf-8" } },
         ),
     ),
+  )
+})
+
+// Avisos del panel: nueva reserva, seña pagada, comprobante para verificar, reseña nueva.
+self.addEventListener("push", (event) => {
+  let data = {}
+  try {
+    data = event.data ? event.data.json() : {}
+  } catch {}
+  event.waitUntil(
+    self.registration.showNotification(data.title || "Nos Quedamos", {
+      body: data.body || "Tenés novedades en tu panel.",
+      icon: "/icons/panel-192.png",
+      badge: "/icons/panel-192.png",
+      tag: data.tag,
+      data: { url: data.url || "/panel" },
+    }),
+  )
+})
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close()
+  const url = new URL(event.notification.data?.url || "/panel", self.location.origin).href
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      const open = list.find((c) => c.url.startsWith(self.location.origin + "/panel"))
+      if (open) return open.navigate(url).then((c) => (c || open).focus())
+      return self.clients.openWindow(url)
+    }),
   )
 })

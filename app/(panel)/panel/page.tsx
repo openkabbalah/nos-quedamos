@@ -24,6 +24,7 @@ export default async function Page({
           today={localDate(new Date())}
           url={supabaseUrl}
           anonKey={publishableKey}
+          vapid={process.env.VAPID_PUBLIC_KEY}
         />
       )
   }
