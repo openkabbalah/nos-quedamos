@@ -1,3 +1,4 @@
+import { Menu } from "lucide-react"
 import { GoogleTag } from "./google-tag"
 import { almaCalma, rutaCasoAlmaCalma } from "@/content/casos/alma-calma"
 import Link from "next/link"
@@ -138,6 +139,7 @@ export function breadcrumbJsonLd(path: string, name: string) {
 
 // El sitemap incluye todos los recursos publicados, aunque no se muestren en el pie.
 export const recursos = [
+  { href: "/alojamientos", label: "Alojamientos", enFooter: true },
   { href: "/guia", label: "Guía", enFooter: true },
   {
     href: "/motor-de-reservas-para-cabanas",
@@ -216,14 +218,28 @@ export function SiteHeader({
         >
           Nos Quedamos
         </Link>
-        <nav className="flex gap-5 text-sm whitespace-nowrap">
+        <nav className="hidden gap-3 text-sm whitespace-nowrap sm:flex xl:gap-5">
           {nav.map(([href, label]) => (
             <a key={href} href={href} className="hidden lg:block">
               {label}
             </a>
           ))}
+          <Link href="/alojamientos">Alojamientos</Link>
           <Link href="/guia">Guía</Link>
         </nav>
+        <details className="relative sm:hidden">
+          <summary aria-label="Menú" className="cursor-pointer list-none rounded-lg p-2">
+            <Menu size={20} />
+          </summary>
+          <nav className="absolute top-full left-1/2 grid -translate-x-1/2 rounded-xl border border-black/10 bg-white p-2 text-sm shadow-lg">
+            <Link href="/alojamientos" className="rounded-lg px-4 py-3 hover:bg-[#E6FBFE]">
+              Alojamientos
+            </Link>
+            <Link href="/guia" className="rounded-lg px-4 py-3 hover:bg-[#E6FBFE]">
+              Guía
+            </Link>
+          </nav>
+        </details>
         <div className="flex items-center gap-3 text-sm">
           <MarketingExitLink href="/panel" className="hidden sm:block">
             Ingresá

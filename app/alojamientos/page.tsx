@@ -1,0 +1,342 @@
+import type { Metadata } from "next"
+import Image from "next/image"
+import Link from "next/link"
+import { createClient } from "@supabase/supabase-js"
+import { ArrowRight, ChevronLeft, ChevronRight, MapPin, Users, Search } from "lucide-react"
+import {
+  SiteHeader,
+  SiteFooter,
+  MarketingExitLink,
+  JsonLd,
+  landingTheme,
+  display,
+  site,
+  contact,
+  trialText,
+  breadcrumbJsonLd,
+} from "@/components/landing/site"
+import {
+  directoryFilters,
+  directoryLink,
+  services,
+  type Directory,
+  type Filters,
+  type Listing,
+  type Params,
+} from "@/lib/directory"
+import { pesos } from "@/lib/money"
+import { supabaseUrl, publishableKey } from "@/lib/supabase/config"
+
+const path = "/alojamientos"
+const title = "Alojamientos con reserva directa | Nos Quedamos"
+const description =
+  "Encontrá cabañas, bungalows y posadas por localidad, precio por noche, capacidad y servicios. Reservá directo con el alojamiento."
+export const metadata: Metadata = {
+  title,
+  description,
+  metadataBase: new URL(site),
+  alternates: { canonical: path },
+  robots: { index: true, follow: true },
+  openGraph: { title, description, url: site + path, locale: "es_AR", type: "website" },
+}
+export const dynamic = "force-dynamic"
+const pageSize = 12
+
+async function listings(filters: Filters): Promise<Directory | null> {
+  const url = process.env.SUPABASE_SERVER_URL || supabaseUrl
+  if (!url || !publishableKey) return null
+  const db = createClient(url, publishableKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  })
+  const { data, error } = await db.rpc("property_directory", { filters })
+  return error ? null : data
+}
+
+function FilterBar({ filters: f }: { filters: Filters }) {
+  const input =
+    "mt-1 block w-full min-w-0 rounded-xl border border-[#CDDCE0] bg-white px-3 py-2 text-base font-normal text-[#222]"
+  const options = [["mascotas", "Acepta mascotas"], ...Object.entries(services)]
+  return (
+    <form
+      action={path}
+      method="get"
+      role="search"
+      className="sticky top-[68px] z-20 max-h-[65dvh] overflow-auto rounded-2xl border border-black/10 bg-white p-3 shadow-lg sm:p-5"
+    >
+      <div className="grid grid-cols-2 items-end gap-3 text-sm font-semibold text-[#0B2A33] md:grid-cols-[1fr_1fr_0.6fr_0.8fr_auto]">
+        <label>
+          Nombre
+          <input
+            className={input}
+            name="nombre"
+            type="search"
+            maxLength={100}
+            placeholder="Alojamiento"
+            defaultValue={f.nombre}
+          />
+        </label>
+        <label>
+          Localidad o zona
+          <input
+            className={input}
+            name="zona"
+            type="search"
+            maxLength={100}
+            placeholder="¿Adónde vas?"
+            defaultValue={f.zona}
+          />
+        </label>
+        <label>
+          Personas (mín.)
+          <input
+            className={input}
+            name="personas"
+            type="number"
+            min="1"
+            max="999999999"
+            placeholder="1"
+            defaultValue={f.personas}
+          />
+        </label>
+        <label>
+          Máx. por noche ($)
+          <input
+            className={input}
+            name="precio"
+            type="number"
+            min="1"
+            max="999999999"
+            placeholder="Sin límite"
+            defaultValue={f.precio}
+          />
+        </label>
+        <button className="flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 font-bold hover:bg-[#5DE6F9]">
+          <Search size={17} />
+          Buscar
+        </button>
+        <Link
+          href={path}
+          className="self-center text-center underline underline-offset-4 md:hidden"
+        >
+          Limpiar filtros
+        </Link>
+      </div>
+      <div className="mt-3 flex items-center gap-2 overflow-x-auto pb-1 text-sm md:flex-wrap">
+        {options.map(([key, label]) => (
+          <label
+            key={key}
+            className="flex shrink-0 cursor-pointer items-center gap-2 rounded-full border border-black/15 px-3 py-2 has-checked:border-[#0095B3] has-checked:bg-[#E6FBFE]"
+          >
+            <input
+              className="size-4 accent-[#0B2A33]"
+              type="checkbox"
+              value="1"
+              name={key}
+              defaultChecked={key === "mascotas" ? !!f.mascotas : f.servicios.includes(key)}
+            />
+            {label}
+          </label>
+        ))}
+        <Link
+          href={path}
+          className="ml-auto hidden px-2 py-1 font-semibold underline underline-offset-4 md:block"
+        >
+          Limpiar filtros
+        </Link>
+      </div>
+    </form>
+  )
+}
+
+function photoUrl(photo: string | null, absolute = false) {
+  if (!photo) return undefined
+  try {
+    const url = new URL(photo, site)
+    if (url.protocol === "https:" || url.protocol === "http:")
+      return !absolute && photo.startsWith("/") && !photo.startsWith("//") ? photo : url.href
+  } catch {
+    return undefined
+  }
+}
+function Card({ item: p }: { item: Listing }) {
+  const location = [p.locality, p.province].filter(Boolean).join(", ")
+  const chips = Array.from(
+    new Set([...(p.max_pets > 0 ? ["Acepta mascotas"] : []), ...p.amenities]),
+  ).slice(0, 3)
+  return (
+    <MarketingExitLink
+      href={"/" + p.slug}
+      className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-black/10 bg-white shadow-sm hover:shadow-lg"
+    >
+      <div className="relative aspect-[1.55] overflow-hidden bg-[#E6FBFE]">
+        <Image
+          unoptimized
+          fill
+          alt={p.name}
+          className="object-cover motion-safe:transition-transform motion-safe:group-hover:scale-105"
+          src={photoUrl(p.photo) || "/sierras.svg"}
+        />
+      </div>
+      <div className="flex flex-1 flex-col gap-3 p-5 wrap-anywhere">
+        <h2 style={display} className="text-2xl text-[#0B2A33]">
+          {p.name}
+        </h2>
+        {location && (
+          <p className="flex items-center gap-2 text-sm">
+            <MapPin className="shrink-0" size={16} />
+            {location}
+          </p>
+        )}
+        {p.capacity && (
+          <p className="flex items-center gap-2 text-sm">
+            <Users size={16} />
+            Hasta {p.capacity} {p.capacity === 1 ? "persona" : "personas"}
+          </p>
+        )}
+        {chips.length > 0 && (
+          <ul className="flex flex-wrap gap-1.5">
+            {chips.map((chip) => (
+              <li
+                key={chip}
+                className="rounded-full bg-[#E6FBFE] px-3 py-1 text-xs font-medium text-[#075E6E]"
+              >
+                {chip}
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="mt-auto flex items-center justify-between gap-2 border-t border-black/10 pt-4 text-sm">
+          {p.price != null ? (
+            <span>
+              Desde <strong className="text-lg">{pesos(BigInt(p.price))}</strong> por noche
+            </span>
+          ) : (
+            "Consultá las tarifas"
+          )}
+          <ArrowRight className="shrink-0 rounded-full bg-primary p-2" size={34} />
+        </p>
+      </div>
+    </MarketingExitLink>
+  )
+}
+
+export default async function Page({ searchParams }: { searchParams: Promise<Params> }) {
+  const filters = directoryFilters(await searchParams)
+  const result = await listings(filters)
+  const page = filters.pagina
+  const offset = (page - 1) * pageSize
+  const cta = contact(trialText)
+  return (
+    <div style={landingTheme} className="bg-white text-[#222]">
+      <SiteHeader
+        cta={cta}
+        nav={[
+          ["/#planes", "Planes"],
+          ["/#preguntas", "Preguntas"],
+        ]}
+      />
+      <JsonLd data={breadcrumbJsonLd(path, "Alojamientos")} />
+      {result && (
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "ItemList",
+            numberOfItems: result.total,
+            itemListElement: result.items.map((p, i) => ({
+              "@type": "ListItem",
+              position: offset + i + 1,
+              item: {
+                "@type": "LodgingBusiness",
+                name: p.name,
+                url: site + "/" + p.slug,
+                image: photoUrl(p.photo, true),
+                address:
+                  p.locality || p.province
+                    ? {
+                        "@type": "PostalAddress",
+                        addressLocality: p.locality ?? undefined,
+                        addressRegion: p.province ?? undefined,
+                      }
+                    : undefined,
+                petsAllowed: p.max_pets > 0,
+              },
+            })),
+          }}
+        />
+      )}
+      <main className="mx-auto max-w-6xl px-4 sm:px-5">
+        <div className="py-9 text-center sm:py-14">
+          <h1 style={display} className="text-4xl text-balance sm:text-6xl">
+            Alojamientos con reserva directa
+          </h1>
+          <p className="mt-4 text-lg text-[#484848]">
+            Elegí dónde quedarte y reservá directo con el alojamiento.
+          </p>
+        </div>
+        <FilterBar key={directoryLink(filters, page)} filters={filters} />
+        {result ? (
+          <section aria-label="Resultados" className="py-8">
+            <p role="status" className="mb-5 font-semibold">
+              {result.total} {result.total === 1 ? "alojamiento" : "alojamientos"}
+            </p>
+            {result.items.length ? (
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {result.items.map((p) => (
+                  <Card item={p} key={p.slug} />
+                ))}
+              </div>
+            ) : (
+              <div className="rounded-2xl bg-[#F4FAFB] px-4 py-14 text-center">
+                <h2 className="text-2xl font-bold">
+                  {result.total
+                    ? "No hay más alojamientos en esta página."
+                    : "No encontramos alojamientos con esos filtros."}
+                </h2>
+                <a
+                  className="mt-3 inline-block underline"
+                  href={result.total ? directoryLink(filters, 1) : path}
+                >
+                  {result.total
+                    ? "Volvé a la primera página"
+                    : "Probá con otra zona o limpiá los filtros"}
+                </a>
+              </div>
+            )}
+            {result.total > pageSize && (
+              <nav
+                aria-label="Páginas del directorio"
+                className="mt-8 flex justify-center gap-6 font-semibold"
+              >
+                {page > 1 && (
+                  <a className="flex gap-1" href={directoryLink(filters, page - 1)}>
+                    <ChevronLeft />
+                    Anterior
+                  </a>
+                )}
+                {offset + pageSize < result.total && (
+                  <a className="flex gap-1" href={directoryLink(filters, page + 1)}>
+                    Siguiente
+                    <ChevronRight />
+                  </a>
+                )}
+              </nav>
+            )}
+          </section>
+        ) : (
+          <p className="py-12 text-center" role="alert">
+            No pudimos cargar los alojamientos. Volvé a intentar en unos minutos.
+          </p>
+        )}
+        <div className="my-10 rounded-3xl bg-[#0B2A33] px-5 py-10 text-center">
+          <a
+            className="inline-flex items-center gap-3 rounded-full bg-primary px-5 py-4 font-bold text-[#0B2A33]"
+            href={cta}
+          >
+            ¿Tenés un alojamiento? Probalo 15 días gratis <ArrowRight className="shrink-0" />
+          </a>
+        </div>
+      </main>
+      <SiteFooter />
+    </div>
+  )
+}

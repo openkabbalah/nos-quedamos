@@ -64,6 +64,9 @@ test("un dueño configura una sede vacía y publica una tarifa reservable", asyn
   await expect(page.getByText("Guardamos tu diseño.")).toBeVisible()
   await menu()
   await click("Ajustes")
+  const listed = page.getByRole("switch", { name: "Aparecer en el directorio" })
+  await expect(listed).toBeChecked()
+  await listed.uncheck()
   await fill({
     name: "Zeta Sierra " + device,
     description: "Una posada entre sierras.",
@@ -71,6 +74,9 @@ test("un dueño configura una sede vacía y publica una tarifa reservable", asyn
     check_out: "10:00",
   })
   await save()
+  await expect(listed).not.toBeChecked()
+  const directory = await page.request.get("/alojamientos?nombre=Zeta")
+  expect(await directory.text()).not.toContain("Zeta Sierra " + device)
   await menu()
   await click("Ubicación")
   await fill({

@@ -10,7 +10,7 @@ test("Google Tag se limita a marketing, incluso al navegar al panel", async ({ p
   const tags = page.locator(
     'script[src*="googletagmanager.com/gtm.js"], script#google-tag-init',
   )
-  for (const url of ["/alternativas-a-bamo", "/guia", "/"]) {
+  for (const url of ["/alternativas-a-bamo", "/guia", "/alojamientos", "/"]) {
     await page.goto(url)
     await expect(tags).toHaveCount(id ? 2 : 0)
     if (id) {
@@ -23,7 +23,7 @@ test("Google Tag se limita a marketing, incluso al navegar al panel", async ({ p
     }
   }
   const count = requests.length
-  expect(count).toBe(id ? 3 : 0)
+  expect(count).toBe(id ? 4 : 0)
   await page.getByRole("link", { name: "Ingresá a tu panel" }).click()
   for (const direct of [false, true]) {
     if (direct) await page.goto("/panel")

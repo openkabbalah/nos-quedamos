@@ -23,12 +23,20 @@ export const sections: Record<string, [string, Field[], string?]> = {
     [["gallery", "Fotos · una URL por línea", "list"]],
     "La primera foto se usa como portada del video.",
   ],
-  location: ["Ubicación", [["location", "Dirección o localidad"]]],
+  location: [
+    "Ubicación",
+    [
+      ["location", "Dirección o localidad"],
+      ["locality", "Localidad o zona del directorio"],
+      ["province", "Provincia del directorio"],
+    ],
+  ],
   properties: [
     "Alojamiento",
     [
       name,
       ["slug", "Enlace público (sin espacios)", "text!"],
+      ["listed", "Aparecer en el directorio", "check", "true"],
       ["description", "Descripción", "area"],
       ["check_in", "Ingreso", "time"],
       ["check_out", "Salida", "time"],

@@ -59,6 +59,7 @@ const demo = (
   )
 ).rows[0].demo
 const procedures = {
+  property_directory: ["filters"],
   demo_page: ["token"],
   import_demo: ["payload"],
   platform_admin: ["op", "p", "payload"],
@@ -200,7 +201,8 @@ const server = createServer(async (req, res) => {
         : args[key],
     )
     const { rows } = await db.transaction(async (tx) => {
-      if (signedIn)
+      if (name === "property_directory") await tx.exec("set local role anon")
+      else if (signedIn)
         await tx.exec(
           `set local role authenticated;set local request.jwt.claims='{"sub":"${identity.id}","app_metadata":${JSON.stringify(identity.app_metadata)},"role":"authenticated"}'`,
         )
