@@ -51,7 +51,9 @@ export function softwareJsonLd() {
       "Carga de comprobantes de transferencia",
       "Integración con Mercado Pago en el plan Pro",
       "Confirmación automática de reservas con pagos aprobados de Mercado Pago",
-      "Sincronización de calendarios con Airbnb y Booking por iCal en el plan Pro",
+      "Sincronización de disponibilidad mediante iCal en el plan Pro",
+      "Importación de calendarios de Airbnb y Booking cada 15 minutos",
+      "Exportación de disponibilidad por unidad mediante enlace iCal",
       "Tarifas por temporada, promociones y cupones",
       "Avisos automáticos por mail",
     ],
@@ -124,6 +126,7 @@ export const recursos = [
   ["/motor-de-reservas-para-cabanas", "Motor de reservas para cabañas"],
   ["/motor-de-reservas-sin-comisiones", "Reservas directas sin comisiones"],
   ["/motor-de-reservas-mercado-pago", "Motor de reservas con Mercado Pago"],
+  ["/sincronizar-airbnb-booking", "Sincronizar Airbnb y Booking"],
 ] as const
 
 export function faqJsonLd(faqs: readonly (readonly [string, string])[]) {

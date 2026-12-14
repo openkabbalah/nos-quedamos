@@ -455,7 +455,14 @@ export default function MotorParaCabanas() {
             </ul>
             <p className="mt-4 text-sm text-[#717171]">
               La actualización por iCal es periódica y puede tener demoras según cada
-              plataforma.
+              plataforma. Mirá paso a paso cómo{" "}
+              <Link
+                href="/sincronizar-airbnb-booking"
+                className="font-semibold text-[#0095B3] underline underline-offset-4"
+              >
+                sincronizar Airbnb y Booking
+              </Link>
+              .
             </p>
           </div>
           <div>
