@@ -1,3 +1,4 @@
+import { Logo } from "@/components/logo"
 import { Menu } from "lucide-react"
 import { GoogleTag } from "./google-tag"
 import { almaCalma, rutaCasoAlmaCalma } from "@/content/casos/alma-calma"
@@ -93,6 +94,7 @@ export function organizationJsonLd() {
     "@context": "https://schema.org",
     "@type": "Organization",
     "@id": site + "/#organization",
+    logo: site + "/logo.svg",
     name: "Nos Quedamos",
     url: site,
     areaServed: [
@@ -118,6 +120,7 @@ export function webPageJsonLd(path: string, name: string, description: string) {
     isPartOf: {
       "@type": "WebSite",
       "@id": site + "/#website",
+      logo: site + "/logo.svg",
       url: site,
       name: "Nos Quedamos",
     },
@@ -210,12 +213,13 @@ export function SiteHeader({
   return (
     <header className="sticky top-0 z-30 border-b border-black/10 bg-white/85 backdrop-blur">
       <GoogleTag />
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-4 sm:gap-4 sm:px-5">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-4 max-[350px]:gap-1 max-[350px]:px-2 sm:gap-4 sm:px-5">
         <Link
           href="/"
-          className="text-base whitespace-nowrap text-[#0095B3] sm:text-xl"
+          className="inline-flex items-center gap-1.5 text-base whitespace-nowrap text-[#0095B3] sm:text-xl"
           style={display}
         >
+          <Logo size={32} className="size-6 shrink-0 sm:size-8" />
           Nos Quedamos
         </Link>
         <nav className="hidden gap-3 text-sm whitespace-nowrap sm:flex xl:gap-5">
@@ -275,7 +279,11 @@ export function SiteFooter() {
         </ul>
       </div>
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-[#717171]">
-        <span style={display} className="text-base text-[#0095B3]">
+        <span
+          style={display}
+          className="inline-flex items-center gap-1.5 text-base whitespace-nowrap text-[#0095B3]"
+        >
+          <Logo size={26} className="shrink-0" />
           Nos Quedamos
         </span>
         <div className="flex flex-wrap gap-6">
