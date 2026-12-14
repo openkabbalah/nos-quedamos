@@ -1,3 +1,4 @@
+import { rutaCasoAlmaCalma } from "@/content/casos/alma-calma"
 import type { MetadataRoute } from "next"
 import { recursos, site } from "@/components/landing/site"
 
@@ -6,9 +7,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: site + "/", lastModified: actualizado, changeFrequency: "weekly", priority: 1 },
     // Cada página de contenido publicada entra sola desde la lista de recursos.
-    ...recursos.map(([path]) => ({
-      url: site + path,
-      lastModified: actualizado,
+    ...recursos.map(({ href }) => ({
+      url: site + href,
+      lastModified: href === rutaCasoAlmaCalma ? undefined : actualizado,
       changeFrequency: "monthly" as const,
       priority: 0.9,
     })),
