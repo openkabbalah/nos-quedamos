@@ -209,7 +209,44 @@ function service(env: Env) {
     return new Response(null, { status: 200 })
   }
 
+  // Aviso al celular de quien recibe el mail, si es del equipo y activó notificaciones.
+  async function push(mail: Mail) {
+    const targets: { id: string; endpoint: string; p256dh: string; auth: string }[] =
+      await rpc("push_targets", { email: mail.recipient })
+    if (!Array.isArray(targets) || !targets.length) return
+    // Import dinámico: solo existe en Deno (los tests de Node no lo cargan).
+    const spec = "npm:web-push@3.6.7"
+    const webpush = (await import(/* @vite-ignore */ spec)).default
+    webpush.setVapidDetails(
+      "mailto:hola@nosquedamos.com.ar",
+      env("VAPID_PUBLIC_KEY"),
+      env("VAPID_PRIVATE_KEY"),
+    )
+    const text = mail.body.replaceAll("{app}", env("APP_URL")).replace(/\s+/g, " ")
+    const payload = JSON.stringify({
+      title: mail.event + " · " + mail.sender.slice(0, 60),
+      body: text.length > 140 ? text.slice(0, 137) + "…" : text,
+      url: "/panel",
+      tag: mail.id,
+    })
+    for (const t of targets) {
+      try {
+        await webpush.sendNotification(
+          { endpoint: t.endpoint, keys: { p256dh: t.p256dh, auth: t.auth } },
+          payload,
+          { TTL: 86400, urgency: "high" },
+        )
+      } catch (e) {
+        const code = (e as { statusCode?: number }).statusCode
+        if (code === 404 || code === 410)
+          await db("push_subscriptions?id=eq." + t.id, undefined, "DELETE")
+      }
+    }
+  }
+
   async function deliver(mail: Mail) {
+    // El aviso push sale una sola vez, aunque el mail se reintente.
+    if (mail.attempts <= 1) await push(mail).catch(() => {})
     let result
     try {
       // Resend conserva la clave 24 h. Evitar reenvíos ambiguos tras una caída prolongada.

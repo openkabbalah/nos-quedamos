@@ -139,6 +139,8 @@ it.each([false, true])(
                 )
               ).rows,
             )
+          case "/rest/v1/rpc/push_targets":
+            return Response.json([])
           case "/emails":
             if (input.to[0] === "ana@example.test") sent.push(input.text)
             return Response.json({ id: crypto.randomUUID() })
