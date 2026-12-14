@@ -8,7 +8,7 @@ import { useSource } from "./source"
 
 function Stars({ n }: { n: number }) {
   return (
-    <span className="flex gap-0.5 text-[#e0a526]" aria-label={n + " de 5"}>
+    <span className="flex gap-0.5 text-rating" aria-label={n + " de 5"}>
       {[1, 2, 3, 4, 5].map((i) => (
         <Star key={i} size={14} fill={i <= Math.round(n) ? "currentColor" : "none"} />
       ))}
@@ -76,7 +76,7 @@ export function ReviewsPanel({ p }: { p: string }) {
         </p>
         {!data.pro && (
           <div className="flex items-start gap-3 rounded-lg bg-secondary/70 p-4 text-sm">
-            <Lock size={18} className="mt-0.5 shrink-0 text-primary" />
+            <Lock size={18} className="mt-0.5 shrink-0 text-link" />
             <div>
               <strong>Incluido en Pro.</strong> Mostrá las reseñas en tu página, sumá las de
               Google y respondé a cada huésped. Pedilo desde Plan.
@@ -91,7 +91,7 @@ export function ReviewsPanel({ p }: { p: string }) {
           {data.place ? (
             <div className="flex flex-wrap items-center gap-3 text-sm">
               <span className="flex items-center gap-2">
-                <Check size={16} className="text-primary" /> Vinculado con{" "}
+                <Check size={16} className="text-link" /> Vinculado con{" "}
                 <strong>{data.placeName ?? "tu perfil"}</strong>. Tus reseñas de Google se
                 muestran en tu página.
               </span>
@@ -137,7 +137,7 @@ export function ReviewsPanel({ p }: { p: string }) {
               {!matches.length && <p className="p-3 text-sm">No encontramos resultados.</p>}
               {matches.map((m) => (
                 <div key={m.id} className="flex flex-wrap items-center gap-3 p-3 text-sm">
-                  <MapPin size={16} className="text-primary" />
+                  <MapPin size={16} className="text-link" />
                   <div className="min-w-0 flex-1">
                     <strong>{m.name}</strong>
                     <p className="text-muted-foreground">

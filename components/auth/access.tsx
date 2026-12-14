@@ -33,7 +33,7 @@ export async function Access({
   }
   const message = notice && Object.hasOwn(notices, notice) ? notices[notice] : null
   return (
-    <section className="mx-auto max-w-md rounded-lg bg-card border p-6 sm:p-9">
+    <section className="login-card mx-auto max-w-md rounded-lg bg-card border p-6 sm:p-9">
       <h1 className="text-2xl">{admin ? "Superadmin" : "Panel del alojamiento"}</h1>
       {user ? (
         <form action={signOut} className="my-6 space-y-5">
@@ -67,7 +67,14 @@ export async function Access({
               autoComplete="current-password"
             />
           </label>
-          {message && <p role="status">{message}</p>}
+          {message && (
+            <p
+              role="status"
+              className={notice === "sent" ? "text-confirmed" : "text-destructive"}
+            >
+              {message}
+            </p>
+          )}
           {!client && <p>El acceso está pendiente de configuración.</p>}
           <Button disabled={!client} name="method" value="password">
             Iniciar sesión
@@ -78,7 +85,7 @@ export async function Access({
           </Button>
         </form>
       )}
-      <Link className="inline-flex gap-2 items-center text-sm text-primary" href="/">
+      <Link className="inline-flex gap-2 items-center text-sm text-link" href="/">
         <ArrowLeft size={16} />
         Volvé al estado del sistema
       </Link>

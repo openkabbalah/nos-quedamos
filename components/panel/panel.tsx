@@ -240,7 +240,7 @@ function Workspace({
             onClick={() => go(title)}
             className={
               "flex items-center gap-3 rounded-xl p-3 text-sm font-medium " +
-              (page === title ? "bg-secondary text-primary" : "hover:bg-background")
+              (page === title ? "bg-secondary text-link" : "hover:bg-background")
             }
           >
             <Icon size={18} />
@@ -275,7 +275,7 @@ function Workspace({
   return (
     <div className="staff flex min-h-dvh">
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col overflow-auto border-r bg-white p-5 lg:flex">
-        <div className="mb-8 flex items-center gap-2 text-lg font-bold tracking-tight text-primary">
+        <div className="mb-8 flex items-center gap-2 text-lg font-bold tracking-tight text-link">
           <Sunrise />
           Nos Quedamos
         </div>
@@ -284,7 +284,7 @@ function Workspace({
       <main className="min-w-0 flex-1 px-3 pt-5 pb-28 sm:px-7 lg:p-9">
         <header className="mb-7 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="mb-1 flex items-center gap-2 text-sm text-primary">
+            <p className="mb-1 flex items-center gap-2 text-sm text-link">
               {p.name}
               {live ? (
                 <Wifi size={15} aria-label="En vivo" />
@@ -439,18 +439,24 @@ function Workspace({
       <nav className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t bg-white px-1 py-3 text-[11px] lg:hidden">
         {!cleaner && (
           <>
-            <button onClick={() => go("Calendario")}>
+            <button
+              aria-current={page === "Calendario" ? "page" : undefined}
+              onClick={() => go("Calendario")}
+            >
               <CalendarDays />
               Calendario
             </button>
-            <button onClick={() => go("Reservas")}>
+            <button
+              aria-current={page === "Reservas" ? "page" : undefined}
+              onClick={() => go("Reservas")}
+            >
               <CalendarCheck />
               Reservas
             </button>
             <button
               onClick={add}
               disabled={!data?.units.length}
-              className="font-semibold text-primary"
+              className="font-semibold text-link"
               aria-label="Nueva reserva"
             >
               <Plus />
@@ -458,12 +464,20 @@ function Workspace({
             </button>
           </>
         )}
-        <button onClick={() => go("Limpieza")}>
+        <button
+          aria-current={page === "Limpieza" ? "page" : undefined}
+          onClick={() => go("Limpieza")}
+        >
           <Brush />
           Limpieza
         </button>
         {!cleaner && (
-          <button onClick={() => setMore(true)}>
+          <button
+            aria-current={
+              ["Calendario", "Reservas", "Limpieza"].includes(page) ? undefined : "page"
+            }
+            onClick={() => setMore(true)}
+          >
             <Ellipsis />
             Más
           </button>

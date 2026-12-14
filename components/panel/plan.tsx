@@ -101,7 +101,7 @@ function Thumb({ k }: { k: Template }) {
 function Locked({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex items-start gap-3 rounded-lg bg-secondary/70 p-4 text-sm">
-      <Lock size={18} className="mt-0.5 shrink-0 text-primary" />
+      <Lock size={18} className="mt-0.5 shrink-0 text-link" />
       <div>{children}</div>
     </div>
   )
@@ -162,7 +162,7 @@ export function Plan({ p, design = false }: { p: string; design?: boolean }) {
               <Palette size={20} /> Plantilla de tu página
             </h2>
             <a
-              className="flex items-center gap-1 text-sm text-primary"
+              className="flex items-center gap-1 text-sm text-link"
               href={origin + "/" + plan.slug}
               target="_blank"
               rel="noreferrer"
@@ -199,14 +199,14 @@ export function Plan({ p, design = false }: { p: string; design?: boolean }) {
                   <strong className="mt-2 flex items-center gap-1">
                     {templates[k][0]}
                     {k !== "clasica" && (
-                      <span className="ml-auto flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[11px] text-primary">
+                      <span className="ml-auto flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[11px] text-link">
                         {blocked && <Lock size={11} />} Pro
                       </span>
                     )}
                   </strong>
                   <span className="text-muted-foreground">{templates[k][1]}</span>
                   {active && (
-                    <span className="mt-1 block font-semibold text-primary">En uso</span>
+                    <span className="mt-1 block font-semibold text-link">En uso</span>
                   )}
                 </button>
               )
@@ -228,13 +228,15 @@ export function Plan({ p, design = false }: { p: string; design?: boolean }) {
           <span
             className={
               "rounded-full px-3 py-1 text-xs font-bold " +
-              (plan.contracted ? "bg-primary text-white" : "bg-secondary text-primary")
+              (plan.contracted
+                ? "bg-primary text-primary-foreground"
+                : "bg-secondary text-link")
             }
           >
             {plan.contracted ? "Pro" : plan.trial ? "Prueba con todo Pro" : "Base"}
           </span>
           {founder && (
-            <span className="rounded-full bg-[#f6e3d4] px-3 py-1 text-xs font-bold text-[#874224]">
+            <span className="rounded-full bg-notice px-3 py-1 text-xs font-bold text-notice-ink">
               Fundador #{plan.founder}
             </span>
           )}
@@ -276,7 +278,7 @@ export function Plan({ p, design = false }: { p: string; design?: boolean }) {
                 incluido y mensajes por WhatsApp (en desarrollo, listos el 23/12).
               </p>
               {plan.upgrade ? (
-                <p className="mt-3 flex items-center gap-1 text-sm font-semibold text-primary">
+                <p className="mt-3 flex items-center gap-1 text-sm font-semibold text-link">
                   <Check size={16} /> Pedido recibido. Te escribimos para activarlo.
                 </p>
               ) : (
@@ -445,15 +447,15 @@ export function Plan({ p, design = false }: { p: string; design?: boolean }) {
           </Locked>
         ) : plan.mercadoPago ? (
           <p className="flex items-center gap-2 text-sm">
-            <Check size={16} className="text-primary" /> Mercado Pago conectado: la seña se
-            cobra y la reserva se confirma automáticamente.
+            <Check size={16} className="text-link" /> Mercado Pago conectado: la seña se cobra
+            y la reserva se confirma automáticamente.
           </p>
         ) : (
           <p className="text-sm">
             Conectá tu cuenta de Mercado Pago para cobrar la seña con tarjeta y confirmar las
             reservas solas.{" "}
             <a
-              className="font-semibold text-primary underline"
+              className="font-semibold text-link underline"
               href={"/panel/comunicaciones?p=" + p}
             >
               Conectar Mercado Pago

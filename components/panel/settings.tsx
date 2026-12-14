@@ -229,7 +229,7 @@ export function Settings({ p, refresh }: { p: string; refresh: () => void }) {
           <h2>{title}</h2>
           {single ? (
             <a
-              className="flex items-center gap-1 text-sm text-primary"
+              className="flex items-center gap-1 text-sm text-link"
               href={url}
               target="_blank"
               rel="noreferrer"
