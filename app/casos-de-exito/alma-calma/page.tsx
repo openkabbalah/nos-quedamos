@@ -7,6 +7,7 @@ import {
   JsonLd,
   SiteFooter,
   SiteHeader,
+  MarketingExitLink,
   ars,
   breadcrumbJsonLd,
   contact,
@@ -161,9 +162,9 @@ export default function CasoAlmaCalma() {
               <p className={body}>
                 Alma Calma fue el primer cliente de Nos Quedamos. Roly administra el complejo
                 en Agua de Oro. En su{" "}
-                <Link href="/alma-calma" className={anchor}>
+                <MarketingExitLink href="/alma-calma" className={anchor}>
                   motor de reservas
-                </Link>
+                </MarketingExitLink>
                 , los huéspedes pueden explorar los bungalows, elegir fechas y consultar el
                 precio final de la estadía.
               </p>

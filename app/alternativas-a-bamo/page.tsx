@@ -4,6 +4,7 @@ import {
   JsonLd,
   SiteFooter,
   SiteHeader,
+  MarketingExitLink,
   ars,
   breadcrumbJsonLd,
   contact,
@@ -353,9 +354,9 @@ export default function AlternativasABamo() {
             <p className={body}>
               Alma Calma es un alojamiento de bungalows de Sierras Chicas que usa Nos Quedamos
               para recibir reservas directas. Recorré el{" "}
-              <Link className={anchor} href="/alma-calma">
+              <MarketingExitLink className={anchor} href="/alma-calma">
                 motor de reservas de Alma Calma
-              </Link>{" "}
+              </MarketingExitLink>{" "}
               desde el celular, explorá las unidades y elegí fechas para consultar precios y
               disponibilidad sin completar la reserva.
             </p>

@@ -1,3 +1,4 @@
+import { GoogleTag } from "./google-tag"
 import { almaCalma, rutaCasoAlmaCalma } from "@/content/casos/alma-calma"
 import Link from "next/link"
 
@@ -184,6 +185,12 @@ export function JsonLd({ data }: { data: object }) {
   )
 }
 
+// La navegación cliente de Next conservaría los scripts de marketing en el panel
+// y en el motor de reservas. Al salir, pedimos un documento nuevo al navegador.
+export function MarketingExitLink(props: React.ComponentPropsWithoutRef<"a">) {
+  return <a {...props} />
+}
+
 export function SiteHeader({
   cta,
   nav,
@@ -193,6 +200,7 @@ export function SiteHeader({
 }) {
   return (
     <header className="sticky top-0 z-30 border-b border-black/10 bg-white/85 backdrop-blur">
+      <GoogleTag />
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
         <Link href="/" className="text-xl whitespace-nowrap text-[#0095B3]" style={display}>
           Nos Quedamos
@@ -205,9 +213,9 @@ export function SiteHeader({
           ))}
         </nav>
         <div className="flex items-center gap-3 text-sm">
-          <Link href="/panel" className="hidden sm:block">
+          <MarketingExitLink href="/panel" className="hidden sm:block">
             Ingresá
-          </Link>
+          </MarketingExitLink>
           <a
             href={cta}
             className="rounded-full bg-primary px-4 py-2 font-semibold whitespace-nowrap text-[#05333D]"
@@ -234,7 +242,7 @@ export function SiteFooter() {
               </li>
             ))}
           <li>
-            <Link href="/alma-calma">Ejemplo real: Alma Calma</Link>
+            <MarketingExitLink href="/alma-calma">Ejemplo real: Alma Calma</MarketingExitLink>
           </li>
         </ul>
       </div>
@@ -243,10 +251,10 @@ export function SiteFooter() {
           Nos Quedamos
         </span>
         <div className="flex flex-wrap gap-6">
-          <Link href="/panel">Ingresá a tu panel</Link>
-          <Link href="/privacidad">Privacidad</Link>
-          <Link href="/terminos">Términos</Link>
-          <Link href="/estado">Estado del sistema</Link>
+          <MarketingExitLink href="/panel">Ingresá a tu panel</MarketingExitLink>
+          <MarketingExitLink href="/privacidad">Privacidad</MarketingExitLink>
+          <MarketingExitLink href="/terminos">Términos</MarketingExitLink>
+          <MarketingExitLink href="/estado">Estado del sistema</MarketingExitLink>
         </div>
       </div>
     </footer>
