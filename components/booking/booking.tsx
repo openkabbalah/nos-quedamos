@@ -276,11 +276,8 @@ export function Booking({
                   ))}
                 </section>
               )}
-              <div className="hidden lg:block">
-                <Details p={p} />
-              </div>
             </div>
-            <div className="lg:col-start-1 lg:row-start-1 lg:sticky lg:top-6">
+            <div className="lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-6">
               <SearchCard
                 p={p}
                 request={r}
@@ -290,7 +287,7 @@ export function Booking({
                 error={error}
               />
             </div>
-            <div className="lg:hidden">
+            <div className="lg:col-start-2 lg:row-start-2">
               <Details p={p} />
             </div>
             {modal && (

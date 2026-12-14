@@ -6,7 +6,6 @@ import {
   Share2,
   ChevronLeft,
   ChevronRight,
-  Play,
   Sunrise,
   Clock,
   Coffee,
@@ -22,7 +21,7 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { shortDate, type Property, type StayRequest } from "@/lib/booking"
-import { Modal, type Tab } from "./selectors"
+import { type Tab } from "./selectors"
 import { Reviews } from "./reviews"
 
 export function Branding({ p }: { p: Property }) {
@@ -72,56 +71,55 @@ export function Gallery({
   small?: boolean
 }) {
   const [index, set] = useState(0)
-  const [playing, play] = useState(false)
+  const count = photos.length + Number(!!video)
+  const photoIndex = index - Number(!!video)
   const nav = "rounded-full bg-white/95 p-2 text-foreground shadow"
   return (
     <div className="relative overflow-hidden rounded-3xl bg-secondary">
       <div className={small ? "aspect-[2.5]" : "aspect-[1.48] sm:aspect-[1.65]"}>
-        <Image
-          unoptimized
-          priority={!small}
-          fill
-          className="object-cover"
-          src={photos[index] || "/sierras.svg"}
-          alt={name + " · foto " + (index + 1)}
-        />
+        {video && index === 0 ? (
+          <video
+            aria-label={"Video de " + name}
+            controls
+            playsInline
+            preload="metadata"
+            poster={photos[0]}
+            src={video}
+            className="h-full w-full bg-black object-contain"
+          />
+        ) : (
+          <Image
+            unoptimized
+            priority={!small}
+            fill
+            className="object-cover"
+            src={photos[photoIndex] || "/sierras.svg"}
+            alt={name + " · foto " + (photoIndex + 1)}
+          />
+        )}
       </div>
-      {photos.length > 1 && (
+      {count > 1 && (
         <>
-          <div className="absolute inset-x-3 top-1/2 flex -translate-y-1/2 justify-between">
+          <div className="pointer-events-none absolute inset-x-3 top-1/2 flex -translate-y-1/2 justify-between">
             <button
-              className={nav}
+              className={"pointer-events-auto " + nav}
               aria-label="Foto anterior"
-              onClick={() => set((index + photos.length - 1) % photos.length)}
+              onClick={() => set((index + count - 1) % count)}
             >
               <ChevronLeft size={20} />
             </button>
             <button
-              className={nav}
+              className={"pointer-events-auto " + nav}
               aria-label="Foto siguiente"
-              onClick={() => set((index + 1) % photos.length)}
+              onClick={() => set((index + 1) % count)}
             >
               <ChevronRight size={20} />
             </button>
           </div>
-          <span className="absolute bottom-4 right-4 rounded-full bg-black/55 px-3 py-1 text-xs text-white">
-            {index + 1} / {photos.length}
+          <span className="pointer-events-none absolute top-4 right-4 rounded-full bg-black/55 px-3 py-1 text-xs text-white">
+            {index + 1} / {count}
           </span>
         </>
-      )}
-      {video && (
-        <button
-          className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium"
-          onClick={() => play(true)}
-        >
-          <Play size={14} fill="currentColor" />
-          Ver video
-        </button>
-      )}
-      {playing && (
-        <Modal title="Recorrido" onClose={() => play(false)}>
-          <video autoPlay muted playsInline controls src={video} className="mt-7 w-full" />
-        </Modal>
       )}
     </div>
   )
@@ -241,13 +239,14 @@ export function party(r: StayRequest) {
 }
 export function Details({ p, compact = false }: { p: Property; compact?: boolean }) {
   const [more, toggle] = useState(false)
+  const point = p.lat != null && p.lng != null ? p.lat + "," + p.lng : null
   const cards = [
     [Clock, "Check-in", p.arrival],
     [Clock, "Check-out", p.departure],
     [Sun, "Late checkout", p.late],
     [Coffee, "Desayuno", p.breakfast],
     [PawPrint, "Mascotas", p.pets],
-    [MapPin, "Ubicación", p.location],
+    [MapPin, "Ubicación", point ? null : p.location],
     [CalendarDays, "Política de cancelación", p.policies],
     [Info, "Otras consideraciones", p.notes],
     [ShieldCheck, "Privacidad", p.privacy],
@@ -277,6 +276,26 @@ export function Details({ p, compact = false }: { p: Property; compact?: boolean
         </>
       )}
       <Reviews p={p} />
+      {point && (
+        <section className="my-7 space-y-3">
+          <h2 className="text-2xl">Ubicación</h2>
+          {p.location && <p>{p.location}</p>}
+          <iframe
+            title={"Mapa de " + p.name}
+            loading="lazy"
+            className="h-64 w-full rounded-2xl border-0"
+            src={"https://www.google.com/maps?q=" + point + "&output=embed"}
+          />
+          <a
+            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-3 font-semibold text-white"
+            target="_blank"
+            rel="noopener noreferrer"
+            href={"https://www.google.com/maps/dir/?api=1&destination=" + point}
+          >
+            <MapPin size={18} /> Cómo llegar
+          </a>
+        </section>
+      )}
       {compact && <h2 className="mt-10 mb-1 text-2xl">Lo que tenés que saber</h2>}
       <div className="my-7 grid gap-3 sm:grid-cols-2">
         {cards.map(

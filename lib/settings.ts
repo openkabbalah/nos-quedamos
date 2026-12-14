@@ -18,15 +18,18 @@ const discount: Field[] = [
 export const roles = { owner: "Dueño", reception: "Recepción", housekeeping: "Limpieza" }
 const role: Field = ["role", "Rol", "select!", "reception", roles]
 export const sections: Record<string, [string, Field[], string?]> = {
+  photos: [
+    "Fotos y video",
+    [["gallery", "Fotos · una URL por línea", "list"]],
+    "La primera foto se usa como portada del video.",
+  ],
+  location: ["Ubicación", [["location", "Dirección o localidad"]]],
   properties: [
     "Alojamiento",
     [
       name,
       ["slug", "Enlace público (sin espacios)", "text!"],
-      ["location", "Ubicación"],
       ["description", "Descripción", "area"],
-      ["gallery", "Fotos · una URL por línea", "list"],
-      ["video_url", "Video · URL"],
       ["check_in", "Ingreso", "time"],
       ["check_out", "Salida", "time"],
       ["late_checkout", "Salida tardía"],

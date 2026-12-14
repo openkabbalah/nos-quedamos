@@ -5,6 +5,8 @@ export type Property = {
   slug: string
   id: string
   name: string
+  lat?: number | null
+  lng?: number | null
   location: string
   description: string
   arrival: string

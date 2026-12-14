@@ -117,32 +117,44 @@ function Mosaic({ p }: { p: Property }) {
   const pics = p.gallery.length ? p.gallery : ["/sierras.svg"]
   return (
     <>
-      <div className="sm:hidden">
+      <div
+        className={
+          pics.length > 1 ? "grid gap-2 overflow-hidden rounded-3xl sm:grid-cols-2" : ""
+        }
+      >
         <Gallery name={p.name} photos={p.gallery} video={p.video} />
-      </div>
-      <div className="relative hidden h-[420px] grid-cols-4 grid-rows-2 gap-2 overflow-hidden rounded-3xl sm:grid">
-        {pics.slice(0, 5).map((src, i) => (
-          <div
-            key={src + i}
-            className={"relative bg-secondary " + (i === 0 ? "col-span-2 row-span-2" : "")}
-          >
-            <Image
-              unoptimized
-              fill
-              priority={i === 0}
-              src={src}
-              alt={p.name + " · foto " + (i + 1)}
-              className="object-cover"
-            />
-          </div>
-        ))}
         {pics.length > 1 && (
-          <button
-            onClick={() => show(true)}
-            className="absolute right-4 bottom-4 flex items-center gap-2 rounded-lg border border-foreground bg-white px-4 py-2 text-sm font-semibold"
-          >
-            <Grid2x2 size={16} /> Ver las {pics.length} fotos
-          </button>
+          <div className="relative hidden grid-cols-2 grid-rows-2 gap-2 sm:grid">
+            {pics.slice(1, 5).map((src, i) => (
+              <div
+                key={src + i}
+                className={
+                  "relative bg-secondary " +
+                  (pics.length === 2
+                    ? "col-span-2 row-span-2"
+                    : pics.length === 3
+                      ? "row-span-2"
+                      : pics.length === 4 && i === 0
+                        ? "row-span-2"
+                        : "")
+                }
+              >
+                <Image
+                  unoptimized
+                  fill
+                  src={src}
+                  alt={p.name + " · foto " + (i + 2)}
+                  className="object-cover"
+                />
+              </div>
+            ))}
+            <button
+              onClick={() => show(true)}
+              className="absolute right-4 bottom-4 flex items-center gap-2 rounded-lg border border-foreground bg-white px-4 py-2 text-sm font-semibold"
+            >
+              <Grid2x2 size={16} /> Ver las {pics.length} fotos
+            </button>
+          </div>
         )}
       </div>
       {all && (
@@ -411,23 +423,29 @@ export function ExplorarTemplate(props: TemplateProps) {
           </article>
         ))}
       </div>
-      {p.gallery.length > 2 && (
-        <>
-          <h2 className="mt-14 mb-5 text-2xl font-extrabold">Lo que vas a disfrutar</h2>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {p.gallery.slice(1, 5).map((src, i) => (
-              <div key={src} className="relative aspect-square overflow-hidden rounded-2xl">
-                <Image
-                  unoptimized
-                  fill
-                  src={src}
-                  alt={p.name + " · foto " + (i + 2)}
-                  className="object-cover"
-                />
-              </div>
-            ))}
-          </div>
-        </>
+      {p.video ? (
+        <div className="mt-10">
+          <Gallery name={p.name} photos={p.gallery} video={p.video} />
+        </div>
+      ) : (
+        p.gallery.length > 2 && (
+          <>
+            <h2 className="mt-14 mb-5 text-2xl font-extrabold">Lo que vas a disfrutar</h2>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {p.gallery.slice(1, 5).map((src, i) => (
+                <div key={src} className="relative aspect-square overflow-hidden rounded-2xl">
+                  <Image
+                    unoptimized
+                    fill
+                    src={src}
+                    alt={p.name + " · foto " + (i + 2)}
+                    className="object-cover"
+                  />
+                </div>
+              ))}
+            </div>
+          </>
+        )
       )}
       <h2 className="mt-14 text-2xl font-extrabold">Sobre el lugar</h2>
       <p className="mt-3 max-w-3xl leading-7 whitespace-pre-line">{p.description}</p>
