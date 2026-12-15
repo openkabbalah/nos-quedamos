@@ -1,3 +1,5 @@
+import { emailTemplate, type Summary } from "./email-template.ts"
+
 type Env = (name: string) => string
 const api = "https://api.mercadopago.com"
 const encoder = new TextEncoder()
@@ -55,6 +57,7 @@ export async function signed(req: Request, id: string, secret: string) {
 }
 
 type Mail = {
+  mail_summary?: Summary | null
   id: string
   sender: string
   event: string
@@ -269,9 +272,16 @@ function service(env: Env) {
       const sender = mail.sender.replace(/[^\p{L}\p{N} .-]/gu, "").slice(0, 80)
       const owner = ["Transferencia declarada", "Devolución pendiente"].includes(mail.event)
       const subject = mail.event + " · " + sender
-      const text =
+      const texto =
         mail.body.replaceAll("{app}", env("APP_URL")) +
         (owner ? "\n" + env("APP_URL") + "/panel" : "")
+      const { html, text } = emailTemplate({
+        propiedad: mail.sender,
+        evento: mail.event,
+        ubicacion: mail.mail_summary?.ubicacion,
+        resumen: mail.mail_summary,
+        texto,
+      })
       let providerId
       if (provider === "brevo") {
         const response = await request(
@@ -281,6 +291,7 @@ function service(env: Env) {
             sender: { name: sender, email: env("BREVO_FROM") },
             to: [{ email: mail.recipient }],
             subject,
+            htmlContent: html,
             textContent: text,
             replyTo: mail.reply_to ? { email: mail.reply_to } : undefined,
           },
@@ -295,6 +306,7 @@ function service(env: Env) {
             from: sender + " <" + env("RESEND_FROM") + ">",
             to: [mail.recipient],
             subject,
+            html,
             text,
             reply_to: mail.reply_to || undefined,
           },

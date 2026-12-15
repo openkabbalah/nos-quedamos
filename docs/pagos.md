@@ -49,3 +49,11 @@ Ante errores se reintentan con espera creciente hasta cinco intentos. Revisá lo
 ## Pruebas locales
 
 `npm test` ejecuta las migraciones sobre PostgreSQL embebido y el controlador real de la función con transporte HTTP simulado. Cubre el cobro, la firma, el duplicado, las dos variantes de pago tardío, los permisos y los recordatorios. La validación externa requiere las cuentas, el proyecto desplegado y los secretos anteriores.
+
+## Diseño y vista previa de los correos
+
+Ejecutá `node scripts/preview-emails.mjs` con Node 24 desde la raíz. El comando imprime la carpeta temporal donde genera un HTML por evento con datos ficticios. Abrí los archivos en el navegador para revisar el modo oscuro y el ancho móvil. No se conecta a los proveedores ni necesita secretos. Al abrir el HTML, el navegador puede descargar el logo público.
+
+La función `payments` conserva el asunto y envía HTML y texto plano juntos. Editá los mensajes como texto en el panel. La plantilla escapa el contenido, separa oraciones y saltos de línea y presenta los enlaces HTTP y HTTPS como botones. La versión de texto conserva las direcciones.
+
+Aplicá primero la migración `20261214140000_mail_summary.sql`. Al encolar un correo se guarda la ubicación en `message_log.mail_summary`. Para Confirmación y Reserva recibida se incluyen también fechas, horarios, total, saldo y código de esa reserva. La tarjeta refleja los valores del momento de creación del mensaje, incluso en reintentos. Los mensajes anteriores o sin datos suficientes usan el cuerpo original dentro del nuevo diseño sin tarjeta.

@@ -63,6 +63,7 @@ it("usa Resend por defecto con clave de idempotencia", async () => {
     "Idempotency-Key": "message",
   })
   expect(JSON.parse(String(init?.body)).reply_to).toBe("owner@example.test")
+  expect(JSON.parse(String(init?.body)).html).toContain("<!DOCTYPE html>")
   expect(patch).toHaveBeenCalledWith(expect.objectContaining({ provider_id: "resend-id" }))
 })
 
@@ -80,7 +81,8 @@ it("envía por Brevo y registra messageId", async () => {
     sender: { name: "Posada", email: "mail@example.test" },
     to: [{ email: "ana@example.test" }],
     subject: "Confirmación · Posada",
-    textContent: "Visitá https://app.test",
+    textContent: expect.stringContaining("https://app.test"),
+    htmlContent: expect.stringContaining('href="https://app.test/"'),
     replyTo: { email: "owner@example.test" },
   })
   expect(patch).toHaveBeenCalledWith(
