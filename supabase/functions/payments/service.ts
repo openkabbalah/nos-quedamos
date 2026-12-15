@@ -59,6 +59,7 @@ type Mail = {
   sender: string
   event: string
   recipient: string
+  reply_to: string | null
   body: string
   attempts: number
   created_at: string
@@ -244,38 +245,73 @@ function service(env: Env) {
     }
   }
 
-  async function deliver(mail: Mail) {
+  async function deliver(mail: Mail, provider: "brevo" | "resend") {
     // El aviso push sale una sola vez, aunque el mail se reintente.
     if (mail.attempts <= 1) await push(mail).catch(() => {})
     let result
     try {
-      // Resend conserva la clave 24 h. Evitar reenvíos ambiguos tras una caída prolongada.
-      if (mail.attempts > 1 && Date.now() - Date.parse(mail.created_at) > 23 * 3600000)
-        throw Error("Revisar entrega")
+      if (mail.attempts > 1) {
+        if (provider === "brevo") {
+          // Brevo no admite claves de idempotencia. Revalidar antes de reenviar.
+          const fields = "&select=status,attempts,sent_at,provider_id"
+          const [current] = await db("message_log?id=eq." + mail.id + fields)
+          if (
+            current?.status !== "sending" ||
+            current.attempts !== mail.attempts ||
+            current.sent_at ||
+            current.provider_id
+          )
+            return
+        } else if (Date.now() - Date.parse(mail.created_at) > 23 * 3600000) {
+          throw Error("Revisar entrega")
+        }
+      }
       const sender = mail.sender.replace(/[^\p{L}\p{N} .-]/gu, "").slice(0, 80)
       const owner = ["Transferencia declarada", "Devolución pendiente"].includes(mail.event)
-      const response = await request(
-        "https://api.resend.com/emails",
-        env("RESEND_API_KEY"),
-        {
-          from: sender + " <" + env("RESEND_FROM") + ">",
-          to: [mail.recipient],
-          subject: mail.event + " · " + sender,
-          text:
-            mail.body.replaceAll("{app}", env("APP_URL")) +
-            (owner ? "\n" + env("APP_URL") + "/panel" : ""),
-        },
-        { "Idempotency-Key": mail.id },
-      )
-      if (!response.id) throw Error("Falta identificador")
-      result = { status: "sent", sent_at: new Date().toISOString(), provider_id: response.id }
+      const subject = mail.event + " · " + sender
+      const text =
+        mail.body.replaceAll("{app}", env("APP_URL")) +
+        (owner ? "\n" + env("APP_URL") + "/panel" : "")
+      let providerId
+      if (provider === "brevo") {
+        const response = await request(
+          "https://api.brevo.com/v3/smtp/email",
+          "",
+          {
+            sender: { name: sender, email: env("BREVO_FROM") },
+            to: [{ email: mail.recipient }],
+            subject,
+            textContent: text,
+            replyTo: mail.reply_to ? { email: mail.reply_to } : undefined,
+          },
+          { "api-key": env("BREVO_API_KEY") },
+        )
+        providerId = response.messageId
+      } else {
+        const response = await request(
+          "https://api.resend.com/emails",
+          env("RESEND_API_KEY"),
+          {
+            from: sender + " <" + env("RESEND_FROM") + ">",
+            to: [mail.recipient],
+            subject,
+            text,
+            reply_to: mail.reply_to || undefined,
+          },
+          { "Idempotency-Key": mail.id },
+        )
+        providerId = response.id
+      }
+      if (typeof providerId !== "string" || !providerId) throw Error("Falta identificador")
+      result = { status: "sent", sent_at: new Date().toISOString(), provider_id: providerId }
     } catch {
       result = {
         status: mail.attempts >= 5 ? "failed" : "queued",
         retry_at: new Date(Date.now() + 60000 * 2 ** mail.attempts).toISOString(),
       }
     }
-    await db("message_log?id=eq." + mail.id + "&attempts=eq." + mail.attempts, result, "PATCH")
+    const attempt = "message_log?id=eq." + mail.id + "&attempts=eq." + mail.attempts
+    await db(attempt + "&status=eq.sending", result, "PATCH")
   }
   async function maintenance() {
     const jobs = await rpc("demo_jobs", { done: null })
@@ -327,8 +363,11 @@ function service(env: Env) {
     exchange,
     preference,
     async mail() {
-      const batch: Mail[] = await rpc("claim_mail")
-      for (const item of batch) await deliver(item)
+      const provider = env("EMAIL_PROVIDER") || "resend"
+      if (provider !== "brevo" && provider !== "resend")
+        throw Error("Proveedor de correo inválido")
+      const batch: Mail[] = await rpc("claim_mail_for_delivery")
+      for (const item of batch) await deliver(item, provider)
     },
   }
 }

@@ -53,6 +53,7 @@ it.each([false, true])(
   async (gift) => {
     const amount = gift ? 60000 : 48000
     const config: Record<string, string> = {
+      EMAIL_PROVIDER: "resend",
       MP_MODE: "sandbox",
       SUPABASE_URL: "https://db.test",
       MP_TOKEN_KEY: btoa("a".repeat(32)),
@@ -131,17 +132,14 @@ it.each([false, true])(
               input.p_amount,
             ])
             return Response.json("ok")
-          case "/rest/v1/rpc/claim_mail":
+          case "/rest/v1/rpc/claim_mail_for_delivery":
             return Response.json(
-              (
-                await db.query(
-                  "select id,sender,event,recipient,body,attempts,created_at from claim_mail()",
-                )
-              ).rows,
+              (await db.query("select * from claim_mail_for_delivery()")).rows,
             )
           case "/rest/v1/rpc/push_targets":
             return Response.json([])
           case "/emails":
+            expect(input.reply_to).toBe("owner@example.test")
             if (input.to[0] === "ana@example.test") sent.push(input.text)
             return Response.json({ id: crypto.randomUUID() })
           case "/rest/v1/message_log":
