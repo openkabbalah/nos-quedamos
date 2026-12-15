@@ -70,7 +70,7 @@ it("limpia Storage aunque Mercado Pago falle y deja el precio pendiente para rei
       headers: { "x-internal": "test" },
       body: JSON.stringify({ action: "maintenance" }),
     }),
-    () => "test",
+    (key) => (key === "SUPABASE_URL" ? "https://db.test" : "test"),
   )
   expect(result.status).toBe(503)
   expect(done).toEqual(["demo"])
