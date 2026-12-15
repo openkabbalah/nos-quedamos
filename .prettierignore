@@ -18,3 +18,4 @@ package-lock.json
 
 # Material editorial importado sin reformatear
 content/guia.json
+docs/email/confirmacion.html

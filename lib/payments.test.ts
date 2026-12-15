@@ -140,7 +140,11 @@ it.each([false, true])(
             return Response.json([])
           case "/emails":
             expect(input.reply_to).toBe("owner@example.test")
-            if (input.to[0] === "ana@example.test") sent.push(input.text)
+            if (input.to[0] === "ana@example.test") {
+              if (input.subject.startsWith("Confirmación"))
+                expect(input.html).toContain("Código de reserva")
+              sent.push(input.text)
+            }
             return Response.json({ id: crypto.randomUUID() })
           case "/rest/v1/message_log":
             await db.query("update message_log set status=$1,provider_id=$2 where id=$3", [
