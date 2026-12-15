@@ -3,6 +3,10 @@ import { redirect, notFound } from "next/navigation"
 import { Signature } from "./signature"
 import { Button } from "@/components/ui/button"
 import { ReviewForm } from "./review"
+import { VisitNotice } from "./notice"
+
+export const metadata = { robots: { index: false, follow: false } }
+
 async function send(t: string, f: FormData) {
   "use server"
   const answer = Object.fromEntries(f)
@@ -26,7 +30,19 @@ export default async function Page({
     rules: string
     adults: number
     guest?: string
-  }>("visit_link", { t: token }).catch(() => notFound())
+  }>("visit_link", { t: token }).catch((error: unknown) => {
+    const cause = error instanceof Error ? error.cause : null
+    // invalid_parameter_value, no_data_found o UUID malformado.
+    if (
+      cause &&
+      typeof cause === "object" &&
+      "code" in cause &&
+      ["22023", "P0002", "22P02"].includes(String(cause.code))
+    )
+      notFound()
+    return null
+  })
+  if (!v || (v.kind !== "arrival" && v.kind !== "review")) return <VisitNotice temporary />
   if (v.kind === "review") {
     async function review(rating: number, feedback: string) {
       "use server"

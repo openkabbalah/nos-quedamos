@@ -19,6 +19,7 @@ export default defineConfig({
         NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "local",
         SUPABASE_SERVER_URL: "http://127.0.0.1:3102",
         SUPABASE_SECRET_KEY: "test-only",
+        BOOKING_DOMAINS: "posada.test=alma-calma",
       },
     },
   ],
