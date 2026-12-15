@@ -7,14 +7,25 @@ Usá proyectos separados de desarrollo y producción. Los secretos se configuran
 1. Aplicá las migraciones en Supabase con `supabase db push`. Verificá que estén habilitados Vault, pg_cron y pg_net. Desplegá con `supabase functions deploy payments` desde la raíz. La función pública valida la firma HMAC de Mercado Pago o el encabezado privado `x-internal` según la operación.
 2. En Mercado Pago Developers configurá OAuth con PKCE y la URL de redirección HTTPS exacta `<APP_URL>/panel/mp/callback`. Habilitá notificaciones Webhooks de pagos y copiá el secreto de firma del entorno. Cada preferencia indica su URL de notificación con el parámetro `property`. No lo quites al probar el webhook. La URL de regreso del comprador nunca acredita pagos.
 3. En Next.js configurá las variables de Supabase existentes, `NEXT_PUBLIC_APP_URL` sin barra final, `MP_CLIENT_ID` y `PAYMENTS_INTERNAL`. Generá este último con `openssl rand -hex 32`.
-4. En los secretos de la Edge Function configurá el mismo `PAYMENTS_INTERNAL`, `APP_URL` igual a `NEXT_PUBLIC_APP_URL`, `MP_MODE=sandbox`, `MP_CLIENT_ID`, `MP_CLIENT_SECRET`, `MP_WEBHOOK_SECRET`, `MP_TOKEN_KEY` (generá otra clave con `openssl rand -base64 32`), `RESEND_API_KEY` y `RESEND_FROM` (solo dirección, en un dominio verificado). Supabase aporta `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY`. El cifrado AES-GCM vincula los tokens a la sede. Si reemplazás la clave, reconectá las cuentas. Para producción usá `MP_MODE=production` y las credenciales correspondientes.
+4. En los secretos de la Edge Function configurá el mismo `PAYMENTS_INTERNAL`, `APP_URL` igual a `NEXT_PUBLIC_APP_URL`, `MP_MODE=sandbox`, `MP_CLIENT_ID`, `MP_CLIENT_SECRET`, `MP_WEBHOOK_SECRET`, `MP_TOKEN_KEY` (generá otra clave con `openssl rand -base64 32`) y los secretos del proveedor de correo que elijas. Supabase aporta `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY`. El cifrado AES-GCM vincula los tokens a la sede. Si reemplazás la clave, reconectá las cuentas. Para producción usá `MP_MODE=production` y las credenciales correspondientes.
 5. Creá dos secretos en Supabase Vault desde el panel. Guardá `https://<proyecto>.supabase.co/functions/v1/payments` como `payments_edge_url` y el valor de `PAYMENTS_INTERNAL` como `payments_internal`. El trabajo `deliver-mail` invoca la función cada minuto cuando hay mensajes pendientes. `booking-reminders` corre a las 12 UTC (9 de Córdoba) para las llegadas en tres días, las de hoy y las salidas de ayer.
 6. Con un usuario dueño del alojamiento, abrí **Ajustes → Mercado Pago y plantillas** y conectá la cuenta vendedora de prueba. Los avisos internos van a los correos de los miembros con rol dueño. Al editar plantillas se conserva el texto de los mensajes que ya estaban en cola. WhatsApp registra la apertura del chat, ya que el envío ocurre en el dispositivo.
+
+## Correo transaccional
+
+Aplicá las migraciones antes de desplegar la función `payments`. Configurá sus secretos según el proveedor.
+
+- Resend es el predeterminado si omitís `EMAIL_PROVIDER` o usás `EMAIL_PROVIDER=resend`. Configurá `RESEND_API_KEY` y `RESEND_FROM`.
+- Para Brevo usá `EMAIL_PROVIDER=brevo`, `BREVO_API_KEY` y `BREVO_FROM`.
+
+Usá solo la dirección verificada en el remitente. Otro valor de `EMAIL_PROVIDER` detiene el proceso antes de tomar mensajes. Si cambiás de proveedor, revisá primero los envíos pendientes.
+
+El destinatario puede ver el correo de respuesta (`Reply-To`). Como la sede no tiene un campo de correo propio, se usa el del primer dueño incorporado a esa sede que tenga correo. Si falta, se omite.
 
 ## Aceptación en sandbox
 
 - Usá una cuenta compradora de prueba distinta de la vendedora y un correo de prueba que puedas consultar. Reservá en la página pública con una seña positiva. Elegí Mercado Pago en el paso 4 y comprobá que el importe coincida con la seña. Pagá con la tarjeta de prueba y el titular de aprobación indicados por Mercado Pago para Argentina.
-- Verificá la respuesta HTTP 200 de la notificación firmada y la reserva confirmada en la ficha. Debe quedar un pago aprobado por ese importe, sin hold y con saldo igual al total menos la seña. Tras el siguiente ciclo de correo, comprobá el mensaje en la casilla y el identificador de Resend. El estado enviado indica aceptación de Resend.
+- Verificá la respuesta HTTP 200 de la notificación firmada y la reserva confirmada en la ficha. Debe quedar un pago aprobado por ese importe, sin hold y con saldo igual al total menos la seña. Tras el siguiente ciclo de correo, comprobá el mensaje en la casilla y el campo `message_log.provider_id` (`id` de Resend o `messageId` de Brevo). El estado enviado indica que el proveedor aceptó el mensaje.
 - Reenviá la notificación desde el proveedor. El pago y la confirmación deben seguir siendo únicos. Para revisar los registros usá el código de la reserva y el slug correctos.
 
 ```sql
@@ -29,7 +40,11 @@ where a.slug='alma-calma' and b.code='<CODIGO>';
 
 Si se acreditó tarde, se intenta recuperar el mismo tipo de unidad, los turnos y el cupón. Si no hay disponibilidad, cambió el método, el importe es incorrecto o hay otro pago aprobado, revisá la operación marcada `refund_pending` y gestioná la devolución manual en Mercado Pago. El aviso al dueño incluye el número de operación.
 
-Los mails usan el ID de mensaje como clave de idempotencia de Resend. Ante errores se reintentan con espera creciente hasta cinco intentos. Revisá los registros `failed` y el historial del proveedor antes de reenviar. Si la cola no avanza, comprobá Vault, `cron.job_run_details` y los estados HTTP en `net._http_response`.
+Resend usa el ID del mensaje como clave de idempotencia durante 24 horas. Se evitan reenvíos después de 23 horas desde la creación.
+
+Brevo no admite `Idempotency-Key`. Antes de cada reintento se verifica que siga vigente el intento en curso en `message_log` y que no haya fecha de envío ni identificador del proveedor. **Puede haber duplicados** si Brevo aceptó el mensaje pero hubo un timeout, un error de red o un fallo al guardar la respuesta. En ese caso la base puede no reflejar el envío.
+
+Ante errores se reintentan con espera creciente hasta cinco intentos. Revisá los registros `failed` y el historial del proveedor antes de reenviar. Si la cola no avanza, comprobá Vault, `cron.job_run_details` y los estados HTTP en `net._http_response`.
 
 ## Pruebas locales
 
