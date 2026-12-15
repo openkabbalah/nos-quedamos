@@ -6,6 +6,9 @@ const encoder = new TextEncoder()
 const bytes = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0))
 const base64 = (data: Uint8Array) => btoa(String.fromCharCode(...data))
 
+// Solo mensajes controlados. Los errores nativos pueden incluir URLs o fragmentos de JSON.
+export class PaymentError extends Error {}
+
 async function request(
   url: string,
   token: string,
@@ -13,19 +16,34 @@ async function request(
   headers: Record<string, string> = {},
   method = body ? "POST" : "GET",
 ) {
-  const res = await fetch(url, {
-    method,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: "Bearer " + token } : {}),
-      ...headers,
-    },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(10000),
-  })
-  if (!res.ok) throw Error("Proveedor HTTP " + res.status)
-  const text = await res.text()
-  return text ? JSON.parse(text) : null
+  const path = new URL(url).pathname.replace(/^\/preapproval\/[^/]+$/, "/preapproval/:id")
+  let res: Response
+  try {
+    res = await fetch(url, {
+      method,
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: "Bearer " + token } : {}),
+        ...headers,
+      },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(10000),
+    })
+  } catch (error) {
+    const reason =
+      error instanceof DOMException && error.name === "TimeoutError"
+        ? "Timeout"
+        : "Error de red"
+    throw new PaymentError(reason + " " + path)
+  }
+  const context = "HTTP " + res.status + " " + path
+  if (!res.ok) throw new PaymentError("Proveedor " + context)
+  try {
+    const text = await res.text()
+    return text ? JSON.parse(text) : null
+  } catch {
+    throw new PaymentError("Respuesta inválida " + context)
+  }
 }
 
 export async function signed(req: Request, id: string, secret: string) {
@@ -82,12 +100,13 @@ function service(env: Env) {
     request(url + "/rest/v1/rpc/" + name, key, args, { apikey: key })
   function sandbox() {
     const mode = env("MP_MODE")
-    if (mode !== "sandbox" && mode !== "production") throw Error("Modo de pago inválido")
+    if (mode !== "sandbox" && mode !== "production")
+      throw new PaymentError("Modo de pago inválido")
     return mode === "sandbox"
   }
   async function encryptionKey() {
     const raw = bytes(env("MP_TOKEN_KEY"))
-    if (raw.length !== 32) throw Error("Clave inválida")
+    if (raw.length !== 32) throw new PaymentError("Clave inválida")
     return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"])
   }
   async function exchange(
@@ -107,7 +126,7 @@ function service(env: Env) {
       !data.expires_in ||
       (collector && collector !== String(data.user_id))
     )
-      throw Error("Cuenta inválida")
+      throw new PaymentError("Cuenta inválida")
     const iv = crypto.getRandomValues(new Uint8Array(12))
     const encrypted = await crypto.subtle.encrypt(
       { name: "AES-GCM", iv, additionalData: encoder.encode(property) },
@@ -152,7 +171,7 @@ function service(env: Env) {
       : await rpc("mp_checkout", { p_token: token })
     const { access } = await account(c.property)
     const amount = Number(c.deposit)
-    if (!Number.isSafeInteger(amount) || amount <= 0) throw Error("Seña inválida")
+    if (!Number.isSafeInteger(amount) || amount <= 0) throw new PaymentError("Seña inválida")
     const back = env("APP_URL") + "/" + c.slug
     const result = await request(
       api + "/checkout/preferences",
@@ -178,7 +197,7 @@ function service(env: Env) {
     )
     const checkout = sandbox() ? result.sandbox_init_point : result.init_point
     if (!checkout || new URL(checkout).protocol !== "https:")
-      throw Error("Preferencia inválida")
+      throw new PaymentError("Preferencia inválida")
     return { checkout }
   }
   async function webhook(req: Request, params: URLSearchParams) {
@@ -266,7 +285,7 @@ function service(env: Env) {
           )
             return
         } else if (Date.now() - Date.parse(mail.created_at) > 23 * 3600000) {
-          throw Error("Revisar entrega")
+          throw new PaymentError("Revisar entrega")
         }
       }
       const sender = mail.sender.replace(/[^\p{L}\p{N} .-]/gu, "").slice(0, 80)
@@ -314,7 +333,8 @@ function service(env: Env) {
         )
         providerId = response.id
       }
-      if (typeof providerId !== "string" || !providerId) throw Error("Falta identificador")
+      if (typeof providerId !== "string" || !providerId)
+        throw new PaymentError("Falta identificador")
       result = { status: "sent", sent_at: new Date().toISOString(), provider_id: providerId }
     } catch {
       result = {
@@ -367,7 +387,7 @@ function service(env: Env) {
         failed = true
       }
     }
-    if (failed) throw Error("Hay tareas pendientes de reintento")
+    if (failed) throw new PaymentError("Hay tareas pendientes de reintento")
   }
   return {
     maintenance,
@@ -377,7 +397,7 @@ function service(env: Env) {
     async mail() {
       const provider = env("EMAIL_PROVIDER") || "resend"
       if (provider !== "brevo" && provider !== "resend")
-        throw Error("Proveedor de correo inválido")
+        throw new PaymentError("Proveedor de correo inválido")
       const batch: Mail[] = await rpc("claim_mail_for_delivery")
       for (const item of batch) await deliver(item, provider)
     },
@@ -386,14 +406,19 @@ function service(env: Env) {
 
 export async function handle(req: Request, env: Env) {
   if (req.method !== "POST") return new Response(null, { status: 405 })
+  let input:
+    | { action: "connect"; property: string; code: string; verifier: string }
+    | { action: "preference"; token: string; gift?: Record<string, string> }
+    | { action: "mail" | "maintenance" }
+    | undefined
   try {
     const app = service(env)
     const params = new URL(req.url).searchParams
     if (params.has("data.id")) return await app.webhook(req, params)
     if (req.headers.get("x-internal") !== env("PAYMENTS_INTERNAL"))
       return new Response(null, { status: 401 })
-    const input = await req.json()
-    switch (input.action) {
+    input = await req.json()
+    switch (input?.action) {
       case "connect":
         await app.exchange(input.property, {
           grant_type: "authorization_code",
@@ -414,7 +439,12 @@ export async function handle(req: Request, env: Env) {
         return new Response(null, { status: 400 })
     }
     return Response.json({ ok: true })
-  } catch {
+  } catch (cause) {
+    const e =
+      cause instanceof PaymentError
+        ? cause
+        : new Error(cause instanceof SyntaxError ? "JSON inválido" : "Error interno")
+    console.error("payments", input?.action, (e as Error).message)
     return new Response(null, { status: 503 })
   }
 }
