@@ -9,7 +9,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // Cada página de contenido publicada entra sola desde la lista de recursos.
     ...recursos.map(({ href }) => ({
       url: site + href,
-      lastModified: href === rutaCasoAlmaCalma ? undefined : actualizado,
+      lastModified:
+        href === rutaCasoAlmaCalma
+          ? undefined
+          : href === "/guia"
+            ? new Date("2026-12-14")
+            : actualizado,
       changeFrequency: "monthly" as const,
       priority: 0.9,
     })),

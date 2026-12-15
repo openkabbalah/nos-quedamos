@@ -24,6 +24,7 @@ Nos Quedamos está pensado para alojamientos chicos y medianos (de 2 a 15 unidad
 ## Páginas
 - [Alojamientos](${site}/alojamientos): directorio de alojamientos con reserva directa, filtros por destino, capacidad, precio, mascotas y servicios.
 - [Guía](${site}/guia): cómo poner tu link de reservas en Instagram y WhatsApp.
+- [Instalá la app en tu celular (Android)](${site}/guia#instalar-app): cómo instalar el panel desde Chrome y activar los avisos de reservas.
 - [Inicio](${site}/): propuesta, planes y preguntas frecuentes.
 - [Motor de reservas para cabañas](${site}/motor-de-reservas-para-cabanas): cómo funciona, ahorro frente a comisiones, planes y preguntas frecuentes.
 - [Motor de reservas sin comisiones](${site}/motor-de-reservas-sin-comisiones): cuánto se paga de comisión en Booking y Airbnb, calculadora de ahorro y cómo conseguir reservas directas por Instagram, WhatsApp y Google Maps.
