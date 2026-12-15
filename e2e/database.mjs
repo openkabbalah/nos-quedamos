@@ -59,6 +59,7 @@ const demo = (
   )
 ).rows[0].demo
 const procedures = {
+  visit_link: ["t", "answer"],
   property_directory: ["filters"],
   demo_page: ["token"],
   import_demo: ["payload"],
@@ -167,6 +168,28 @@ const server = createServer(async (req, res) => {
     }
     if (req.url === "/auth/v1/user") return signedIn ? send(identity) : send({}, 401)
     if (req.url.startsWith("/auth/v1/logout")) return send({})
+    if (req.url === "/visits") {
+      const { rows } = await db.query(`
+        with stays as (
+          insert into bookings(property_id,code,status,check_in,check_out,total,deposit,balance)
+          select id,gen_random_uuid()::text,'confirmed',current_date+n-2,current_date+n,10000,0,10000
+          from properties cross join (values (0),(3)) dates(n) where slug='zeta-desktop'
+          returning id,property_id,check_out
+        ), links as (
+          insert into private.visits(property_id,booking_id,coupon)
+          select property_id,id,'TEST' from stays returning *
+        )
+        select arrival,review,check_out=current_date expired from links join stays on stays.id=links.booking_id`)
+      return send({
+        ...rows.find((r) => !r.expired),
+        expired: rows.find((r) => r.expired).arrival,
+      })
+    }
+    if (
+      req.url === "/rest/v1/rpc/visit_link" &&
+      args.t === "00000000-0000-0000-0000-000000000000"
+    )
+      return res.destroy()
     if (req.url === "/audit") {
       const { rows } = await db.query(
         "select action,actor_id from audit_log where entity='calendar' and entity_id=(select id from bookings where code=$1) order by created_at",
