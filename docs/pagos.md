@@ -57,3 +57,9 @@ Ejecutá `node scripts/preview-emails.mjs` con Node 24 desde la raíz. El comand
 La función `payments` conserva el asunto y envía HTML y texto plano juntos. Editá los mensajes como texto en el panel. La plantilla escapa el contenido, separa oraciones y saltos de línea y presenta los enlaces HTTP y HTTPS como botones. La versión de texto conserva las direcciones.
 
 Aplicá primero la migración `20261214140000_mail_summary.sql`. Al encolar un correo se guarda la ubicación en `message_log.mail_summary`. Para Confirmación y Reserva recibida se incluyen también fechas, horarios, total, saldo y código de esa reserva. La tarjeta refleja los valores del momento de creación del mensaje, incluso en reintentos. Los mensajes anteriores o sin datos suficientes usan el cuerpo original dentro del nuevo diseño sin tarjeta.
+
+## Diagnóstico de errores 503
+
+En los logs de la Edge Function buscá `payments`, la acción y la causa. Por ejemplo, `payments preference Proveedor HTTP 403 /rest/v1/mp_accounts` indica que la consulta de la cuenta recibió un 403. En webhooks o si falla la lectura del pedido, la acción puede quedar como `undefined`. El cliente recibe un 503 sin cuerpo.
+
+Los errores HTTP incluyen el estado y la ruta sin parámetros de consulta ni encabezados. Los errores de red y de lectura de JSON usan mensajes controlados para evitar que se registren tokens, secretos o fragmentos del cuerpo de respuesta. Los errores inesperados se registran como `Error interno`.
