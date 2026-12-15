@@ -8,11 +8,26 @@
       "resumen": "Así tus seguidores reservan con un toque desde tu perfil.",
       "tiempo": "2 minutos",
       "pasos": [
-        {"texto": "Entrá a tu perfil: tocá tu foto abajo a la derecha.", "imagen": "ig-1.svg"},
-        {"texto": "Tocá Editar perfil.", "imagen": "ig-2.svg"},
-        {"texto": "Tocá Enlaces.", "imagen": "ig-3.svg"},
-        {"texto": "Tocá Añadir enlace externo.", "imagen": "ig-4.svg"},
-        {"texto": "Pegá tu link y tocá Guardar.", "imagen": "ig-5.svg"}
+        {
+          "texto": "Entrá a tu perfil: tocá tu foto abajo a la derecha.",
+          "imagen": "ig-1.svg"
+        },
+        {
+          "texto": "Tocá Editar perfil.",
+          "imagen": "ig-2.svg"
+        },
+        {
+          "texto": "Tocá Enlaces.",
+          "imagen": "ig-3.svg"
+        },
+        {
+          "texto": "Tocá Añadir enlace externo.",
+          "imagen": "ig-4.svg"
+        },
+        {
+          "texto": "Pegá tu link y tocá Guardar.",
+          "imagen": "ig-5.svg"
+        }
       ],
       "nota": "Instagram permite hasta 5 enlaces en el perfil. Dejá el de reservas primero."
     },
@@ -23,9 +38,18 @@
       "tiempo": "2 minutos",
       "requisito": "Necesitás WhatsApp Business, la app gratuita para empresas. En el WhatsApp común no existe el perfil de empresa.",
       "pasos": [
-        {"texto": "Abrí WhatsApp Business y tocá Herramientas. Después tocá Perfil de empresa.", "imagen": "wp-1.svg"},
-        {"texto": "Tocá Sitio web.", "imagen": "wp-2.svg"},
-        {"texto": "Pegá tu link y guardá.", "imagen": "wp-3.svg"}
+        {
+          "texto": "Abrí WhatsApp Business y tocá Herramientas. Después tocá Perfil de empresa.",
+          "imagen": "wp-1.svg"
+        },
+        {
+          "texto": "Tocá Sitio web.",
+          "imagen": "wp-2.svg"
+        },
+        {
+          "texto": "Pegá tu link y guardá.",
+          "imagen": "wp-3.svg"
+        }
       ],
       "nota": "Los menús pueden cambiar de lugar según la versión de la app."
     },
@@ -36,12 +60,59 @@
       "tiempo": "3 minutos",
       "requisito": "Necesitás WhatsApp Business. El celular tiene que estar con internet para que el mensaje se envíe.",
       "pasos": [
-        {"texto": "En Herramientas, tocá Mensaje de bienvenida (el que reciben quienes te escriben por primera vez).", "imagen": "wm-1.svg"},
-        {"texto": "Activá Enviar mensaje de bienvenida.", "imagen": "wm-2.svg"},
-        {"texto": "Tocá el mensaje, borrá el texto y pegá el que te dejamos acá abajo con tu link.", "imagen": "wm-3.svg", "copiar": true},
-        {"texto": "Elegí a quién se envía y tocá Guardar (en Android puede decir Aceptar).", "imagen": "wm-4.svg"}
+        {
+          "texto": "En Herramientas, tocá Mensaje de bienvenida (el que reciben quienes te escriben por primera vez).",
+          "imagen": "wm-1.svg"
+        },
+        {
+          "texto": "Activá Enviar mensaje de bienvenida.",
+          "imagen": "wm-2.svg"
+        },
+        {
+          "texto": "Tocá el mensaje, borrá el texto y pegá el que te dejamos acá abajo con tu link.",
+          "imagen": "wm-3.svg",
+          "copiar": true
+        },
+        {
+          "texto": "Elegí a quién se envía y tocá Guardar (en Android puede decir Aceptar).",
+          "imagen": "wm-4.svg"
+        }
       ],
       "nota": "También podés usar Mensaje de ausencia: se envía cuando no estás disponible, según el horario que elijas."
+    },
+    {
+      "id": "instalar-app",
+      "titulo": "Instalá la app en tu celular (Android)",
+      "resumen": "Abrí tus reservas como una app, con su ícono en la pantalla de inicio, y recibí un aviso con cada reserva nueva.",
+      "tiempo": "2 minutos",
+      "requisito": "Usá Chrome en tu celular Android. Si ya la instalaste, el botón \"Instalá el panel\" no aparece.",
+      "pasos": [
+        {
+          "texto": "Abrí nosquedamos.com.ar/panel en Chrome e ingresá con tu email y contraseña.",
+          "imagen": "an-1.svg"
+        },
+        {
+          "texto": "Tocá Más, abajo a la derecha.",
+          "imagen": "an-2.svg"
+        },
+        {
+          "texto": "Tocá Instalá el panel.",
+          "imagen": "an-3.svg"
+        },
+        {
+          "texto": "Cuando Chrome pregunte, tocá Instalar.",
+          "imagen": "an-4.svg"
+        },
+        {
+          "texto": "Listo: el ícono de Nos Quedamos queda en tu pantalla de inicio. Abrilo desde ahí, como cualquier app.",
+          "imagen": "an-5.svg"
+        },
+        {
+          "texto": "Para recibir un aviso con cada reserva, entrá a Más y tocá Activá los avisos en este dispositivo.",
+          "imagen": "an-6.svg"
+        }
+      ],
+      "nota": "Si no ves el botón Instalá el panel, tocá los tres puntitos de Chrome y elegí Instalar app. En iPhone: abrí el panel en Safari, tocá Compartir y elegí Agregar a inicio."
     }
   ]
 }
