@@ -8,6 +8,7 @@ import {
   Link2,
   MessageCircle,
   MessageSquareText,
+  Smartphone,
 } from "lucide-react"
 import { guias, linkEjemplo, mensajeSugerido } from "@/content/guia.json"
 import {
@@ -26,9 +27,9 @@ import { CopiarMensaje } from "./copiar"
 
 // El contacto de la plataforma se configura en el entorno del Worker.
 export const dynamic = "force-dynamic"
-const title = "Cómo poner tu link de reservas en Instagram y WhatsApp"
+const title = "Cómo compartir tu link de reservas en Instagram y WhatsApp e instalar la app"
 const description =
-  "Guía paso a paso para agregar tu link de reservas a Instagram, al perfil de WhatsApp Business y al mensaje automático de bienvenida."
+  "Aprendé a compartir tu link de reservas en Instagram y WhatsApp Business, instalar la app en Android y activar los avisos de nuevas reservas."
 const path = "/guia"
 export const metadata: Metadata = {
   title: title + " | Nos Quedamos",
@@ -126,7 +127,7 @@ function Pasos({ guia: g }: { guia: Guia }) {
 }
 
 export default function GuiaPage() {
-  const icons = [Camera, MessageCircle, MessageSquareText]
+  const icons = [Camera, MessageCircle, MessageSquareText, Smartphone]
   return (
     <div style={landingTheme} className="bg-white text-[#222]">
       <JsonLd data={webPageJsonLd(path, title, description)} />
@@ -151,7 +152,7 @@ export default function GuiaPage() {
             <Link2 size={18} className="text-[#087489]" />
             Ejemplo de link <strong>{linkEjemplo}</strong>
           </p>
-          <nav aria-label="Guías" className="mt-10 grid gap-4 md:grid-cols-3">
+          <nav aria-label="Guías" className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {guias.map((g, i) => {
               const Icon = icons[i] ?? Link2
               return (
