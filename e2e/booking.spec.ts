@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test"
 
-async function checkout(page: Page, date: string) {
+async function findUnits(page: Page, date: string) {
   await page.goto("/alma-calma")
   await expect(page.getByRole("heading", { name: "Alma Calma" })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
@@ -16,6 +16,9 @@ async function checkout(page: Page, date: string) {
     .click()
   await page.getByRole("button", { name: "Listo" }).click()
   await page.getByRole("button", { name: "Consultar disponibilidad" }).click()
+}
+async function checkout(page: Page, date: string) {
+  await findUnits(page, date)
   await page.getByRole("button", { name: "Elegir", exact: true }).first().click()
   await page.getByLabel("Canasta de bienvenida").fill("1")
   await page.getByLabel("Cupón").fill("SIERRAS")
@@ -172,4 +175,46 @@ test("muestra el contacto y las formas de reservar disponibles", async ({ page }
   await page.getByText("¿Vienen 10 o más?", { exact: false }).click()
   await expect(page.getByRole("button", { name: "Pedir presupuesto" })).toBeVisible()
   await expect(page.getByText("Comprá un voucher para regalar.")).toHaveCount(0)
+})
+
+test("galería ampliada, foco y foto actual de la unidad", async ({ page }) => {
+  await page.goto("/alma-calma")
+  const open = page.getByRole("button", { name: "Ver las 4 fotos" })
+  await open.click()
+  const dialog = page.getByRole("dialog", { name: "Fotos del alojamiento" })
+  const counter = dialog.getByRole("status")
+  await expect(counter).toHaveText("1 / 4")
+  await page.keyboard.press("Shift+Tab")
+  await expect(dialog.getByRole("button", { name: "Foto siguiente" })).toBeFocused()
+  await page.keyboard.press("Tab")
+  await expect(dialog.getByRole("button", { name: "Cerrar fotos" })).toBeFocused()
+  await page.keyboard.press("ArrowRight")
+  await expect(counter).toHaveText("2 / 4")
+  await dialog.getByRole("button", { name: "Foto anterior" }).click()
+  await expect(counter).toHaveText("1 / 4")
+  await page.keyboard.press("Escape")
+  await expect(dialog).toHaveCount(0)
+  await expect(open).toBeFocused()
+  await findUnits(page, arrival(22))
+  const card = page
+    .getByRole("article")
+    .filter({ has: page.getByRole("button", { name: "Elegir", exact: true }) })
+    .first()
+  await card.getByRole("button", { name: "Foto siguiente" }).click()
+  await expect(dialog).toHaveCount(0)
+  await card.getByRole("button", { name: /Ampliar foto/ }).click()
+  await expect(counter).toHaveText("2 / 2")
+  await expect(dialog.getByRole("img")).toHaveAttribute("src", "/demo/alma-2.jpg")
+  await dialog.dispatchEvent("touchstart", {
+    touches: [{ identifier: 1, clientX: 210, clientY: 200 }],
+  })
+  await dialog.dispatchEvent("touchend", {
+    changedTouches: [{ identifier: 1, clientX: 80, clientY: 200 }],
+  })
+  await expect(counter).toHaveText("1 / 2")
+  await dialog.click({ position: { x: 3, y: 3 } })
+  await expect(dialog).toHaveCount(0)
+  await card.getByRole("button", { name: "Elegir", exact: true }).click()
+  await expect(page.getByRole("heading", { name: "Adicionales" })).toBeVisible()
+  await expect(dialog).toHaveCount(0)
 })

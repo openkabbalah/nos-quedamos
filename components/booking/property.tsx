@@ -1,8 +1,11 @@
+import { Lightbox } from "./lightbox"
+
 import { useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import {
   MapPin,
+  Grid2x2,
   Share2,
   ChevronLeft,
   ChevronRight,
@@ -71,6 +74,7 @@ export function Gallery({
   small?: boolean
 }) {
   const [index, set] = useState(0)
+  const [open, show] = useState(false)
   const count = photos.length + Number(!!video)
   const photoIndex = index - Number(!!video)
   const nav = "rounded-full bg-white/95 p-2 text-foreground shadow"
@@ -97,21 +101,54 @@ export function Gallery({
             alt={name + " · foto " + (photoIndex + 1)}
           />
         )}
+        {photos[photoIndex] && (
+          <button
+            type="button"
+            aria-label={"Ampliar foto de " + name}
+            className="absolute inset-0 cursor-zoom-in! focus-visible:-outline-offset-4"
+            onClick={() => show(true)}
+          />
+        )}
       </div>
+      {!small && photos.length > 1 && (
+        <button
+          type="button"
+          onClick={() => show(true)}
+          className="absolute top-3 left-3 flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-semibold shadow"
+        >
+          <Grid2x2 size={16} />
+          Ver las {photos.length} fotos
+        </button>
+      )}
+      {open && (
+        <Lightbox
+          photos={photos}
+          index={Math.max(0, photoIndex)}
+          onClose={() => show(false)}
+        />
+      )}
       {count > 1 && (
         <>
           <div className="pointer-events-none absolute inset-x-3 top-1/2 flex -translate-y-1/2 justify-between">
             <button
               className={"pointer-events-auto " + nav}
               aria-label="Foto anterior"
-              onClick={() => set((index + count - 1) % count)}
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                set((index + count - 1) % count)
+              }}
             >
               <ChevronLeft size={20} />
             </button>
             <button
               className={"pointer-events-auto " + nav}
               aria-label="Foto siguiente"
-              onClick={() => set((index + 1) % count)}
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                set((index + 1) % count)
+              }}
             >
               <ChevronRight size={20} />
             </button>
