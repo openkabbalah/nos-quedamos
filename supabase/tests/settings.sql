@@ -20,6 +20,14 @@ begin
    insert into storage.objects values('property-videos',gen_random_uuid()::text||'/video.mp4');
    raise exception 'Se admitió un video en otra propiedad';
  exception when insufficient_privilege then null; end;
+ perform save_setting(p,'rates',p,'{"ota_booking_markup":25,"ota_airbnb_markup":0}');
+ if panel_settings(p)#>>'{properties,0,ota_booking_markup}' is distinct from '25.00' then raise exception 'Comparador'; end if;
+ begin
+   perform save_setting(p,'rates',p,'{"ota_booking_markup":100.001}');
+   raise exception 'Recargo fuera de rango';
+ exception when invalid_parameter_value then null; end;
+ perform save_setting(p,'rates',p,'{"ota_booking_markup":"","ota_airbnb_markup":null}');
+ if (select ota_booking_markup is not null or ota_airbnb_markup is not null from properties where id=p) then raise exception 'Limpiar recargos'; end if;
  perform save_setting(p,'location',p,'{"lat":0,"lng":0}');
  begin
    perform save_setting(p,'location',p,'{"lat":91,"lng":0}');
@@ -59,6 +67,10 @@ declare p uuid:=(panel_properties()#>>'{0,id}')::uuid;
 begin
  if panel_properties()#>>'{0,role}' is distinct from 'reception' then raise exception 'Rol'; end if;
  perform panel_report(p);
+ begin
+   perform save_setting(p,'rates',p,'{"ota_booking_markup":20}');
+   raise exception 'Recepción modificó el comparador';
+ exception when insufficient_privilege then null; end;
  begin
    perform save_setting(p,'properties',p,'{"listed":false}');
    raise exception 'Recepción pudo ocultar la propiedad';

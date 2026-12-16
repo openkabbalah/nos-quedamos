@@ -1,3 +1,4 @@
+import { comparison } from "@/lib/ota"
 import Image from "next/image"
 import { ChevronDown, LockKeyhole, ShieldCheck, LoaderCircle } from "lucide-react"
 import { useState, useEffect } from "react"
@@ -57,6 +58,7 @@ export function BookingSummary({
   option?: Option
   final?: boolean
 }) {
+  const offer = option && comparison(p, option.lodging)
   const photo =
     p.types.find((t) => t.id === option?.units[0]?.typeId)?.photos?.[0] || p.gallery[0]
   return (
@@ -136,6 +138,24 @@ export function BookingSummary({
             <span>Total</span>
             {money(option.total)}
           </p>
+          {offer && (
+            <section
+              aria-label="Comparación de precios"
+              className="space-y-1.5 rounded-xl border-l-4 border-primary bg-stone-50 p-3 text-stone-950"
+            >
+              <p className="text-base font-semibold">
+                Ahorrás {offer.saving} reservando directo
+              </p>
+              <p>
+                {offer.prices}{" "}
+                <span className="text-stone-700">(precios declarados por el alojamiento)</span>
+              </p>
+              <p className="text-xs leading-relaxed text-stone-700">
+                Estimación según lo informado por el alojamiento. Los precios de cada
+                plataforma pueden variar.
+              </p>
+            </section>
+          )}
           <p className="rounded-xl bg-secondary p-3 text-primary">
             Seña ({p.percent}% del alojamiento neto) · <strong>{money(option.deposit)}</strong>
           </p>
