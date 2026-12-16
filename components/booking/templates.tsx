@@ -1,13 +1,11 @@
 "use client"
 // Plantillas Pro de la página de reservas. Solo cambian la portada (paso 0): el
 // buscador, la disponibilidad y los 4 pasos de reserva son los mismos para todas.
-import { useState } from "react"
 import "@fontsource-variable/plus-jakarta-sans"
 import Image from "next/image"
 import {
   CalendarDays,
   Coffee,
-  Grid2x2,
   MapPin,
   PawPrint,
   Search,
@@ -18,7 +16,7 @@ import {
 import { shortDate, type Property, type StayRequest } from "@/lib/booking"
 import { pesos } from "@/lib/money"
 import { Details, Gallery, party } from "./property"
-import { Modal, type Tab } from "./selectors"
+import type { Tab } from "./selectors"
 
 export type TemplateProps = {
   p: Property
@@ -113,58 +111,42 @@ function UnitTile({
 }
 
 function Mosaic({ p }: { p: Property }) {
-  const [all, show] = useState(false)
   const pics = p.gallery.length ? p.gallery : ["/sierras.svg"]
   return (
-    <>
-      <div
-        className={
-          pics.length > 1 ? "grid gap-2 overflow-hidden rounded-3xl sm:grid-cols-2" : ""
-        }
-      >
-        <Gallery name={p.name} photos={p.gallery} video={p.video} />
-        {pics.length > 1 && (
-          <div className="relative hidden grid-cols-2 grid-rows-2 gap-2 sm:grid">
-            {pics.slice(1, 5).map((src, i) => (
-              <div
-                key={src + i}
-                className={
-                  "relative bg-secondary " +
-                  (pics.length === 2
-                    ? "col-span-2 row-span-2"
-                    : pics.length === 3
+    <div
+      className={
+        pics.length > 1 ? "grid gap-2 overflow-hidden rounded-3xl sm:grid-cols-2" : ""
+      }
+    >
+      <Gallery name={p.name} photos={p.gallery} video={p.video} />
+      {pics.length > 1 && (
+        <div className="relative hidden grid-cols-2 grid-rows-2 gap-2 sm:grid">
+          {pics.slice(1, 5).map((src, i) => (
+            <div
+              key={src + i}
+              className={
+                "relative bg-secondary " +
+                (pics.length === 2
+                  ? "col-span-2 row-span-2"
+                  : pics.length === 3
+                    ? "row-span-2"
+                    : pics.length === 4 && i === 0
                       ? "row-span-2"
-                      : pics.length === 4 && i === 0
-                        ? "row-span-2"
-                        : "")
-                }
-              >
-                <Image
-                  unoptimized
-                  fill
-                  src={src}
-                  alt={p.name + " · foto " + (i + 2)}
-                  className="object-cover"
-                />
-              </div>
-            ))}
-            <button
-              onClick={() => show(true)}
-              className="absolute right-4 bottom-4 flex items-center gap-2 rounded-lg border border-foreground bg-white px-4 py-2 text-sm font-semibold"
+                      : "")
+              }
             >
-              <Grid2x2 size={16} /> Ver las {pics.length} fotos
-            </button>
-          </div>
-        )}
-      </div>
-      {all && (
-        <Modal title="Fotos" onClose={() => show(false)}>
-          <div className="mt-8">
-            <Gallery name={p.name} photos={p.gallery} video={p.video} />
-          </div>
-        </Modal>
+              <Image
+                unoptimized
+                fill
+                src={src}
+                alt={p.name + " · foto " + (i + 2)}
+                className="object-cover"
+              />
+            </div>
+          ))}
+        </div>
       )}
-    </>
+    </div>
   )
 }
 

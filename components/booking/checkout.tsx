@@ -182,7 +182,13 @@ export function UnitCard({
           <p className="text-xs">Total de la estadía</p>
           <strong className="text-xl">{money(option.total)}</strong>
         </div>
-        <Button variant={selected ? "default" : "outline"} onClick={choose}>
+        <Button
+          variant={selected ? "default" : "outline"}
+          onClick={(e) => {
+            e.stopPropagation()
+            choose()
+          }}
+        >
           {selected ? (
             <>
               <Check />
