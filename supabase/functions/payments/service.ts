@@ -212,7 +212,7 @@ function service(env: Env) {
     const { access } = await account(c.property)
     const amount = Number(c.deposit)
     if (!Number.isSafeInteger(amount) || amount <= 0) throw new PaymentError("Seña inválida")
-    const back = env("APP_URL") + "/" + c.slug
+    const back = env("APP_URL") + "/" + c.slug + (gift ? "/extras" : "")
     const result = await request(
       api + "/checkout/preferences",
       access,
@@ -249,7 +249,8 @@ function service(env: Env) {
       return new Response(null, { status: 400 })
     const { access, collector } = await account(property)
     const payment = await request(api + "/v1/payments/" + id, access)
-    if (payment.status !== "approved") return new Response(null, { status: 200 })
+    const rejected = ["rejected", "cancelled"].includes(payment.status)
+    if (!rejected && payment.status !== "approved") return new Response(null, { status: 200 })
     const amount = Math.round(payment.transaction_amount * 100)
     if (
       String(payment.id) !== id ||
@@ -262,6 +263,15 @@ function service(env: Env) {
       !payment.external_reference
     )
       return new Response(null, { status: 400 })
+    if (rejected) {
+      await rpc("mp_rejected", {
+        p_property: property,
+        p_collector: collector,
+        p_reference: payment.external_reference,
+        p_created: payment.date_created,
+      })
+      return new Response(null, { status: 200 })
+    }
     await rpc("mp_credit", {
       p_property: property,
       p_collector: collector,

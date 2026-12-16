@@ -70,6 +70,7 @@ it.each([false, true])(
       )
     const sent: string[] = []
     let reference = ""
+    let paymentStatus = "approved"
     let failure: unknown
     vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
       try {
@@ -116,13 +117,22 @@ it.each([false, true])(
           case "/v1/payments/123":
             return Response.json({
               id: 123,
-              status: "approved",
+              status: paymentStatus,
+              date_created: new Date(Date.now() + 1000).toISOString(),
               live_mode: false,
               collector_id: 42,
               currency_id: "ARS",
               transaction_amount: amount,
               external_reference: reference,
             })
+          case "/rest/v1/rpc/mp_rejected":
+            await db.query("select mp_rejected($1,$2,$3,$4)", [
+              input.p_property,
+              input.p_collector,
+              input.p_reference,
+              input.p_created,
+            ])
+            return Response.json(null)
           case "/rest/v1/rpc/mp_credit":
             await db.query("select mp_credit($1,$2,$3,$4,$5)", [
               input.p_property,
@@ -185,7 +195,22 @@ it.each([false, true])(
         }),
         env,
       )
+    const resultFor = async (slug = "alma-calma") =>
+      (
+        await db.query<{ result: Record<string, unknown> }>("select mp_result($1,$2) result", [
+          reference,
+          slug,
+        ])
+      ).rows[0].result
     expect((await notify("bad")).status).toBe(401)
+    expect(await resultFor("otra-sede")).toBeNull()
+    if (!gift) {
+      expect(await resultFor()).toMatchObject({ status: "pending", paid: "0" })
+      paymentStatus = "rejected"
+      expect((await notify(signature)).status).toBe(200)
+      expect(await resultFor()).toMatchObject({ status: "rejected" })
+      paymentStatus = "approved"
+    }
     for (let i = 0; i < 2; i++) {
       const result = await notify(signature)
       if (failure) throw failure
@@ -193,7 +218,28 @@ it.each([false, true])(
       await post({ action: "mail" })
       if (failure) throw failure
     }
+    if (!gift) {
+      const result = await resultFor()
+      expect(Object.keys(result).sort()).toEqual([
+        "balance",
+        "code",
+        "end",
+        "name",
+        "paid",
+        "start",
+        "status",
+        "unit",
+      ])
+      expect(result).toMatchObject({
+        status: "confirmed",
+        paid: "4800000",
+        balance: "19200000",
+        start: "2099-05-22",
+        end: "2099-05-25",
+      })
+    }
     if (gift) {
+      expect(await resultFor()).toBeNull()
       expect(
         (await db.query("select status from message_log where event='Tu regalo'")).rows,
       ).toEqual([{ status: "sent" }])

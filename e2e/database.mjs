@@ -59,6 +59,7 @@ const demo = (
   )
 ).rows[0].demo
 const procedures = {
+  mp_result: ["external_reference", "p_slug"],
   property_directory: ["filters"],
   demo_page: ["token"],
   import_demo: ["payload"],
@@ -173,6 +174,30 @@ const server = createServer(async (req, res) => {
         [args.code],
       )
       return send(rows)
+    }
+    if (req.url === "/mp-retry") {
+      await db.query(
+        "update private.checkouts set accepted_at=clock_timestamp() where mp_reference=$1",
+        [args.reference],
+      )
+      return send(true)
+    }
+    if (req.url === "/mp-test") {
+      if (args.reference) {
+        await db.query(
+          "select mp_credit(c.property_id,c.mp_collector,c.mp_reference,c.mp_reference::text,b.deposit) from private.checkouts c join bookings b on b.id=c.booking_id where c.mp_reference=$1",
+          [args.reference],
+        )
+        return send(true)
+      }
+      const { rows } = await db.query(
+        `
+        update private.checkouts set mp_reference=gen_random_uuid(),mp_collector='test',
+          accepted_at=now(),mp_rejected_at=now()
+        where token=$1 returning mp_reference as reference`,
+        [args.token],
+      )
+      return send(rows[0])
     }
     if (req.url === "/state") {
       const { rows } = await db.query(
