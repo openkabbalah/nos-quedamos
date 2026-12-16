@@ -28,7 +28,7 @@ test("check-in de dos adultos y bienvenida privada", async ({ page, request }, i
   const { arrival: token } = await post("/arrival-test", { code: hold.code })
   await page.goto("/visita/" + token)
   await page.getByRole("button", { name: "Continuar" }).click()
-  await expect(page.getByRole("alert")).toContainText("DNI")
+  await expect(page.locator("form").getByRole("alert")).toContainText("DNI")
   await page.locator("[name=dni]").first().fill("12345678")
   await page.locator("[name=dni]").last().fill("87654321")
   const next = page.getByRole("button", { name: "Continuar" })
@@ -39,7 +39,7 @@ test("check-in de dos adultos y bienvenida privada", async ({ page, request }, i
 
   await page.locator("[name=rules]").check()
   await page.getByRole("button", { name: "Enviar" }).click()
-  await expect(page.getByRole("alert")).toContainText("firma")
+  await expect(page.locator("form").getByRole("alert")).toContainText("firma")
   const c = page.locator("canvas")
   await c.scrollIntoViewIfNeeded()
   const b = (await c.boundingBox())!
