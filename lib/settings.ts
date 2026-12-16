@@ -20,7 +20,10 @@ const role: Field = ["role", "Rol", "select!", "reception", roles]
 export const sections: Record<string, [string, Field[], string?]> = {
   photos: [
     "Fotos y video",
-    [["gallery", "Fotos · una URL por línea", "list"]],
+    [
+      ["gallery", "Fotos · una URL por línea", "list"],
+      ["video_last", "Mostrar el video al final de la galería", "check"],
+    ],
     "La primera foto se usa como portada del video.",
   ],
   location: [

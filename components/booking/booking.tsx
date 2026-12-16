@@ -278,7 +278,12 @@ export function Booking({
           <div className="grid items-start gap-5 lg:grid-cols-[360px_1fr] lg:gap-9">
             <h2 className="sr-only">Página de reservas</h2>
             <div className="lg:col-start-2 lg:row-start-1">
-              <Gallery name={p.name} photos={p.gallery} video={p.video} />
+              <Gallery
+                name={p.name}
+                photos={p.gallery}
+                video={p.video}
+                videoLast={p.videoLast}
+              />
               {demo && (
                 <section className="mt-5 grid gap-4 sm:grid-cols-2">
                   {p.types.map((t) => (

@@ -1,3 +1,4 @@
+import { gallerySlide } from "@/lib/gallery"
 import { Lightbox } from "./lightbox"
 
 import { useState } from "react"
@@ -65,23 +66,24 @@ export function Branding({ p }: { p: Property }) {
 export function Gallery({
   photos,
   video,
+  videoLast,
   name,
   small = false,
 }: {
   photos: string[]
   video?: string
+  videoLast?: boolean
   name: string
   small?: boolean
 }) {
   const [index, set] = useState(0)
   const [open, show] = useState(false)
-  const count = photos.length + Number(!!video)
-  const photoIndex = index - Number(!!video)
+  const { count, photoIndex, isVideo } = gallerySlide(index, photos.length, !!video, videoLast)
   const nav = "rounded-full bg-white/95 p-2 text-foreground shadow"
   return (
     <div className="relative overflow-hidden rounded-3xl bg-secondary">
       <div className={small ? "aspect-[2.5]" : "aspect-[1.48] sm:aspect-[1.65]"}>
-        {video && index === 0 ? (
+        {isVideo ? (
           <video
             aria-label={"Video de " + name}
             controls
@@ -101,7 +103,7 @@ export function Gallery({
             alt={name + " · foto " + (photoIndex + 1)}
           />
         )}
-        {photos[photoIndex] && (
+        {!isVideo && photos[photoIndex] && (
           <button
             type="button"
             aria-label={"Ampliar foto de " + name}
@@ -120,13 +122,7 @@ export function Gallery({
           Ver las {photos.length} fotos
         </button>
       )}
-      {open && (
-        <Lightbox
-          photos={photos}
-          index={Math.max(0, photoIndex)}
-          onClose={() => show(false)}
-        />
-      )}
+      {open && <Lightbox photos={photos} index={photoIndex} onClose={() => show(false)} />}
       {count > 1 && (
         <>
           <div className="pointer-events-none absolute inset-x-3 top-1/2 flex -translate-y-1/2 justify-between">

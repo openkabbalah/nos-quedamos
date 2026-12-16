@@ -27,6 +27,15 @@ begin
  exception when check_violation then null; end;
  insert into storage.objects values('property-photos',p::text||'/foto.jpg');
  insert into storage.objects values('property-photos',p::text||'/logo-123.svg');
+ if panel_settings(p)#>>'{properties,0,video_last}' is distinct from 'false' then raise exception 'Orden inicial'; end if;
+ perform save_setting(p,'photos',p,'{"video_last":true,"video_url":"video.mp4"}');
+ perform save_setting(p,'photos',p,'{"gallery":["foto.jpg"]}');
+ if panel_settings(p)#>>'{properties,0,video_last}' is distinct from 'true' then raise exception 'Orden perdido'; end if;
+ perform save_setting(p,'photos',p,'{"video_last":false}');
+ if panel_settings(p)#>>'{properties,0,video_url}' is distinct from 'video.mp4' or
+    panel_settings(p)#>>'{properties,0,video_last}' is distinct from 'false' then raise exception 'Cambio de orden'; end if;
+ perform save_setting(p,'photos',p,'{"video_url":null}');
+ if panel_settings(p)#>>'{properties,0,video_url}' is not null then raise exception 'Quitar video'; end if;
  perform save_setting(p,'design',p,'{"logo_url":"https://example.test/logo.svg","brand_color":"#ABC123","background_color":"#fafafa"}');
  perform save_setting(p,'integration',p,'{"show_groups":false,"show_waitlist":false}');
  if panel_settings(p)#>>'{properties,0,brand_color}' is distinct from '#ABC123' then raise exception 'Diseño'; end if;
@@ -78,6 +87,10 @@ begin
  begin
    perform save_setting(p,'design',p,'{"logo_url":"https://example.test/falso.png"}');
    raise exception 'Recepción pudo guardar el logo';
+ exception when insufficient_privilege then null; end;
+ begin
+   perform save_setting(p,'photos',p,'{"video_last":true}');
+   raise exception 'Recepción pudo cambiar el orden del video';
  exception when insufficient_privilege then null; end;
  begin
    perform save_setting(p,'properties',p,'{"name":"No autorizado"}');
