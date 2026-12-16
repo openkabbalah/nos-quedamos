@@ -17,16 +17,20 @@ export function LoopVideo({
     const v = ref.current
     if (!v) return
     const io = new IntersectionObserver(
-      ([e]) => (e.isIntersecting ? void v.play().catch(() => {}) : v.pause()),
+      ([e]) => {
+        if (!e.isIntersecting) return v.pause()
+        // Algunos navegadores descargan el MP4 completo incluso con preload="metadata".
+        if (v.getAttribute("src") !== src) v.src = src
+        void v.play().catch(() => {})
+      },
       { threshold: 0.25 },
     )
     io.observe(v)
     return () => io.disconnect()
-  }, [])
+  }, [src])
   return (
     <video
       ref={ref}
-      src={src}
       poster={poster}
       muted
       loop
