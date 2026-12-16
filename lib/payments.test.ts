@@ -3,7 +3,30 @@ import { readFileSync, readdirSync } from "node:fs"
 import { PGlite } from "@electric-sql/pglite"
 import { btree_gist } from "@electric-sql/pglite/contrib/btree_gist"
 import { beforeAll, afterAll, beforeEach, afterEach, it, expect, vi } from "vitest"
-import { handle } from "../supabase/functions/payments/service"
+import { handle, signed } from "../supabase/functions/payments/service"
+
+it("registra solo el motivo de rechazo de la firma del webhook", async () => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => {})
+  const requestId = { "x-request-id": "abc" }
+  const header = { ...requestId, "x-signature": "ts=123,v1=" + "0".repeat(64) }
+  try {
+    for (const [headers, id, reason] of [
+      [{}, "123", "Falta x-request-id"],
+      [requestId, "123", "Falta x-signature"],
+      [{ ...requestId, "x-signature": "ts=x" }, "123", "x-signature inválido (ts)"],
+      [{ ...requestId, "x-signature": "ts=123,v1=x" }, "123", "x-signature inválido (v1)"],
+      [header, "abc", "data.id no numérico"],
+      [header, "123", "HMAC no coincide"],
+    ] as const) {
+      log.mockClear()
+      const req = new Request("https://db.test", { headers })
+      expect(await signed(req, id, "test-secret")).toBe(false)
+      expect(log.mock.calls).toEqual([["payments webhook", reason]])
+    }
+  } finally {
+    log.mockRestore()
+  }
+})
 
 const db = new PGlite({ extensions: { btree_gist } })
 const property = "10000000-0000-4000-8000-000000000001"
