@@ -20,7 +20,7 @@ test("el primer gesto prepara un solo contexto y el ding usa cuatro armónicos",
       createOscillator() {
         const frequency = { value: 0 }
         frequencies.push(frequency)
-        return { frequency, start, stop, connect: vi.fn() }
+        return { frequency, start, stop, connect: (node: AudioNode) => node }
       }
       createGain() {
         return {
