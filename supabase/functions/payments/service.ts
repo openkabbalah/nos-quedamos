@@ -87,17 +87,20 @@ async function request(
 }
 
 export async function signed(req: Request, id: string, secret: string) {
-  const requestId = req.headers.get("x-request-id")
-  const parts: Record<string, string> = Object.fromEntries(
-    (req.headers.get("x-signature") || "").split(",").map((s) => s.trim().split("=")),
-  )
-  if (
-    !requestId ||
-    !/^\d+$/.test(id) ||
-    !/^\d+$/.test(parts.ts) ||
-    !/^[0-9a-f]{64}$/.test(parts.v1)
-  )
+  function reject(reason: string) {
+    console.error("payments webhook", reason)
     return false
+  }
+  const requestId = req.headers.get("x-request-id")
+  if (!requestId) return reject("Falta x-request-id")
+  const header = req.headers.get("x-signature")
+  if (!header) return reject("Falta x-signature")
+  const parts: Record<string, string> = Object.fromEntries(
+    header.split(",").map((s) => s.trim().split("=")),
+  )
+  if (!/^\d+$/.test(parts.ts)) return reject("x-signature inválido (ts)")
+  if (!/^[0-9a-f]{64}$/.test(parts.v1)) return reject("x-signature inválido (v1)")
+  if (!/^\d+$/.test(id)) return reject("data.id no numérico")
   const key = await crypto.subtle.importKey(
     "raw",
     encoder.encode(secret),
@@ -106,12 +109,13 @@ export async function signed(req: Request, id: string, secret: string) {
     ["verify"],
   )
   const signature = Uint8Array.from(parts.v1.match(/../g)!, (pair) => parseInt(pair, 16))
-  return crypto.subtle.verify(
+  const valid = await crypto.subtle.verify(
     "HMAC",
     key,
     signature,
     encoder.encode("id:" + id + ";request-id:" + requestId + ";ts:" + parts.ts + ";"),
   )
+  return valid || reject("HMAC no coincide")
 }
 
 type Mail = {
