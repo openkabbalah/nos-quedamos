@@ -5,13 +5,28 @@ import { googleReviews } from "@/lib/google"
 import { appUrl } from "@/lib/supabase/config"
 import { Booking } from "@/components/booking/booking"
 import { ModulePage } from "@/components/booking/module-page"
+import { PaymentResult } from "@/components/booking/payment-result"
+import { paymentResult } from "./result"
 import "@fontsource-variable/fraunces"
 
-type Props = { params: Promise<{ slug: string }> }
+type Query = Record<string, string>
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<Query> }
+function returning(q: Query) {
+  return (
+    "external_reference" in q &&
+    ("payment_id" in q || "collection_status" in q || "status" in q)
+  )
+}
 export const dynamic = "force-dynamic"
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params
   if (!process.env.SUPABASE_SECRET_KEY) return {}
+  if (returning(await searchParams))
+    return {
+      title: "Resultado de la reserva",
+      robots: { index: false, follow: false },
+      referrer: "no-referrer",
+    }
   const p = await getProperty(slug)
   if (!p) return {}
   const title = p.name + " · Reservas en " + p.location
@@ -31,10 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
   }
 }
-export default async function Page({
-  params,
-  searchParams,
-}: Props & { searchParams: Promise<Record<string, string>> }) {
+export default async function Page({ params, searchParams }: Props) {
   if (!process.env.SUPABASE_SECRET_KEY)
     return (
       <ModulePage
@@ -46,6 +58,17 @@ export default async function Page({
   const property = await getProperty(slug)
   if (!property) notFound()
   const q = await searchParams
+  if (returning(q)) {
+    const reference = typeof q.external_reference === "string" ? q.external_reference : ""
+    return (
+      <PaymentResult
+        key={reference}
+        property={property}
+        reference={reference}
+        initial={await paymentResult(slug, reference)}
+      />
+    )
+  }
   const initial =
     /^\d{4}-\d{2}-\d{2}$/.test(q.desde) &&
     /^\d{4}-\d{2}-\d{2}$/.test(q.hasta) &&

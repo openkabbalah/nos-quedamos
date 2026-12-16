@@ -35,13 +35,15 @@ export function Booking({
   demo = false,
   panel,
   initial,
+  retry,
 }: {
   property: Property
   demo?: boolean
   panel?: string
   initial?: Partial<StayRequest>
+  retry?: { hold: Hold; selected: Option }
 }) {
-  const [step, setStep] = useState(0)
+  const [step, setStep] = useState(retry ? 4 : 0)
   const [r, setRequest] = useState<StayRequest>({
     propertyId: p.id,
     checkIn: "",
@@ -55,9 +57,9 @@ export function Booking({
   })
   const [modal, setModal] = useState<{ tab: Tab; explore: boolean }>()
   const [options, setOptions] = useState<Option[]>([])
-  const [selected, select] = useState<Option>()
+  const [selected, select] = useState<Option | undefined>(retry?.selected)
   const [remaining, setRemaining] = useState("0")
-  const [hold, setHold] = useState<Hold>()
+  const [hold, setHold] = useState<Hold | undefined>(retry?.hold)
   const [method, setMethod] = useState<Method>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
@@ -157,7 +159,20 @@ export function Booking({
           return
         }
         if (m === "mercadopago") {
-          window.location.assign(await preference(hold.token, form))
+          const checkout = await preference(hold.token, form)
+          try {
+            sessionStorage.setItem(
+              "mp:" + p.slug,
+              JSON.stringify({
+                hold: { ...hold, alias: null, cbu: null, mercadoPago: true },
+                selected,
+                r,
+              }),
+            )
+          } catch {
+            // El navegador puede bloquear el almacenamiento de sesión.
+          }
+          window.location.assign(checkout)
           return
         }
         const result = await finish(hold.token, m, form)

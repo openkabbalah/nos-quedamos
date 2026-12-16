@@ -39,7 +39,10 @@ export function icsDate(d: string) {
   return d.replaceAll("-", "")
 }
 // Calendario iCal mínimo compatible con Airbnb, Booking y Google Calendar.
-export function toIcs(name: string, events: { id: string; start: string; end: string }[]) {
+export function toIcs(
+  name: string,
+  events: { id: string; start: string; end: string; summary?: string }[],
+) {
   const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z"
   const clean = (s: string) => s.replace(/[\;,\n\r]/g, " ")
   return [
@@ -54,7 +57,7 @@ export function toIcs(name: string, events: { id: string; start: string; end: st
       "DTSTAMP:" + stamp,
       "DTSTART;VALUE=DATE:" + icsDate(e.start),
       "DTEND;VALUE=DATE:" + icsDate(e.end),
-      "SUMMARY:No disponible",
+      "SUMMARY:" + clean(e.summary || "No disponible"),
       "END:VEVENT",
     ]),
     "END:VCALENDAR",
