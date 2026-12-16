@@ -51,6 +51,8 @@ function arrival(day: number) {
 }
 const fixture = "http://127.0.0.1:3102/"
 test("transferencia completa y seña neta", async ({ page, request }, info) => {
+  const reduced = info.project.name === "mobile"
+  await page.emulateMedia({ reducedMotion: reduced ? "reduce" : "no-preference" })
   const date = arrival(info.project.name === "desktop" ? 1 : 7)
   await checkout(page, date)
   await expect(page.getByText("alma.calma.demo")).toBeVisible()
@@ -65,6 +67,20 @@ test("transferencia completa y seña neta", async ({ page, request }, info) => {
   await page.getByLabel(/Acepto los términos/).check()
   await page.getByRole("button", { name: "Confirmar transferencia" }).click()
   await expect(page.getByRole("heading", { name: "Pendiente de verificación" })).toBeVisible()
+  const canvas = page.locator("canvas[aria-hidden=true]")
+  if (!reduced) {
+    await expect(canvas).toHaveCSS("pointer-events", "none")
+    await expect(canvas).toHaveCount(0)
+  } else {
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          Object.keys(sessionStorage).some((key) => key.startsWith("celebrated:")),
+        ),
+      )
+      .toBe(true)
+    await expect(canvas).toHaveCount(0)
+  }
   await expect(page.getByText(/A pagar en el alojamiento/)).toContainText("$ 291.600")
   const rows = await (await request.post(fixture + "state", { data: { date } })).json()
   if (info.project.name === "desktop") expect(rows[0].receipt).toMatch(/\.pdf$/)

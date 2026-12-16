@@ -46,9 +46,20 @@ test("el retorno de MP usa el estado del servidor y espera al webhook", async ({
   await page.goto(url + "&status=rejected")
   await expect(page.getByText("Estamos confirmando tu pago")).toBeVisible()
   await expect(page.getByRole("link", { name: /WhatsApp/ })).toBeVisible()
+  const burst = page.locator("canvas[aria-hidden=true]")
+  await expect(burst).toHaveCount(0)
   await post("/mp-test", { reference })
   await expect(page.getByText("¡Reserva confirmada!")).toBeVisible({ timeout: 10000 })
+  await expect(burst).toHaveCount(1)
   await expect(page.getByText(hold.code)).toBeVisible()
+  await expect
+    .poll(() =>
+      page.evaluate((code) => sessionStorage.getItem("celebrated:" + code), hold.code),
+    )
+    .toBe("1")
+  await page.reload()
+  await expect(page.getByText("¡Reserva confirmada!")).toBeVisible()
+  await expect(burst).toHaveCount(0)
   await expect(page.getByRole("link", { name: "Agregar al calendario" })).toHaveAttribute(
     "download",
     "reserva.ics",

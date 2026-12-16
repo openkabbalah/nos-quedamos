@@ -1,6 +1,7 @@
 import Image from "next/image"
 import { ChevronDown, LockKeyhole, ShieldCheck, LoaderCircle } from "lucide-react"
-import { useState, useEffect } from "react"
+import { Count } from "./feedback"
+import { useState, useEffect, useRef } from "react"
 import { Check, Copy, Clock, MessageCircle, Landmark, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
@@ -30,14 +31,23 @@ export function StepProgress({ step }: { step: number }) {
             (i < step ? "font-semibold text-primary" : "text-muted-foreground")
           }
         >
-          {i > 0 && <span className="absolute top-4 right-1/2 -z-10 w-full border-t-2" />}
+          {i > 0 && (
+            <span className="absolute top-4 right-1/2 -z-10 h-0.5 w-full bg-secondary">
+              <span
+                className={
+                  "progress-fill block h-full origin-left bg-primary " +
+                  (i < step ? "scale-x-100" : "scale-x-0")
+                }
+              />
+            </span>
+          )}
           <span
             className={
               "relative grid size-9 place-items-center rounded-full border " +
               (i < step ? "bg-primary text-primary-foreground" : "bg-white")
             }
           >
-            {i + 1 < step ? <Check size={16} /> : i + 1}
+            {i + 1 < step ? <Check className="step-pop" size={16} /> : i + 1}
           </span>
           {title}
         </li>
@@ -134,7 +144,7 @@ export function BookingSummary({
           </details>
           <p className="flex justify-between text-xl font-semibold">
             <span>Total</span>
-            {money(option.total)}
+            <Count currency value={option.total} />
           </p>
           <p className="rounded-xl bg-secondary p-3 text-primary">
             Seña ({p.percent}% del alojamiento neto) · <strong>{money(option.deposit)}</strong>
@@ -180,7 +190,9 @@ export function UnitCard({
       <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
         <div>
           <p className="text-xs">Total de la estadía</p>
-          <strong className="text-xl">{money(option.total)}</strong>
+          <strong className="text-xl">
+            <Count currency value={option.total} />
+          </strong>
         </div>
         <Button
           variant={selected ? "default" : "outline"}
@@ -486,7 +498,7 @@ export function Contact({
       <Button className="min-h-13 rounded-full sm:col-span-2" disabled={busy} aria-busy={busy}>
         {busy ? (
           <>
-            <LoaderCircle className="animate-spin" />
+            <LoaderCircle className="motion-safe:animate-spin" />
             Preparando el pago…
           </>
         ) : (
@@ -508,7 +520,14 @@ export function CountdownBanner({ expiresAt }: { expiresAt: string }) {
     return () => clearInterval(id)
   }, [expiresAt])
   return (
-    <div className="flex items-center gap-3 rounded-xl bg-secondary p-4 text-primary">
+    <div
+      className={
+        "flex items-center gap-3 rounded-xl p-4 " +
+        (remaining > 0 && remaining <= 60
+          ? "last-minute bg-amber-100 text-amber-950"
+          : "bg-secondary text-primary")
+      }
+    >
       <Clock className="shrink-0" />
       <p>
         Tu lugar está reservado. Tenés{" "}
@@ -522,6 +541,8 @@ export function CountdownBanner({ expiresAt }: { expiresAt: string }) {
 }
 export function CopyField({ label, value }: { label: string; value: string }) {
   const [status, set] = useState("Copiar")
+  const timer = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(timer.current), [])
   return (
     <div className="flex flex-wrap justify-between gap-2 rounded-xl border p-3 text-sm">
       <div>
@@ -531,14 +552,19 @@ export function CopyField({ label, value }: { label: string; value: string }) {
       <button
         className="flex items-center gap-1 text-primary"
         type="button"
-        onClick={() =>
-          navigator.clipboard.writeText(value).then(
-            () => set("Copiado"),
-            () => set("Copiá manualmente"),
-          )
-        }
+        aria-live="polite"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(value)
+            window.clearTimeout(timer.current)
+            set("¡Copiado!")
+            timer.current = window.setTimeout(() => set("Copiar"), 1500)
+          } catch {
+            set("Copiá manualmente")
+          }
+        }}
       >
-        <Copy size={15} />
+        {status === "¡Copiado!" ? <Check size={15} /> : <Copy size={15} />}
         {status}
       </button>
     </div>
@@ -670,14 +696,21 @@ export function Payment({
       <label>
         <input type="checkbox" name="terms" required /> Acepto los términos y condiciones.
       </label>
-      <Button disabled={busy}>
-        {method === "voucher"
-          ? "Canjear voucher"
-          : method === "mercadopago"
-            ? "Pagar con Mercado Pago"
-            : method === "transfer"
-              ? "Confirmar transferencia"
-              : "Reservar por WhatsApp"}
+      <Button disabled={busy} aria-busy={busy}>
+        {busy ? (
+          <>
+            <LoaderCircle className="motion-safe:animate-spin" />
+            Procesando…
+          </>
+        ) : method === "voucher" ? (
+          "Canjear voucher"
+        ) : method === "mercadopago" ? (
+          "Pagar con Mercado Pago"
+        ) : method === "transfer" ? (
+          "Confirmar transferencia"
+        ) : (
+          "Reservar por WhatsApp"
+        )}
       </Button>
     </form>
   )

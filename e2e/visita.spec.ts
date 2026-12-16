@@ -55,6 +55,7 @@ test("check-in de dos adultos y bienvenida privada", async ({ page, request }, i
   )
   await expect(page.getByRole("link", { name: /Google Maps/ })).toBeVisible()
   await expect(page.getByRole("link", { name: "WhatsApp" })).toBeVisible()
+  await expect(page.locator("canvas[aria-hidden=true]")).toHaveCount(1)
   await page.reload()
   await expect(page.getByText("Ya está todo listo")).toBeVisible()
 
