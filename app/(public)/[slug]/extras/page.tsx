@@ -1,3 +1,4 @@
+import { guestTheme } from "@/lib/guest-theme"
 import { backend, getProperty, rpc } from "@/lib/booking-server"
 import { payments } from "@/lib/payments-server"
 import { notFound, redirect } from "next/navigation"
@@ -87,97 +88,101 @@ export default async function Extras({
       )),
   )
   return (
-    <main className="mx-auto max-w-xl space-y-4 p-5 [&_form]:grid [&_form]:gap-3 [&_input]:w-full [&_input]:rounded [&_input]:border [&_input]:p-2">
-      <a href={"/" + slug}>← {p.name}</a>
-      <h1 className="text-3xl font-bold">Más formas de reservar</h1>
-      <p>Elegí una opción y completá tus datos para enviar tu pedido a {p.name}.</p>
-      {!Object.values(options).some(Boolean) && <p>Por ahora no hay opciones disponibles.</p>}
-      {q.ok && <p role="status">Registramos tu pedido.</p>}
-      {q.error && <p role="alert">Revisá las fechas y los cupos e intentá de nuevo.</p>}
-      {blocks.map(([k, title, description]) =>
-        !options[k] ? null : (
-          <details key={k} className="rounded-xl border bg-white p-5">
-            <summary className="cursor-pointer font-semibold">
-              {title}
-              <span className="mt-1 block text-sm font-normal text-muted-foreground">
-                {description}
-              </span>
-              <span className="mt-3 inline-block rounded-lg bg-primary px-4 py-2 text-sm text-white">
-                Ver formulario
-              </span>
-            </summary>
-            <form action={submit.bind(null, slug, k)} className="mt-4">
-              <label>
-                Correo
-                <input name="email" type="email" required />
-              </label>
-              {k === "gift" ? (
-                <>
-                  <label>
-                    Para quién
-                    <input required name="name" maxLength={60} />
-                  </label>
-                  <label>
-                    Importe en pesos
-                    <input required name="amount" type="number" min={1000} max={10000000} />
-                  </label>
-                </>
-              ) : (
-                <>
-                  <label>
-                    Personas
-                    <input name="people" required type="number" min={1} />
-                  </label>
-                  {k === "slot" ? (
-                    <>
-                      <select required aria-label="Turno" className="w-full" name="slot">
-                        {slots}
-                      </select>
-                      <p>Pagás en el alojamiento.</p>
-                    </>
-                  ) : (
-                    <>
-                      <label>
-                        Llegada
-                        <input required name="arrival" type="date" min={p.earliest} />
-                      </label>
-                      <label>
-                        Salida
-                        <input required name="departure" type="date" />
-                      </label>
-                      {k === "group" && (
-                        <>
-                          <label>
-                            Unidades
-                            <input name="units" required type="number" min={1} />
-                          </label>
-                          <label>
-                            Espacios
-                            <input name="spaces" />
-                          </label>
-                          <label>
-                            Comidas
-                            <input name="meals" />
-                          </label>
-                        </>
-                      )}
-                    </>
-                  )}
-                </>
-              )}
-              <Button>
-                {k === "gift"
-                  ? "Comprar con Mercado Pago"
-                  : k === "slot"
-                    ? "Reservar turno"
-                    : k === "group"
-                      ? "Pedir presupuesto"
-                      : "Anotarme"}
-              </Button>
-            </form>
-          </details>
-        ),
-      )}
-    </main>
+    <div className="guest" style={guestTheme(p)}>
+      <main className="mx-auto max-w-xl space-y-4 p-5 [&_form]:grid [&_form]:gap-3 [&_input]:w-full [&_input]:rounded [&_input]:border [&_input]:p-2">
+        <a href={"/" + slug}>← {p.name}</a>
+        <h1 className="text-3xl font-bold">Más formas de reservar</h1>
+        <p>Elegí una opción y completá tus datos para enviar tu pedido a {p.name}.</p>
+        {!Object.values(options).some(Boolean) && (
+          <p>Por ahora no hay opciones disponibles.</p>
+        )}
+        {q.ok && <p role="status">Registramos tu pedido.</p>}
+        {q.error && <p role="alert">Revisá las fechas y los cupos e intentá de nuevo.</p>}
+        {blocks.map(([k, title, description]) =>
+          !options[k] ? null : (
+            <details key={k} className="rounded-xl border bg-white p-5">
+              <summary className="cursor-pointer font-semibold">
+                {title}
+                <span className="mt-1 block text-sm font-normal text-muted-foreground">
+                  {description}
+                </span>
+                <span className="mt-3 inline-block rounded-lg bg-primary px-4 py-2 text-sm text-white">
+                  Ver formulario
+                </span>
+              </summary>
+              <form action={submit.bind(null, slug, k)} className="mt-4">
+                <label>
+                  Correo
+                  <input name="email" type="email" required />
+                </label>
+                {k === "gift" ? (
+                  <>
+                    <label>
+                      Para quién
+                      <input required name="name" maxLength={60} />
+                    </label>
+                    <label>
+                      Importe en pesos
+                      <input required name="amount" type="number" min={1000} max={10000000} />
+                    </label>
+                  </>
+                ) : (
+                  <>
+                    <label>
+                      Personas
+                      <input name="people" required type="number" min={1} />
+                    </label>
+                    {k === "slot" ? (
+                      <>
+                        <select required aria-label="Turno" className="w-full" name="slot">
+                          {slots}
+                        </select>
+                        <p>Pagás en el alojamiento.</p>
+                      </>
+                    ) : (
+                      <>
+                        <label>
+                          Llegada
+                          <input required name="arrival" type="date" min={p.earliest} />
+                        </label>
+                        <label>
+                          Salida
+                          <input required name="departure" type="date" />
+                        </label>
+                        {k === "group" && (
+                          <>
+                            <label>
+                              Unidades
+                              <input name="units" required type="number" min={1} />
+                            </label>
+                            <label>
+                              Espacios
+                              <input name="spaces" />
+                            </label>
+                            <label>
+                              Comidas
+                              <input name="meals" />
+                            </label>
+                          </>
+                        )}
+                      </>
+                    )}
+                  </>
+                )}
+                <Button>
+                  {k === "gift"
+                    ? "Comprar con Mercado Pago"
+                    : k === "slot"
+                      ? "Reservar turno"
+                      : k === "group"
+                        ? "Pedir presupuesto"
+                        : "Anotarme"}
+                </Button>
+              </form>
+            </details>
+          ),
+        )}
+      </main>
+    </div>
   )
 }

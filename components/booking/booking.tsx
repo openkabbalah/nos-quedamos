@@ -1,5 +1,6 @@
 "use client"
-import { useState, type CSSProperties } from "react"
+import { useState } from "react"
+import { guestTheme } from "@/lib/guest-theme"
 import { ArrowLeft, CheckCircle, ChevronRight } from "lucide-react"
 import { begin, search, finish, preference, redeem } from "@/app/(public)/[slug]/actions"
 import type { Property, StayRequest, Option, Hold, Template } from "@/lib/booking"
@@ -191,12 +192,9 @@ export function Booking({
       }
     }, "No se pudo confirmar la reserva. Verificá que el bloqueo siga vigente.")
   }
-  const style = {
-    "--display": '"Fraunces Variable", Georgia, serif',
-    "--primary": p.color || "#2F5D4E",
-  } as CSSProperties
+  const style = guestTheme(p)
   return (
-    <div style={style} className="[&_button:enabled]:cursor-pointer">
+    <div style={style} className="guest [&_button:enabled]:cursor-pointer">
       {demo && (
         <aside className="sticky top-0 z-40 bg-stone-900 px-4 py-3 text-center text-sm text-white">
           Vista previa preparada por Nos Quedamos para {p.name}. No es la página oficial y no
@@ -235,9 +233,11 @@ export function Booking({
         <p className="text-center font-semibold text-primary">Así reservarían tus huéspedes</p>
       ) : (
         Object.values(bookingOptions(p)).some(Boolean) && (
-          <a className="block text-center text-sm underline" href={"/" + p.slug + "/extras"}>
-            Más formas de reservar
-          </a>
+          <nav aria-label="Reservas adicionales">
+            <a className="block text-center text-sm underline" href={"/" + p.slug + "/extras"}>
+              Más formas de reservar
+            </a>
+          </nav>
         )
       )}
       <main className="mx-auto max-w-[1200px] px-4 pt-5 pb-20 sm:px-7 sm:pt-9">
@@ -342,7 +342,7 @@ export function Booking({
                     {step === 1 ? "Cambiar fechas o huéspedes" : "Volver"}
                   </button>
                 )}
-                {step !== 5 && <h1 className="text-2xl">{labels[step - 1]}</h1>}
+                {step !== 5 && <h1 className="text-4xl">{labels[step - 1]}</h1>}
                 {step === 1 && (
                   <>
                     <p>
@@ -397,7 +397,9 @@ export function Booking({
                     )}
                   </>
                 )}
-                {step === 3 && <Contact submit={reserve} busy={busy} />}
+                {step === 3 && (
+                  <Contact option={selected} p={p} submit={reserve} busy={busy} />
+                )}
                 {demo && step === 4 && (
                   <section className={card}>
                     <h2>Fin de la vista previa</h2>

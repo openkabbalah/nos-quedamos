@@ -27,9 +27,10 @@ begin
  exception when check_violation then null; end;
  insert into storage.objects values('property-photos',p::text||'/foto.jpg');
  insert into storage.objects values('property-photos',p::text||'/logo-123.svg');
- perform save_setting(p,'design',p,'{"logo_url":"https://example.test/logo.svg","brand_color":"#ABC123"}');
+ perform save_setting(p,'design',p,'{"logo_url":"https://example.test/logo.svg","brand_color":"#ABC123","background_color":"#fafafa"}');
  perform save_setting(p,'integration',p,'{"show_groups":false,"show_waitlist":false}');
  if panel_settings(p)#>>'{properties,0,brand_color}' is distinct from '#ABC123' then raise exception 'Diseño'; end if;
+ if panel_settings(p)#>>'{properties,0,background_color}' is distinct from '#fafafa' then raise exception 'Fondo'; end if;
  begin
    insert into storage.objects values('property-photos',gen_random_uuid()::text||'/logo-124.jpg');
    raise exception 'Se subió una imagen en otra carpeta';

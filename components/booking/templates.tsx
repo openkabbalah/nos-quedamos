@@ -232,7 +232,7 @@ function MobileBar({
         <button
           disabled={busy}
           onClick={ready ? submit : () => open("Llegada")}
-          className="shrink-0 rounded-xl bg-primary px-5 py-3 font-semibold text-white"
+          className="shrink-0 rounded-xl bg-primary px-5 py-3 font-semibold text-primary-foreground"
         >
           {busy ? "Buscando…" : "Ver disponibilidad"}
         </button>
@@ -305,7 +305,7 @@ export function GaleriaTemplate(props: TemplateProps) {
           <button
             disabled={busy}
             onClick={submit}
-            className="mt-4 w-full rounded-xl bg-primary py-3.5 font-semibold text-white disabled:opacity-70"
+            className="mt-4 w-full rounded-xl bg-primary py-3.5 font-semibold text-primary-foreground disabled:opacity-70"
           >
             {busy ? "Buscando…" : "Ver disponibilidad"}
           </button>
@@ -374,7 +374,7 @@ export function ExplorarTemplate(props: TemplateProps) {
           <button
             disabled={busy}
             onClick={submit}
-            className="flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-4 font-bold text-white disabled:opacity-70"
+            className="flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-4 font-bold text-primary-foreground disabled:opacity-70"
           >
             <Search size={18} /> {busy ? "Buscando…" : "Buscar"}
           </button>
@@ -415,7 +415,7 @@ export function ExplorarTemplate(props: TemplateProps) {
             <div className="px-4 pt-2 pb-4">
               <button
                 onClick={pick}
-                className="w-full rounded-xl border border-primary py-2.5 text-sm font-bold text-primary hover:bg-primary hover:text-white"
+                className="w-full rounded-xl border border-primary py-2.5 text-sm font-bold text-primary hover:bg-primary hover:text-primary-foreground"
               >
                 Ver fechas libres
               </button>

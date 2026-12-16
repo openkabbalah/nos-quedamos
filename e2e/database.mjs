@@ -59,6 +59,8 @@ const demo = (
   )
 ).rows[0].demo
 const procedures = {
+  visit_link: ["t", "answer"],
+  stay_summary: ["link", "completed"],
   mp_result: ["external_reference", "p_slug"],
   property_directory: ["filters"],
   demo_page: ["token"],
@@ -196,6 +198,13 @@ const server = createServer(async (req, res) => {
           accepted_at=now(),mp_rejected_at=now()
         where token=$1 returning mp_reference as reference`,
         [args.token],
+      )
+      return send(rows[0])
+    }
+    if (req.url === "/arrival-test") {
+      const { rows } = await db.query(
+        "insert into private.visits(property_id,booking_id) select property_id,id from bookings where code=$1 on conflict(booking_id) do update set arrival=excluded.arrival returning arrival",
+        [args.code],
       )
       return send(rows[0])
     }

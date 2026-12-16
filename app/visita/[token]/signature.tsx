@@ -4,17 +4,22 @@ export function Signature() {
   const field = useRef<HTMLInputElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   return (
-    <>
+    <div>
+      <p className="mb-2 font-semibold">Firmá acá</p>
       <input type="hidden" name="signature" ref={field} />
       <canvas
         width={500}
         height={180}
         ref={canvas}
-        className="w-full touch-none border bg-white"
+        tabIndex={-1}
+        aria-label="Firma del huésped"
+        className="w-full touch-none rounded-2xl border border-dashed border-stone-500 bg-stone-50"
         onPointerDown={(e) => {
           const c = e.currentTarget
           c.setPointerCapture(e.pointerId)
           const ctx = c.getContext("2d")!
+          ctx.lineWidth = 2.3
+          ctx.lineCap = "round"
           ctx.beginPath()
           ctx.moveTo(
             (e.nativeEvent.offsetX * 500) / c.clientWidth,
@@ -35,6 +40,7 @@ export function Signature() {
       />
       <button
         type="button"
+        className="min-h-11 underline underline-offset-4"
         onClick={() => {
           canvas.current!.getContext("2d")!.clearRect(0, 0, 500, 180)
           field.current!.value = ""
@@ -42,6 +48,6 @@ export function Signature() {
       >
         Borrar firma
       </button>
-    </>
+    </div>
   )
 }

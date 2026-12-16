@@ -1,4 +1,5 @@
 "use client"
+import { guestTheme } from "@/lib/guest-theme"
 import Image from "next/image"
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -29,7 +30,8 @@ export function Design({ p }: { p: string }) {
 
 function BrandForm({ p, row }: { p: string; row: Row }) {
   const { uploadPhoto, saveSetting, demo } = useSource()
-  const [color, setColor] = useState(String(row.brand_color || "#2F5D4E"))
+  const [color, setColor] = useState(String(row.brand_color || "#111111"))
+  const [background, setBackground] = useState(String(row.background_color || "#ffffff"))
   const [url, setUrl] = useState(String(row.logo_url || ""))
   const [file, select] = useState<File>()
   const [preview, show] = useState("")
@@ -46,7 +48,7 @@ function BrandForm({ p, row }: { p: string; row: Row }) {
     [preview],
   )
   const logo = file ? preview : validLogoURL(url) ? url : ""
-  const paint = validColor(color) ? color : "#2F5D4E"
+  const paint = validColor(color) ? color : "#111111"
   async function save() {
     if (!validColor(color) || !validLogoURL(url)) return
     lock(true)
@@ -58,6 +60,7 @@ function BrandForm({ p, row }: { p: string; row: Row }) {
       const error = await saveSetting(p, "design", p, {
         logo_url: next || null,
         brand_color: color,
+        background_color: background,
       })
       if (!error) {
         setUrl(next)
@@ -101,8 +104,19 @@ function BrandForm({ p, row }: { p: string; row: Row }) {
             </span>
           </label>
           {!validColor(color) && (
-            <p role="alert">Usá seis dígitos hexadecimales, por ejemplo #2F5D4E.</p>
+            <p role="alert">Usá seis dígitos hexadecimales, por ejemplo #111111.</p>
           )}
+          <label className="block">
+            <span className="flex items-center gap-3">
+              Fondo del sitio
+              <input
+                type="color"
+                className="h-11 w-14"
+                value={background}
+                onChange={(e) => setBackground(e.target.value)}
+              />
+            </span>
+          </label>
           <label className="block">
             Logo · PNG, JPG, WebP o SVG de hasta 1 MB
             <input
@@ -156,7 +170,10 @@ function BrandForm({ p, row }: { p: string; row: Row }) {
           </Button>
           {message && <p role="status">{message}</p>}
         </div>
-        <div className="min-w-0 self-start rounded-xl border bg-white p-5">
+        <div
+          style={{ ...guestTheme({ background, color: paint }), background: "var(--stay-bg)" }}
+          className="min-w-0 self-start rounded-xl border bg-white p-5"
+        >
           <p className="mb-4 text-xs text-muted-foreground">Vista previa</p>
           {logo && (
             <Image
@@ -168,12 +185,12 @@ function BrandForm({ p, row }: { p: string; row: Row }) {
               className="mb-3 h-16 w-auto max-w-full object-contain"
             />
           )}
-          <h3 className="mb-5 break-words text-xl font-bold" style={{ color: paint }}>
+          <h3 className="mb-5 break-words text-xl font-bold" style={{ color: "var(--ink)" }}>
             {String(row.name)}
           </h3>
           <span
             className="inline-block rounded-lg px-4 py-3 font-semibold text-white"
-            style={{ backgroundColor: paint }}
+            style={{ backgroundColor: paint, color: "var(--primary-foreground)" }}
           >
             Consultar disponibilidad
           </span>
