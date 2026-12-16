@@ -63,3 +63,5 @@ Aplicá primero la migración `20261214140000_mail_summary.sql`. Al encolar un c
 En los logs de la Edge Function buscá `payments`, la acción y la causa. Por ejemplo, `payments preference Proveedor HTTP 403 /rest/v1/mp_accounts` indica que la consulta de la cuenta recibió un 403. En webhooks o si falla la lectura del pedido, la acción puede quedar como `undefined`. El cliente recibe un 503 sin cuerpo.
 
 Los errores HTTP incluyen el estado y la ruta sin parámetros de consulta ni encabezados. Los errores de red y de lectura de JSON usan mensajes controlados para evitar que se registren tokens, secretos o fragmentos del cuerpo de respuesta. Los errores inesperados se registran como `Error interno`.
+
+Si Mercado Pago rechaza el canje en `/oauth/token`, el log agrega `error`, `message`, `status` y `cause` del JSON, con las credenciales ocultas. Si el cuerpo no es JSON válido, solo se registra el error HTTP con la ruta.
