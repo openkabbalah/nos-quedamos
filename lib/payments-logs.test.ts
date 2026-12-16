@@ -49,3 +49,59 @@ it("omite el contenido del JSON inválido antes de conocer la acción", async ()
   expect(response.status).toBe(503)
   expect(await response.text()).toBe("")
 })
+
+it("registra el diagnóstico OAuth sin credenciales, incluso en cause", async () => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => {})
+  const env: Record<string, string> = { MP_MODE: "sandbox", MP_CLIENT_SECRET: "secret-client" }
+  const error = {
+    error: "invalid_grant",
+    message: "Falló secret-code con secret-client",
+    status: 400,
+    cause: [
+      {
+        description: "PKCE secret-verifier",
+        code: "secret-nested",
+        message: "secret-access Bearer secret-bearer",
+        refresh_token: "secret-refresh",
+      },
+    ],
+    access_token: "secret-access",
+    extra: "secret-extra",
+  }
+  vi.stubGlobal(
+    "fetch",
+    vi
+      .fn()
+      .mockResolvedValueOnce(Response.json(error, { status: 400 }))
+      .mockResolvedValueOnce(new Response("secret-html", { status: 502 })),
+  )
+  const connect = () =>
+    handle(
+      new Request("https://example.test/payments", {
+        method: "POST",
+        headers: { "x-internal": "internal" },
+        body: JSON.stringify({
+          action: "connect",
+          code: "secret-code",
+          verifier: "secret-verifier",
+        }),
+      }),
+      (key) => env[key] ?? "internal",
+    )
+  const response = await connect()
+  expect(log.mock.calls).toEqual([
+    ["payments", "connect", expect.stringContaining("Proveedor HTTP 400 /oauth/token")],
+  ])
+  const message = log.mock.calls[0][2]
+  expect(message).not.toContain("secret-")
+  expect(JSON.parse(message.slice(message.indexOf("{")))).toEqual({
+    error: "invalid_grant",
+    message: "Falló [oculto] con [oculto]",
+    status: 400,
+    cause: [{ description: "PKCE [oculto]", message: "[oculto] [oculto]" }],
+  })
+  expect(response.status).toBe(503)
+  expect(await response.text()).toBe("")
+  await connect()
+  expect(log.mock.calls[1]).toEqual(["payments", "connect", "Proveedor HTTP 502 /oauth/token"])
+})

@@ -9,6 +9,43 @@ const base64 = (data: Uint8Array) => btoa(String.fromCharCode(...data))
 // Solo mensajes controlados. Los errores nativos pueden incluir URLs o fragmentos de JSON.
 export class PaymentError extends Error {}
 
+// Mercado Pago puede repetir credenciales dentro de un mensaje o de cause.
+async function oauthDetails(res: Response, body: unknown) {
+  const secrets = new Set<string>()
+  const collect = (key: string, value: unknown) => {
+    if (
+      /^(client_secret|code|code_verifier|.*token)$/i.test(key) &&
+      typeof value === "string" &&
+      value
+    )
+      secrets.add(value)
+    return value
+  }
+  try {
+    for (const [key, value] of Object.entries(body ?? {})) collect(key, value)
+    const { error, message, status, cause } = JSON.parse(await res.text(), collect)
+    const redact = [...secrets].sort((a, b) => b.length - a.length)
+    const details = JSON.stringify({ error, message, status, cause }, (key, value) => {
+      if (key && !/^(error|message|status|cause|description|[0-9]+)$/.test(key))
+        return undefined
+      if (typeof value !== "string") return value
+      for (const secret of redact)
+        value = value
+          .replaceAll(secret, "[oculto]")
+          .replaceAll(encodeURIComponent(secret), "[oculto]")
+      return value
+        .replace(
+          /\b(?:Bearer\s+|APP_USR-|TEST-|(?:client_secret|code_verifier|code|\w*token)["']?\s*[:=]\s*["']?)[^\s"',&}]+/gi,
+          "[oculto]",
+        )
+        .slice(0, 500)
+    })
+    return details === "{}" ? "" : " " + details.slice(0, 2000)
+  } catch {
+    return ""
+  }
+}
+
 async function request(
   url: string,
   token: string,
@@ -37,7 +74,10 @@ async function request(
     throw new PaymentError(reason + " " + path)
   }
   const context = "HTTP " + res.status + " " + path
-  if (!res.ok) throw new PaymentError("Proveedor " + context)
+  if (!res.ok) {
+    const details = url === api + "/oauth/token" ? await oauthDetails(res, body) : ""
+    throw new PaymentError("Proveedor " + context + details)
+  }
   try {
     const text = await res.text()
     return text ? JSON.parse(text) : null
