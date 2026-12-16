@@ -212,7 +212,7 @@ export function Settings({
       }
       const error = await saveSetting(
         p,
-        target.member ? "members" : tab === "photos" ? "properties" : tab,
+        target.member ? "members" : tab,
         target.id || null,
         fields,
         !form,

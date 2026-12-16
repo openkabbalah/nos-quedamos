@@ -118,7 +118,7 @@ function Mosaic({ p }: { p: Property }) {
         pics.length > 1 ? "grid gap-2 overflow-hidden rounded-3xl sm:grid-cols-2" : ""
       }
     >
-      <Gallery name={p.name} photos={p.gallery} video={p.video} />
+      <Gallery name={p.name} photos={p.gallery} video={p.video} videoLast={p.videoLast} />
       {pics.length > 1 && (
         <div className="relative hidden grid-cols-2 grid-rows-2 gap-2 sm:grid">
           {pics.slice(1, 5).map((src, i) => (
@@ -407,7 +407,7 @@ export function ExplorarTemplate(props: TemplateProps) {
       </div>
       {p.video ? (
         <div className="mt-10">
-          <Gallery name={p.name} photos={p.gallery} video={p.video} />
+          <Gallery name={p.name} photos={p.gallery} video={p.video} videoLast={p.videoLast} />
         </div>
       ) : (
         p.gallery.length > 2 && (
@@ -441,7 +441,7 @@ export function CompactaTemplate(props: TemplateProps) {
   const pick = () => props.open("Llegada")
   return (
     <div style={font} className="mx-auto max-w-2xl pb-28">
-      <Gallery name={p.name} photos={p.gallery} video={p.video} />
+      <Gallery name={p.name} photos={p.gallery} video={p.video} videoLast={p.videoLast} />
       <h1 className="mt-6 text-2xl leading-tight font-bold sm:text-3xl">{p.name}</h1>
       <p className="mt-1 text-sm text-muted-foreground">{p.location}</p>
       <div className="mt-4 flex flex-wrap gap-2 border-b pb-5">

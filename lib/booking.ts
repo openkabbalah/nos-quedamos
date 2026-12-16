@@ -26,6 +26,7 @@ export type Property = {
   whatsapp: string
   gallery: string[]
   video: string
+  videoLast?: boolean
   logo: string
   color: string
   background?: string | null

@@ -196,6 +196,11 @@ test("muestra el contacto y las formas de reservar disponibles", async ({ page }
 test("galería ampliada, foco y foto actual de la unidad", async ({ page }) => {
   await page.goto("/alma-calma")
   const open = page.getByRole("button", { name: "Ver las 4 fotos" })
+  await expect(page.getByLabel("Video de Alma Calma")).toHaveAttribute(
+    "poster",
+    "/demo/alma-0.jpg",
+  )
+  await expect(page.getByText("1 / 5", { exact: true })).toBeVisible()
   await open.click()
   const dialog = page.getByRole("dialog", { name: "Fotos del alojamiento" })
   const counter = dialog.getByRole("status")
@@ -211,6 +216,11 @@ test("galería ampliada, foco y foto actual de la unidad", async ({ page }) => {
   await page.keyboard.press("Escape")
   await expect(dialog).toHaveCount(0)
   await expect(open).toBeFocused()
+  await page.getByRole("button", { name: "Foto anterior" }).first().click()
+  await expect(page.getByText("5 / 5", { exact: true })).toBeVisible()
+  await open.click()
+  await expect(counter).toHaveText("4 / 4")
+  await page.keyboard.press("Escape")
   await findUnits(page, arrival(22))
   const card = page
     .getByRole("article")
