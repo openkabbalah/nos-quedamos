@@ -209,7 +209,9 @@ export function DateRangeModal({
                   title={price ? pesos(BigInt(price)) : undefined}
                   className={
                     "min-h-11 rounded-lg enabled:hover:bg-secondary enabled:hover:text-primary " +
-                    (selected ? "bg-primary text-white" : "disabled:text-stone-300")
+                    (selected
+                      ? "bg-primary text-primary-foreground"
+                      : "disabled:text-stone-300")
                   }
                   disabled={!price}
                   onClick={() => {

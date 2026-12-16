@@ -287,7 +287,7 @@ export function Details({ p, compact = false }: { p: Property; compact?: boolean
             src={"https://www.google.com/maps?q=" + point + "&output=embed"}
           />
           <a
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-3 font-semibold text-white"
+            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-3 font-semibold text-primary-foreground"
             target="_blank"
             rel="noopener noreferrer"
             href={"https://www.google.com/maps/dir/?api=1&destination=" + point}
@@ -339,7 +339,7 @@ export function Details({ p, compact = false }: { p: Property; compact?: boolean
           rel="noopener noreferrer"
           aria-label="Escribinos por WhatsApp"
           className={
-            "fixed right-4 z-40 rounded-full bg-[#25D366] p-3.5 text-white shadow-lg " +
+            "fixed right-4 z-40 rounded-full bg-primary p-3.5 text-primary-foreground shadow-lg " +
             (compact ? "bottom-24" : "bottom-5")
           }
         >

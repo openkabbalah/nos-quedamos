@@ -1,3 +1,5 @@
+import Image from "next/image"
+import { ChevronDown, LockKeyhole, ShieldCheck, LoaderCircle } from "lucide-react"
 import { useState, useEffect } from "react"
 import { Check, Copy, Clock, MessageCircle, Landmark, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -14,12 +16,12 @@ import { party, Gallery } from "./property"
 
 export const labels = ["Unidad y fechas", "Adicionales", "Tus datos", "Pago"]
 export const field = "mt-1 block w-full rounded-xl border px-3 py-3 text-base"
-export const card = "rounded-lg border bg-card p-4 sm:p-6"
+export const card = "guest-card p-5 sm:p-7"
 export const money = (value: string) => pesos(BigInt(value))
 
 export function StepProgress({ step }: { step: number }) {
   return (
-    <ol className="mb-8 flex items-start justify-between gap-1 text-center text-xs sm:text-sm">
+    <ol className="isolate mb-8 flex items-start justify-between gap-1 text-center text-xs sm:text-sm">
       {labels.map((title, i) => (
         <li
           key={title}
@@ -31,8 +33,8 @@ export function StepProgress({ step }: { step: number }) {
           {i > 0 && <span className="absolute top-4 right-1/2 -z-10 w-full border-t-2" />}
           <span
             className={
-              "grid size-9 place-items-center rounded-full border " +
-              (i < step ? "bg-primary text-white" : "bg-white")
+              "relative grid size-9 place-items-center rounded-full border " +
+              (i < step ? "bg-primary text-primary-foreground" : "bg-white")
             }
           >
             {i + 1 < step ? <Check size={16} /> : i + 1}
@@ -55,6 +57,8 @@ export function BookingSummary({
   option?: Option
   final?: boolean
 }) {
+  const photo =
+    p.types.find((t) => t.id === option?.units[0]?.typeId)?.photos?.[0] || p.gallery[0]
   return (
     <aside
       className={
@@ -62,7 +66,17 @@ export function BookingSummary({
         " space-y-4 text-sm lg:sticky lg:top-5 lg:max-h-[calc(100dvh-3rem)] lg:overflow-auto"
       }
     >
-      <h2 className="text-xl">Tu reserva</h2>
+      {option && photo && (
+        <Image
+          unoptimized
+          className="h-32 w-full rounded-2xl object-cover"
+          width={400}
+          height={200}
+          src={photo}
+          alt={option.units[0]?.name ?? ""}
+        />
+      )}
+      <h2 className="text-2xl">Tu reserva</h2>
       <p className="font-medium text-primary">{p.name}</p>
       <div className="space-y-1">
         <p>
@@ -260,76 +274,225 @@ export function Additional({
   )
 }
 
+const countries = [
+  ["54", "🇦🇷", "Argentina"],
+  ["598", "🇺🇾", "Uruguay"],
+  ["56", "🇨🇱", "Chile"],
+  ["55", "🇧🇷", "Brasil"],
+  ["595", "🇵🇾", "Paraguay"],
+  ["591", "🇧🇴", "Bolivia"],
+  ["51", "🇵🇪", "Perú"],
+  ["57", "🇨🇴", "Colombia"],
+  ["593", "🇪🇨", "Ecuador"],
+  ["58", "🇻🇪", "Venezuela"],
+  ["52", "🇲🇽", "México"],
+  ["1", "🇺🇸", "Estados Unidos / Canadá"],
+  ["34", "🇪🇸", "España"],
+  ["39", "🇮🇹", "Italia"],
+  ["33", "🇫🇷", "Francia"],
+  ["49", "🇩🇪", "Alemania"],
+  ["44", "🇬🇧", "Reino Unido"],
+]
+function Prefix({ suffix }: { suffix: string }) {
+  const [code, set] = useState("54")
+  const label = suffix ? "Prefijo de confirmación" : "Prefijo de WhatsApp"
+  return (
+    <div className={code ? "flex" : "grid w-24 grid-cols-1 gap-1"}>
+      <div className="relative flex h-14 min-w-11 items-center justify-center gap-1 rounded-xl border border-stone-500 bg-white px-2 text-sm focus-within:ring-2">
+        <span aria-hidden>
+          {code ? countries.find(([n]) => n === code)?.[1] + " +" + code : "🌐"}
+        </span>
+        <ChevronDown size={14} aria-hidden />
+        <select
+          className="absolute inset-0 w-full cursor-pointer opacity-0"
+          aria-label={label}
+          name={code ? "prefix" + suffix : undefined}
+          value={code ? "+" + code : ""}
+          onChange={(e) => set(e.target.value.slice(1))}
+        >
+          {countries.map(([n, flag, country]) => (
+            <option key={n} value={"+" + n}>
+              {flag} +{n} {country}
+            </option>
+          ))}
+          <option value="">Otro</option>
+        </select>
+      </div>
+      {!code && (
+        <input
+          aria-label={label + " manual"}
+          className="h-11 w-full rounded-xl border px-1"
+          name={"prefix" + suffix}
+          required
+          pattern="\+[0-9]{1,4}"
+          defaultValue="+"
+        />
+      )}
+    </div>
+  )
+}
+
+const floating =
+  "peer h-14 w-full rounded-xl border bg-white px-3 pt-4 text-base aria-invalid:border-destructive"
+const caption =
+  "pointer-events-none absolute top-1.5 left-3 text-xs text-muted-foreground transition-all peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-focus:top-1.5 peer-focus:text-xs"
 export function Contact({
+  option,
+  p,
   submit,
   busy,
 }: {
+  p: Property
+  option?: Option
   submit: (form: FormData) => void
   busy: boolean
 }) {
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  function validate(form: HTMLFormElement, changed?: string) {
+    const data = new FormData(form)
+    const text = (name: string) => String(data.get(name) ?? "").trim()
+    const tel = (s: string) => text("prefix" + s) + text("phone" + s).replace(/\D/g, "")
+    const next: Record<string, string> = {}
+    for (const input of form.querySelectorAll("input")) {
+      const n = input.name
+      if (
+        changed &&
+        changed !== n &&
+        !(n in errors) &&
+        !(n.endsWith("Again") && text(n)) &&
+        !(changed.startsWith("prefix") && n.startsWith("phone") && text(n))
+      )
+        continue
+      if (!text(n)) next[n] = "Completá este campo."
+      else if (!input.validity.valid)
+        next[n] = n.startsWith("prefix")
+          ? "Usá + y el código del país."
+          : "Revisá el formato del email."
+      else if (n === "emailAgain" && text("email").toLowerCase() !== text(n).toLowerCase())
+        next[n] = "Los emails no coinciden."
+      else if (n === "phone" && !/^\+\d{7,15}$/.test(tel("")))
+        next[n] = "Revisá el número y el prefijo."
+      else if (n === "phoneAgain" && tel("") !== tel("Again"))
+        next[n] = "Los números de WhatsApp no coinciden."
+    }
+    setErrors(next)
+    return !Object.keys(next).length
+  }
   return (
     <form
-      className={card + " grid gap-4 sm:grid-cols-2"}
+      noValidate
+      className={card + " grid gap-5 sm:grid-cols-2"}
+      onBlur={(e) => {
+        if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement)
+          validate(e.currentTarget, e.target.name)
+      }}
+      onChange={(e) => {
+        if (
+          e.target instanceof HTMLSelectElement ||
+          (e.target instanceof HTMLInputElement && Object.keys(errors).length)
+        )
+          validate(e.currentTarget, e.target.name)
+      }}
       onSubmit={(e) => {
         e.preventDefault()
-        submit(new FormData(e.currentTarget))
+        if (validate(e.currentTarget)) submit(new FormData(e.currentTarget))
+        else {
+          const form = e.currentTarget
+          requestAnimationFrame(() =>
+            form.querySelector<HTMLElement>("[aria-invalid=true],input:invalid")?.focus(),
+          )
+        }
       }}
     >
+      <p className="text-sm text-muted-foreground sm:col-span-2">
+        Usá un email y un WhatsApp donde podamos contactarte.
+      </p>
       {[
-        ["name", "Nombre"],
-        ["surname", "Apellido"],
-        ["email", "Email"],
-        ["emailAgain", "Confirmá tu email"],
-      ].map(([name, label]) => (
-        <label key={name}>
-          {label}
-          <input
-            className={field}
-            name={name}
-            required
-            maxLength={200}
-            type={name.startsWith("email") ? "email" : "text"}
-          />
-        </label>
-      ))}
-      <p className="text-sm sm:col-span-2">Poné el número tal como aparece en WhatsApp.</p>
-      {["", "Again"].map((suffix) => (
-        <div key={suffix}>
-          <label htmlFor={"phone" + suffix}>
-            {suffix ? "Confirmá tu WhatsApp" : "WhatsApp"}
-          </label>
-          <div className="flex gap-1">
-            <input
-              aria-label={"Prefijo " + suffix}
-              className={field + " max-w-20"}
-              name={"prefix" + suffix}
-              defaultValue="+54"
-              required
-              pattern="\+[0-9]{1,4}"
-            />
-            <input
-              className={field + " min-w-0"}
-              id={"phone" + suffix}
-              type="tel"
-              name={"phone" + suffix}
-              required
-              maxLength={20}
-            />
+        ["name", "Nombre", "given-name"],
+        ["surname", "Apellido", "family-name"],
+        ["email", "Email", "email"],
+        ["emailAgain", "Confirmá tu email", "off"],
+        ["phone", "WhatsApp", "tel-national"],
+        ["phoneAgain", "Repetí el número", "off"],
+      ].map(([name, label, auto]) => {
+        const phone = name.startsWith("phone"),
+          suffix = name.endsWith("Again") ? "Again" : ""
+        const error = errors[name] || (phone ? errors["prefix" + suffix] : "")
+        return (
+          <div key={name} className={phone ? "sm:col-span-2" : ""}>
+            {name === "phone" && (
+              <p className="mb-3 text-sm">Poné el número tal como aparece en WhatsApp.</p>
+            )}
+            <div className="flex gap-2">
+              {phone && <Prefix suffix={suffix} />}
+              <label className="relative min-w-0 flex-1 self-end">
+                <input
+                  className={floating}
+                  placeholder=" "
+                  autoComplete={auto}
+                  name={name}
+                  required
+                  maxLength={phone ? 20 : 200}
+                  type={phone ? "tel" : name.startsWith("email") ? "email" : "text"}
+                  aria-invalid={!!error}
+                  aria-describedby={error ? name + "-error" : undefined}
+                />
+                <span className={caption}>{label}</span>
+              </label>
+            </div>
+            {error && (
+              <p id={name + "-error"} role="alert" className="mt-1 text-sm text-destructive">
+                {error}
+              </p>
+            )}
           </div>
-        </div>
-      ))}
-      <label className="sm:col-span-2">
-        Comentarios adicionales
-        <textarea className={field} name="notes" maxLength={1200} />
+        )
+      })}
+      <label className="relative sm:col-span-2">
+        <textarea
+          placeholder=" "
+          className={floating + " min-h-24 pt-6"}
+          name="notes"
+          maxLength={1200}
+        />
+        <span className={caption}>Comentarios adicionales</span>
       </label>
-      <Button className="sm:col-span-2" disabled={busy}>
-        Continuar al pago
-        <ChevronRight />
+      <div className="flex flex-wrap gap-4 text-sm sm:col-span-2">
+        <span className="flex items-center gap-1.5">
+          <ShieldCheck size={17} />
+          Sin comisiones
+        </span>
+        {p.acceptsCard && option && option.deposit !== "0" && (
+          <span className="flex items-center gap-1.5">
+            <LockKeyhole size={16} />
+            Pago seguro con Mercado Pago
+          </span>
+        )}
+        {p.policies && (
+          <details className="basis-full">
+            <summary className="cursor-pointer underline underline-offset-4">
+              Política de cancelación
+            </summary>
+            <p className="mt-2 whitespace-pre-line">{p.policies}</p>
+          </details>
+        )}
+      </div>
+      <Button className="min-h-13 rounded-full sm:col-span-2" disabled={busy} aria-busy={busy}>
+        {busy ? (
+          <>
+            <LoaderCircle className="animate-spin" />
+            Preparando el pago…
+          </>
+        ) : (
+          <>
+            Continuar al pago
+            <ChevronRight />
+          </>
+        )}
       </Button>
     </form>
   )
 }
-
 export function CountdownBanner({ expiresAt }: { expiresAt: string }) {
   const [remaining, set] = useState(0)
   useEffect(() => {

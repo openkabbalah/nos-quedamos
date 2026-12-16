@@ -1,5 +1,6 @@
 "use client"
-import { useEffect, useState, type CSSProperties } from "react"
+import { useEffect, useState } from "react"
+import { guestTheme } from "@/lib/guest-theme"
 import { useRouter } from "next/navigation"
 import { CheckCircle, Clock, AlertCircle } from "lucide-react"
 import { paymentResult, type Result } from "@/app/(public)/[slug]/result"
@@ -86,21 +87,19 @@ export function PaymentResult({
     cancelled: "La reserva ya no está vigente. Volvé a consultar la disponibilidad.",
     rejected: "Podés reintentar mientras siga vigente el bloqueo.",
   }
-  const button = "block rounded-xl bg-primary px-5 py-3 font-semibold text-white text-center"
+  const button =
+    "block rounded-full bg-primary px-5 py-3 font-semibold text-primary-foreground text-center"
   return (
-    <main
-      style={{ "--primary": p.color || "#2F5D4E" } as CSSProperties}
-      className="mx-auto max-w-lg px-4 py-8 sm:py-14"
-    >
-      <article className="space-y-5 rounded-3xl border bg-card p-6 shadow-sm sm:p-9">
+    <main style={guestTheme(p)} className="guest px-4 py-8 sm:py-16">
+      <article className="guest-card mx-auto max-w-xl space-y-6 p-6 sm:p-10">
         <div className="flex items-center gap-3 font-semibold">
-          <Icon aria-hidden className="text-primary" size={30} />
+          <Icon aria-hidden className="text-primary bg-secondary rounded-full p-3" size={52} />
           {p.name}
         </div>
         <div role="status" aria-live="polite" className="space-y-3">
           <h1
             style={{ fontFamily: '"Fraunces Variable", Georgia, serif' }}
-            className="text-3xl font-semibold"
+            className="text-4xl"
           >
             {!result
               ? "No pudimos consultar tu reserva"
@@ -118,7 +117,7 @@ export function PaymentResult({
         </div>
         {confirmed && result && (
           <>
-            <dl className="divide-y rounded-xl bg-background px-4">
+            <dl className="divide-y rounded-2xl bg-secondary px-4">
               {[
                 ["Código", result.code],
                 ["Unidad", result.unit],

@@ -22,11 +22,13 @@ export type Property = {
   groups?: boolean
   waitlist?: boolean
   gifts?: boolean
+  acceptsCard?: boolean
   whatsapp: string
   gallery: string[]
   video: string
   logo: string
   color: string
+  background?: string | null
   earliest: string
   promo: string
   pro?: boolean
