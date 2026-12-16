@@ -1,7 +1,8 @@
 "use client"
 import { useState } from "react"
+import { Celebration, DrawCheck, prepareSound } from "./feedback"
 import { guestTheme } from "@/lib/guest-theme"
-import { ArrowLeft, CheckCircle, ChevronRight } from "lucide-react"
+import { ArrowLeft, ChevronRight } from "lucide-react"
 import { begin, search, finish, preference, redeem } from "@/app/(public)/[slug]/actions"
 import type { Property, StayRequest, Option, Hold, Template } from "@/lib/booking"
 import { bookingOptions, shortDate, templates } from "@/lib/booking"
@@ -194,7 +195,12 @@ export function Booking({
   }
   const style = guestTheme(p)
   return (
-    <div style={style} className="guest [&_button:enabled]:cursor-pointer">
+    <div
+      onPointerDownCapture={demo ? undefined : prepareSound}
+      onKeyDownCapture={demo ? undefined : prepareSound}
+      style={style}
+      className="guest [&_button:enabled]:cursor-pointer"
+    >
       {demo && (
         <aside className="sticky top-0 z-40 bg-stone-900 px-4 py-3 text-center text-sm text-white">
           Vista previa preparada por Nos Quedamos para {p.name}. No es la página oficial y no
@@ -427,8 +433,9 @@ export function Booking({
                 )}
                 {step === 5 && (
                   <section className={card + " space-y-4"}>
-                    <CheckCircle className="text-primary" size={36} />
-                    <h1 className="text-2xl">
+                    {!demo && <Celebration code={hold?.code} color={p.color} />}
+                    <DrawCheck className="text-primary" size={36} />
+                    <h1 aria-live="polite" className="text-2xl">
                       {method === "voucher"
                         ? "Reserva confirmada"
                         : "Pendiente de verificación"}

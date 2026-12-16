@@ -1,7 +1,8 @@
+import { Celebration, DrawCheck } from "@/components/booking/feedback"
 import { rpc } from "@/lib/booking-server"
 import { redirect, notFound } from "next/navigation"
 import { cookies } from "next/headers"
-import { CalendarPlus, Check, MapPin, MessageCircle } from "lucide-react"
+import { CalendarPlus, MapPin, MessageCircle } from "lucide-react"
 import { guestTheme } from "@/lib/guest-theme"
 import { shortDate } from "@/lib/booking"
 import { toIcs } from "@/lib/plan"
@@ -113,11 +114,12 @@ function Visit({
         <header className="text-center">
           {!editing && (
             <div className="mx-auto mb-4 grid size-14 place-items-center rounded-full bg-primary">
-              <Check size={28} />
+              <Celebration soft color={s.color} />
+              <DrawCheck size={32} />
             </div>
           )}
           <p className="mb-2 text-xs font-semibold tracking-[.17em] uppercase">{s.name}</p>
-          <h1 className="text-4xl sm:text-5xl">
+          <h1 aria-live="polite" className="text-4xl sm:text-5xl">
             {editing ? "Check-in online" : "Ya está todo listo"}
           </h1>
           {!editing && (

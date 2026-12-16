@@ -1,3 +1,4 @@
+import { Count } from "./feedback"
 import { useEffect, useRef, useState } from "react"
 import { ChevronLeft, ChevronRight, Minus, Plus, X } from "lucide-react"
 import { calendar } from "@/app/(public)/[slug]/actions"
@@ -140,6 +141,7 @@ export function DateRangeModal({
       .toISOString()
       .slice(0, 10)
   const count = nights(month, move(1))
+  const stay = draft.checkOut ? nights(draft.checkIn, draft.checkOut) : 0
   const tabClass = "py-3 border-b-2 text-sm"
   return (
     <Modal title="Elegí tu estadía" onClose={onClose}>
@@ -199,6 +201,7 @@ export function DateRangeModal({
               const d = month.slice(0, 8) + String(i + 1).padStart(2, "0")
               const price = days?.key === key && days.data?.[d]
               const selected = d === draft.checkIn || d === draft.checkOut
+              const inRange = stay > 0 && d >= draft.checkIn && d <= draft.checkOut
               return (
                 <button
                   key={d}
@@ -209,12 +212,16 @@ export function DateRangeModal({
                   title={price ? pesos(BigInt(price)) : undefined}
                   className={
                     "min-h-11 rounded-lg enabled:hover:bg-secondary enabled:hover:text-primary " +
+                    (inRange ? "stay-range " : "") +
                     (selected
                       ? "bg-primary text-primary-foreground"
-                      : "disabled:text-stone-300")
+                      : inRange
+                        ? "bg-secondary"
+                        : "disabled:text-stone-300")
                   }
                   disabled={!price}
                   onClick={() => {
+                    void import("./interactions").then((m) => m.tap()).catch(() => {})
                     if (tab === "Llegada") {
                       update({ ...draft, checkIn: d, checkOut: "" })
                       setTab("Salida")
@@ -252,7 +259,11 @@ export function DateRangeModal({
         >
           Borrar
         </button>
-        {draft.checkOut && <span>{nights(draft.checkIn, draft.checkOut)} noche(s)</span>}
+        {draft.checkOut && (
+          <span>
+            <Count value={stay} /> {stay === 1 ? "noche" : "noches"}
+          </span>
+        )}
         <Button disabled={tab !== "Huéspedes" && !draft.checkOut} onClick={() => apply(draft)}>
           Listo
         </Button>

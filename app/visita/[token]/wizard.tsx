@@ -2,6 +2,7 @@
 import { useRef, useState } from "react"
 import { ArrowRight, Check, LoaderCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { DrawCheck } from "@/components/booking/feedback"
 import { Signature } from "./signature"
 
 const titles = ["Quiénes se alojan", "Tu llegada", "Normas y firma"]
@@ -65,14 +66,19 @@ export function Wizard({
     >
       <div className="flex items-center gap-4">
         <p className="text-xs font-semibold tracking-widest uppercase">Paso {step + 1} de 3</p>
-        <div className="flex flex-1 gap-1" aria-hidden>
+        <div className="flex flex-1 items-center gap-1" aria-hidden>
           {titles.map((t, i) => (
-            <span
-              key={t}
-              className={
-                "h-1.5 flex-1 rounded-full " + (i <= step ? "bg-primary" : "bg-stone-200")
-              }
-            />
+            <div key={t} className="flex flex-1 items-center gap-1">
+              {i < step && <DrawCheck size={18} className="shrink-0 text-primary" />}
+              <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-stone-200">
+                <span
+                  className={
+                    "progress-fill block h-full origin-left bg-primary " +
+                    (i <= step ? "scale-x-100" : "scale-x-0")
+                  }
+                />
+              </span>
+            </div>
           ))}
         </div>
       </div>
@@ -142,7 +148,7 @@ export function Wizard({
         >
           {busy ? (
             <>
-              <LoaderCircle className="animate-spin" />
+              <LoaderCircle className="motion-safe:animate-spin" />
               Enviando…
             </>
           ) : step === 2 ? (

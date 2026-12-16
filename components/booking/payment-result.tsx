@@ -2,7 +2,8 @@
 import { useEffect, useState } from "react"
 import { guestTheme } from "@/lib/guest-theme"
 import { useRouter } from "next/navigation"
-import { CheckCircle, Clock, AlertCircle } from "lucide-react"
+import { Celebration, DrawCheck, prepareSound } from "./feedback"
+import { Clock, AlertCircle } from "lucide-react"
 import { paymentResult, type Result } from "@/app/(public)/[slug]/result"
 import {
   shortDate,
@@ -75,7 +76,7 @@ export function PaymentResult({
     router.push(home + "?desde=" + result.start + "&hasta=" + result.end)
   }
   if (retry) return <Booking property={p} initial={retry.r} retry={retry} />
-  const Icon = confirmed ? CheckCircle : pending ? Clock : AlertCircle
+  const Icon = confirmed ? DrawCheck : pending ? Clock : AlertCircle
   const phone = p.whatsapp?.replace(/\D/g, "")
   const messages = {
     confirmed: "Te enviamos el detalle por mail.",
@@ -90,7 +91,13 @@ export function PaymentResult({
   const button =
     "block rounded-full bg-primary px-5 py-3 font-semibold text-primary-foreground text-center"
   return (
-    <main style={guestTheme(p)} className="guest px-4 py-8 sm:py-16">
+    <main
+      onPointerDownCapture={prepareSound}
+      onKeyDownCapture={prepareSound}
+      style={guestTheme(p)}
+      className="guest px-4 py-8 sm:py-16"
+    >
+      {confirmed && result && <Celebration code={result.code} color={p.color} />}
       <article className="guest-card mx-auto max-w-xl space-y-6 p-6 sm:p-10">
         <div className="flex items-center gap-3 font-semibold">
           <Icon aria-hidden className="text-primary bg-secondary rounded-full p-3" size={52} />
