@@ -1,3 +1,4 @@
+import type { Markups } from "./ota"
 export const services = {
   pileta: "Pileta",
   wifi: "Wi-Fi",
@@ -6,7 +7,7 @@ export const services = {
   cochera: "Estacionamiento",
 }
 
-export type Listing = {
+export type Listing = Markups & {
   name: string
   slug: string
   locality: string | null

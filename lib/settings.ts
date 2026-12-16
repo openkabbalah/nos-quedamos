@@ -79,6 +79,14 @@ export const sections: Record<string, [string, Field[], string?]> = {
       ["arrival_days", "Llegadas permitidas · vacío permite todos", "days"],
     ],
   ],
+  ota: [
+    "Precio directo y plataformas",
+    [
+      ["ota_booking_markup", "En Booking cobro un X% más", "percent"],
+      ["ota_airbnb_markup", "En Airbnb cobro un X% más", "percent"],
+    ],
+    "Mostramos esto a los viajeros como precio declarado por vos. Cargalo solo si es verdad.",
+  ],
   rates: [
     "Tarifas",
     [

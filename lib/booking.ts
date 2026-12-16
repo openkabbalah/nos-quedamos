@@ -1,7 +1,8 @@
+import type { Markups } from "./ota"
 import type { QuoteOption, QuoteRequest } from "./pricing"
 export type StayRequest = Omit<QuoteRequest, "guestId">
 export type Option = QuoteOption<string> & { ref: string }
-export type Property = {
+export type Property = Markups & {
   slug: string
   id: string
   name: string

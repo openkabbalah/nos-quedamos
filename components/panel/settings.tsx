@@ -170,7 +170,9 @@ export function Settings({
     lock(true)
     notify("")
     try {
-      const fields = form ? parseSettings(section, form) : {}
+      const fields = form
+        ? parseSettings(tab === "rates" && target.id === p ? "ota" : section, form)
+        : {}
       const video = section === "photos" && !demo ? form?.get("video") : null
       if (
         video instanceof File &&
@@ -249,7 +251,7 @@ export function Settings({
       {!standalone && (
         <div className="flex flex-wrap gap-2">
           {Object.entries(sections)
-            .filter(([k]) => !["members", "photos", "location"].includes(k))
+            .filter(([k]) => !["members", "photos", "location", "ota"].includes(k))
             .map(([k, [label]]) => (
               <button
                 disabled={busy}
@@ -299,6 +301,26 @@ export function Settings({
           <p role="status" className="rounded-lg bg-secondary p-3 text-sm">
             {message}
           </p>
+        )}
+        {tab === "rates" && (
+          <form
+            key={"ota" + revision}
+            className="border-b pb-5"
+            onSubmit={(e) => {
+              e.preventDefault()
+              void save(new FormData(e.currentTarget), property)
+            }}
+          >
+            <fieldset disabled={busy} className="min-w-0 space-y-3">
+              <legend className="font-semibold">{sections.ota[0]}</legend>
+              <p className="text-sm">{sections.ota[2]}</p>
+              <Fields section="ota" row={property} data={data} />
+              <p className="text-sm">Dejá el campo vacío para ocultar esa plataforma.</p>
+              <Button variant="outline" type="submit">
+                Guardar comparador
+              </Button>
+            </fieldset>
+          </form>
         )}
         {editing ? (
           <form

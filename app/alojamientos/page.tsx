@@ -1,3 +1,4 @@
+import { comparison } from "@/lib/ota"
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
@@ -159,6 +160,7 @@ function photoUrl(photo: string | null, absolute = false) {
   }
 }
 function Card({ item: p }: { item: Listing }) {
+  const offer = comparison(p)
   const location = [p.locality, p.province].filter(Boolean).join(", ")
   const chips = Array.from(
     new Set([...(p.max_pets > 0 ? ["Acepta mascotas"] : []), ...p.amenities]),
@@ -204,6 +206,11 @@ function Card({ item: p }: { item: Listing }) {
               </li>
             ))}
           </ul>
+        )}
+        {offer && (
+          <p className="w-fit rounded-lg bg-[#E6FBFE] px-3 py-2 text-sm font-semibold text-[#0B2A33]">
+            {offer.badge}
+          </p>
         )}
         <p className="mt-auto flex items-center justify-between gap-2 border-t border-black/10 pt-4 text-sm">
           {p.price != null ? (

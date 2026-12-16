@@ -80,6 +80,8 @@ it("la consulta anónima excluye demos y solo devuelve campos públicos", async 
     "locality",
     "max_pets",
     "name",
+    "ota_airbnb_markup",
+    "ota_booking_markup",
     "photo",
     "price",
     "province",
