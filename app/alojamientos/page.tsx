@@ -1,3 +1,4 @@
+import { ReferralBanner } from "@/components/referrals/public"
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
@@ -235,6 +236,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Par
           ["/#preguntas", "Preguntas"],
         ]}
       />
+      <ReferralBanner />
       <JsonLd data={breadcrumbJsonLd(path, "Alojamientos")} />
       {result && (
         <JsonLd

@@ -1,3 +1,4 @@
+import { ReferralBanner, RequestForm } from "@/components/referrals/public"
 import type { Metadata } from "next"
 import Link from "next/link"
 import {
@@ -82,7 +83,7 @@ const terms = [
   ["Seguimiento", "Identificamos tus recomendaciones por tu código y tu link personal."],
   [
     "Tu panel",
-    "Próximamente vas a poder ver tus alojamientos y lo que cobrás. Mientras tanto, registramos cada alojamiento a tu nombre.",
+    "En tu panel podés ver los alojamientos que recomendaste, tus comisiones y los pagos pendientes.",
   ],
   ["Transparencia", "Cuando recomiendes Nos Quedamos, indicá que recibís una comisión."],
 ]
@@ -138,14 +139,18 @@ function Join() {
       asChild
       className="min-h-14 rounded-full px-7 text-base font-semibold text-[var(--nq-on-primary)] shadow-lg shadow-primary/20 motion-safe:transition-transform motion-safe:hover:-translate-y-1"
     >
-      <a href={whatsapp}>
+      <a href="#solicitud">
         Quiero ser embajador <ArrowRight aria-hidden />
       </a>
     </Button>
   )
 }
 const section = "scroll-mt-20 border-t border-black/10 py-14 sm:py-20"
-export default function Ambassadors() {
+export default async function Ambassadors({
+  searchParams,
+}: {
+  searchParams: Promise<{ solicitud?: string }>
+}) {
   return (
     <div
       style={{ ...landingTheme, "--nq-cyan": "#00758C" } as React.CSSProperties}
@@ -157,13 +162,14 @@ export default function Ambassadors() {
       <JsonLd data={faqJsonLd(faqs)} />
       <SiteHeader
         cta={whatsapp}
-        ctaLabel="Sumarme"
+        ctaLabel="WhatsApp"
         nav={[
           ["#como", "Cómo funciona"],
           ["#calculadora", "Calculadora"],
           ["#preguntas", "Preguntas"],
         ]}
       />
+      <ReferralBanner />
       <main className="mx-auto max-w-6xl px-5">
         <section className="grid items-center gap-7 py-12 sm:py-20 lg:grid-cols-[1.2fr_1fr]">
           <div>
@@ -315,6 +321,7 @@ export default function Ambassadors() {
           </h2>
           <Join />
         </section>
+        <RequestForm lead status={(await searchParams).solicitud} />
       </main>
       <SiteFooter />
     </div>

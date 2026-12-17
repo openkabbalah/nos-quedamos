@@ -4,6 +4,20 @@ import { publishableKey, supabaseUrl } from "@/lib/supabase/config"
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request })
+  const path = request.nextUrl.pathname
+  if (["/", "/registro", "/alojamientos", "/embajadores"].includes(path)) {
+    const ref = request.nextUrl.searchParams.get("ref")?.trim().toUpperCase()
+    if (ref && /^[A-Z0-9_-]{3,40}$/.test(ref)) {
+      response.cookies.set("nq_ref", ref, {
+        maxAge: 60 * 86400,
+        httpOnly: true,
+        path: "/",
+        sameSite: "lax",
+        secure: request.nextUrl.protocol === "https:",
+      })
+    }
+    return response
+  }
   if (!supabaseUrl || !publishableKey) return response
   const client = createServerClient(supabaseUrl, publishableKey, {
     cookies: {
@@ -20,4 +34,14 @@ export async function middleware(request: NextRequest) {
   await client.auth.getClaims()
   return response
 }
-export const config = { matcher: ["/panel/:path*", "/admin/:path*"] }
+export const config = {
+  matcher: [
+    "/",
+    "/registro",
+    "/embajadores",
+    "/alojamientos",
+    "/embajador",
+    "/panel/:path*",
+    "/admin/:path*",
+  ],
+}

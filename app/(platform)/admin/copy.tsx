@@ -1,8 +1,14 @@
 "use client"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
-export function Copy({ url }: { url: string }) {
-  const [label, set] = useState("Copiar enlace")
+export function Copy({
+  url,
+  label: initial = "Copiar enlace",
+}: {
+  url: string
+  label?: string
+}) {
+  const [label, set] = useState(initial)
   return (
     <Button
       type="button"

@@ -20,7 +20,8 @@ test("embajadores: condiciones, WhatsApp y comisión por plan", async ({ page, r
   )
   const links = page.getByRole("link", { name: "Quiero ser embajador" })
   await expect(links).toHaveCount(2)
-  for (const link of await links.all())
+  for (const cta of await links.all()) await expect(cta).toHaveAttribute("href", "#solicitud")
+  for (const link of await page.getByRole("link", { name: /WhatsApp/ }).all())
     await expect(link).toHaveAttribute(
       "href",
       "https://wa.me/5493534117558?text=" +
