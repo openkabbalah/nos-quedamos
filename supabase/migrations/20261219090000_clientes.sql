@@ -29,6 +29,8 @@ language plpgsql security definer set search_path='' as $$
 declare
   entry jsonb; original public.guests; contact uuid; conflict_id uuid;
   full_name text; mail text; phone text; doc text; memo text; prefs text;
+  -- No reconstruir todo el directorio JSON por cada fila del lote.
+  emails text[]:='{}'; phones text[]:='{}'; docs text[]:='{}'; ids uuid[]:='{}';
   known jsonb; issues jsonb:='[]'; saved int:=0; n int:=0;
 begin
   if coalesce(private.staff(p) in ('owner','reception'),false)=false then raise insufficient_privilege; end if;
@@ -44,6 +46,7 @@ begin
       'w'||private.guest_phone(g.whatsapp),'d'||nullif(regexp_replace(g.dni,'[^0-9]','','g'),'')]) keys(k)
     where g.property_id=p and g.id is distinct from editing and k is not null;
   for entry in select value from jsonb_array_elements(entries) loop
+    if entry ?| array['guest_id','guest','id','property_id'] then raise invalid_parameter_value; end if;
     n:=n+1;
     full_name:=trim(entry->>'name');
     mail:=nullif(lower(trim(entry->>'email')),'');
@@ -55,11 +58,17 @@ begin
       or mail !~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$'
       or phone !~ '^[0-9]{8,15}$' or doc !~ '^[0-9]{7,8}$'
       or length(memo)>2000 or length(prefs)>2000 then raise invalid_parameter_value; end if;
+    phone:=private.guest_phone(phone);
     conflict_id:=coalesce(
       case when mail is distinct from lower(trim(original.email)) then known->>('e'||mail) end,
       case when phone is distinct from private.guest_phone(original.whatsapp) then known->>('w'||phone) end,
       case when doc is distinct from regexp_replace(original.dni,'[^0-9]','','g') then known->>('d'||doc) end
     )::uuid;
+    if conflict_id is null and saved>0 then
+      conflict_id:=ids[coalesce(case when mail is not null then array_position(emails,mail) end,
+        case when phone is not null then array_position(phones,phone) end,
+        case when doc is not null then array_position(docs,doc) end)];
+    end if;
     if conflict_id is not null then
       issues:=issues||jsonb_build_object('index',n-1,'guest',conflict_id);
       continue;
@@ -67,9 +76,8 @@ begin
     if editing is null then
       insert into public.guests(property_id,name,email,whatsapp,dni,notes,preferences)
         values(p,full_name,mail,phone,doc,memo,prefs) returning id into contact;
-      if mail is not null then known:=jsonb_set(known,array['e'||mail],to_jsonb(contact)); end if;
-      if phone is not null then known:=jsonb_set(known,array['w'||phone],to_jsonb(contact)); end if;
-      if doc is not null then known:=jsonb_set(known,array['d'||doc],to_jsonb(contact)); end if;
+      emails:=array_append(emails,mail); phones:=array_append(phones,phone);
+      docs:=array_append(docs,doc); ids:=array_append(ids,contact);
     else
       update public.guests set name=full_name,email=mail,whatsapp=phone,dni=doc,notes=memo,preferences=prefs
         where property_id=p and id=editing returning id into strict contact;
