@@ -111,7 +111,12 @@ const procedures = {
   receipt_folder: ["p_token"],
   finish_checkout: ["p_token", "p_method", "p_receipt"],
 }
+let recoveryHash, newPassword, linkType
 const server = createServer(async (req, res) => {
+  res.setHeader("Access-Control-Allow-Origin", "http://127.0.0.1:3100")
+  res.setHeader("Access-Control-Allow-Headers", "* , authorization")
+  res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,OPTIONS")
+  if (req.method === "OPTIONS") return res.end()
   const send = (value, status = 200) => {
     res.writeHead(status, { "Content-Type": "application/json" })
     res.end(JSON.stringify(value))
@@ -177,11 +182,44 @@ const server = createServer(async (req, res) => {
       return send({ Key: req.url })
     }
     const args = JSON.parse(body || "{}")
+    if (req.url.startsWith("/auth/v1/token") && args.email === "limit@example.test")
+      return send({ message: "Too many attempts" }, 429)
     if (
       req.url.startsWith("/auth/v1/invite") &&
       ["staff@example.test", ...partners.map((x) => x.person.email)].includes(args.email)
     )
       return send({ ...user, email: args.email })
+    if (req.url.startsWith("/auth/v1/recover")) {
+      if (args.email === "limit@example.test")
+        return send({ message: "Too many requests" }, 429)
+      if (
+        args.email === user.email &&
+        new URL(new URL(req.url, "http://localhost").searchParams.get("redirect_to"))
+          .pathname === "/auth/restablecer"
+      ) {
+        recoveryHash = crypto.randomUUID()
+        linkType = "recovery"
+      }
+      return send({})
+    }
+    if (req.method === "POST" && ["/mailbox/invite", "/mailbox/magiclink"].includes(req.url)) {
+      linkType = req.url.split("/").pop()
+      recoveryHash = crypto.randomUUID()
+      return send(recoveryHash)
+    }
+    if (req.url === "/mailbox") return send(recoveryHash ?? null)
+    if (req.url === "/auth/v1/verify") {
+      if (!recoveryHash || args.token_hash !== recoveryHash || args.type !== linkType)
+        return send({ message: "Expired" }, 403)
+      recoveryHash = null
+      return send({
+        access_token: token,
+        refresh_token: "demo",
+        expires_in: 3600,
+        token_type: "bearer",
+        user,
+      })
+    }
     const platform = req.headers.authorization === "Bearer " + adminToken
     const partner = partners.find((x) => req.headers.authorization === "Bearer " + x.token)
     const login = partners.find((x) => args.email === x.person.email)
@@ -190,7 +228,8 @@ const server = createServer(async (req, res) => {
     if (
       req.url.startsWith("/auth/v1/token") &&
       (login || [user.email, admin.email].includes(args.email)) &&
-      args.password === "demo-local"
+      (args.password === "demo-local" ||
+        (args.email === user.email && newPassword && args.password === newPassword))
     ) {
       return send({
         access_token: login?.token ?? (args.email === admin.email ? adminToken : token),
@@ -199,6 +238,24 @@ const server = createServer(async (req, res) => {
         token_type: "bearer",
         user: login?.person ?? (args.email === admin.email ? admin : user),
       })
+    }
+    if (req.url.startsWith("/auth/v1/token"))
+      return send(
+        {
+          message: "Invalid credentials",
+          code: "invalid_credentials",
+          error_code: "invalid_credentials",
+        },
+        400,
+      )
+    if (
+      req.url.startsWith("/auth/v1/user") &&
+      req.method === "PUT" &&
+      signedIn &&
+      args.password
+    ) {
+      newPassword = args.password
+      return send(identity)
     }
     if (req.url === "/auth/v1/user") return signedIn ? send(identity) : send({}, 401)
     if (req.url.startsWith("/auth/v1/logout")) return send({})

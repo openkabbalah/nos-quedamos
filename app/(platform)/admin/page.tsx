@@ -135,6 +135,9 @@ export default async function Page({
         <Link className="font-semibold text-link underline" href="/admin/referidos">
           Referidos {inbox > 0 && "· " + inbox + " solicitudes nuevas"}
         </Link>
+        <Link className="inline-block p-2 text-sm underline" href="/auth/cuenta?next=/admin">
+          Cambiar contraseña
+        </Link>
         <form action={signOut}>
           <input type="hidden" name="next" value="/admin" />
           <Button variant="outline">Cerrar sesión</Button>

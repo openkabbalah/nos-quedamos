@@ -131,6 +131,12 @@ export async function ReferralDashboard({
           <Link href="/panel">Volver al panel</Link>
         ) : (
           <form action={signOut}>
+            <Link
+              className="inline-block p-2 text-sm underline"
+              href="/auth/cuenta?next=/embajador"
+            >
+              Cambiar contraseña
+            </Link>
             <input type="hidden" name="next" value={path} />
             <Button variant="outline">Cerrar sesión</Button>
           </form>

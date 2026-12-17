@@ -1,4 +1,5 @@
 "use client"
+import Link from "next/link"
 import { useCallback, useEffect, useState } from "react"
 import { createBrowserClient } from "@supabase/ssr"
 import {
@@ -263,6 +264,11 @@ function Workspace({
           </a>
         )}
       </nav>
+      {!src.demo && (
+        <Link className="inline-block p-2 text-sm underline" href="/auth/cuenta?next=/panel">
+          Cambiar contraseña
+        </Link>
+      )}
       {!src.demo && <InstallPanel />}
       {!src.demo && <NotifyPanel vapid={vapid} />}
       {src.demo ? (

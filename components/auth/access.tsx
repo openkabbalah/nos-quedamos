@@ -1,3 +1,5 @@
+import { Recovery } from "./recovery"
+import { limited } from "@/lib/password"
 import Link from "next/link"
 import { ArrowLeft, Mail } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -5,6 +7,8 @@ import { serverClient } from "@/lib/supabase/server"
 import { signIn, signOut } from "@/app/auth/actions"
 
 const notices: Record<string, string> = {
+  limited,
+  incorrect: "Datos incorrectos. Revisá el correo y la contraseña.",
   error: "No pudimos iniciar sesión. Revisá tus datos o volvé a intentar más tarde.",
   password: "Ingresá tu contraseña o pedí un enlace mágico.",
   sent: "Si tenés una cuenta, revisá tu correo y abrí el enlace en este navegador.",
@@ -59,6 +63,7 @@ export async function Access({
             <input
               className="mt-2 w-full rounded-xl border p-3"
               type="email"
+              id="login-email"
               name="email"
               autoComplete="email"
               required
@@ -85,6 +90,7 @@ export async function Access({
           <Button disabled={!client} name="method" value="password">
             Iniciar sesión
           </Button>
+          <Recovery login />
           <Button disabled={!client} name="method" value="magic" variant="outline">
             <Mail />
             Enviarme un enlace mágico
