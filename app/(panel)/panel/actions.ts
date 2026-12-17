@@ -200,3 +200,7 @@ export async function editGuest(p: string, id: string, fields: unknown) {
   if (!id) throw Error("Falta el cliente")
   return saveGuests(p, [fields], id)
 }
+
+export async function importGuests(p: string, rows: unknown[]) {
+  return saveGuests(p, rows, null)
+}

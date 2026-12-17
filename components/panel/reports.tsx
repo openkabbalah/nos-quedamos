@@ -1,3 +1,4 @@
+import { GuestImport } from "./guest-import"
 import { useState, useEffect } from "react"
 import { Download, ChevronRight } from "lucide-react"
 import { GuestForm } from "./guest-form"
@@ -221,6 +222,7 @@ function Customers({
   const [q, search] = useState(""),
     [selected, choose] = useState(""),
     [message, notify] = useState("")
+  const [importing, setImporting] = useState(false)
   const [creating, create] = useState(false)
   function openClient(id: string) {
     refresh()
@@ -248,6 +250,18 @@ function Customers({
         </label>
         {!demo && (
           <Button
+            variant="outline"
+            disabled={!report.guests}
+            onClick={() => {
+              setImporting(true)
+              notify("")
+            }}
+          >
+            Importar clientes
+          </Button>
+        )}
+        {!demo && (
+          <Button
             onClick={() => {
               create(true)
               notify("")
@@ -269,6 +283,17 @@ function Customers({
         </button>
       </div>
       {message && <p role="status">{message}</p>}
+      {importing && report.guests && (
+        <GuestImport
+          p={p}
+          guests={report.guests}
+          close={() => setImporting(false)}
+          refresh={() => {
+            search("")
+            refresh()
+          }}
+        />
+      )}
       {creating && (
         <Dialog title="Nuevo cliente" close={() => create(false)} error="">
           <div className="p-5">

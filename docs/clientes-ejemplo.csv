@@ -1,0 +1,9 @@
+nombre,whatsapp,email,dni,notas
+Lucía Ríos,0351 15 555 0101,lucia@example.test,30000001,"Prefiere planta baja, cerca del jardín"
+Mateo Lago,011 5555 0102,mateo@example.test,30000002,
+Otro nombre,,LUCIA@example.test,,
+Teléfono repetido,5493515550101,,,
+Documento repetido,,,30.000.002,
+,3515550103,,,
+Ana Sierra,,correo-invalido,,
+Sol Valle,,,,Sin preferencias
