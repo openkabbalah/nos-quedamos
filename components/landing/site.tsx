@@ -1,3 +1,4 @@
+import { plans } from "@/lib/plans"
 import { Logo } from "@/components/logo"
 import { Menu } from "lucide-react"
 import { GoogleTag } from "./google-tag"
@@ -36,12 +37,7 @@ export function contact(text: string) {
 
 export const trialText = "Hola, quiero probar Nos Quedamos 15 días gratis. Mi alojamiento es: "
 
-export const plans = {
-  base: { name: "Base", price: 49000, founder: 39000 },
-  pro: { name: "Pro", price: 79000, founder: 59000 },
-}
-
-export const ars = (n: number) => "$" + n.toLocaleString("es-AR")
+export { plans, ars } from "@/lib/plans"
 
 // Datos estructurados que repiten todas las páginas públicas de la plataforma.
 export function softwareJsonLd() {
@@ -143,6 +139,7 @@ export function breadcrumbJsonLd(path: string, name: string) {
 // El sitemap incluye todos los recursos publicados, aunque no se muestren en el pie.
 export const recursos = [
   { href: "/alojamientos", label: "Alojamientos", enFooter: true },
+  { href: "/embajadores", label: "Embajadores", enFooter: true },
   { href: "/guia", label: "Guía", enFooter: true },
   {
     href: "/motor-de-reservas-para-cabanas",
@@ -205,9 +202,11 @@ export function MarketingExitLink(props: React.ComponentPropsWithoutRef<"a">) {
 
 export function SiteHeader({
   cta,
+  ctaLabel = "Quiero probarlo",
   nav,
 }: {
   cta: string
+  ctaLabel?: string
   nav: readonly (readonly [string, string])[]
 }) {
   return (
@@ -216,7 +215,7 @@ export function SiteHeader({
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-4 max-[350px]:gap-1 max-[350px]:px-2 sm:gap-4 sm:px-5">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-base whitespace-nowrap text-[#0095B3] sm:text-xl"
+          className="inline-flex items-center gap-1.5 text-base whitespace-nowrap text-[color:var(--nq-cyan,#0095B3)] sm:text-xl"
           style={display}
         >
           <Logo size={32} className="size-6 shrink-0 sm:size-8" />
@@ -252,7 +251,7 @@ export function SiteHeader({
             href={cta}
             className="rounded-full bg-primary px-3 py-2 text-xs sm:px-4 sm:text-sm font-semibold whitespace-nowrap text-[#05333D]"
           >
-            Quiero probarlo
+            {ctaLabel}
           </a>
         </div>
       </div>
@@ -281,7 +280,7 @@ export function SiteFooter() {
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-[#717171]">
         <span
           style={display}
-          className="inline-flex items-center gap-1.5 text-base whitespace-nowrap text-[#0095B3]"
+          className="inline-flex items-center gap-1.5 text-base whitespace-nowrap text-[color:var(--nq-cyan,#0095B3)]"
         >
           <Logo size={26} className="shrink-0" />
           Nos Quedamos

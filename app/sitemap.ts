@@ -10,7 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...recursos.map(({ href }) => ({
       url: site + href,
       lastModified:
-        href === rutaCasoAlmaCalma
+        href === rutaCasoAlmaCalma || href === "/embajadores"
           ? undefined
           : href === "/guia"
             ? new Date("2026-12-14")
