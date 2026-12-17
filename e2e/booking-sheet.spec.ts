@@ -47,7 +47,15 @@ test("ficha de reserva privada en A4 y A5", async ({ page }, info) => {
     expect(text).toMatch(/Saldo a pagar en el alojamiento\s+\$ 390\.000/)
     expect(text).toContain("nosquedamos.com.ar")
     expect(text).not.toContain("Volver a la reserva")
-    expect(text.includes("DETALLE POR NOCHE")).toBe(format === "A4")
+    // Poppler puede separar las letras de los títulos con espaciado tipográfico.
+    const compact = text.replace(/\s/g, "").toUpperCase()
+    if (format === "A4") {
+      expect(compact).toContain("DETALLEPORNOCHE")
+      expect(compact).toContain("$120.000")
+    } else {
+      expect(compact).not.toContain("DETALLEPORNOCHE")
+      expect(compact).not.toContain("$120.000")
+    }
     const meta = execFileSync("pdfinfo", ["-"], {
       input: pdf,
       encoding: "utf8",
