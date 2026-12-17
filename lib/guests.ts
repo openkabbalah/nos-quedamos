@@ -22,6 +22,8 @@ export function phoneKey(value: string) {
 }
 export function normalizeGuest(input: unknown): Contact {
   if (!input || typeof input !== "object") throw Error("Fila inválida.")
+  if (["guest", "guest_id", "id", "property_id"].some((key) => key in input))
+    throw Error("La fila contiene una referencia externa.")
   function get(key: Field, max: number) {
     const v = (input as Record<string, unknown>)[key] ?? ""
     if (typeof v !== "string" || v.trim().length > max || v.includes("\0"))
@@ -60,7 +62,8 @@ export function guestMatches(g: Guest, q: string) {
     Boolean(
       digits &&
       !/[a-z]/i.test(q) &&
-      [g.dni, g.phone].some((v) => v?.replace(/\D/g, "").includes(digits)),
+      ([g.dni, g.phone].some((v) => v?.replace(/\D/g, "").includes(digits)) ||
+        (g.phone && phoneKey(g.phone) === phoneKey(q))),
     )
   )
 }

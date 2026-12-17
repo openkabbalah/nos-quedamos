@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs"
 import { expect, it } from "vitest"
-import { normalizeGuest, phoneKey } from "./guests"
+import { guestMatches, normalizeGuest, phoneKey } from "./guests"
 import { detect, parseCSV, preview, sheetData } from "./guest-import"
 it("unifica WhatsApp argentino, DNI y correo", () => {
   for (const phone of ["0351 15-5550101", "3515550101", "+54 9 351 5550101", "00543515550101"])
@@ -25,4 +25,6 @@ it("omite duplicados por cualquier identificador sin contar campos vacíos", () 
   expect(d.issues.filter((i) => !i.duplicate).map((i) => i.row)).toEqual([7, 8])
   const guest = { guest: "1", ...normalizeGuest(d.valid[0].data) }
   expect(preview(sheet, map, [guest]).valid).toHaveLength(2)
+  expect(guestMatches(guest, "0351 15 5550101")).toBe(true)
+  expect(() => normalizeGuest(guest)).toThrow(/externa/)
 })
