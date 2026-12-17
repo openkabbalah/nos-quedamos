@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react"
 import { Download, ChevronRight } from "lucide-react"
+import { GuestForm } from "./guest-form"
+import { guestMatches } from "@/lib/guests"
 import { useSource } from "./source"
 import { active, channels, states, shift, dateLabel, money, type Unit } from "@/lib/panel"
 import {
@@ -215,14 +217,19 @@ function Customers({
   open,
   refresh,
 }: View & { p: string; refresh: () => void }) {
-  const { saveSetting } = useSource()
+  const { demo } = useSource()
   const [q, search] = useState(""),
     [selected, choose] = useState(""),
     [message, notify] = useState("")
+  const [creating, create] = useState(false)
+  function openClient(id: string) {
+    refresh()
+    create(false)
+    choose(id)
+    notify("")
+  }
   const all = clients(report.rows, report.guests)
-  const rows = all.filter(({ contact: b }) =>
-    matches(q, b.name, b.email, b.phone, b.dni ?? null),
-  )
+  const rows = all.filter(({ contact: b }) => guestMatches(b, q))
   const item = all.find(
     (c) => c.contact.guest === selected || c.bookings.some((b) => b.guest === selected),
   )
@@ -234,10 +241,21 @@ function Customers({
           Buscar cliente
           <input
             type="search"
-            placeholder="Nombre, correo o teléfono"
+            placeholder="Nombre, correo, teléfono o DNI"
+            value={q}
             onChange={(e) => search(e.target.value)}
           />
         </label>
+        {!demo && (
+          <Button
+            onClick={() => {
+              create(true)
+              notify("")
+            }}
+          >
+            + Nuevo cliente
+          </Button>
+        )}
         <button
           className="control"
           onClick={() =>
@@ -250,6 +268,23 @@ function Customers({
           Exportar contactos
         </button>
       </div>
+      {message && <p role="status">{message}</p>}
+      {creating && (
+        <Dialog title="Nuevo cliente" close={() => create(false)} error="">
+          <div className="p-5">
+            <GuestForm
+              p={p}
+              open={openClient}
+              saved={() => {
+                create(false)
+                search("")
+                notify("Cliente creado.")
+                refresh()
+              }}
+            />
+          </div>
+        </Dialog>
+      )}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {!rows.length && <p>No hay clientes para mostrar.</p>}
         {rows.map(({ contact: b, stays, spent }) => (
@@ -283,26 +318,19 @@ function Customers({
               {item.bookings.length > 0 &&
                 " · " + item.bookings[0].pets + " mascotas en la última reserva"}
             </strong>
-            <form
-              className="space-y-3"
-              onSubmit={async (e) => {
-                e.preventDefault()
-                const fields = Object.fromEntries(new FormData(e.currentTarget))
-                const result = await saveSetting(p, "guests", contact.guest, fields)
-                notify(result || "Ficha guardada.")
-                refresh()
-              }}
-            >
-              <label>
-                Notas
-                <textarea name="notes" defaultValue={contact.notes ?? ""} />
-              </label>
-              <label>
-                Preferencias
-                <textarea name="preferences" defaultValue={contact.preferences ?? ""} />
-              </label>
-              <Button>Guardar ficha</Button> {message}
-            </form>
+            {demo ? (
+              <p>
+                {contact.notes} {contact.preferences}
+              </p>
+            ) : (
+              <GuestForm
+                key={contact.guest}
+                contact={contact}
+                p={p}
+                saved={refresh}
+                open={openClient}
+              />
+            )}
             <h3>Estadías</h3>
             <List
               rows={item.bookings}

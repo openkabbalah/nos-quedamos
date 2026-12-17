@@ -165,3 +165,38 @@ export async function resolveMap(input: string) {
     return null
   }
 }
+
+import { normalizeGuest, type Contact } from "@/lib/guests"
+type Result = { saved: number; duplicates: { index: number; guest: string }[]; error?: string }
+async function saveGuests(
+  p: string,
+  rows: unknown[],
+  editing: string | null,
+): Promise<Result> {
+  const failed = (error: string) => ({ saved: 0, duplicates: [], error })
+  if (!Array.isArray(rows) || !rows.length || rows.length > 2000)
+    return failed("Cantidad de clientes inválida.")
+  let entries: Contact[]
+  try {
+    entries = rows.map(normalizeGuest)
+  } catch (e) {
+    return failed(e instanceof Error ? e.message : "Datos inválidos.")
+  }
+  const client = await serverClient()
+  if (!client) return failed("Iniciá sesión otra vez.")
+  const { data, error } = await client.rpc("save_guests", { p, entries, editing })
+  if (error)
+    return failed(
+      error.code === "42501"
+        ? "No tenés permiso para editar clientes."
+        : "No se guardaron los cambios. Revisá los datos.",
+    )
+  return data as Result
+}
+export async function createGuest(p: string, fields: unknown) {
+  return saveGuests(p, [fields], null)
+}
+export async function editGuest(p: string, id: string, fields: unknown) {
+  if (!id) throw Error("Falta el cliente")
+  return saveGuests(p, [fields], id)
+}
