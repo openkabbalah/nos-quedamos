@@ -321,7 +321,7 @@ const server = createServer(async (req, res) => {
     if (!Object.hasOwn(procedures, name)) return send({}, 404)
     const keys = procedures[name]
     const values = keys.map((key) =>
-      typeof args[key] === "object" && args[key] !== null
+      typeof args[key] === "object" && args[key] != null
         ? JSON.stringify(args[key])
         : args[key],
     )
