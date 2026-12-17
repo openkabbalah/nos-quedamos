@@ -1,0 +1,210 @@
+.print-preview {
+  --width: 210mm;
+  --height: 297mm;
+  --margin: 12mm;
+  --gap: 3mm;
+  --pad: 2.2mm;
+  --size: 10pt;
+  --leading: 1.27;
+  --rule: 0.25mm solid var(--line);
+  color: var(--nq-night);
+}
+.print-preview[data-paper="A5"] {
+  --width: 148mm;
+  --height: 210mm;
+  --margin: 9mm;
+  --gap: 1.6mm;
+  --pad: 1.6mm;
+  --size: 8.5pt;
+  --leading: 1.23;
+}
+.print-preview[data-paper="A5"] .nightly {
+  display: none;
+}
+.print-preview nav :focus-visible {
+  outline: 3px solid var(--nq-night);
+}
+@media screen {
+  .print-preview {
+    background: var(--muted);
+    min-height: 100dvh;
+  }
+  .paper-tray {
+    overflow: auto;
+    padding: 6mm 0;
+  }
+  .booking-paper {
+    width: var(--width);
+    min-height: var(--height);
+    padding: var(--margin);
+    margin: auto;
+    box-shadow: 0 3mm 10mm #0b2a3317;
+  }
+}
+@media print {
+  .print-preview nav {
+    display: none;
+  }
+  .internal:has(.print-preview) {
+    min-height: 0;
+  }
+}
+.booking-paper {
+  font: var(--size)/var(--leading) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  background: white;
+  overflow-wrap: anywhere;
+}
+.booking-paper header,
+.booking-paper footer,
+.booking-paper tr,
+.booking-paper .totals,
+.booking-paper .dates {
+  break-inside: avoid;
+}
+.booking-paper header {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  position: relative;
+  border-bottom: 0.45mm solid var(--nq-night);
+  padding-bottom: var(--gap);
+}
+.booking-paper .ridge {
+  width: 28%;
+  position: absolute;
+  bottom: 0;
+  left: 45%;
+  opacity: 0.12;
+}
+.booking-paper .host-logo {
+  width: 12%;
+  height: 5em;
+  object-fit: contain;
+}
+.booking-paper header div {
+  position: relative;
+}
+.booking-paper :is(h1, h2, strong) {
+  font-weight: 600;
+}
+.booking-paper h1 {
+  font-size: 1.75em;
+  line-height: 1.15;
+  margin-bottom: 1mm;
+}
+.booking-paper h2 {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  font-size: 1.12em;
+  margin-bottom: calc(var(--pad) * 0.55);
+  break-after: avoid;
+}
+.booking-paper h2::before {
+  content: "";
+  width: 1mm;
+  height: 0.85em;
+  border-radius: 1mm;
+  background: var(--primary);
+  print-color-adjust: exact;
+}
+.booking-paper small {
+  display: block;
+  font-size: 0.82em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+.booking-paper .reference {
+  margin-left: auto;
+  text-align: right;
+  max-width: 48%;
+}
+.booking-paper .reference strong {
+  display: block;
+  font-size: 1.5em;
+  letter-spacing: 0.035em;
+}
+.booking-paper section {
+  margin-top: var(--gap);
+}
+.booking-paper .stay,
+.booking-paper .totals {
+  border: var(--rule);
+  border-radius: 2mm;
+  padding: var(--pad) calc(1.5 * var(--pad));
+}
+.booking-paper .dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2mm;
+  border-bottom: var(--rule);
+  padding-bottom: var(--pad);
+  margin-bottom: var(--pad);
+}
+.booking-paper table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: inherit;
+}
+.booking-paper td {
+  padding: 0.1em 0;
+  vertical-align: top;
+}
+.booking-paper td + td {
+  padding-left: 2mm;
+}
+.booking-paper td:last-child {
+  text-align: right;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.booking-paper tr + tr {
+  border-top: var(--rule);
+}
+.booking-paper .nightly {
+  margin-bottom: var(--pad);
+}
+.booking-paper .balance {
+  border-top: 0.4mm solid var(--nq-night);
+  padding-top: var(--pad);
+  margin-top: 1mm;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2mm;
+  font-weight: 600;
+}
+.booking-paper .balance strong {
+  font-size: 1.38em;
+  white-space: nowrap;
+}
+.booking-paper .notes {
+  white-space: pre-line;
+  orphans: 2;
+  widows: 2;
+}
+.booking-paper footer {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  margin-top: var(--gap);
+  padding-top: var(--pad);
+  border-top: var(--rule);
+  color: var(--muted-foreground);
+  font-size: 0.9em;
+}
+.booking-paper footer img {
+  width: 1.6em;
+}
+
+.booking-paper .memo {
+  display: flex;
+  gap: var(--gap);
+}
+.booking-paper .memo section {
+  flex: 1;
+  min-width: 0;
+}

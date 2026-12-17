@@ -7,7 +7,7 @@ import { Access } from "@/components/auth/access"
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ auth?: string }>
+  searchParams: Promise<{ auth?: string; p?: string; reserva?: string }>
 }) {
   const client = await serverClient(true)
   const user = client && (await client.auth.getUser()).data.user
@@ -16,9 +16,12 @@ export default async function Page({
     if (inviteError) throw Error("No se pudieron consultar las invitaciones.")
     const { data, error } = await client.rpc("panel_properties")
     if (error) throw Error("Error al consultar tus alojamientos.")
+    const { p, reserva } = await searchParams
     if (data?.length)
       return (
         <Panel
+          initialProperty={p}
+          initialBooking={reserva}
           properties={data}
           email={user.email ?? ""}
           today={localDate(new Date())}

@@ -3,8 +3,8 @@ import { coordinates } from "@/lib/property-media"
 import { serverClient } from "@/lib/supabase/server"
 import type { CalendarData, Detail, Command, CleaningRow } from "@/lib/panel"
 
-async function read<T>(name: string, args: Record<string, string>) {
-  const client = await serverClient()
+async function read<T>(name: string, args: Record<string, string>, readOnly = false) {
+  const client = await serverClient(readOnly)
   if (!client) throw Error("Falta la sesión")
   const { data, error } = await client.rpc(name, args)
   if (error) throw Error("No se pudo consultar el alojamiento")
@@ -14,7 +14,7 @@ export async function loadCalendar(p: string, d1: string, d2: string) {
   return read<CalendarData>("panel_window", { p, d1, d2 })
 }
 export async function loadBooking(p: string, booking: string) {
-  return read<Detail>("panel_detail", { p, booking })
+  return read<Detail | null>("panel_detail", { p, booking }, true)
 }
 export async function loadCleaning(p: string) {
   return read<CleaningRow[]>("cleaning_board", { p })

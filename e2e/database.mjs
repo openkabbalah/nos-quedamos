@@ -34,6 +34,7 @@ await db.exec(`insert into auth.users(id,email,email_confirmed_at) values ('${us
     select organization_id,'Zeta '||device,'zeta-'||device from properties cross join (values('desktop'),('mobile')) d(device) where slug='alma-calma';
   insert into members(property_id,user_id,role) select id,'${user.id}','owner' from properties;
   insert into holidays(property_id,day,name) select id,(now() at time zone 'America/Argentina/Cordoba')::date+3,'Feriado de prueba' from properties on conflict(property_id,day) do update set name=excluded.name;`)
+await db.exec(readFileSync("e2e/booking-sheet.sql", "utf8"))
 const admin = {
   ...user,
   id: "20000000-0000-4000-8000-000000000009",
