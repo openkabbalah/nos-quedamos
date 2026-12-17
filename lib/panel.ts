@@ -124,3 +124,26 @@ export function dateLabel(
 export function values(form: HTMLFormElement) {
   return Object.fromEntries(Array.from(new FormData(form), ([k, v]) => [k, String(v)]))
 }
+
+export const when = (date: string) =>
+  dateLabel(date, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  })
+export const paymentMethods: Record<string, string> = {
+  cash: "Efectivo",
+  transfer: "Transferencia",
+  card: "Tarjeta",
+}
+
+export const paymentLabel = (method: string) =>
+  method === "mercadopago" ? "Mercado Pago" : (paymentMethods[method] ?? method)
+export const paymentState = (status: string) =>
+  status === "refund_pending"
+    ? "Devolución pendiente"
+    : status === "pending"
+      ? "Pendiente"
+      : "Acreditado"

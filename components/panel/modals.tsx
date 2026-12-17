@@ -3,6 +3,10 @@ import { X, Printer, MessageCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   active,
+  when,
+  paymentMethods,
+  paymentLabel,
+  paymentState,
   channels,
   dateLabel,
   decimal,
@@ -243,19 +247,6 @@ export function EditorModal({
   )
 }
 
-const when = (date: string) =>
-  dateLabel(date, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  })
-const paymentMethods: Record<string, string> = {
-  cash: "Efectivo",
-  transfer: "Transferencia",
-  card: "Tarjeta",
-}
 const origins: Record<string, string> = {
   manual: "Manual",
   mercadopago: "Web · Mercado Pago",
@@ -304,7 +295,8 @@ export function BookingModal({
   booking: b,
   owner,
   property,
-}: Common & { booking: Detail; owner: boolean; property: string }) {
+  propertyId,
+}: Common & { propertyId?: string; booking: Detail; owner: boolean; property: string }) {
   const [cancel, setCancel] = useState(false)
   const [template, setTemplate] = useState(0)
   const templates = b.templates.length
@@ -464,10 +456,17 @@ export function BookingModal({
             {b.status === "in_house" && (
               <Button onClick={() => cmd("checkout")}>Marcar check-out</Button>
             )}
-            <Button variant="outline" onClick={() => window.print()}>
-              <Printer />
-              Imprimir
-            </Button>
+            {propertyId && (
+              <Button variant="outline" asChild>
+                <a
+                  href={"/panel/reservas/" + b.id + "/imprimir?p=" + propertyId}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Printer /> Imprimir
+                </a>
+              </Button>
+            )}
             {editable &&
               (cancel ? (
                 <div className="space-y-2">
@@ -545,16 +544,8 @@ export function BookingModal({
           {!b.payments.length && <p>Sin pagos registrados</p>}
           {b.payments.map((pay) => (
             <p key={pay.id}>
-              {when(pay.date)} ·{" "}
-              {pay.method === "mercadopago"
-                ? "Mercado Pago"
-                : (paymentMethods[pay.method] ?? pay.method)}{" "}
-              · {money(pay.amount)} ·{" "}
-              {pay.status === "refund_pending"
-                ? "Devolución pendiente"
-                : pay.status === "pending"
-                  ? "Pendiente"
-                  : "Acreditado"}{" "}
+              {when(pay.date)} · {paymentLabel(pay.method)} · {money(pay.amount)} ·{" "}
+              {paymentState(pay.status)}{" "}
               {owner && editable && pay.status === "pending" && (
                 <Button onClick={() => cmd("payment", { payment: pay.id })}>
                   Verificar seña

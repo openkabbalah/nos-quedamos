@@ -69,6 +69,8 @@ const navigation = [
 ] as const
 type Page = (typeof navigation)[number][0]
 type Props = {
+  initialBooking?: string
+  initialProperty?: string
   properties: Property[]
   email: string
   today: string
@@ -77,7 +79,7 @@ type Props = {
   vapid?: string
 }
 export function Panel(props: Props) {
-  const [id, select] = useState(props.properties[0].id)
+  const [id, select] = useState(props.initialProperty ?? props.properties[0].id)
   const property = props.properties.find((p) => p.id === id) ?? props.properties[0]
   return <Workspace {...props} key={property.id} property={property} select={select} />
 }
@@ -89,6 +91,8 @@ function Workspace({
   url,
   anonKey,
   vapid,
+  initialBooking,
+  initialProperty,
   property: p,
   select,
 }: Props & { property: Property; select: (id: string) => void }) {
@@ -101,7 +105,9 @@ function Workspace({
   const [data, setData] = useState<CalendarData>()
   const [clean, setClean] = useState<CleaningRow[]>([])
   const [detail, setDetail] = useState<Detail>()
-  const [selected, choose] = useState("")
+  const [selected, choose] = useState(
+    !cleaner && initialProperty === p.id && initialBooking ? initialBooking : "",
+  )
   const [editor, setEditor] = useState<Editor>()
   const [error, showError] = useState("")
   const [busy, setBusy] = useState(false)
@@ -188,9 +194,19 @@ function Workspace({
       src
         .loadBooking(p.id, selected)
         .then((v) => {
-          if (current) setDetail(v)
+          if (current) {
+            if (!v) {
+              choose("")
+              showError("No encontramos esa reserva.")
+              return
+            }
+            setDetail(v)
+          }
         })
-        .catch(fail)
+        .catch(() => {
+          if (current) choose("")
+          fail()
+        })
     return () => {
       current = false
     }
@@ -532,6 +548,7 @@ function Workspace({
         (detail?.id === selected ? (
           <BookingModal
             key={selected}
+            propertyId={src.demo ? undefined : p.id}
             property={p.name}
             owner={owner}
             booking={detail}
