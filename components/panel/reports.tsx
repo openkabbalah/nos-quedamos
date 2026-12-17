@@ -219,9 +219,13 @@ function Customers({
   const [q, search] = useState(""),
     [selected, choose] = useState(""),
     [message, notify] = useState("")
-  const all = clients(report.rows)
-  const rows = all.filter(({ contact: b }) => matches(q, b.name, b.email, b.phone))
-  const item = all.find((c) => c.bookings.some((b) => b.guest === selected))
+  const all = clients(report.rows, report.guests)
+  const rows = all.filter(({ contact: b }) =>
+    matches(q, b.name, b.email, b.phone, b.dni ?? null),
+  )
+  const item = all.find(
+    (c) => c.contact.guest === selected || c.bookings.some((b) => b.guest === selected),
+  )
   const contact = item?.contact
   return (
     <div className="space-y-4">
@@ -275,8 +279,9 @@ function Customers({
               {contact.email} · {contact.phone}
             </p>
             <strong>
-              {item.stays} estadías · {pesos(item.spent)} · {contact.pets} mascotas en la
-              última reserva
+              {item.stays} estadías · {pesos(item.spent)}
+              {item.bookings.length > 0 &&
+                " · " + item.bookings[0].pets + " mascotas en la última reserva"}
             </strong>
             <form
               className="space-y-3"
@@ -290,19 +295,11 @@ function Customers({
             >
               <label>
                 Notas
-                <textarea
-                  name="notes"
-                  defaultValue={item.bookings.find((b) => b.notes != null)?.notes ?? ""}
-                />
+                <textarea name="notes" defaultValue={contact.notes ?? ""} />
               </label>
               <label>
                 Preferencias
-                <textarea
-                  name="preferences"
-                  defaultValue={
-                    item.bookings.find((b) => b.preferences != null)?.preferences ?? ""
-                  }
-                />
+                <textarea name="preferences" defaultValue={contact.preferences ?? ""} />
               </label>
               <Button>Guardar ficha</Button> {message}
             </form>
@@ -554,7 +551,7 @@ export function Reports(props: {
   const { p, page, epoch } = props
   useEffect(() => {
     let current = true
-    loadReport(p)
+    loadReport(p, page === "Clientes")
       .then((v) => {
         if (current) {
           set(v)
@@ -567,7 +564,7 @@ export function Reports(props: {
     return () => {
       current = false
     }
-  }, [p, epoch, loadReport])
+  }, [p, page, epoch, loadReport])
   if (error)
     return (
       <button className="control" onClick={props.refresh}>

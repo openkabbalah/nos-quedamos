@@ -96,6 +96,8 @@ const procedures = {
   panel_properties: [],
   accept_team: [],
   panel_report: ["p"],
+  panel_guests: ["p"],
+  save_guests: ["p", "entries", "editing"],
   panel_settings: ["p"],
   panel_plan: ["p"],
   save_setting: ["p", "section", "item", "fields", "removing"],

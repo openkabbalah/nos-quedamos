@@ -68,3 +68,15 @@ describe("Informes", () => {
     expect(csv([['A";B\nC', "=5+2"]])).toBe('"A"";B\nC";"\'=5+2"')
   })
 })
+
+it("incluye huéspedes sin estadías sin alterar las métricas", () => {
+  const guests = [{ ...b, guest: "sin-reserva", name: "Ana", email: null }]
+  const full = { ...report, guests }
+  expect(clients(full.rows, guests).at(-1)).toMatchObject({
+    contact: { name: "Ana" },
+    stays: 0,
+    spent: 0n,
+    bookings: [],
+  })
+  expect(metrics(full, units, b.start, b.end)).toEqual(metrics(report, units, b.start, b.end))
+})

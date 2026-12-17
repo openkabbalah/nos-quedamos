@@ -49,12 +49,19 @@ export async function apply(p: string, cmd: Command) {
 
 import { backend } from "@/lib/booking-server"
 import { appUrl } from "@/lib/supabase/config"
-import type { Report } from "@/lib/reports"
+import type { Guest, Report } from "@/lib/reports"
 import { validColor, validLogoURL, logoLimit } from "@/lib/design"
 import type { SettingsData } from "@/lib/settings"
 
-export async function loadReport(p: string) {
-  return read<Report>("panel_report", { p })
+export async function loadGuests(p: string) {
+  return read<Guest[]>("panel_guests", { p })
+}
+export async function loadReport(p: string, withGuests = false): Promise<Report> {
+  const [report, guests] = await Promise.all([
+    read<Report>("panel_report", { p }),
+    withGuests ? loadGuests(p) : undefined,
+  ])
+  return { ...report, guests }
 }
 export async function loadSettings(p: string) {
   return read<SettingsData>("panel_settings", { p })
