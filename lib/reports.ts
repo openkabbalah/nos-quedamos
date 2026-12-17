@@ -25,7 +25,17 @@ export type Reservation = {
   units: { id: string; prices: string[] }[]
   messages: { channel: string; body: string; sent_at: string }[]
 }
-export type Report = { rows: Reservation[]; holds: number; holidays: string[]; blocks: Stay[] }
+export type Guest = Pick<
+  Reservation,
+  "guest" | "name" | "phone" | "email" | "notes" | "preferences"
+> & { dni?: string | null }
+export type Report = {
+  guests?: Guest[]
+  rows: Reservation[]
+  holds: number
+  holidays: string[]
+  blocks: Stay[]
+}
 export function csv(rows: string[][]) {
   return rows
     .map((row) =>
@@ -51,7 +61,7 @@ export function previous(d: string) {
 }
 export const sold = (b: Reservation) =>
   ["confirmed", "in_house", "completed"].includes(b.status)
-export function clients(rows: Reservation[]) {
+export function clients(rows: Reservation[], guests: Guest[] = []) {
   const groups = new Map<string, Reservation[]>()
   for (const b of rows) {
     const key = b.email?.trim().toLowerCase() || b.phone?.replace(/\D/g, "") || b.guest
@@ -59,15 +69,20 @@ export function clients(rows: Reservation[]) {
     group.push(b)
     groups.set(key, group)
   }
-  return Array.from(groups.values(), (bookings) => {
+  const directory = new Map(guests.map((g) => [g.guest, g]))
+  const result = Array.from(groups.values(), (bookings) => {
     const stays = bookings.filter((b) => ["completed", "in_house"].includes(b.status))
     return {
       bookings,
-      contact: bookings[0],
+      contact: directory.get(bookings[0].guest) ?? (bookings[0] as Guest),
       stays: stays.length,
       spent: stays.reduce((sum, b) => sum + BigInt(b.total), 0n),
     }
   })
+  const booked = new Set(rows.map((b) => b.guest))
+  for (const contact of guests)
+    if (!booked.has(contact.guest)) result.push({ contact, bookings: [], stays: 0, spent: 0n })
+  return result
 }
 export function metrics(report: Report, units: Unit[], start: string, end: string, unit = "") {
   const inventory = units.filter((u) => !unit || u.id === unit)

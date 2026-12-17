@@ -96,6 +96,8 @@ const procedures = {
   panel_properties: [],
   accept_team: [],
   panel_report: ["p"],
+  panel_guests: ["p"],
+  save_guests: ["p", "entries", "editing"],
   panel_settings: ["p"],
   panel_plan: ["p"],
   save_setting: ["p", "section", "item", "fields", "removing"],
@@ -319,7 +321,7 @@ const server = createServer(async (req, res) => {
     if (!Object.hasOwn(procedures, name)) return send({}, 404)
     const keys = procedures[name]
     const values = keys.map((key) =>
-      typeof args[key] === "object" && args[key] !== null
+      typeof args[key] === "object" && args[key] != null
         ? JSON.stringify(args[key])
         : args[key],
     )

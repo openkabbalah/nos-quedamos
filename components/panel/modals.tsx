@@ -1,3 +1,6 @@
+import { loadGuests } from "@/app/(panel)/panel/actions"
+import type { Guest } from "@/lib/reports"
+import { guestMatches } from "@/lib/guests"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { X, Printer, MessageCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -83,7 +86,13 @@ export function EditorModal({
   busy,
   error,
   editor: e,
-}: Common & { editor: Editor }) {
+  propertyId,
+}: Common & { editor: Editor; propertyId?: string }) {
+  const [query, search] = useState(""),
+    [chosen, choose] = useState<Guest>(),
+    [guests, setGuests] = useState<Guest[]>(),
+    [failed, fail] = useState(false)
+  const found = guests?.filter((g) => guestMatches(g, query)).slice(0, 8)
   const [blocking, toggle] = useState(false)
   const block = data.blocks.find((b) => e.kind === "block" && b.id === e.id)
   if (e.kind === "block")
@@ -184,9 +193,76 @@ export function EditorModal({
             </label>
           ) : (
             <>
+              {propertyId &&
+                (chosen ? (
+                  <div className="flex items-center justify-between rounded-xl bg-secondary p-3 text-sm">
+                    <input type="hidden" name="guest_id" value={chosen.guest} />
+                    <span>Cliente seleccionado {chosen.dni && " · DNI " + chosen.dni}</span>
+                    <button
+                      className="underline"
+                      type="button"
+                      onClick={() => {
+                        choose(undefined)
+                        search("")
+                      }}
+                    >
+                      Cambiar
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <label>
+                      Buscar cliente existente
+                      <input
+                        type="search"
+                        autoComplete="off"
+                        value={query}
+                        placeholder="Nombre, WhatsApp, email o DNI"
+                        onFocus={() => {
+                          if (!guests) {
+                            fail(false)
+                            void loadGuests(propertyId)
+                              .then(setGuests)
+                              .catch(() => fail(true))
+                          }
+                        }}
+                        onChange={(e) => search(e.target.value)}
+                      />
+                    </label>
+                    {query.trim() && (
+                      <div className="max-h-44 overflow-auto text-sm">
+                        {failed
+                          ? "No pudimos buscar. Volvé a enfocar el buscador."
+                          : !found
+                            ? "Buscando…"
+                            : !found.length
+                              ? "Sin coincidencias. Completá los datos abajo."
+                              : found.map((g) => (
+                                  <button
+                                    key={g.guest}
+                                    type="button"
+                                    className="block w-full break-words rounded-lg border-b p-2 text-left hover:bg-secondary"
+                                    onClick={() => choose(g)}
+                                  >
+                                    <strong>{g.name}</strong>
+                                    <br />
+                                    {[g.phone, g.email, g.dni].filter(Boolean).join(" · ")}
+                                  </button>
+                                ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
               <label>
                 Nombre y apellido
-                <input name="name" required maxLength={100} />
+                <input
+                  key={chosen?.guest ?? "nuevo"}
+                  readOnly={!!chosen}
+                  defaultValue={chosen?.name ?? ""}
+                  name="name"
+                  required
+                  maxLength={100}
+                />
               </label>
               <div className="pair">
                 <label>
@@ -211,11 +287,24 @@ export function EditorModal({
               <div className="pair">
                 <label>
                   Email
-                  <input name="email" type="email" />
+                  <input
+                    key={chosen?.guest ?? "nuevo"}
+                    readOnly={!!chosen}
+                    defaultValue={chosen?.email ?? ""}
+                    name="email"
+                    type="email"
+                  />
                 </label>
                 <label>
                   WhatsApp
-                  <input name="phone" type="tel" placeholder="+54…" />
+                  <input
+                    key={chosen?.guest ?? "nuevo"}
+                    readOnly={!!chosen}
+                    defaultValue={chosen?.phone ?? ""}
+                    name="phone"
+                    type="tel"
+                    placeholder="+54…"
+                  />
                 </label>
               </div>
               <label>

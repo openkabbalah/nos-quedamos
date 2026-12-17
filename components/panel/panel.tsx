@@ -519,6 +519,7 @@ function Workspace({
       )}
       {data && editor && (
         <EditorModal
+          propertyId={src.demo ? undefined : p.id}
           error={error}
           data={data}
           save={save}

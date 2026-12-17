@@ -49,12 +49,19 @@ export async function apply(p: string, cmd: Command) {
 
 import { backend } from "@/lib/booking-server"
 import { appUrl } from "@/lib/supabase/config"
-import type { Report } from "@/lib/reports"
+import type { Guest, Report } from "@/lib/reports"
 import { validColor, validLogoURL, logoLimit } from "@/lib/design"
 import type { SettingsData } from "@/lib/settings"
 
-export async function loadReport(p: string) {
-  return read<Report>("panel_report", { p })
+export async function loadGuests(p: string) {
+  return read<Guest[]>("panel_guests", { p })
+}
+export async function loadReport(p: string, withGuests = false): Promise<Report> {
+  const [report, guests] = await Promise.all([
+    read<Report>("panel_report", { p }),
+    withGuests ? loadGuests(p) : undefined,
+  ])
+  return { ...report, guests }
 }
 export async function loadSettings(p: string) {
   return read<SettingsData>("panel_settings", { p })
@@ -157,4 +164,43 @@ export async function resolveMap(input: string) {
   } catch {
     return null
   }
+}
+
+import { normalizeGuest, type Contact } from "@/lib/guests"
+type Result = { saved: number; duplicates: { index: number; guest: string }[]; error?: string }
+async function saveGuests(
+  p: string,
+  rows: unknown[],
+  editing: string | null,
+): Promise<Result> {
+  const failed = (error: string) => ({ saved: 0, duplicates: [], error })
+  if (!Array.isArray(rows) || !rows.length || rows.length > 2000)
+    return failed("Cantidad de clientes inválida.")
+  let entries: Contact[]
+  try {
+    entries = rows.map(normalizeGuest)
+  } catch (e) {
+    return failed(e instanceof Error ? e.message : "Datos inválidos.")
+  }
+  const client = await serverClient()
+  if (!client) return failed("Iniciá sesión otra vez.")
+  const { data, error } = await client.rpc("save_guests", { p, entries, editing })
+  if (error)
+    return failed(
+      error.code === "42501"
+        ? "No tenés permiso para editar clientes."
+        : "No se guardaron los cambios. Revisá los datos.",
+    )
+  return data as Result
+}
+export async function createGuest(p: string, fields: unknown) {
+  return saveGuests(p, [fields], null)
+}
+export async function editGuest(p: string, id: string, fields: unknown) {
+  if (!id) throw Error("Falta el cliente")
+  return saveGuests(p, [fields], id)
+}
+
+export async function importGuests(p: string, rows: unknown[]) {
+  return saveGuests(p, rows, null)
 }
