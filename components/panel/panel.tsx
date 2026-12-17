@@ -254,6 +254,14 @@ function Workspace({
             {title}
           </button>
         ))}
+        {owner && !src.demo && (
+          <a
+            className="rounded-xl p-3 text-sm font-medium hover:bg-background"
+            href={"/panel/referidos?p=" + p.id}
+          >
+            Referidos
+          </a>
+        )}
       </nav>
       {!src.demo && <InstallPanel />}
       {!src.demo && <NotifyPanel vapid={vapid} />}

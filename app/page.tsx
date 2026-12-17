@@ -1,3 +1,4 @@
+import { ReferralBanner } from "@/components/referrals/public"
 import type { Metadata } from "next"
 import Image from "next/image"
 import {
@@ -195,6 +196,7 @@ export default async function Landing() {
           ["#preguntas", "Preguntas"],
         ]}
       />
+      <ReferralBanner />
 
       <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pt-12 pb-16 lg:grid-cols-[1.05fr_1fr] lg:pt-20">
         <div>

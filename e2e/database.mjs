@@ -58,7 +58,34 @@ const demo = (
     `select private.create_demo('{"name":"Vista Sierra","slug":"vista-sierra","whatsapp":"5491100000000","color":"#334455","types":[{"name":"Cabaña del lago","capacity":3,"base_price":6000000,"units":["C1"]}]}') as demo`,
   )
 ).rows[0].demo
+const partners = ["desktop", "mobile"].map((device, i) => {
+  const person = {
+    ...user,
+    id: "20000000-0000-4000-8000-00000000003" + i,
+    email: device + "@partner.test",
+  }
+  return {
+    person,
+    token: [
+      encode({ alg: "HS256", typ: "JWT" }),
+      encode({
+        sub: person.id,
+        role: "authenticated",
+        exp: Math.floor(Date.now() / 1000) + 3600,
+      }),
+      "dGVzdA",
+    ].join("."),
+  }
+})
+for (const { person } of partners)
+  await db.query("insert into auth.users(id,email,email_confirmed_at) values ($1,$2,now())", [
+    person.id,
+    person.email,
+  ])
 const procedures = {
+  referral_admin: ["op", "payload"],
+  referral_public: ["op", "payload"],
+  referral_dashboard: ["scope", "p"],
   visit_link: ["t", "answer"],
   stay_summary: ["link", "completed"],
   mp_result: ["external_reference", "p_slug"],
@@ -150,22 +177,27 @@ const server = createServer(async (req, res) => {
       return send({ Key: req.url })
     }
     const args = JSON.parse(body || "{}")
-    if (req.url.startsWith("/auth/v1/invite") && args.email === "staff@example.test")
+    if (
+      req.url.startsWith("/auth/v1/invite") &&
+      ["staff@example.test", ...partners.map((x) => x.person.email)].includes(args.email)
+    )
       return send({ ...user, email: args.email })
     const platform = req.headers.authorization === "Bearer " + adminToken
-    const identity = platform ? admin : user
-    const signedIn = platform || req.headers.authorization === "Bearer " + token
+    const partner = partners.find((x) => req.headers.authorization === "Bearer " + x.token)
+    const login = partners.find((x) => args.email === x.person.email)
+    const identity = partner?.person ?? (platform ? admin : user)
+    const signedIn = !!partner || platform || req.headers.authorization === "Bearer " + token
     if (
       req.url.startsWith("/auth/v1/token") &&
-      [user.email, admin.email].includes(args.email) &&
+      (login || [user.email, admin.email].includes(args.email)) &&
       args.password === "demo-local"
     ) {
       return send({
-        access_token: args.email === admin.email ? adminToken : token,
+        access_token: login?.token ?? (args.email === admin.email ? adminToken : token),
         refresh_token: "demo",
         expires_in: 3600,
         token_type: "bearer",
-        user: args.email === admin.email ? admin : user,
+        user: login?.person ?? (args.email === admin.email ? admin : user),
       })
     }
     if (req.url === "/auth/v1/user") return signedIn ? send(identity) : send({}, 401)

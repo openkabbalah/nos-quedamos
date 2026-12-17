@@ -15,7 +15,7 @@ export async function Access({
   path,
   notice,
 }: {
-  path: "/admin" | "/panel"
+  path: "/admin" | "/panel" | "/embajador"
   notice?: string
 }) {
   const admin = path === "/admin"
@@ -23,7 +23,7 @@ export async function Access({
   const user = client && (await client.auth.getUser()).data.user
   const platform = user?.app_metadata.role === "superadmin"
   let allowed = platform
-  if (client && user && !platform && !admin) {
+  if (client && user && !platform && path === "/panel") {
     const { data } = await client
       .from("members")
       .select("property_id")
@@ -34,7 +34,13 @@ export async function Access({
   const message = notice && Object.hasOwn(notices, notice) ? notices[notice] : null
   return (
     <section className="login-card mx-auto max-w-md rounded-lg bg-card border p-6 sm:p-9">
-      <h1 className="text-2xl">{admin ? "Superadmin" : "Panel del alojamiento"}</h1>
+      <h1 className="text-2xl">
+        {path === "/embajador"
+          ? "Panel de embajador"
+          : admin
+            ? "Superadmin"
+            : "Panel del alojamiento"}
+      </h1>
       {user ? (
         <form action={signOut} className="my-6 space-y-5">
           <input type="hidden" name="next" value={path} />

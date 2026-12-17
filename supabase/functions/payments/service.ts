@@ -405,16 +405,26 @@ function service(env: Env) {
     let failed = false
     for (const plan of jobs.plans) {
       try {
-        if (plan.subscription) {
+        if (plan.subscription && !(plan.amount === 0 && plan.paused)) {
           await request(
             api + "/preapproval/" + encodeURIComponent(plan.subscription),
             env("PLATFORM_MP_TOKEN"),
-            { auto_recurring: { transaction_amount: plan.amount / 100, currency_id: "ARS" } },
+            plan.amount === 0
+              ? { status: "paused" }
+              : {
+                  ...(plan.paused ? { status: "authorized" } : {}),
+                  auto_recurring: {
+                    transaction_amount: plan.amount / 100,
+                    currency_id: "ARS",
+                  },
+                },
             {},
             "PUT",
           )
         }
-        await db("organizations?id=eq." + plan.id, { monthly: plan.amount }, "PATCH")
+        if ("paused" in plan)
+          await rpc("subscription_synced", { org: plan.id, amount: plan.amount })
+        else await db("organizations?id=eq." + plan.id, { monthly: plan.amount }, "PATCH")
       } catch {
         failed = true
       }

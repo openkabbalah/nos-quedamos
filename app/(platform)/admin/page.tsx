@@ -10,6 +10,25 @@ import { appUrl } from "@/lib/supabase/config"
 import { Copy } from "./copy"
 import "./admin.css"
 
+function ReferralFields({ request, code }: { request?: string; code?: string }) {
+  return (
+    <>
+      <input type="hidden" name="request" value={request ?? ""} />
+      <label>
+        Código de referido
+        <input name="ref" defaultValue={code} readOnly={!!request} />
+      </label>
+      <label>
+        Titular
+        <input name="holder" />
+      </label>
+      <label>
+        CUIT
+        <input name="cuit" inputMode="numeric" />
+      </label>
+    </>
+  )
+}
 function Addon({ checked = false }: { checked?: boolean }) {
   return (
     <label>
@@ -41,7 +60,13 @@ type Site = {
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ auth?: string; result?: string; view?: string; reason?: string }>
+  searchParams: Promise<{
+    auth?: string
+    request?: string
+    result?: string
+    view?: string
+    reason?: string
+  }>
 }) {
   const q = await searchParams
   const client = await serverClient(true)
@@ -51,6 +76,12 @@ export default async function Page({
         <Access path="/admin" notice={q.auth} />
       </Shell>
     )
+  const { data: inbox } = await client.rpc("referral_admin", { op: "inbox", payload: {} })
+  const pending = q.request
+    ? (
+        await client.rpc("referral_dashboard", { scope: "admin", p: null })
+      ).data?.requests.find((r: { id: string }) => r.id === q.request)
+    : null
   if (q.view && q.reason) {
     const { data, error } = await client.rpc("platform_admin", {
       op: "view",
@@ -101,6 +132,9 @@ export default async function Page({
     <main className="platform">
       <header className="flex flex-wrap justify-between gap-3">
         <h1>Alojamientos</h1>
+        <Link className="font-semibold text-link underline" href="/admin/referidos">
+          Referidos {inbox > 0 && "· " + inbox + " solicitudes nuevas"}
+        </Link>
         <form action={signOut}>
           <input type="hidden" name="next" value="/admin" />
           <Button variant="outline">Cerrar sesión</Button>
@@ -160,12 +194,13 @@ export default async function Page({
                 <input type="hidden" name="p" value={d.id} />
                 <label>
                   Correo del dueño
-                  <input required type="email" name="email" />
+                  <input required type="email" name="email" defaultValue={pending?.email} />
                 </label>
                 <label>
                   WhatsApp para reservas
                   <input required type="tel" name="phone" defaultValue={d.phone ?? ""} />
                 </label>
+                <ReferralFields request={pending?.id} code={pending?.code} />
                 <Addon />
                 <Button name="op" value="activate">
                   Activar
@@ -185,7 +220,7 @@ export default async function Page({
           )
         })}
       </section>
-      <details>
+      <details open={pending ? true : undefined}>
         <summary>+ Nuevo alojamiento</summary>
         <form action={manage} className="grid gap-3 sm:grid-cols-2">
           {[
@@ -197,9 +232,17 @@ export default async function Page({
           ].map(([k, label]) => (
             <label key={k}>
               {label}
-              <input name={k} required type={k === "email" ? "email" : "text"} />
+              <input
+                name={k}
+                defaultValue={
+                  k === "email" ? pending?.email : k === "name" ? pending?.name : undefined
+                }
+                required
+                type={k === "email" ? "email" : "text"}
+              />
             </label>
           ))}
+          <ReferralFields request={pending?.id} code={pending?.code} />
           <Addon />
           <label>
             Unidades CSV opcional
@@ -207,7 +250,7 @@ export default async function Page({
             unit,type,capacity,price
           </label>
           <Button name="op" value="create">
-            Crear e invitar · 15 días gratis
+            Crear e invitar
           </Button>
         </form>
       </details>

@@ -14,6 +14,12 @@ export async function manage(form: FormData) {
   const value = (k: string) => String(form.get(k) ?? "").trim()
   const op = value("op"),
     p = value("p")
+  const referral = {
+    ref: value("ref"),
+    request: value("request"),
+    holder: value("holder"),
+    cuit: value("cuit"),
+  }
   let result = "ok"
   try {
     if (op === "demo") await importDemo(value("payload"))
@@ -28,7 +34,7 @@ export async function manage(form: FormData) {
       const { error } = await client.rpc("platform_admin", {
         op,
         p,
-        payload: { email, phone: value("phone"), addon: form.has("addon") },
+        payload: { ...referral, email, phone: value("phone"), addon: form.has("addon") },
       })
       if (error) throw error
       try {
@@ -68,6 +74,7 @@ export async function manage(form: FormData) {
       const payload =
         op === "create"
           ? {
+              ...referral,
               name: value("name"),
               location: value("location"),
               slug: value("slug"),

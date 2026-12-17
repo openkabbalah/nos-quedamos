@@ -17,7 +17,11 @@ export default function Invitation() {
     })
     const { error } = await client.auth.setSession({ access_token, refresh_token })
     if (error) return fail(true)
-    location.replace("/panel")
+    location.replace(
+      new URLSearchParams(location.search).get("next") === "/embajador"
+        ? "/embajador"
+        : "/panel",
+    )
   }
   return (
     <main className="mx-auto mt-24 max-w-sm space-y-5 rounded-xl border bg-white p-6">
