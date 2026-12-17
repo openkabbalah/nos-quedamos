@@ -90,6 +90,15 @@ begin
   -- push_subscriptions es por persona (RLS por user_id), no por alojamiento.
   for t in select tablename from pg_tables where schemaname='public' and tablename<>'push_subscriptions'
   loop
+    -- Referidos solo admite acceso por RPC, incluso para titulares.
+    if t in ('ambassadors','referral_codes','referrals','referral_ledger','ambassador_leads') then
+      if has_table_privilege('authenticated', 'public.'||t, 'select,insert,update,delete')
+         or has_table_privilege('anon', 'public.'||t, 'select,insert,update,delete')
+         or not row_security_active(('public.'||t)::regclass) then
+        raise exception 'Acceso directo a %', t;
+      end if;
+      continue;
+    end if;
     execute format('select exists(select from public.%I where property_id=$1)',t)
       into leaked using '10000000-0000-4000-8000-000000000001'::uuid;
     if leaked then raise exception 'Fuga en %', t; end if;
