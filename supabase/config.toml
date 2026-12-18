@@ -1,3 +1,7 @@
 [functions.payments]
 # Mercado Pago firma con HMAC. Las demás operaciones exigen x-internal.
 verify_jwt = false
+
+[functions.whatsapp-bot]
+# Meta verifica el GET por token y firma el cuerpo del POST.
+verify_jwt = false
