@@ -80,3 +80,36 @@ export type ReviewsData = {
     created: string
   }[]
 }
+
+export function calendarLinkError(value: string) {
+  const invalid = "Pegá un enlace válido y completo que empiece con https://."
+  if (!/^https:\/\/[^/\s][^\s\\]{7,1989}$/.test(value)) return invalid
+  try {
+    const url = new URL(value)
+    if (url.username || url.password || url.hash) return invalid
+    // Booking también exporta enlaces sin extensión. El importador valida el contenido.
+    if (/\.(html?|pdf|csv|xlsx?|jpe?g|png|zip|txt)$/i.test(url.pathname))
+      return "Ese archivo no es un calendario .ics. Copiá el enlace de exportación iCal."
+  } catch {
+    return invalid
+  }
+}
+
+export function shortCalendarLink(value: string) {
+  try {
+    const url = new URL(value)
+    const token =
+      url.searchParams.get("s") ||
+      url.searchParams.get("t") ||
+      url.searchParams.get("token") ||
+      url.pathname
+        .split("/")
+        .pop()
+        ?.replace(/\.ics$/i, "") ||
+      ""
+    const hint = /^[\w-]{12,}$/.test(token) ? token.slice(0, 4) + "…" + token.slice(-4) : "…"
+    return url.host + "/" + hint
+  } catch {
+    return "Enlace protegido"
+  }
+}

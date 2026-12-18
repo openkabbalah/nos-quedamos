@@ -2,20 +2,19 @@
 import { useEffect, useState } from "react"
 import {
   Check,
-  Copy,
   CreditCard,
   ExternalLink,
   Lock,
   RefreshCw,
   Sparkles,
-  Trash2,
   CalendarSync,
   Palette,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { templates, type Template } from "@/lib/booking"
-import { prices, sources, type PlanData } from "@/lib/plan"
+import { prices, type PlanData } from "@/lib/plan"
 import { pesos } from "@/lib/money"
+import { UnitCalendars } from "./unit-calendars"
 import { Design } from "./design"
 import { useSource } from "./source"
 
@@ -27,12 +26,6 @@ const day = (v: string | null) =>
         timeZone: "America/Argentina/Cordoba",
       })
     : ""
-const ago = (v: string | null) => {
-  if (!v) return "Todavía no se sincronizó"
-  const min = Math.round((Date.now() - Date.parse(v)) / 60000)
-  return "Sincronizado hace " + (min < 60 ? min + " min" : Math.round(min / 60) + " h")
-}
-
 // Miniaturas esquemáticas de cada plantilla para elegir sin salir del panel.
 function Thumb({ k }: { k: Template }) {
   const box = "rounded-[3px] bg-primary/25"
@@ -112,7 +105,7 @@ export function Plan({ p, design = false }: { p: string; design?: boolean }) {
   const [plan, set] = useState<PlanData>()
   const [message, notify] = useState("")
   const [busy, lock] = useState(false)
-  const [copied, copy] = useState("")
+
   useEffect(() => {
     let ok = true
     loadPlan(p)
@@ -127,7 +120,10 @@ export function Plan({ p, design = false }: { p: string; design?: boolean }) {
   const base = founder ? prices.founderBase : prices.base
   const pro = founder ? prices.founderPro : prices.pro
   const origin = typeof location === "undefined" ? "" : location.origin
-  async function run(action: () => Promise<PlanData | string>, ok: string) {
+  async function run(
+    action: () => Promise<PlanData | string>,
+    ok: string | ((result: PlanData) => string),
+  ) {
     lock(true)
     notify("")
     try {
@@ -135,17 +131,13 @@ export function Plan({ p, design = false }: { p: string; design?: boolean }) {
       if (typeof result === "string") notify(result)
       else {
         set(result)
-        notify(ok)
+        notify(typeof ok === "string" ? ok : ok(result))
       }
     } catch {
       notify("No se pudo completar. Revisá la conexión.")
     } finally {
       lock(false)
     }
-  }
-  function share(text: string) {
-    void navigator.clipboard?.writeText(text)
-    copy(text)
   }
   if (design)
     return (
@@ -305,13 +297,21 @@ export function Plan({ p, design = false }: { p: string; design?: boolean }) {
           <h2 className="flex items-center gap-2">
             <CalendarSync size={20} /> Airbnb y Booking
           </h2>
-          {plan.pro && plan.feeds.length > 0 && (
+          {plan.pro && new Set(plan.feeds.map((f) => f.unit)).size > 1 && (
             <button
               className="control"
               disabled={busy}
-              onClick={() => run(() => syncNow(p), "Calendarios actualizados.")}
+              onClick={() =>
+                run(
+                  () => syncNow(p),
+                  (result) =>
+                    result.feeds.some((f) => f.error)
+                      ? "Revisá los calendarios con errores."
+                      : "Calendarios actualizados.",
+                )
+              }
             >
-              <RefreshCw size={15} /> Sincronizar ahora
+              <RefreshCw size={15} /> Sincronizar todos
             </button>
           )}
         </div>
@@ -344,92 +344,17 @@ export function Plan({ p, design = false }: { p: string; design?: boolean }) {
               </ol>
             </details>
             <div className="divide-y">
-              {plan.units.map((u) => {
-                const link = origin + "/ical/" + u.token + ".ics"
-                const feeds = plan.feeds.filter((f) => f.unit === u.id)
-                return (
-                  <div key={u.id} className="space-y-3 py-4">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <strong className="mr-auto">{u.name}</strong>
-                      <button className="control text-xs" onClick={() => share(link)}>
-                        {copied === link ? <Check size={14} /> : <Copy size={14} />}
-                        {copied === link ? "Copiado" : "Copiar enlace para Airbnb/Booking"}
-                      </button>
-                    </div>
-                    {feeds.map((f) => (
-                      <div key={f.id} className="rounded-lg border p-3 text-sm">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <strong>{sources[f.source]}</strong>
-                          <span className="text-muted-foreground">
-                            {f.error ? "" : ago(f.synced) + " · " + f.events + " eventos"}
-                          </span>
-                          <button
-                            className="ml-auto text-muted-foreground"
-                            aria-label="Desconectar calendario"
-                            disabled={busy}
-                            onClick={() =>
-                              confirm("¿Desconectar este calendario?") &&
-                              run(
-                                () => updatePlan(p, "feed_remove", { id: f.id }),
-                                "Calendario desconectado.",
-                              )
-                            }
-                          >
-                            <Trash2 size={15} />
-                          </button>
-                        </div>
-                        {f.error && <p className="mt-1 text-destructive">{f.error}</p>}
-                        {f.conflicts.length > 0 && (
-                          <p className="mt-1 text-destructive">
-                            Posible sobreventa: {sources[f.source]} tiene reservas que se
-                            superponen con reservas de acá (
-                            {f.conflicts.map((c) => c.start + " al " + c.end).join(", ")}).
-                            Revisalas cuanto antes.
-                          </p>
-                        )}
-                      </div>
-                    ))}
-                    <form
-                      className="grid gap-2 sm:grid-cols-[170px_minmax(0,1fr)_auto]"
-                      onSubmit={(e) => {
-                        e.preventDefault()
-                        const form = new FormData(e.currentTarget)
-                        const target = e.currentTarget
-                        void run(async () => {
-                          const r = await updatePlan(p, "feed_add", {
-                            unit: u.id,
-                            source: String(form.get("source")),
-                            url: String(form.get("url")).trim(),
-                          })
-                          if (typeof r !== "string") {
-                            target.reset()
-                            return syncNow(p)
-                          }
-                          return r
-                        }, "Calendario conectado y sincronizado.")
-                      }}
-                    >
-                      <select name="source" defaultValue="airbnb">
-                        {Object.entries(sources).map(([k, v]) => (
-                          <option key={k} value={k}>
-                            {v}
-                          </option>
-                        ))}
-                      </select>
-                      <input
-                        name="url"
-                        type="url"
-                        required
-                        placeholder="Pegá el enlace .ics de Airbnb o Booking"
-                        className="min-w-0"
-                      />
-                      <Button type="submit" disabled={busy}>
-                        Conectar
-                      </Button>
-                    </form>
-                  </div>
-                )
-              })}
+              {plan.units.map((unit) => (
+                <UnitCalendars
+                  key={unit.id}
+                  p={p}
+                  unit={unit}
+                  feeds={plan.feeds.filter((f) => f.unit === unit.id)}
+                  busy={busy}
+                  lock={lock}
+                  setPlan={set}
+                />
+              ))}
             </div>
           </>
         )}
