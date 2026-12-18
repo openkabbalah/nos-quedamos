@@ -338,3 +338,79 @@ begin
   return b.id;
 end;
 $$;
+
+-- El modelo ya exige discount >= 0, total >= 0 y balance between 0 and total.
+-- Se comprueba la base de destino antes de habilitar las nuevas reglas.
+do $$
+declare invalidas bigint;
+begin
+  lock table public.bookings, public.booking_units in share row exclusive mode;
+  select count(*) into invalidas from public.bookings b where b.status<>'cancelled' and (
+    b.discount<0 or b.total<0 or b.balance not between 0 and b.total
+    or (b.discount<>0 and b.promotion_id is null and b.coupon_id is null)
+    or (b.discount>0 and b.discount>coalesce((select sum(v) from public.booking_units u
+      cross join lateral unnest(u.nightly_prices) v where u.booking_id=b.id),0)));
+  if invalidas>0 then
+    raise exception 'Revisá % reservas con importes inválidos antes de aplicar la migración',invalidas;
+  end if;
+end $$;
+alter table public.bookings add constraint descuento_con_origen
+  check(status='cancelled' or discount=0 or promotion_id is not null or coupon_id is not null);
+
+-- El alta inserta primero la cabecera y el movimiento repone todas las líneas.
+-- Leer la versión final, no los valores intermedios capturados en NEW.
+create function private.validar_descuento() returns trigger language plpgsql security definer set search_path='' as $$
+declare ids uuid[]; k uuid; monto bigint;
+begin
+  if tg_table_name='bookings' then ids:=array[new.id];
+  elsif tg_op='DELETE' then ids:=array[old.booking_id];
+  elsif tg_op='INSERT' then ids:=array[new.booking_id];
+  else ids:=array[old.booking_id,new.booking_id]; end if;
+  for k in select distinct id from unnest(ids) id order by id loop
+    select discount into monto from public.bookings where id=k and status<>'cancelled' for no key update;
+    if monto>0 and monto>coalesce((select sum(v) from public.booking_units u
+        cross join lateral unnest(u.nightly_prices) v where u.booking_id=k),0) then
+      raise exception 'El descuento supera el alojamiento' using errcode='23514',constraint='descuento_alojamiento';
+    end if;
+  end loop;
+  return null;
+end $$;
+revoke all on function private.validar_descuento() from public,anon,authenticated;
+create constraint trigger descuento_cabecera after insert or update of discount,status on public.bookings
+  deferrable initially deferred for each row when (new.discount>0)
+  execute function private.validar_descuento();
+create constraint trigger descuento_unidades after insert or delete or update of booking_id,nightly_prices on public.booking_units
+  deferrable initially deferred for each row execute function private.validar_descuento();
+
+-- La vista respeta RLS de las tablas y exige además el rol de plataforma.
+create view public.auditoria_reservas with (security_invoker=true, security_barrier=true) as
+with reservas as materialized (
+  select b.id,b.property_id,b.code,b.status,b.check_in,b.check_out,b.discount,b.promotion_id,
+    b.coupon_id,b.total,b.balance,b.deposit,b.origin
+  from public.bookings b where (select private.is_admin()) and b.status not in ('cancelled','expired','in_payment')
+), importes as (
+  select b.*,pr.kind,pr.conditions,alojamiento,coalesce(pagado,0) as cobrado
+  from reservas b left join public.promotions pr on pr.id=b.promotion_id
+  left join lateral (select sum(v) as alojamiento from public.booking_units u
+     cross join lateral unnest(u.nightly_prices) v where u.booking_id=b.id) u on true
+  left join lateral (select sum(amount) as pagado from public.payments
+     where booking_id=b.id and status in ('paid','approved')) p on true
+)
+select r.property_id,r.code as codigo,r.status as estado,problema.descripcion,
+  (select p.name from public.properties p where p.id=r.property_id) as alojamiento
+from importes r cross join lateral (values
+  ('Promoción sin mínimo de noches',r.kind='long_stay' and r.check_out-r.check_in<(r.conditions->>'min_nights')::int),
+  ('Descuento sin promoción ni cupón',r.discount>0 and r.promotion_id is null and r.coupon_id is null),
+  ('Total inferior al alojamiento menos descuento',r.total<r.alojamiento-r.discount),
+  ('Saldo inconsistente con pagos',r.balance<>r.total-r.cobrado and not (
+    -- El checkout muestra el saldo tras la seña mientras espera su verificación.
+    r.status='pending' and coalesce(r.origin,'') in ('transfer','whatsapp')
+    and r.cobrado=0 and r.balance=r.total-r.deposit)),
+  ('Reserva sin unidades',r.alojamiento is null),
+  ('Unidad con reservas superpuestas',r.status in ('pending','confirmed','in_house') and exists(
+    select from public.booking_units a join public.booking_units b on a.unit_id=b.unit_id
+    where a.booking_id=r.id and b.booking_id<>r.id and b.status in ('pending','confirmed','in_house')
+      and daterange(a.check_in,a.check_out,'[)') && daterange(b.check_in,b.check_out,'[)')))
+) problema(descripcion,detectado) where problema.detectado;
+revoke all on public.auditoria_reservas from public,anon,authenticated;
+grant select on public.auditoria_reservas to authenticated;
