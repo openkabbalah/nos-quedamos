@@ -3,7 +3,7 @@
 ## Preparar un entorno de prueba
 
 1. Usá un proyecto de Supabase de desarrollo separado y el número de prueba de Meta. En WhatsApp → Configuración de la API agregá un destinatario propio y verificá su código. No registres el número comercial durante esta prueba.
-2. Aplicá Leads y después `20261221100000_whatsapp_bot.sql`. Verificá el bucket existente `property-photos`, Auth con SMTP y la URL de redirección `<APP_URL>/auth/invitacion`. El panel y la función deben apuntar al mismo proyecto.
+2. Aplicá Leads y después, en orden, `20261221100000_whatsapp_bot.sql` y `20261225100000_bot_conversacional.sql`. Verificá el bucket existente `property-photos`, Auth con SMTP y la URL de redirección `<APP_URL>/auth/invitacion`. El panel y la función deben apuntar al mismo proyecto.
 3. Configurá los secretos en **Supabase → Edge Functions → Secrets**. No los pegues en el código, en el historial del shell ni en tickets. No se necesitan variables públicas nuevas en Cloudflare.
 4. Desplegá el panel y ejecutá `supabase functions deploy whatsapp-bot` en el proyecto de prueba. El bloque en `supabase/config.toml` desactiva JWT solo para el webhook, que valida la firma del cuerpo original. Zod se resuelve con el mapa de importaciones de la función para validar la salida de Anthropic también en Deno.
 5. Para recuperar trabajos interrumpidos, habilitá pg_cron y pg_net y guardá en Vault **solo la URL pública** de la función con nombre `whatsapp_bot_url`. Verificá el trabajo `wa-reanudar` en cron.job. Usa un ticket interno de un uso válido 55 segundos. Si pg_cron no existía al migrar, ejecutá el bloque de programación de la migración después de habilitarlo.
@@ -31,11 +31,12 @@ En producción usá **Embedded Signup → conectar app existente** con el númer
 
 ## Conversación y límites
 
-- Los textos de salida están definidos en código. El modelo recibe el texto actual y el campo solicitado. No recibe conversaciones de otros leads ni decide el alta. La propuesta se limita al motor, calendario, seña por Mercado Pago en Pro y prueba de 15 días. No se ofrecen precios ni cupos de fundador.
-- La frase **acepto la prueba y autorizo datos y fotos** registra el consentimiento y califica el lead. A continuación se pide el correo y los datos del perfil. Cada tipo requiere nombre, cantidad, capacidad y tarifa en pesos enteros. El total debe coincidir con las unidades informadas (máximo 100).
-- Se admiten hasta 10 imágenes JPEG, PNG o WebP de 5 MiB cada una. Se guardan referencias temporales hasta recibir **LISTO** y **confirmo crear mi cuenta**. Después se descargan desde Meta y se suben al bucket público con rutas aleatorias. Quien tenga la URL de una foto podrá verla incluso antes de publicar el alojamiento.
+- El modelo recibe el perfil, los campos pendientes y hasta ocho mensajes anteriores de ese lead en orden cronológico. Las consultas de venta se responden con `conocimiento.ts` sin avanzar el registro. Revisá esa base al cambiar precios o condiciones.
+- El primer mensaje puede incluir varios datos. Se pide nombre y localidad y se explica el uso de los datos y las fotos. Una afirmación clara como “Acepto” solo vale en respuesta a la propuesta. Se registra el texto exacto en el evento de consentimiento. La cuenta requiere otra afirmación después del resumen.
+- Para crear el borrador hacen falta también el correo y los tipos de unidad con nombre, cantidad, capacidad y tarifa por noche. Se suman las cantidades (hasta 100). Canales y calendario son opcionales. Si faltan horarios se sugieren 14:00 y 10:00. Los datos pendientes quedan registrados en el evento de alta y los servicios y políticas faltantes figuran como “A completar en el panel”.
+- Se admiten hasta 10 imágenes JPEG, PNG o WebP de 5 MiB cada una. Se guardan referencias temporales hasta recibir **LISTO** y la confirmación del resumen. Después se descargan desde Meta y se suben al bucket público con rutas aleatorias. Quien tenga la URL de una foto podrá verla incluso antes de publicar el alojamiento.
 - La creación del borrador, tipos, unidades, invitación del equipo y prueba activa se hace en una transacción. La invitación de Auth se envía después. Si falla, Fer debe revisar la ficha y la invitación antes de reintentar el acceso. El dueño acepta su correo, revisa Ajustes y publica explícitamente en `/panel/publicar`.
-- Se deriva por pedido de persona, reclamo, insulto, facturación, consulta sin respaldo, tres fallos de comprensión o error de integración. El correo contiene el enlace a Leads. El evento queda en la ficha aunque falle el correo. Una baja bloquea al bot incluso al reactivarlo y marca perdido por opt-out.
+- Se deriva por pedido de persona, reclamo, insulto, facturación, consulta sin respaldo, dos fallos consecutivos de comprensión o error de integración. El correo contiene el enlace a Leads. El evento queda en la ficha aunque falle el correo. Una baja bloquea al bot incluso al reactivarlo y marca perdido por opt-out.
 - Más de 12 mensajes entrantes por minuto por lead o alcanzar 30 respuestas diarias (Córdoba) interrumpe la automatización. El reloj compartido separa los intentos por al menos 51 ms. Graph reintenta 429 y errores 5xx con esperas de 1, 2 y 4 segundos. Ante un envío incierto se deriva para evitar duplicarlo.
 
 ## Plantillas
@@ -45,7 +46,7 @@ Pedí aprobación en WhatsApp Manager, idioma español de Argentina (`es_AR`), p
 ## Verificación
 
 - Ejecutá `npx vitest run lib/whatsapp-bot.test.ts` y la suite SQL de CI con `supabase/tests/whatsapp_bot.sql`. Para el runtime, desde la carpeta de la función corré `deno check --no-lock index.ts`.
-- Desde el destinatario habilitado escribí al número de prueba. Verificá saludo, preguntas de a una, consentimiento, correo controlado, unidades, fotos y confirmación. Antes de publicar comprobá que la URL pública no muestre el borrador. Revisá la invitación y publicá únicamente en desarrollo.
+- Desde el destinatario habilitado escribí al número de prueba. Verificá saludo, preguntas de hasta dos datos, consentimiento, correo controlado, unidades, fotos y confirmación. Antes de publicar comprobá que la URL pública no muestre el borrador. Revisá la invitación y publicá únicamente en desarrollo.
 - En conversaciones independientes probá una derivación y una baja. Repetí un evento con el mismo wamid y verificá que aparezca una sola vez. El número de prueba no reproduce toda la coexistencia. Al habilitarla, verificá el eco y la pausa con una conversación controlada antes de activar anuncios. No copies cuerpos, firmas, URLs de verificación ni teléfonos a logs.
 
 El aviso a Fer usa el ID del mensaje que originó la derivación como clave estable. Hace hasta tres intentos de 12 segundos cada uno, con esperas de uno y dos segundos. Si fallan, la derivación queda registrada en Leads.

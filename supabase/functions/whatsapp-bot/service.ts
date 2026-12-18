@@ -110,8 +110,9 @@ async function avisar(id: string, env: Env, key: string) {
 }
 export async function procesar(j: Job, env: Env, rpc: Rpc) {
   const accion = (op: string, data: unknown = {}) => rpc("wa_accion", { mid: j.id, op, data })
-  async function escalar() {
-    const id = await accion("escalar")
+  async function escalar(reply?: string) {
+    const wamid = reply ? await enviar(j, reply, env, () => accion("permiso")) : null
+    const id = await accion("escalar", wamid ? { texto: reply, wamid } : {})
     if (typeof id !== "string") return
     for (let i = 0; i < 3; i++) {
       try {
@@ -133,12 +134,12 @@ export async function procesar(j: Job, env: Env, rpc: Rpc) {
       await accion("baja")
       return
     }
-    if (a.op === "escalar") return await escalar()
+    if (a.op === "escalar") return await escalar(a.reply)
     let reply: string
     if (a.op === "alta") {
       const galeria = []
       for (const id of a.fotos) galeria.push(await photo(id, env))
-      const p = await accion("alta", { perfil: { ...a.perfil, galeria } })
+      const p = await accion("alta", { acepta: true, perfil: { ...a.perfil, galeria } })
       if (!p) return
       const url = env("APP_URL")
       const invite = await backend(env)(
