@@ -1,0 +1,42 @@
+begin;
+do $$
+declare
+ x jsonb:=jsonb_build_object('id','in1','text','hola','author','lead','at',floor(extract(epoch from now())),'history',false,'phone','+5493510000001');
+ l uuid; m uuid; p uuid; job jsonb;
+begin
+ perform wa_ingreso(jsonb_build_array(x,x));
+ select id into strict l from leads where origen='bot';
+ if (select count(*) from lead_mensajes where lead_id=l)<>1 then raise exception 'Duplicado'; end if;
+ job:=wa_siguiente(); m:=(job->>'id')::uuid;
+ if m is null or wa_siguiente() is not null then raise exception 'Cola'; end if;
+ perform wa_accion(m,'estado','{"paso":"consentir","perfil":{"cantidad":2}}');
+ perform wa_accion(m,'enviado','{"wamid":"out1","texto":"prueba"}');
+ perform wa_ingreso(jsonb_build_array(x||'{"id":"in2","text":"acepto la prueba y autorizo datos y fotos"}'));
+ m:=(wa_siguiente()->>'id')::uuid;
+ perform wa_accion(m,'estado','{"paso":"email"}');
+ perform wa_accion(m,'fin','{}');
+ perform wa_ingreso(jsonb_build_array(x||'{"id":"in3","text":"correo"}'));
+ m:=(wa_siguiente()->>'id')::uuid;
+ perform wa_accion(m,'estado','{"paso":"confirmar","perfil":{"email":"prueba@example.test"}}');
+ begin
+   perform wa_accion(m,'alta','{}');
+   raise exception 'Sin confirmación';
+ exception when insufficient_privilege then null; end;
+ perform wa_accion(m,'fin','{}');
+ perform wa_ingreso(jsonb_build_array(x||'{"id":"in4","text":"confirmo crear mi cuenta"}'));
+ m:=(wa_siguiente()->>'id')::uuid;
+ perform wa_accion(m,'alta','{"perfil":{"nombre":"Posada","localidad":"Córdoba","tipos":[{"nombre":"Doble","cantidad":2,"capacidad":2,"precio":70000}],"ingreso":"15:00","salida":"10:00","galeria":[]}}');
+ select property_id into strict p from leads where id=l and etapa='prueba_activa' and trial_fin=trial_inicio+15;
+ if p is null or (select count(*) from units where property_id=p)<>2 or
+ (select booking_page(slug) from properties where id=p) is not null then raise exception 'Borrador'; end if;
+ perform wa_accion(m,'fin','{}');
+ perform wa_ingreso(jsonb_build_array(x||'{"id":"h","author":"fer","history":true}'));
+ if not (select bot_activo from leads where id=l) then raise exception 'Historial'; end if;
+ perform wa_ingreso(jsonb_build_array(x||'{"id":"echo","author":"fer"}'));
+ if not exists(select from leads where id=l and not bot_activo and bot_pausa>now()+interval '11 hours') then raise exception 'Echo'; end if;
+ update leads set bot_activo=true where id=l;
+ perform wa_ingreso(jsonb_build_array(x||'{"id":"in5","stop":true}'));
+ update leads set bot_activo=true where id=l;
+ if not exists(select from leads where id=l and not bot_activo and motivo_perdida='opt-out') then raise exception 'Baja'; end if;
+end $$;
+rollback;

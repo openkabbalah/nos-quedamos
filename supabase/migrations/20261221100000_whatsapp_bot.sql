@@ -89,9 +89,9 @@ create function public.wa_siguiente() returns jsonb language plpgsql security de
 declare m public.lead_mensajes; l public.leads;
 begin
  update public.leads set bot_activo=true where bot_pausa<=now() and bot_baja is null;
- select a.* into m from public.lead_mensajes a where a.bot_pendiente<=now()
+ select a.* into m from public.lead_mensajes a where a.bot_pendiente<=clock_timestamp()
  and not exists(select from public.lead_mensajes b where b.lead_id=a.lead_id and b.bot_pendiente is not null
- and (b.bot_pendiente>now() or (b.bot_pendiente,b.id)<(a.bot_pendiente,a.id)))
+ and (b.bot_pendiente>clock_timestamp() or (b.bot_pendiente,b.id)<(a.bot_pendiente,a.id)))
  order by a.bot_pendiente limit 1 for update skip locked;
  if not found then return null; end if;
  select * into strict l from public.leads where id=m.lead_id for update;
