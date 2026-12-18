@@ -114,7 +114,8 @@ begin
  elsif op='baja' then
    update public.leads set bot_baja=now(),bot_estado='{}' where id=l.id;
  elsif op='fin' or not l.bot_activo or l.bot_baja is not null or l.etapa in ('cliente','perdido') then
-   null;
+   update public.lead_mensajes set bot_pendiente=null,bot_media=null where id=mid;
+   return null;
  elsif op='escalar' then
    update public.leads set bot_activo=false,bot_pausa=null where id=l.id;
    insert into public.lead_eventos(lead_id,tipo) values(l.id,'requiere_atencion');
@@ -127,7 +128,7 @@ begin
    if not found then return '"esperar"'::jsonb; end if;
    return 'true';
  elsif op='alta' then
-   if lower(trim(m.texto))<>'confirmo crear mi cuenta' then raise insufficient_privilege; end if;
+   if l.email is distinct from (d->>'email') or lower(trim(m.texto))<>'confirmo crear mi cuenta' then raise insufficient_privilege; end if;
    return to_jsonb(private.bot_alta(l,d));
  elsif op='estado' then
    if data->>'paso'='email' and l.bot_estado->>'paso'='consentir' then

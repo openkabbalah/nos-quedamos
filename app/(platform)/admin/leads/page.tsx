@@ -146,14 +146,16 @@ async function Ficha({ db, id, ok }: { db: Db; id: string; ok: boolean }) {
             </p>
           )}
           {l.motivo_perdida && <p>Motivo de pérdida · {l.motivo_perdida}</p>}
-          <a
-            target="_blank"
-            rel="noopener noreferrer"
-            href={"https://wa.me/" + l.whatsapp.slice(1)}
-            className="inline-block py-2 underline"
-          >
-            Abrir en WhatsApp ↗
-          </a>
+          {!l.bot_baja && (
+            <a
+              target="_blank"
+              rel="noopener noreferrer"
+              href={"https://wa.me/" + l.whatsapp.slice(1)}
+              className="inline-block py-2 underline"
+            >
+              Abrir en WhatsApp ↗
+            </a>
+          )}
           <div className="flex flex-wrap gap-x-3">
             {!["cliente", "prueba_activa", "por_vencer"].includes(l.etapa) && (
               <Form id={id} op="etapa" label="Iniciar prueba">
