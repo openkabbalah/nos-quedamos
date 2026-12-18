@@ -42,6 +42,7 @@ type Drag = {
 }
 type Props = {
   data: CalendarData
+  review?: { unit: string; day: string }
   today: string
   owner: boolean
   busy: boolean
@@ -56,6 +57,7 @@ type Props = {
 export function Timeline({
   data,
   today,
+  review,
   owner,
   busy,
   save,
@@ -67,7 +69,8 @@ export function Timeline({
 }: Props) {
   const wrap = useRef<HTMLDivElement>(null)
   const [size, resize] = useState(1000)
-  const [scroll, setScroll] = useState(center * width)
+  const initialScroll = (center + offset(today, review?.day ?? today)) * width
+  const [scroll, setScroll] = useState(initialScroll)
   const [drag, setDrag] = useState<Drag>()
   const pan = useRef<{ x: number; left: number; moving: boolean } | null>(null)
   const fixed = size < 600 ? 94 : 148
@@ -90,7 +93,16 @@ export function Timeline({
   }
   useLayoutEffect(() => {
     const el = wrap.current!
-    el.scrollLeft = center * width
+    el.scrollLeft = initialScroll
+    if (review) {
+      const row = Array.from(el.querySelectorAll<HTMLElement>("[data-row]")).find(
+        (item) => item.dataset.row === review.unit,
+      )
+      if (row) {
+        el.scrollTop += row.getBoundingClientRect().top - el.getBoundingClientRect().top - 110
+        row.focus({ preventScroll: true })
+      }
+    }
     const observer = new ResizeObserver(() => resize(el.clientWidth))
     observer.observe(el)
     function wheel(e: WheelEvent) {
@@ -108,7 +120,7 @@ export function Timeline({
       observer.disconnect()
       el.removeEventListener("wheel", wheel)
     }
-  }, [])
+  }, [initialScroll, review])
   useEffect(() => {
     onDay(first)
   }, [onDay, first])
@@ -295,7 +307,12 @@ export function Timeline({
                 {data.units
                   .filter((u) => u.type === type.id)
                   .map((u) => (
-                    <div className="relative h-16 border-b" key={u.id} data-row={u.id}>
+                    <div
+                      tabIndex={review?.unit === u.id ? -1 : undefined}
+                      className="relative h-16 border-b focus:ring-2 focus:ring-inset focus:ring-primary"
+                      key={u.id}
+                      data-row={u.id}
+                    >
                       <div
                         className={label + " gap-2 bg-white text-sm"}
                         style={{ width: fixed }}

@@ -74,10 +74,11 @@ type Props = {
   today: string
   url: string
   anonKey: string
+  review?: { p: string; unit: string; day: string }
   vapid?: string
 }
 export function Panel(props: Props) {
-  const [id, select] = useState(props.properties[0].id)
+  const [id, select] = useState(props.review?.p ?? props.properties[0].id)
   const property = props.properties.find((p) => p.id === id) ?? props.properties[0]
   return <Workspace {...props} key={property.id} property={property} select={select} />
 }
@@ -89,6 +90,7 @@ function Workspace({
   url,
   anonKey,
   vapid,
+  review,
   property: p,
   select,
 }: Props & { property: Property; select: (id: string) => void }) {
@@ -97,7 +99,8 @@ function Workspace({
   const cleaner = p.role === "housekeeping"
   const [page, setPage] = useState<Page>(cleaner ? "Limpieza" : "Calendario")
   const [more, setMore] = useState(false)
-  const [day, onDay] = useState(today)
+  const [target, setTarget] = useState(review?.p === p.id ? review : undefined)
+  const [day, onDay] = useState(target?.day ?? today)
   const [data, setData] = useState<CalendarData>()
   const [clean, setClean] = useState<CleaningRow[]>([])
   const [detail, setDetail] = useState<Detail>()
@@ -120,6 +123,7 @@ function Workspace({
     close()
     setMore(false)
     setPage(value)
+    setTarget(undefined)
     onDay(today)
   }
   const open = (id: string) => {
@@ -357,6 +361,7 @@ function Workspace({
             data={data}
             save={save}
             today={today}
+            review={target}
             onDay={onDay}
             edit={edit}
             open={open}
