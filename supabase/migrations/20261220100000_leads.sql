@@ -18,6 +18,7 @@ create table public.leads (
 create table public.lead_mensajes (
  id uuid primary key default gen_random_uuid(),
  lead_id uuid not null references public.leads on delete cascade,
+ property_id uuid references public.properties on delete set null,
  created_at timestamptz not null default now(),
  direccion text not null check (direccion in ('in','out')),
  autor text not null check (autor in ('lead','bot','fer')),
@@ -27,6 +28,7 @@ create table public.lead_mensajes (
 create table public.lead_eventos (
  id uuid primary key default gen_random_uuid(),
  lead_id uuid not null references public.leads on delete cascade,
+ property_id uuid references public.properties on delete set null,
  created_at timestamptz not null default now(),
  tipo text not null, detalle jsonb not null default '{}'
 );
@@ -110,3 +112,12 @@ create view public.lead_lista with (security_invoker=true) as
  from public.leads l;
 revoke all on public.lead_lista from public,anon,authenticated;
 grant select on public.lead_lista to authenticated;
+
+-- Alojamiento asociado en el momento de cada interacción, si ya existía.
+create function private.lead_sede() returns trigger language plpgsql set search_path='' as $$
+begin
+ select property_id into new.property_id from public.leads where id=new.lead_id;
+ return new;
+end $$;
+create trigger lead_sede before insert on public.lead_eventos for each row execute function private.lead_sede();
+create trigger lead_sede before insert on public.lead_mensajes for each row execute function private.lead_sede();
