@@ -1,3 +1,4 @@
+import { contactoEmail } from "@/lib/contacto"
 import { plans } from "@/lib/plans"
 import { Logo } from "@/components/logo"
 import { Menu } from "lucide-react"
@@ -24,7 +25,7 @@ export const landingTheme = {
 export function contact(text: string) {
   const phone = (process.env.PLATFORM_WHATSAPP ?? "").replace(/\D/g, "")
   if (phone) return "https://wa.me/" + phone + "?text=" + encodeURIComponent(text)
-  const mail = process.env.PLATFORM_CONTACT || "fer.raspo@gmail.com"
+  const mail = contactoEmail
   return (
     "mailto:" +
     mail +
@@ -289,6 +290,7 @@ export function SiteFooter() {
           <MarketingExitLink href="/panel">Ingresá a tu panel</MarketingExitLink>
           <MarketingExitLink href="/privacidad">Privacidad</MarketingExitLink>
           <MarketingExitLink href="/terminos">Términos</MarketingExitLink>
+          <MarketingExitLink href="/eliminar-datos">Eliminar datos</MarketingExitLink>
           <MarketingExitLink href="/estado">Estado del sistema</MarketingExitLink>
         </div>
       </div>

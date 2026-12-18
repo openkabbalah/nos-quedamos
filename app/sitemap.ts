@@ -26,5 +26,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     { url: site + "/privacidad", changeFrequency: "yearly", priority: 0.1 },
     { url: site + "/terminos", changeFrequency: "yearly", priority: 0.1 },
+    { url: site + "/eliminar-datos", changeFrequency: "yearly", priority: 0.1 },
   ]
 }
