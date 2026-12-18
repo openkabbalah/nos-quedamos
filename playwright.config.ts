@@ -15,6 +15,7 @@ export default defineConfig({
       command: "npm run start -- --hostname 127.0.0.1 --port 3100",
       url: baseURL,
       env: {
+        NODE_OPTIONS: "--import=./e2e/ical-fetch.mjs",
         NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:3102",
         NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "local",
         SUPABASE_SERVER_URL: "http://127.0.0.1:3102",

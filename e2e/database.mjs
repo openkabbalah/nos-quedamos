@@ -100,6 +100,8 @@ const procedures = {
   save_guests: ["p", "entries", "editing"],
   panel_settings: ["p"],
   panel_plan: ["p"],
+  panel_plan_set: ["p", "op", "payload"],
+  ical_feed_apply: ["f", "body"],
   save_setting: ["p", "section", "item", "fields", "removing"],
   panel_window: ["p", "d1", "d2"],
   panel_detail: ["p", "booking"],
@@ -272,6 +274,17 @@ const server = createServer(async (req, res) => {
       })
       res.setHeader("content-range", "*/" + rows.length)
       return send(rows)
+    }
+    if (req.url === "/plan-fixture" && req.method === "POST") {
+      const { rows } = await db.query(
+        "select channel_addon from organizations where property_id=(select id from properties where slug='alma-calma')",
+      )
+      await db.query(
+        "update organizations set channel_addon=$1 where property_id=(select id from properties where slug='alma-calma')",
+        [args.pro],
+      )
+      await db.exec("delete from ical_feeds where url like 'https://calendar.example.test/%'")
+      return send(rows[0].channel_addon)
     }
     if (req.url === "/ical-fixture" && req.method === "POST") {
       const feed = "40000000-0000-4000-8000-000000000014"
