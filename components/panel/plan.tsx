@@ -324,9 +324,9 @@ export function Plan({ p, design = false }: { p: string; design?: boolean }) {
         ) : (
           <>
             <p className="text-sm text-muted-foreground">
-              Es automático: cada 30 minutos traemos tus reservas de Airbnb y Booking, y ellos
-              leen las tuyas. Solo se comparten fechas ocupadas, ni precios ni datos de
-              huéspedes.
+              Importamos las fechas ocupadas de Airbnb y Booking automáticamente. Tocá la barra
+              en el calendario para ver el detalle disponible. Cada plataforma lee tus fechas
+              con su propia frecuencia.
             </p>
             <details className="rounded-lg bg-secondary/60 p-3 text-sm">
               <summary className="cursor-pointer font-semibold">¿Cómo lo conecto?</summary>
@@ -361,7 +361,7 @@ export function Plan({ p, design = false }: { p: string; design?: boolean }) {
                         <div className="flex flex-wrap items-center gap-2">
                           <strong>{sources[f.source]}</strong>
                           <span className="text-muted-foreground">
-                            {f.error ? "" : ago(f.synced) + " · " + f.events + " bloqueos"}
+                            {f.error ? "" : ago(f.synced) + " · " + f.events + " eventos"}
                           </span>
                           <button
                             className="ml-auto text-muted-foreground"

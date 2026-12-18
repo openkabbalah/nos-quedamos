@@ -1,3 +1,4 @@
+import type { Feed } from "./plan"
 import { pesos } from "./money"
 import { timeZone } from "./dates"
 
@@ -16,7 +17,21 @@ export type Rate = {
   noDeparture: boolean
 }
 export type Stay = { unit: string; start: string; end: string }
-export type Block = Stay & { id: string; kind: "blocks" | "holds"; reason: string }
+export type IcalDetail = {
+  source: Feed["source"]
+  kind: "reserva" | "bloqueo" | "desconocido"
+  start: string
+  summary: string | null
+  reservationUrl: string | null
+  phoneLast4: string | null
+  syncedAt: string | null
+}
+export type Block = Stay & {
+  id: string
+  kind: "blocks" | "holds"
+  reason: string
+  ical?: IcalDetail | null
+}
 export type Bar = Stay & {
   id: string
   version: string

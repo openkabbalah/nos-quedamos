@@ -273,6 +273,20 @@ const server = createServer(async (req, res) => {
       res.setHeader("content-range", "*/" + rows.length)
       return send(rows)
     }
+    if (req.url === "/ical-fixture" && req.method === "POST") {
+      const feed = "40000000-0000-4000-8000-000000000014"
+      await db.query("delete from ical_feeds where id=$1", [feed])
+      if (!args.body) return send({})
+      await db.query(
+        "insert into ical_feeds(id,property_id,unit_id,source,url) select $1,u.property_id,u.id,'airbnb','https://example.test/cal.ics' from units u join properties p on u.property_id=p.id where p.slug='alma-calma' and u.name='B1'",
+        [feed],
+      )
+      const { rows } = await db.query("select ical_feed_apply($1,$2) as result", [
+        feed,
+        args.body,
+      ])
+      return send(rows[0].result)
+    }
     if (req.url === "/audit") {
       const { rows } = await db.query(
         "select action,actor_id from audit_log where entity='calendar' and entity_id=(select id from bookings where code=$1) order by created_at",
