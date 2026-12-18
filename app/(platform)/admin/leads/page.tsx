@@ -160,9 +160,16 @@ async function Ficha({ db, id, ok }: { db: Db; id: string; ok: boolean }) {
                 <input type="hidden" name="etapa" value="prueba_activa" />
               </Form>
             )}
-            <Form id={id} op="bot" label={l.bot_activo ? "Pausar bot" : "Reactivar bot"}>
-              <input type="hidden" name="activar" value={l.bot_activo ? "no" : "si"} />
-            </Form>
+            {l.bot_baja ? (
+              <p>Baja solicitada · Contacto bloqueado</p>
+            ) : (
+              <>
+                <Form id={id} op="bot" label={l.bot_activo ? "Pausar bot" : "Reactivar bot"}>
+                  <input type="hidden" name="activar" value={l.bot_activo ? "no" : "si"} />
+                </Form>
+                {l.bot_pausa && <p>Pausa hasta {fecha(l.bot_pausa)}</p>}
+              </>
+            )}
           </div>
           <div className="grid gap-x-4 sm:grid-cols-2">
             <Form key={l.etapa} id={id} op="etapa" label="Cambiar etapa">

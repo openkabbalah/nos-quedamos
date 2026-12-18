@@ -263,6 +263,14 @@ function Workspace({
             Referidos
           </a>
         )}
+        {owner && !src.demo && (
+          <Link
+            className="rounded-xl p-3 text-sm font-medium hover:bg-background"
+            href="/panel/publicar"
+          >
+            Revisar borradores
+          </Link>
+        )}
       </nav>
       {!src.demo && (
         <Link className="inline-block p-2 text-sm underline" href="/auth/cuenta?next=/panel">
