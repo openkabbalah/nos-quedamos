@@ -146,23 +146,32 @@ async function Ficha({ db, id, ok }: { db: Db; id: string; ok: boolean }) {
             </p>
           )}
           {l.motivo_perdida && <p>Motivo de pérdida · {l.motivo_perdida}</p>}
-          <a
-            target="_blank"
-            rel="noopener noreferrer"
-            href={"https://wa.me/" + l.whatsapp.slice(1)}
-            className="inline-block py-2 underline"
-          >
-            Abrir en WhatsApp ↗
-          </a>
+          {!l.bot_baja && (
+            <a
+              target="_blank"
+              rel="noopener noreferrer"
+              href={"https://wa.me/" + l.whatsapp.slice(1)}
+              className="inline-block py-2 underline"
+            >
+              Abrir en WhatsApp ↗
+            </a>
+          )}
           <div className="flex flex-wrap gap-x-3">
             {!["cliente", "prueba_activa", "por_vencer"].includes(l.etapa) && (
               <Form id={id} op="etapa" label="Iniciar prueba">
                 <input type="hidden" name="etapa" value="prueba_activa" />
               </Form>
             )}
-            <Form id={id} op="bot" label={l.bot_activo ? "Pausar bot" : "Reactivar bot"}>
-              <input type="hidden" name="activar" value={l.bot_activo ? "no" : "si"} />
-            </Form>
+            {l.bot_baja ? (
+              <p>Baja solicitada · Contacto bloqueado</p>
+            ) : (
+              <>
+                <Form id={id} op="bot" label={l.bot_activo ? "Pausar bot" : "Reactivar bot"}>
+                  <input type="hidden" name="activar" value={l.bot_activo ? "no" : "si"} />
+                </Form>
+                {l.bot_pausa && <p>Pausa hasta {fecha(l.bot_pausa)}</p>}
+              </>
+            )}
           </div>
           <div className="grid gap-x-4 sm:grid-cols-2">
             <Form key={l.etapa} id={id} op="etapa" label="Cambiar etapa">
