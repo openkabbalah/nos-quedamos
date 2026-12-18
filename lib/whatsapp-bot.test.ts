@@ -90,6 +90,7 @@ it("solo habilita plantillas al cumplir 24 horas", () => {
   expect(contenido(0, 86400000, "hola", "bienvenida")?.type).toBe("template")
 })
 const tool = {
+  acepta: false,
   datos_extraidos: { nombre: "Sol", localidad: "Córdoba" },
   respuesta: "texto no autorizado",
   intencion: "datos",
@@ -103,7 +104,7 @@ it("valida datos y no usa texto libre ni permisos inferidos por el modelo", asyn
   const result = await decidir({ ...job, state: { paso: "nombre" } }, env)
   expect(result).toMatchObject({
     op: "estado",
-    state: { paso: "cantidad", perfil: tool.datos_extraidos },
+    state: { paso: "consentir", perfil: tool.datos_extraidos },
   })
   expect(JSON.stringify(result)).not.toContain(tool.respuesta)
   expect(extraido.safeParse({ ...tool, datos_extraidos: { cantidad: -1 } }).success).toBe(
@@ -111,12 +112,12 @@ it("valida datos y no usa texto libre ni permisos inferidos por el modelo", asyn
   )
   expect(mock.mock.calls[0][0]).toBe("https://api.anthropic.com/v1/messages")
 })
-it("escala ante el tercer error, reclamos y pedidos humanos", async () => {
+it("escala ante el segundo error, reclamos y pedidos humanos", async () => {
   vi.stubGlobal(
     "fetch",
     vi.fn().mockResolvedValueOnce(response({ ...tool, intencion: "confuso" })),
   )
-  expect(await decidir({ ...job, state: { paso: "cantidad", fallos: 2 } }, env)).toEqual({
+  expect(await decidir({ ...job, state: { paso: "tipos", fallos: 1 } }, env)).toMatchObject({
     op: "escalar",
   })
   for (const text of ["una persona por favor", "facturación", "reclamo", "idiota"])
@@ -147,49 +148,116 @@ it("Graph revalida permiso antes de reintentar y respeta el backoff", async () =
   expect(permiso).toHaveBeenCalledTimes(2)
   expect(mock.mock.calls[0][0]).toMatch(/^https:\/\/graph.facebook.com\/.*\/messages$/)
 })
-it("completa la prueba con consentimiento y confirmación separados sin usar la respuesta libre", async () => {
-  const valores = [
-    {},
-    { nombre: "Sol", localidad: "Córdoba" },
-    { cantidad: 2 },
-    { canales: "WhatsApp" },
-    { calendario: "planilla" },
-    { tipos: [{ nombre: "Doble", cantidad: 2, capacidad: 2, precio: 70000 }] },
-    { servicios: "Pileta" },
-    { ingreso: "15:00" },
-    { salida: "10:00" },
-    { cancelacion: "Flexible" },
-  ]
-  const mock = vi.fn()
-  for (const datos_extraidos of valores)
-    mock.mockResolvedValueOnce(response({ ...tool, datos_extraidos }))
+it.each(["90.000", "$90 mil", "90000"])(
+  "arma el borrador con varios datos, precio %s y dos aceptaciones",
+  async (precio) => {
+    const datos_extraidos = {
+      ...tool.datos_extraidos,
+      email: "sol@example.test",
+      cantidad: 9,
+      tipos: [
+        { nombre: "Doble", cantidad: 2, capacidad: 2, precio },
+        { nombre: "Triple", cantidad: 1, capacidad: 3, precio: 100000 },
+      ],
+    }
+    const aceptar = { ...tool, datos_extraidos: {}, acepta: true }
+    const mock = vi
+      .fn()
+      .mockResolvedValueOnce(response({ ...tool, datos_extraidos, acepta: true }))
+      .mockResolvedValueOnce(response(aceptar))
+      .mockResolvedValueOnce(response(aceptar))
+    vi.stubGlobal("fetch", mock)
+    let state: Job["state"] = {}
+    for (const [text, paso] of [
+      [
+        "Sol, Córdoba, sol@example.test, dos dobles a " + precio + " y una triple a 100000",
+        "consentir",
+      ],
+      ["Acepto", "fotos"],
+      ["LISTO", "confirmar"],
+    ]) {
+      const a = await decidir({ ...job, state, text }, env)
+      if (a.op !== "estado") throw Error("Faltó respuesta")
+      expect(a.state.paso).toBe(paso)
+      if (paso === "consentir") expect(a.reply).toContain("enlaces públicos")
+      if (paso === "confirmar") expect(a.reply).toContain("3 unidades")
+      state = a.state
+    }
+    expect(await decidir({ ...job, state, text: "Dale" }, env)).toMatchObject({
+      op: "alta",
+      perfil: {
+        cantidad: 3,
+        ingreso: "14:00",
+        salida: "10:00",
+        tipos: [{ precio: 90000 }, { precio: 100000 }],
+      },
+    })
+  },
+)
+it("responde sobre precios a mitad del flujo sin avanzar y envía solo ocho mensajes", async () => {
+  const respuesta = "Base cuesta $49.000 por mes. Cuando quieras, ¿me pasás tu correo?"
+  const mock = vi
+    .fn()
+    .mockResolvedValue(
+      response({ ...tool, intencion: "pregunta_venta", respuesta, datos_extraidos: {} }),
+    )
   vi.stubGlobal("fetch", mock)
-  let state: Job["state"] = {}
-  for (const text of [
-    "Hola",
-    "Sol, Córdoba",
-    "2",
-    "WhatsApp",
-    "planilla",
-    "acepto la prueba y autorizo datos y fotos",
-    "prueba@example.test",
-    "dos dobles de 70000",
-    "Pileta",
-    "15",
-    "10",
-    "Flexible",
-    "LISTO",
-  ]) {
-    const a = await decidir({ ...job, state, text }, env)
-    if (a.op !== "estado") throw Error("Se interrumpió la calificación")
-    state = a.state
-    expect(a.reply).not.toContain(tool.respuesta)
-  }
-  expect(state.paso).toBe("confirmar")
+  const history = Array.from({ length: 10 }, (_, i) => ({
+    direccion: "in" as const,
+    texto: String(i),
+  }))
+  const state = { paso: "email" as const, perfil: tool.datos_extraidos }
   expect(
-    await decidir({ ...job, state, text: "Confirmo crear mi cuenta" }, env),
-  ).toMatchObject({ op: "alta", perfil: { cantidad: 2, email: "prueba@example.test" } })
-  expect(mock).toHaveBeenCalledTimes(valores.length)
+    await decidir(
+      { ...job, state, history, text: "¿Cuánto cuesta? ¿Tiene Mercado Pago?" },
+      env,
+    ),
+  ).toMatchObject({ op: "estado", reply: respuesta, state })
+  const body = JSON.parse(mock.mock.calls[0][1].body)
+  expect(JSON.parse(body.messages[0].content)).toMatchObject({
+    perfil: state.perfil,
+    faltantes: ["email", "tipos"],
+    historial: history.slice(-8),
+  })
+  expect(body.system).toContain("$79.000")
+})
+it("consulta a Fer fuera de la base y responde ventas antes del perfil", async () => {
+  const mock = vi
+    .fn()
+    .mockResolvedValueOnce(
+      response({
+        ...tool,
+        intencion: "pregunta_venta",
+        datos_extraidos: {},
+        respuesta: "Probás 15 días gratis.",
+      }),
+    )
+    .mockResolvedValueOnce(
+      response({ ...tool, intencion: "pregunta_venta", escalar_a_humano: true }),
+    )
+  vi.stubGlobal("fetch", mock)
+  expect(await decidir({ ...job, text: "¿Cuánto dura la prueba?" }, env)).toMatchObject({
+    reply: expect.stringContaining("15 días"),
+  })
+  expect(await decidir({ ...job, text: "¿Puedo integrar mi ERP?" }, env)).toMatchObject({
+    op: "escalar",
+    reply: expect.stringContaining("Fer"),
+  })
+})
+it("aclara una ambigüedad y deriva al segundo fallo", async () => {
+  const duda = "¿Los $90.000 son por noche?"
+  vi.stubGlobal(
+    "fetch",
+    vi
+      .fn()
+      .mockImplementation(() =>
+        response({ ...tool, intencion: "confuso", datos_extraidos: {}, respuesta: duda }),
+      ),
+  )
+  const a = await decidir({ ...job, state: { paso: "tipos" } }, env)
+  if (a.op !== "estado") throw Error("Faltó pregunta")
+  expect(a.reply).toBe(duda)
+  expect(await decidir({ ...job, state: a.state }, env)).toMatchObject({ op: "escalar" })
 })
 
 it.each(["brevo", "resend"])(
@@ -321,4 +389,32 @@ it("registra estado y motivo sin credenciales, URL ni datos del lead", async () 
   expect(log).toHaveBeenCalledWith("procesar:", "Error interno del bot")
   for (const value of [key, token, job.phone, privateText])
     expect(JSON.stringify(log.mock.calls)).not.toContain(value)
+})
+
+it("conserva tipos parciales y exige reconfirmar si cambia el email", async () => {
+  const mock = vi.fn()
+  for (const datos_extraidos of [
+    { tipos: [{ nombre: "Doble", cantidad: 2 }] },
+    { tipos: [{ capacidad: 2, precio: "90.000" }] },
+    { email: "nuevo@example.test" },
+  ])
+    mock.mockResolvedValueOnce(response({ ...tool, datos_extraidos, acepta: true }))
+  vi.stubGlobal("fetch", mock)
+  let state: Job["state"] = {
+    paso: "tipos",
+    perfil: { ...tool.datos_extraidos, email: "sol@example.test" },
+  }
+  for (const [text, paso] of [
+    ["dos dobles", "tipos"],
+    ["dos personas $90 mil", "fotos"],
+    ["LISTO", "confirmar"],
+    ["Sí, pero usá nuevo@example.test", "confirmar"],
+  ]) {
+    const a = await decidir({ ...job, state, text }, env)
+    if (a.op !== "estado") throw Error("Se omitió la revisión")
+    expect(a.state.paso).toBe(paso)
+    if (paso === "tipos") expect(a.reply).toContain("capacidad y precio")
+    state = a.state
+  }
+  expect(state.perfil?.email).toBe("nuevo@example.test")
 })

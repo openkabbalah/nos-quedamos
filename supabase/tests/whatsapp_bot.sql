@@ -11,9 +11,12 @@ begin
  if m is null or wa_siguiente() is not null then raise exception 'Cola'; end if;
  perform wa_accion(m,'estado','{"paso":"consentir","perfil":{"cantidad":2}}');
  perform wa_accion(m,'enviado','{"wamid":"out1","texto":"prueba"}');
- perform wa_ingreso(jsonb_build_array(x||'{"id":"in2","text":"acepto la prueba y autorizo datos y fotos"}'));
- m:=(wa_siguiente()->>'id')::uuid;
- perform wa_accion(m,'estado','{"paso":"email"}');
+ perform wa_ingreso(jsonb_build_array(x||'{"id":"in2","text":"Acepto"}'));
+ job:=wa_siguiente(); m:=(job->>'id')::uuid;
+ if jsonb_array_length(job->'history') is distinct from 2 then raise exception 'Historial incompleto'; end if;
+ perform wa_accion(m,'estado','{"paso":"tipos","consentimiento":true}');
+ if not exists(select from lead_eventos where lead_id=l and tipo='consentimiento' and detalle->>'texto'='Acepto')
+ then raise exception 'Falta consentimiento exacto'; end if;
  perform wa_accion(m,'fin','{}');
  perform wa_ingreso(jsonb_build_array(x||'{"id":"in3","text":"correo"}'));
  m:=(wa_siguiente()->>'id')::uuid;
@@ -23,9 +26,9 @@ begin
    raise exception 'Sin confirmación';
  exception when insufficient_privilege then null; end;
  perform wa_accion(m,'fin','{}');
- perform wa_ingreso(jsonb_build_array(x||'{"id":"in4","text":"confirmo crear mi cuenta"}'));
+ perform wa_ingreso(jsonb_build_array(x||'{"id":"in4","text":"Dale"}'));
  m:=(wa_siguiente()->>'id')::uuid;
- perform wa_accion(m,'alta','{"perfil":{"email":"prueba@example.test","nombre":"Posada","localidad":"Córdoba","tipos":[{"nombre":"Doble","cantidad":2,"capacidad":2,"precio":70000}],"ingreso":"15:00","salida":"10:00","galeria":[]}}');
+ perform wa_accion(m,'alta','{"acepta":true,"perfil":{"email":"prueba@example.test","nombre":"Posada","localidad":"Córdoba","tipos":[{"nombre":"Doble","cantidad":2,"capacidad":2,"precio":70000}],"ingreso":"15:00","salida":"10:00","galeria":[]}}');
  select property_id into strict p from leads where id=l and etapa='prueba_activa' and trial_fin=trial_inicio+15;
  if p is null or (select count(*) from units where property_id=p)<>2 or
  (select booking_page(slug) from properties where id=p) is not null then raise exception 'Borrador'; end if;
