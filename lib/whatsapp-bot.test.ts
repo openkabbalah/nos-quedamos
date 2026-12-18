@@ -140,3 +140,47 @@ it("Graph revalida permiso antes de reintentar y respeta el backoff", async () =
   expect(permiso).toHaveBeenCalledTimes(2)
   expect(mock.mock.calls[0][0]).toMatch(/^https:\/\/graph.facebook.com\/.*\/messages$/)
 })
+it("completa la prueba con consentimiento y confirmación separados sin usar la respuesta libre", async () => {
+  const valores = [
+    {},
+    { nombre: "Sol", localidad: "Córdoba" },
+    { cantidad: 2 },
+    { canales: "WhatsApp" },
+    { calendario: "planilla" },
+    { tipos: [{ nombre: "Doble", cantidad: 2, capacidad: 2, precio: 70000 }] },
+    { servicios: "Pileta" },
+    { ingreso: "15:00" },
+    { salida: "10:00" },
+    { cancelacion: "Flexible" },
+  ]
+  const mock = vi.fn()
+  for (const datos_extraidos of valores)
+    mock.mockResolvedValueOnce(response({ ...tool, datos_extraidos }))
+  vi.stubGlobal("fetch", mock)
+  let state: Job["state"] = {}
+  for (const text of [
+    "Hola",
+    "Sol, Córdoba",
+    "2",
+    "WhatsApp",
+    "planilla",
+    "acepto la prueba y autorizo datos y fotos",
+    "prueba@example.test",
+    "dos dobles de 70000",
+    "Pileta",
+    "15",
+    "10",
+    "Flexible",
+    "LISTO",
+  ]) {
+    const a = await decidir({ ...job, state, text }, env)
+    if (a.op !== "estado") throw Error("Se interrumpió la calificación")
+    state = a.state
+    expect(a.reply).not.toContain(tool.respuesta)
+  }
+  expect(state.paso).toBe("confirmar")
+  expect(
+    await decidir({ ...job, state, text: "Confirmo crear mi cuenta" }, env),
+  ).toMatchObject({ op: "alta", perfil: { cantidad: 2, email: "prueba@example.test" } })
+  expect(mock).toHaveBeenCalledTimes(valores.length)
+})

@@ -42,4 +42,18 @@ begin
  update leads set bot_activo=true where id=l;
  if not exists(select from leads where id=l and not bot_activo and motivo_perdida='opt-out') then raise exception 'Baja'; end if;
 end $$;
+-- La invitación pendiente no equivale a permiso de publicación.
+insert into auth.users(id,email,email_confirmed_at) values ('20000000-0000-4000-8000-000000000001','prueba@example.test',now());
+select set_config('test.borrador',(select id::text from properties where status='draft'),true);
+set local role authenticated;
+set local request.jwt.claims='{"sub":"20000000-0000-4000-8000-000000000001"}';
+do $$
+declare p uuid:=current_setting('test.borrador')::uuid;
+begin
+ begin perform publicar_borrador(p); raise exception 'Publicación sin rol'; exception when insufficient_privilege then null; end;
+ perform accept_team();
+ perform publicar_borrador(p);
+ if not exists(select from properties where id=p and status='active') then raise exception 'Publicación'; end if;
+ begin perform wa_siguiente(); raise exception 'Cola pública'; exception when insufficient_privilege then null; end;
+end $$;
 rollback;
