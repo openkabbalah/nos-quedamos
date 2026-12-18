@@ -15,7 +15,7 @@
 | PHONE_NUMBER_ID                         | Identificador del número emisor de Meta en ese entorno, no el teléfono ni la WABA  |
 | WHATSAPP_TOKEN                          | Token de Graph con acceso al número y permiso whatsapp_business_messaging          |
 | ANTHROPIC_API_KEY                       | Acceso a Messages                                                                  |
-| ANTHROPIC_MODEL                         | Identificador de un modelo disponible con tool use                                 |
+| ANTHROPIC_MODEL                         | Cualquier modelo de Anthropic con soporte para tool use                            |
 | APP_URL                                 | URL HTTPS de la aplicación sin barra final                                         |
 | FER_EMAIL                               | Casilla privada de derivaciones, independiente de PLATFORM_CONTACT y SUPPORT_EMAIL |
 | EMAIL_PROVIDER                          | brevo por defecto o resend                                                         |
@@ -49,3 +49,9 @@ Pedí aprobación en WhatsApp Manager, idioma español de Argentina (`es_AR`), p
 - En conversaciones independientes probá una derivación y una baja. Repetí un evento con el mismo wamid y verificá que aparezca una sola vez. El número de prueba no reproduce toda la coexistencia. Al habilitarla, verificá el eco y la pausa con una conversación controlada antes de activar anuncios. No copies cuerpos, firmas, URLs de verificación ni teléfonos a logs.
 
 El aviso a Fer usa el ID del mensaje que originó la derivación como clave estable. Hace hasta tres intentos de 12 segundos cada uno, con esperas de uno y dos segundos. Si fallan, la derivación queda registrada en Leads.
+
+## Clasificación y diagnóstico
+
+El bot usa `tool_choice: { type: "auto" }` con cualquier modelo que admita herramientas, incluso si rechaza la selección forzada. El mensaje de sistema pide llamar a `clasificar`. Si falta esa llamada o los datos no pasan la validación, el bot deriva la conversación a Fer.
+
+Los errores HTTP de Anthropic y Meta incluyen el estado y un extracto saneado de hasta 300 caracteres. Se conservan categorías, códigos y motivos técnicos conocidos. Se omite el texto libre porque puede incluir credenciales o datos del lead.
