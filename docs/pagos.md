@@ -18,7 +18,7 @@ Aplicá las migraciones antes de desplegar la función `payments`. Configurá su
 - Brevo es el predeterminado si omitís `EMAIL_PROVIDER` o usás `EMAIL_PROVIDER=brevo`. Configurá `BREVO_API_KEY` y `BREVO_FROM`.
 - Solo para `EMAIL_PROVIDER=resend` configurá `RESEND_API_KEY` y `RESEND_FROM`.
 
-El bot y el formulario de bajas usan el mismo selector. Configurá el proveedor en Supabase y también en el Worker de Cloudflare. Los destinos internos figuran en [bot](bot.md) y [legales](legales.md).
+El bot y el formulario de bajas usan el mismo selector. Configurá las Edge Functions en Supabase por separado. Para el Worker de Cloudflare, guardá las variables públicas `PLATFORM_CONTACT`, `EMAIL_PROVIDER` y `BREVO_FROM` en la sección `vars` de `wrangler.jsonc`. Los despliegues sobrescriben las variables públicas definidas solo en el panel de Cloudflare. Cargá `BREVO_API_KEY` únicamente como secreto del Worker y mantenela fuera del repositorio. Los destinos internos figuran en [bot](bot.md) y [legales](legales.md).
 
 Usá solo la dirección verificada en el remitente. Otro valor de `EMAIL_PROVIDER` detiene el proceso antes de tomar mensajes. Si cambiás de proveedor, revisá primero los envíos pendientes.
 

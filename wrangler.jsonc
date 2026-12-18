@@ -8,6 +8,9 @@
   // Variables públicas (no secretas). Las del dashboard se pierden en cada deploy.
   "vars": {
     "VAPID_PUBLIC_KEY": "BBnXRPW5X5-vXRXeEXGm5EuYVB3BY3n4EOkzMvNOHKsg0ovV1fblw9JNQEfDycO-HwggipF3WEufdLnqePlB5Ls",
+    "PLATFORM_CONTACT": "hola@nosquedamos.com.ar",
+    "EMAIL_PROVIDER": "brevo",
+    "BREVO_FROM": "hola@nosquedamos.com.ar",
     "PLATFORM_WHATSAPP": "5493534139487",
     "DEMO_PHOTO_HOSTS": "www.welcomeargentina.com",
   },
