@@ -1,10 +1,17 @@
 import { afterEach, expect, it, vi } from "vitest"
 import { eventos, handle, firmado } from "../supabase/functions/whatsapp-bot/webhook"
-import { baja, decidir, extraido, type Job } from "../supabase/functions/whatsapp-bot/flow"
+import {
+  baja,
+  decidir,
+  extraido,
+  interpretar,
+  type Job,
+} from "../supabase/functions/whatsapp-bot/flow"
 import { contenido } from "../supabase/functions/whatsapp-bot/templates"
-import { enviar, procesar } from "../supabase/functions/whatsapp-bot/service"
+import { backend, enviar, procesar } from "../supabase/functions/whatsapp-bot/service"
 afterEach(() => {
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
   vi.useRealTimers()
 })
 const env = () => crypto.randomUUID()
@@ -226,3 +233,92 @@ it.each(["brevo", "resend"])(
     }
   },
 )
+
+it.each(["claude-sonnet-5-5", "otro-modelo"])(
+  "clasifica sin forzar la herramienta en %s",
+  async (model) => {
+    const mock = vi.fn().mockResolvedValue(response(tool))
+    vi.stubGlobal("fetch", mock)
+    expect(
+      await interpretar("Hola", "nombre", (name) =>
+        name === "ANTHROPIC_MODEL" ? model : env(),
+      ),
+    ).toEqual(tool)
+    const body = JSON.parse(mock.mock.calls[0][1].body)
+    expect(body.model).toBe(model)
+    expect(body.tool_choice).toEqual({ type: "auto" })
+    expect(body.system).toContain(
+      "Respondé siempre llamando a la herramienta clasificar, sin texto adicional.",
+    )
+  },
+)
+
+it("rechaza texto libre y llamadas a otras herramientas y deriva a Fer", async () => {
+  const invalid = () =>
+    Response.json({
+      content: [
+        { type: "text", text: "Hola" },
+        { type: "tool_use", name: "otra", input: tool },
+      ],
+    })
+  vi.stubGlobal("fetch", vi.fn().mockImplementation(invalid))
+  const log = vi.spyOn(console, "error").mockImplementation(() => {})
+  await expect(interpretar("Hola", "nombre", env)).rejects.toThrow("no llamó a clasificar")
+  const rpc = vi.fn()
+  await procesar({ ...job, at: Date.now() }, env, rpc)
+  expect(rpc).toHaveBeenCalledWith("wa_accion", expect.objectContaining({ op: "escalar" }))
+  expect(log).toHaveBeenCalledWith("procesar:", "Anthropic no llamó a clasificar")
+})
+
+it("registra estado y motivo sin credenciales, URL ni datos del lead", async () => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => {})
+  const key = env(),
+    token = env(),
+    privateText = "Residencia privada"
+  const config = (name: string) =>
+    name === "ANTHROPIC_API_KEY"
+      ? key
+      : name === "SUPABASE_URL"
+        ? "https://db.example.test"
+        : token
+  const reason = 'tool_choice: type "tool" and "any" are not supported for this model.'
+  const echo = [key, token, job.phone, privateText].join(" ")
+  vi.stubGlobal(
+    "fetch",
+    vi
+      .fn()
+      .mockResolvedValueOnce(
+        Response.json(
+          { error: { type: "invalid_request_error", message: reason + echo } },
+          { status: 400 },
+        ),
+      )
+      .mockResolvedValueOnce(
+        Response.json(
+          {
+            error: {
+              code: 190,
+              message: "Invalid OAuth access token " + echo,
+              error_data: { details: echo },
+            },
+          },
+          { status: 401 },
+        ),
+      )
+      .mockResolvedValueOnce(new Response(echo, { status: 403 }))
+      .mockRejectedValueOnce(new Error(echo)),
+  )
+  const current = { ...job, at: Date.now(), text: privateText }
+  await procesar(current, config, vi.fn())
+  expect(log).toHaveBeenCalledWith("Anthropic", 400, expect.stringContaining("tool_choice"))
+  expect(log).toHaveBeenCalledWith("procesar:", "Anthropic HTTP 400")
+  await expect(enviar(current, "Hola", config, async () => true)).rejects.toThrow()
+  expect(log).toHaveBeenCalledWith("Meta", 401, expect.stringContaining("190"))
+  await expect(backend(config)("/private?token=" + token, "")).rejects.toMatchObject({
+    message: "db.example.test HTTP 403",
+  })
+  await procesar(current, config, vi.fn())
+  expect(log).toHaveBeenCalledWith("procesar:", "Error interno del bot")
+  for (const value of [key, token, job.phone, privateText])
+    expect(JSON.stringify(log.mock.calls)).not.toContain(value)
+})

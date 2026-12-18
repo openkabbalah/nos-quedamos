@@ -1,3 +1,4 @@
+import { BotError, diagnostic, logFailure } from "./errors.ts"
 import { sendNotice } from "../_shared/mail.ts"
 import { decidir, type Env, type Job } from "./flow.ts"
 import { contenido } from "./templates.ts"
@@ -13,10 +14,13 @@ async function request(url: string, init: RequestInit) {
   })
   if (!r.ok) {
     if (url.includes("/auth/v1/invite?") && r.status === 422) {
-      const body = await r.clone().json()
-      if (["email_exists", "user_already_exists"].includes(body.code)) return r
+      const body = await r
+        .clone()
+        .json()
+        .catch(() => null)
+      if (["email_exists", "user_already_exists"].includes(body?.code)) return r
     }
-    throw Error("Proveedor no disponible")
+    throw new BotError(new URL(url).host + " HTTP " + r.status)
   }
   return r
 }
@@ -32,7 +36,7 @@ export function backend(env: Env) {
 }
 async function photo(media: string, env: Env) {
   const headers = { Authorization: "Bearer " + env("WHATSAPP_TOKEN") }
-  if (!/^\d+$/.test(media)) throw Error("Referencia inválida")
+  if (!/^\d+$/.test(media)) throw new BotError("Referencia inválida")
   const info = await (
     await request(
       graph + media + "?phone_number_id=" + encodeURIComponent(env("PHONE_NUMBER_ID")),
@@ -45,13 +49,13 @@ async function photo(media: string, env: Env) {
     url.hostname !== "lookaside.fbsbx.com" ||
     Number(info.file_size) > 5242880
   )
-    throw Error("Media inválida")
+    throw new BotError("Media inválida")
   const r = await request(url.href, { headers })
   const mime = r.headers.get("content-type")?.split(";")[0]
   if (!mime || !["image/jpeg", "image/png", "image/webp"].includes(mime))
-    throw Error("Formato inválido")
+    throw new BotError("Formato inválido")
   const blob = await r.blob()
-  if (!blob.size || blob.size > 5242880) throw Error("Tamaño inválido")
+  if (!blob.size || blob.size > 5242880) throw new BotError("Tamaño inválido")
   const path = "property-photos/bot/" + crypto.randomUUID() + "." + mime.slice(6)
   await backend(env)("/storage/v1/object/" + path, blob, { "content-type": mime })
   return env("SUPABASE_URL") + "/storage/v1/object/public/" + path
@@ -84,10 +88,12 @@ export async function enviar(
     if (r.ok) {
       const id = (await r.json()).messages?.[0]?.id
       if (typeof id === "string" && id) return id
+    } else {
+      await logFailure("Meta", r)
     }
     if (r.status !== 429 && r.status < 500) break
   }
-  throw Error("No se confirmó el envío")
+  throw new BotError("No se confirmó el envío")
 }
 async function avisar(id: string, env: Env, key: string) {
   await sendNotice(
@@ -152,7 +158,8 @@ export async function procesar(j: Job, env: Env, rpc: Rpc) {
     const wamid = await enviar(j, reply, env, () => accion("permiso"))
     if (!wamid) return await escalar()
     await accion("enviado", { texto: reply, wamid })
-  } catch {
+  } catch (e) {
+    console.error("procesar:", diagnostic(e))
     await escalar()
   }
 }
