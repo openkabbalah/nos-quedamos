@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { admin } from "./acceso"
+import { admin } from "../acceso"
 import { Form } from "./form"
 import { Lista } from "./lista"
 import { etapas, fecha, origenes, type Lead, type Etapa } from "@/lib/leads"

@@ -1,5 +1,5 @@
 "use server"
-import { admin } from "./acceso"
+import { admin } from "../acceso"
 import { redirect } from "next/navigation"
 import { revalidatePath } from "next/cache"
 import { etapas, origenes } from "@/lib/leads"

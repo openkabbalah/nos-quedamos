@@ -127,11 +127,21 @@ export default async function Page({
     p: null,
     payload: {},
   })
+  const { count: problemas, error: errorAuditoria } = await client
+    .from("auditoria_reservas")
+    .select("codigo", { count: "exact", head: true })
   if (error || failure) throw Error("No se pudo cargar la plataforma")
   return (
     <main className="platform">
       <header className="flex flex-wrap justify-between gap-3">
         <h1>Alojamientos</h1>
+        <Link
+          prefetch={false}
+          className="font-semibold text-link underline"
+          href="/admin/auditoria"
+        >
+          Auditoría{errorAuditoria ? " · Sin datos" : problemas ? " · " + problemas : ""}
+        </Link>
         <Link className="font-semibold text-link underline" href="/admin/leads">
           Leads
         </Link>
