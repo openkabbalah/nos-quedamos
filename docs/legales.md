@@ -13,9 +13,9 @@ En la configuración básica de la app, elegí la opción de **URL de instruccio
 ## Antes del despliegue
 
 1. Revisá los textos, los plazos y los canales de soporte con el responsable. Al cambiar el contenido, actualizá la fecha en `app/(public)/legal.tsx`.
-2. Configurá el contacto público antes del build y en el Worker. `PLATFORM_CONTACT` usa `hola@nosquedamos.com.ar` por defecto y `PLATFORM_WHATSAPP` usa `5493534139487` con código de país. Si cambiás las variables, reconstruí las páginas estáticas.
+2. Configurá el contacto público antes del build y en la sección `vars` de `wrangler.jsonc` para que persista en cada despliegue. `PLATFORM_CONTACT` usa `hola@nosquedamos.com.ar` por defecto y `PLATFORM_WHATSAPP` usa `5493534139487` con código de país. Si cambiás las variables, reconstruí las páginas estáticas.
 3. Verificá que ningún alojamiento use el slug `eliminar-datos` y aplicá `supabase/migrations/20261222100000_solicitudes_baja.sql`. La migración reserva la ruta y crea la tabla de solicitudes con RLS.
-4. El POST usa el backend de Supabase y el correo del Worker de Cloudflare. Configurá `SUPPORT_EMAIL` para recibir las bajas en una casilla privada. Si se omite, se usa el contacto público. Brevo es el predeterminado (`EMAIL_PROVIDER=brevo`, `BREVO_API_KEY`, `BREVO_FROM`). Solo para `EMAIL_PROVIDER=resend` usá `RESEND_API_KEY` y `RESEND_FROM`. Usá una dirección verificada como remitente. Los secretos de Supabase no se transfieren al Worker. Guardá las claves solo en el servidor.
+4. El POST usa el backend de Supabase y el correo del Worker de Cloudflare. Configurá `SUPPORT_EMAIL` para recibir las bajas en una casilla privada. Si se omite, se usa el contacto público. Las variables públicas `EMAIL_PROVIDER=brevo` y `BREVO_FROM=hola@nosquedamos.com.ar` también van en `vars`. En Cloudflare cargá `BREVO_API_KEY` únicamente como secreto del Worker. Nunca la incluyas en `wrangler.jsonc`. Solo para `EMAIL_PROVIDER=resend` usá `RESEND_API_KEY` y `RESEND_FROM`. Usá una dirección verificada como remitente. Los secretos de Supabase no se transfieren al Worker. Guardá las claves solo en el servidor.
 
 ## Atención de solicitudes
 
