@@ -10,7 +10,13 @@ async function request(url: string, init: RequestInit) {
     redirect: "error",
     signal: AbortSignal.timeout(12000),
   })
-  if (!r.ok) throw Error("Proveedor no disponible")
+  if (!r.ok) {
+    if (url.includes("/auth/v1/invite?") && r.status === 422) {
+      const body = await r.clone().json()
+      if (["email_exists", "user_already_exists"].includes(body.code)) return r
+    }
+    throw Error("Proveedor no disponible")
+  }
   return r
 }
 export function backend(env: Env) {
@@ -82,10 +88,14 @@ export async function enviar(
   }
   throw Error("No se confirmó el envío")
 }
-async function avisar(id: string, env: Env) {
+async function avisar(id: string, env: Env, key: string) {
   await request("https://api.resend.com/emails", {
     method: "POST",
-    headers: { ...json, Authorization: "Bearer " + env("RESEND_API_KEY") },
+    headers: {
+      ...json,
+      Authorization: "Bearer " + env("RESEND_API_KEY"),
+      "Idempotency-Key": "lead-" + key,
+    },
     body: JSON.stringify({
       from: env("RESEND_FROM"),
       to: [env("FER_EMAIL")],
@@ -98,7 +108,15 @@ export async function procesar(j: Job, env: Env, rpc: Rpc) {
   const accion = (op: string, data: unknown = {}) => rpc("wa_accion", { mid: j.id, op, data })
   async function escalar() {
     const id = await accion("escalar")
-    if (typeof id === "string") await avisar(id, env)
+    if (typeof id !== "string") return
+    for (let i = 0; i < 3; i++) {
+      try {
+        return await avisar(id, env, j.id)
+      } catch {
+        if (i < 2) await wait(1000 * 2 ** i)
+      }
+    }
+    console.error("Derivación registrada sin entrega de correo")
   }
   try {
     if (!j.enabled) {
@@ -119,12 +137,14 @@ export async function procesar(j: Job, env: Env, rpc: Rpc) {
       const p = await accion("alta", { perfil: { ...a.perfil, galeria } })
       if (!p) return
       const url = env("APP_URL")
-      await backend(env)(
+      const invite = await backend(env)(
         "/auth/v1/invite?redirect_to=" + encodeURIComponent(url + "/auth/invitacion"),
         JSON.stringify({ email: a.perfil.email }),
       )
       reply =
-        "¡Tu borrador está listo! Aceptá la invitación por correo y revisalo en " +
+        (invite.ok
+          ? "¡Tu borrador está listo! Aceptá la invitación por correo y revisalo en "
+          : "¡Tu borrador está listo! Ingresá con tu correo al panel y revisalo en ") +
         url +
         "/panel/publicar. Solo vos decidís cuándo publicar."
     } else if (a.op === "estado") {

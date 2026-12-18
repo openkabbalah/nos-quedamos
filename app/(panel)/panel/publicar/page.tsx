@@ -17,6 +17,8 @@ export default async function Page({
 }) {
   const db = await serverClient(true)
   if (!db || !(await db.auth.getUser()).data.user) redirect("/panel")
+  const { error: inviteError } = await db.rpc("accept_team")
+  if (inviteError) throw Error("No se pudieron consultar las invitaciones.")
   const { data, error } = await db
     .from("properties")
     .select(
