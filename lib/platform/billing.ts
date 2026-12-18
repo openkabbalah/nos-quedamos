@@ -1,4 +1,5 @@
 import "server-only"
+import { paymentCents } from "../../supabase/functions/_shared/amount"
 import { backend } from "@/lib/booking-server"
 import { appUrl } from "@/lib/supabase/config"
 async function mp(path: string, body?: object) {
@@ -62,16 +63,16 @@ export async function reconcile(id: string) {
   if (error) throw error
   if (!o) return
   const payment = await mp("v1/payments/" + invoice.payment.id)
+  const amount = paymentCents(payment.transaction_amount)
   if (
     payment.status !== "approved" ||
     payment.currency_id !== "ARS" ||
-    !Number.isSafeInteger(Math.round(payment.transaction_amount * 100)) ||
-    payment.transaction_amount <= 0 ||
+    amount === null ||
     String(payment.id) !== String(invoice.payment.id)
   )
     return
   const { error: failure } = await backend().rpc("confirm_subscription", {
-    amount: Math.round(payment.transaction_amount * 100),
+    amount,
     subscription: o.subscription_id,
     receipt: String(payment.id),
     approved: payment.date_approved,
