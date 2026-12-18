@@ -261,6 +261,18 @@ const server = createServer(async (req, res) => {
     }
     if (req.url === "/auth/v1/user") return signedIn ? send(identity) : send({}, 401)
     if (req.url.startsWith("/auth/v1/logout")) return send({})
+    if (req.url.startsWith("/rest/v1/auditoria_reservas?") && platform) {
+      const { rows } = await db.transaction(async (tx) => {
+        await tx.exec(
+          `set local role authenticated;set local request.jwt.claims='{"sub":"${admin.id}","app_metadata":{"role":"superadmin"}}'`,
+        )
+        return tx.query(
+          "select * from public.auditoria_reservas order by alojamiento,property_id,codigo,descripcion",
+        )
+      })
+      res.setHeader("content-range", "*/" + rows.length)
+      return send(rows)
+    }
     if (req.url === "/audit") {
       const { rows } = await db.query(
         "select action,actor_id from audit_log where entity='calendar' and entity_id=(select id from bookings where code=$1) order by created_at",
