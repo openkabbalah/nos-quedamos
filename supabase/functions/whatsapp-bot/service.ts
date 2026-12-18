@@ -1,3 +1,4 @@
+import { sendNotice } from "../_shared/mail.ts"
 import { decidir, type Env, type Job } from "./flow.ts"
 import { contenido } from "./templates.ts"
 import type { Rpc } from "./webhook.ts"
@@ -89,20 +90,17 @@ export async function enviar(
   throw Error("No se confirmó el envío")
 }
 async function avisar(id: string, env: Env, key: string) {
-  await request("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      ...json,
-      Authorization: "Bearer " + env("RESEND_API_KEY"),
-      "Idempotency-Key": "lead-" + key,
-    },
-    body: JSON.stringify({
-      from: env("RESEND_FROM"),
-      to: [env("FER_EMAIL")],
+  await sendNotice(
+    env,
+    {
+      purpose: "lead",
+      id: key,
+      to: env("FER_EMAIL"),
       subject: "Un lead necesita tu atención",
       text: "Revisá la conversación en " + env("APP_URL") + "/admin/leads?id=" + id,
-    }),
-  })
+    },
+    12000,
+  )
 }
 export async function procesar(j: Job, env: Env, rpc: Rpc) {
   const accion = (op: string, data: unknown = {}) => rpc("wa_accion", { mid: j.id, op, data })

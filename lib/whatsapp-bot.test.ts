@@ -184,3 +184,45 @@ it("completa la prueba con consentimiento y confirmación separados sin usar la 
   ).toMatchObject({ op: "alta", perfil: { cantidad: 2, email: "prueba@example.test" } })
   expect(mock).toHaveBeenCalledTimes(valores.length)
 })
+
+it.each(["brevo", "resend"])(
+  "deriva a Fer por %s con la misma clave al reintentar",
+  async (provider) => {
+    vi.useFakeTimers()
+    const id = crypto.randomUUID()
+    const lead = crypto.randomUUID()
+    const config: Record<string, string> = {
+      EMAIL_PROVIDER: provider,
+      FER_EMAIL: "fer@example.test",
+      APP_URL: "https://example.test",
+      [provider.toUpperCase() + "_API_KEY"]: crypto.randomUUID(),
+      [provider.toUpperCase() + "_FROM"]: "avisos@example.test",
+    }
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockResolvedValueOnce(new Response())
+    vi.stubGlobal("fetch", fetcher)
+    const done = procesar(
+      { ...job, id, limited: true },
+      (name) => config[name],
+      vi.fn().mockResolvedValue(lead),
+    )
+    await vi.runAllTimersAsync()
+    await done
+    expect(fetcher).toHaveBeenCalledTimes(2)
+    for (const [url, init] of fetcher.mock.calls) {
+      const body = JSON.parse(init.body)
+      expect(body.textContent ?? body.text).toContain("/admin/leads?id=" + lead)
+      if (provider === "brevo") {
+        expect(url).toBe("https://api.brevo.com/v3/smtp/email")
+        expect(body.headers.idempotencyKey).toBe(id)
+        expect(body.to).toEqual([{ email: config.FER_EMAIL }])
+      } else {
+        expect(url).toBe("https://api.resend.com/emails")
+        expect(init.headers["Idempotency-Key"]).toBe("lead-" + id)
+        expect(body.to).toEqual([config.FER_EMAIL])
+      }
+    }
+  },
+)
