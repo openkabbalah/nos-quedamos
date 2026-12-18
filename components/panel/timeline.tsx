@@ -19,10 +19,13 @@ import {
   shift,
   states,
   type Bar,
+  type Block,
   type CalendarData,
   type Rate,
   type Save,
 } from "@/lib/panel"
+
+import { IcalBar } from "./ical-detail"
 
 const width = 108
 const center = 36525
@@ -47,7 +50,7 @@ type Props = {
   edit: (unit: string, date: string) => void
   price: (type: string, date: string, rate: Rate) => void
   open: (id: string) => void
-  block: (id: string) => void
+  block: (block: Block) => void
 }
 
 export function Timeline({
@@ -338,15 +341,21 @@ export function Timeline({
                         .map((b) => (
                           <button
                             key={b.id}
-                            className="absolute top-2 h-12 truncate rounded-lg border border-dashed border-block-line bg-blocked px-3 text-left text-xs"
+                            className="absolute top-2 h-12 overflow-hidden rounded-lg text-left text-xs"
                             disabled={b.kind === "holds"}
                             style={{
                               left: left(b.start) + 3,
                               width: offset(b.start, b.end) * width - 6,
                             }}
-                            onClick={() => block(b.id)}
+                            onClick={() => block(b)}
                           >
-                            {b.reason}
+                            {b.ical ? (
+                              <IcalBar detail={b.ical} />
+                            ) : (
+                              <span className="flex h-full items-center rounded-lg border border-dashed border-block-line bg-blocked px-3">
+                                <span className="truncate">{b.reason}</span>
+                              </span>
+                            )}
                           </button>
                         ))}
                       {bars

@@ -364,7 +364,7 @@ function Workspace({
               showError("")
               setEditor({ kind: "price", type, date, rate })
             }}
-            block={(id) => setEditor({ kind: "block", id })}
+            block={(block) => setEditor({ kind: "block", block })}
             owner={owner}
             busy={busy}
           />

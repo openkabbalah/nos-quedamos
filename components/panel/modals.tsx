@@ -1,3 +1,4 @@
+import { IcalDetails } from "./ical-detail"
 import { loadGuests } from "@/app/(panel)/panel/actions"
 import type { Guest } from "@/lib/reports"
 import { guestMatches } from "@/lib/guests"
@@ -15,6 +16,7 @@ import {
   states,
   values,
   type CalendarData,
+  type Block,
   type Detail,
   type Rate,
   type Save,
@@ -23,7 +25,7 @@ import {
 export type Editor =
   | { kind: "new"; unit: string; date: string }
   | { kind: "price"; type: string; date: string; rate: Rate }
-  | { kind: "block"; id: string }
+  | { kind: "block"; block: Block }
 
 export function Dialog({
   title,
@@ -94,20 +96,31 @@ export function EditorModal({
     [failed, fail] = useState(false)
   const found = guests?.filter((g) => guestMatches(g, query)).slice(0, 8)
   const [blocking, toggle] = useState(false)
-  const block = data.blocks.find((b) => e.kind === "block" && b.id === e.id)
-  if (e.kind === "block")
+  if (e.kind === "block") {
+    const { block } = e
+    if (block.ical)
+      return (
+        <Dialog title="Detalle de iCal" close={close} error="">
+          <IcalDetails
+            detail={block.ical}
+            end={block.end}
+            unit={data.units.find((u) => u.id === block.unit)?.name ?? "—"}
+          />
+        </Dialog>
+      )
     return (
       <Dialog error={error} title="Bloqueo" close={close}>
         <div className="space-y-4 p-5">
           <p>
-            {block?.reason} · {block?.start} — {block?.end}
+            {block.reason} · {block.start} — {block.end}
           </p>
-          <Button disabled={busy} onClick={() => save({ action: "unblock", id: e.id })}>
+          <Button disabled={busy} onClick={() => save({ action: "unblock", id: block.id })}>
             Quitar bloqueo
           </Button>
         </div>
       </Dialog>
     )
+  }
   const rate = e.kind === "price"
   return (
     <Dialog
