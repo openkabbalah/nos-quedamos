@@ -1,6 +1,6 @@
 import { BotError, diagnostic, logFailure } from "./errors.ts"
 import { sendNotice } from "../_shared/mail.ts"
-import { decidir, type Env, type Job } from "./flow.ts"
+import { baja, decidir, type Env, type Job } from "./flow.ts"
 import { contenido } from "./templates.ts"
 import type { Rpc } from "./webhook.ts"
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
@@ -108,11 +108,49 @@ async function avisar(id: string, env: Env, key: string) {
     12000,
   )
 }
+function enlaceFer(env: Env, seguimiento: boolean) {
+  let numero: string
+  try {
+    numero = env("FER_WHATSAPP")
+  } catch {
+    return ""
+  }
+  if (!/^\d{10,15}$/.test(numero)) return ""
+  const link =
+    "https://wa.me/" +
+    numero +
+    "?text=" +
+    encodeURIComponent("Hola Fer, vengo del asistente de Nos Quedamos")
+  return (
+    (seguimiento ? " Si preferís, escribile directo: " : " Podés escribirle directo acá: ") +
+    link
+  )
+}
+
 export async function procesar(j: Job, env: Env, rpc: Rpc) {
   const accion = (op: string, data: unknown = {}) => rpc("wa_accion", { mid: j.id, op, data })
+  // El enlace se agrega al enviar. No queda en el historial que recibe el modelo.
+  async function contacto(seguimiento: boolean, prefix = "") {
+    if (!contenido(j.at, Date.now(), "")) return {}
+    const base = seguimiento
+      ? "Fer ya recibió tu mensaje y te responde a la brevedad."
+      : "Te paso con Fer para que te ayude personalmente."
+    const texto = (prefix ? prefix + " " : "") + base
+    try {
+      const wamid = await enviar(j, texto + enlaceFer(env, seguimiento), env, () =>
+        accion(seguimiento ? "permiso_aviso" : "permiso"),
+      )
+      return wamid ? { texto, wamid } : {}
+    } catch (e) {
+      console.error("Contacto de Fer:", diagnostic(e))
+      return {}
+    }
+  }
+  let derivando = false
   async function escalar(reply?: string) {
-    const wamid = reply ? await enviar(j, reply, env, () => accion("permiso")) : null
-    const id = await accion("escalar", wamid ? { texto: reply, wamid } : {})
+    if (derivando) return
+    derivando = true
+    const id = await accion("escalar", await contacto(false, reply))
     if (typeof id !== "string") return
     for (let i = 0; i < 3; i++) {
       try {
@@ -123,9 +161,28 @@ export async function procesar(j: Job, env: Env, rpc: Rpc) {
     }
     console.error("Derivación registrada sin entrega de correo")
   }
+  if (!j.enabled) {
+    const desde = Date.parse(j.state.derivacion ?? "")
+    if (
+      !j.state.aviso &&
+      j.at >= Math.floor(desde / 1000) * 1000 &&
+      Date.now() < desde + 12 * 3600000 &&
+      j.attempt === 1 &&
+      !j.limited &&
+      !baja(j.text)
+    ) {
+      const aviso = await contacto(true)
+      if (aviso.wamid) {
+        await accion("enviado", aviso)
+        return
+      }
+    }
+    await accion("fin")
+    return
+  }
   try {
-    if (!j.enabled) {
-      await accion("fin")
+    if (baja(j.text)) {
+      await accion("baja")
       return
     }
     if (j.limited || j.attempt > 1 || !contenido(j.at, Date.now(), "")) return await escalar()

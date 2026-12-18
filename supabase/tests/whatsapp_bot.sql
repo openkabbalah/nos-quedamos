@@ -33,6 +33,25 @@ begin
  if p is null or (select count(*) from units where property_id=p)<>2 or
  (select booking_page(slug) from properties where id=p) is not null then raise exception 'Borrador'; end if;
  perform wa_accion(m,'fin','{}');
+ -- Dos mensajes en cola tras la misma derivación sólo habilitan un aviso.
+ perform wa_ingreso(jsonb_build_array(x||'{"id":"pedir-fer"}'));
+ m:=(wa_siguiente()->>'id')::uuid;
+ perform wa_accion(m,'escalar','{}');
+ if not exists(select from leads where id=l and not bot_activo and bot_estado ? 'derivacion')
+   then raise exception 'Falta derivación'; end if;
+ update leads set bot_estado=bot_estado||jsonb_build_object('derivacion',now()-interval '1 minute') where id=l;
+ perform wa_ingreso(jsonb_build_array(x||'{"id":"aviso1"}',x||'{"id":"aviso2"}'));
+ job:=wa_siguiente(); m:=(job->>'id')::uuid;
+ if job->>'enabled' is distinct from 'false' then raise exception 'Bot reactivado'; end if;
+ update private.wa_reloj set siguiente=now()-interval '1 second';
+ if wa_accion(m,'permiso_aviso','{}') is distinct from 'true'::jsonb then raise exception 'Aviso denegado'; end if;
+ perform wa_accion(m,'enviado','{"wamid":"aviso-fer","texto":"Aviso"}');
+ m:=(wa_siguiente()->>'id')::uuid;
+ if m is null or wa_accion(m,'permiso_aviso','{}') is not null then raise exception 'Aviso repetido'; end if;
+ perform wa_accion(m,'fin','{}');
+ update leads set bot_activo=true where id=l;
+ if exists(select from leads where id=l and (bot_estado ? 'aviso' or bot_estado ? 'derivacion'))
+   then raise exception 'Aviso pendiente tras reactivar'; end if;
  perform wa_ingreso(jsonb_build_array(x||'{"id":"h","author":"fer","history":true}'));
  if not (select bot_activo from leads where id=l) then raise exception 'Historial'; end if;
  perform wa_ingreso(jsonb_build_array(x||'{"id":"interrumpido"}'));
