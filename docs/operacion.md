@@ -17,3 +17,11 @@ Para publicar un dominio propio, verificá el dominio y agregalo al Worker en Cl
 - Conectá el vendedor de prueba y comprá un regalo de $60.000 desde extras con el comprador de prueba. El comprador recibe el enlace privado del PDF tras la acreditación. En el paso de pago de una reserva con seña de $48.000 elegí Voucher e ingresá el código. Verificá la confirmación y el remanente de $12.000. El voucher debe cubrir la seña completa. El saldo queda disponible en el mismo alojamiento.
 
 Los enlaces contienen identificadores privados. No los compartas en capturas ni en registros de soporte. Las pruebas locales simulan las API externas, ejecutan las migraciones y validan la idempotencia de la acreditación y el canje.
+
+## Reprogramación y auditoría
+
+Aplicá `20261223100000_descuento_reprogramar.sql` antes del despliegue. El control previo detiene la migración si encuentra importes fuera de rango, descuentos sin origen o superiores al alojamiento. No corrige reservas históricas automáticamente.
+
+Al mover, acortar o ampliar, el panel conserva las tarifas congeladas y vuelve a evaluar las promociones vigentes y el cupón asociado. Si el cupón deja de aplicar, devuelve su uso. El saldo se calcula con pagos cobrados o aprobados. Revisá el historial para ver cambios de descuento.
+
+En **Administración → Auditoría**, el contador suma problemas, no reservas únicas. Se revisan reservas pendientes, confirmadas, en casa y finalizadas. Los solapamientos se limitan a las que bloquean ocupación. En transferencias o WhatsApp pendientes se admite el saldo previsto tras la seña. Contrastá los avisos con pagos y ajustes manuales antes de corregir datos.

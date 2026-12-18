@@ -79,3 +79,19 @@ test("alta de demo y activación desde administración", async ({ page, request 
   expect((await request.get(path)).status()).toBe(404)
   expect((await request.get("/" + slug)).status()).toBe(200)
 })
+
+test("el contador de auditoría coincide con los problemas visibles", async ({ page }) => {
+  await page.goto("/admin")
+  await page.getByLabel("Correo electrónico").fill("platform@example.test")
+  await page.getByLabel("Contraseña").fill("demo-local")
+  await page.getByRole("button", { name: "Iniciar sesión" }).click()
+  const link = page.getByRole("link", { name: /^Auditoría/ })
+  await expect(link).toHaveText(/^Auditoría( · \d+)?$/)
+  const n = Number((await link.innerText()).split(" · ")[1] ?? 0)
+  await link.click()
+  await expect(page.getByRole("heading", { name: "Auditoría de reservas" })).toBeVisible()
+  await expect(page.locator("main > p")).toContainText(
+    n ? n + " problema" : "No hay problemas detectados",
+  )
+  await expect(page.locator("main li")).toHaveCount(Math.min(n, 50))
+})
