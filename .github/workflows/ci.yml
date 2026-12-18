@@ -39,4 +39,4 @@ jobs:
           PGUSER: postgres
           PGPASSWORD: postgres
         run: |
-          cat supabase/tests/bootstrap.sql supabase/migrations/*.sql supabase/seed.sql supabase/seed.sql supabase/tests/access.sql supabase/tests/quote.sql supabase/tests/checkout.sql supabase/tests/panel.sql supabase/tests/settings.sql supabase/tests/platform.sql supabase/tests/demos.sql supabase/tests/planes.sql supabase/tests/resenas.sql supabase/tests/referrals.sql supabase/tests/clientes.sql supabase/tests/whatsapp_bot.sql | psql -X -v ON_ERROR_STOP=1
+          cat supabase/tests/bootstrap.sql supabase/migrations/*.sql supabase/seed.sql supabase/seed.sql supabase/tests/access.sql supabase/tests/quote.sql supabase/tests/checkout.sql supabase/tests/panel.sql supabase/tests/settings.sql supabase/tests/platform.sql supabase/tests/demos.sql supabase/tests/planes.sql supabase/tests/resenas.sql supabase/tests/referrals.sql supabase/tests/clientes.sql supabase/tests/whatsapp_bot.sql supabase/tests/solicitudes_baja.sql | psql -X -v ON_ERROR_STOP=1
