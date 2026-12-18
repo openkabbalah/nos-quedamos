@@ -22,6 +22,7 @@ test("las páginas legales son públicas, indexables y navegables sin JavaScript
       "href",
       "https://nosquedamos.com.ar" + href,
     )
+    await expect(page.locator("main")).not.toContainText(/resend/i)
     await expect(page.locator('main a[href^="mailto:"]')).toBeVisible()
     await expect(page.locator('main a[href^="https://wa.me/"]')).toBeVisible()
     await expect(page.locator('script[src*="googletagmanager"]')).toHaveCount(0)
@@ -29,6 +30,9 @@ test("las páginas legales son públicas, indexables y navegables sin JavaScript
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBeTruthy()
   }
+  await page.goto("/eliminar-datos#sin-aviso")
+  await expect(page.locator("#sin-aviso")).toBeVisible()
+  await expect(page.locator("#sin-aviso")).toContainText("Escribinos por WhatsApp o correo")
   await expect(page.getByLabel("Tu correo electrónico")).toBeVisible()
   await expect(page.getByText("30 días", { exact: true })).toBeVisible()
   await expect(page.locator("form")).toHaveAttribute("action", "/eliminar-datos/solicitar")

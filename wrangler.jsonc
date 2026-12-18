@@ -8,7 +8,7 @@
   // Variables públicas (no secretas). Las del dashboard se pierden en cada deploy.
   "vars": {
     "VAPID_PUBLIC_KEY": "BBnXRPW5X5-vXRXeEXGm5EuYVB3BY3n4EOkzMvNOHKsg0ovV1fblw9JNQEfDycO-HwggipF3WEufdLnqePlB5Ls",
-    "PLATFORM_WHATSAPP": "5493534117558",
+    "PLATFORM_WHATSAPP": "5493534139487",
     "DEMO_PHOTO_HOSTS": "www.welcomeargentina.com",
   },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "nos-quedamos" }],

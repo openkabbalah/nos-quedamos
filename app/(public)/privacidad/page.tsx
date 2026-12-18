@@ -60,8 +60,8 @@ export default function Page() {
       <p>
         Compartimos los datos necesarios con el alojamiento correspondiente y con proveedores
         que intervienen en el servicio. Supabase gestiona la base de datos, la autenticación y
-        los archivos. Cloudflare aloja y protege el sitio. Mercado Pago procesa pagos y Resend
-        entrega correos.
+        los archivos. Cloudflare aloja y protege el sitio. Mercado Pago procesa pagos. Usamos
+        un proveedor de correo para enviar avisos y confirmaciones.
       </p>
       <p>
         Meta y WhatsApp gestionan la mensajería. Para interpretar consultas y extraer datos del

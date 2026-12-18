@@ -1,3 +1,4 @@
+import { contactoWhatsApp } from "@/lib/contacto"
 import { cookies } from "next/headers"
 import { rpc } from "@/lib/booking-server"
 import { redirect } from "next/navigation"
@@ -96,7 +97,13 @@ export function RequestForm({ lead = false, status }: { lead?: boolean; status?:
       {lead && (
         <div className="mt-5 flex flex-wrap justify-between gap-3 text-sm underline">
           <Link href="/embajador">Ingresá al panel de embajador</Link>
-          <a href="https://wa.me/5493534117558?text=Hola%2C%20quiero%20ser%20embajador%20de%20Nos%20Quedamos">
+          <a
+            href={
+              "https://wa.me/" +
+              contactoWhatsApp +
+              "?text=Hola%2C%20quiero%20ser%20embajador%20de%20Nos%20Quedamos"
+            }
+          >
             Escribinos por WhatsApp
           </a>
         </div>
