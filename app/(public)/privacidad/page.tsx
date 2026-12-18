@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { Contacto, Legal, legalMeta } from "../legal"
 const title = "Política de privacidad"
 export const metadata = legalMeta(
@@ -90,8 +91,10 @@ export default function Page() {
       </p>
       <p>
         Escribinos por los canales de arriba o consultá{" "}
-        <a href="/eliminar-datos">cómo pedir la eliminación de datos</a>. Podemos solicitarte
-        información mínima para confirmar tu identidad.
+        <Link prefetch={false} href="/eliminar-datos">
+          cómo pedir la eliminación de datos
+        </Link>
+        . Podemos solicitarte información mínima para confirmar tu identidad.
       </p>
       <p>
         La{" "}

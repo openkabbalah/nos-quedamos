@@ -1,3 +1,4 @@
+import Link from "next/link"
 import type { Metadata } from "next"
 import type { ReactNode } from "react"
 import { Logo } from "@/components/logo"
@@ -47,10 +48,15 @@ export function Legal({ title, children }: { title: string; children: ReactNode 
     <div style={landingTheme} className="bg-white text-[var(--nq-ink)]">
       <header className="border-b">
         <div className="mx-auto max-w-6xl px-5 py-5">
-          <a href="/" style={display} className="inline-flex items-center gap-2 text-xl">
+          <Link
+            prefetch={false}
+            href="/"
+            style={display}
+            className="inline-flex items-center gap-2 text-xl"
+          >
             <Logo size={30} className="text-[var(--nq-cyan)]" />
             Nos Quedamos
-          </a>
+          </Link>
         </div>
       </header>
       <main className="mx-auto max-w-3xl px-5 py-10 [overflow-wrap:anywhere] sm:py-16">

@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { Contacto, Legal, legalMeta } from "../legal"
 const title = "Cómo eliminar tus datos"
 export const metadata = legalMeta(
@@ -94,8 +95,15 @@ export default function Page() {
       <p>
         Te vamos a informar qué datos eliminamos y si debemos conservar algún registro por una
         obligación legal o para proteger derechos de terceros. Eliminar datos no cancela una
-        reserva ni un abono. Consultá la <a href="/privacidad">política de privacidad</a> y los{" "}
-        <a href="/terminos">términos del servicio</a>.
+        reserva ni un abono. Consultá la{" "}
+        <Link prefetch={false} href="/privacidad">
+          política de privacidad
+        </Link>{" "}
+        y los{" "}
+        <Link prefetch={false} href="/terminos">
+          términos del servicio
+        </Link>
+        .
       </p>
     </Legal>
   )
