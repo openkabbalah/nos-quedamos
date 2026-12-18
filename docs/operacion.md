@@ -25,3 +25,17 @@ Aplicá `20261223100000_descuento_reprogramar.sql` antes del despliegue. El cont
 Al mover, acortar o ampliar, el panel conserva las tarifas congeladas y vuelve a evaluar las promociones vigentes y el cupón asociado. Si el cupón deja de aplicar, devuelve su uso. El saldo se calcula con pagos cobrados o aprobados. Revisá el historial para ver cambios de descuento.
 
 En **Administración → Auditoría**, el contador suma problemas, no reservas únicas. Se revisan reservas pendientes, confirmadas, en casa y finalizadas. Los solapamientos se limitan a las que bloquean ocupación. En transferencias o WhatsApp pendientes se admite el saldo previsto tras la seña. Contrastá los avisos con pagos y ajustes manuales antes de corregir datos.
+
+## Sincronización iCal de Airbnb y Booking
+
+Aplicá `20261224100000_ical_detalle.sql` antes de desplegar el panel. Los calendarios ya conectados conservan sus enlaces. Hasta la primera importación exitosa, las fechas anteriores figuran como **No disponible**. Para actualizarlas de inmediato, entrá en **Plan → Airbnb y Booking → Sincronizar ahora**. La tarea automática corre cada 15 minutos y solicita los calendarios que llevan más de 25 minutos sin sincronizar. Cada plataforma lee la exportación con su propia frecuencia.
+
+Tocá una barra del calendario para consultar la unidad, la llegada, la salida, las noches y la última sincronización exitosa en hora argentina. Si la estadía ya empezó, el detalle conserva la llegada original. La barra sigue bloqueando la disponibilidad desde hoy.
+
+- **Airbnb** con ícono de reserva corresponde a `Reserved`. Airbnb no comparte el nombre del huésped por iCal. Cuando el evento los incluye, se muestran los últimos cuatro dígitos del teléfono y un enlace HTTPS a la reserva. Para consultar los datos completos, abrí Airbnb con tu cuenta.
+- **Bloqueado · Airbnb** corresponde a `Airbnb (Not available)` o `Not available`.
+- **No disponible · Booking** puede corresponder a `CLOSED - Not available`. Ese texto no permite distinguir una reserva de un cierre de disponibilidad. También se indica **No disponible** para eventos sin tipo reconocido.
+
+El detalle es de solo lectura. Corregí las fechas o cancelá en la plataforma de origen. Para desconectar un calendario, el dueño puede ir a **Plan → Airbnb y Booking**, buscar la unidad, tocar la papelera y confirmar. Al desconectarlo desaparecen sus bloqueos importados. Revisá la disponibilidad antes de hacerlo.
+
+La importación no busca información fuera del archivo, no crea fichas de huéspedes ni genera ingresos. La exportación sigue compartiendo fechas ocupadas sin datos de contacto ni enlaces de reservas.
