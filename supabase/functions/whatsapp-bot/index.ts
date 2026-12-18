@@ -4,6 +4,7 @@ import { backend, drain } from "./service.ts"
 declare const EdgeRuntime: { waitUntil(task: Promise<void>): void }
 const env = (name: string) => {
   const value = Deno.env.get(name)
+  if (name === "EMAIL_PROVIDER") return value ?? ""
   if (!value) throw Error("Configuración incompleta")
   return value
 }

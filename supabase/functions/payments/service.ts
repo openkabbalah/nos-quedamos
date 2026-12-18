@@ -1,3 +1,4 @@
+import { mailProvider, mailRequest } from "../_shared/mail.ts"
 import { emailTemplate, type Summary } from "./email-template.ts"
 
 type Env = (name: string) => string
@@ -355,38 +356,17 @@ function service(env: Env) {
         resumen: mail.mail_summary,
         texto,
       })
-      let providerId
-      if (provider === "brevo") {
-        const response = await request(
-          "https://api.brevo.com/v3/smtp/email",
-          "",
-          {
-            sender: { name: sender, email: env("BREVO_FROM") },
-            to: [{ email: mail.recipient }],
-            subject,
-            htmlContent: html,
-            textContent: text,
-            replyTo: mail.reply_to ? { email: mail.reply_to } : undefined,
-          },
-          { "api-key": env("BREVO_API_KEY") },
-        )
-        providerId = response.messageId
-      } else {
-        const response = await request(
-          "https://api.resend.com/emails",
-          env("RESEND_API_KEY"),
-          {
-            from: sender + " <" + env("RESEND_FROM") + ">",
-            to: [mail.recipient],
-            subject,
-            html,
-            text,
-            reply_to: mail.reply_to || undefined,
-          },
-          { "Idempotency-Key": mail.id },
-        )
-        providerId = response.id
-      }
+      const { url, headers, body } = mailRequest(provider, env, {
+        id: mail.id,
+        sender,
+        to: mail.recipient,
+        subject,
+        text,
+        html,
+        replyTo: mail.reply_to || undefined,
+      })
+      const response = await request(url, "", body, headers)
+      const providerId = provider === "brevo" ? response.messageId : response.id
       if (typeof providerId !== "string" || !providerId)
         throw new PaymentError("Falta identificador")
       result = { status: "sent", sent_at: new Date().toISOString(), provider_id: providerId }
@@ -459,9 +439,8 @@ function service(env: Env) {
     exchange,
     preference,
     async mail() {
-      const provider = env("EMAIL_PROVIDER") || "resend"
-      if (provider !== "brevo" && provider !== "resend")
-        throw new PaymentError("Proveedor de correo inválido")
+      const provider = mailProvider(env("EMAIL_PROVIDER"))
+      if (!provider) throw new PaymentError("Proveedor de correo inválido")
       const batch: Mail[] = await rpc("claim_mail_for_delivery")
       for (const item of batch) await deliver(item, provider)
     },

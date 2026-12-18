@@ -8,18 +8,20 @@
 4. Desplegá el panel y ejecutá `supabase functions deploy whatsapp-bot` en el proyecto de prueba. El bloque en `supabase/config.toml` desactiva JWT solo para el webhook, que valida la firma del cuerpo original. Zod se resuelve con el mapa de importaciones de la función para validar la salida de Anthropic también en Deno.
 5. Para recuperar trabajos interrumpidos, habilitá pg_cron y pg_net y guardá en Vault **solo la URL pública** de la función con nombre `whatsapp_bot_url`. Verificá el trabajo `wa-reanudar` en cron.job. Usa un ticket interno de un uso válido 55 segundos. Si pg_cron no existía al migrar, ejecutá el bloque de programación de la migración después de habilitarlo.
 
-| Variable                                | Uso                                                                               |
-| --------------------------------------- | --------------------------------------------------------------------------------- |
-| WHATSAPP_VERIFY_TOKEN                   | Valor privado elegido por Fer para la verificación GET                            |
-| META_APP_SECRET                         | Secreto de la aplicación Meta para el HMAC SHA-256                                |
-| PHONE_NUMBER_ID                         | Identificador del número emisor de Meta en ese entorno, no el teléfono ni la WABA |
-| WHATSAPP_TOKEN                          | Token de Graph con acceso al número y permiso whatsapp_business_messaging         |
-| ANTHROPIC_API_KEY                       | Acceso a Messages                                                                 |
-| ANTHROPIC_MODEL                         | Identificador de un modelo disponible con tool use                                |
-| APP_URL                                 | URL HTTPS de la aplicación sin barra final                                        |
-| FER_EMAIL                               | Destino de las derivaciones                                                       |
-| RESEND_API_KEY, RESEND_FROM             | Cuenta de correo existente y remitente verificado en Resend                       |
-| SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY | Variables que provee Supabase al runtime. Nunca pasarlas al navegador             |
+| Variable                                | Uso                                                                                |
+| --------------------------------------- | ---------------------------------------------------------------------------------- |
+| WHATSAPP_VERIFY_TOKEN                   | Valor privado elegido por Fer para la verificación GET                             |
+| META_APP_SECRET                         | Secreto de la aplicación Meta para el HMAC SHA-256                                 |
+| PHONE_NUMBER_ID                         | Identificador del número emisor de Meta en ese entorno, no el teléfono ni la WABA  |
+| WHATSAPP_TOKEN                          | Token de Graph con acceso al número y permiso whatsapp_business_messaging          |
+| ANTHROPIC_API_KEY                       | Acceso a Messages                                                                  |
+| ANTHROPIC_MODEL                         | Identificador de un modelo disponible con tool use                                 |
+| APP_URL                                 | URL HTTPS de la aplicación sin barra final                                         |
+| FER_EMAIL                               | Casilla privada de derivaciones, independiente de PLATFORM_CONTACT y SUPPORT_EMAIL |
+| EMAIL_PROVIDER                          | brevo por defecto o resend                                                         |
+| BREVO_API_KEY, BREVO_FROM               | Clave y dirección verificada para Brevo                                            |
+| RESEND_API_KEY, RESEND_FROM             | Solo si elegís Resend, clave y dirección verificada                                |
+| SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY | Variables que provee Supabase al runtime. Nunca pasarlas al navegador              |
 
 ## Webhook de Meta
 
@@ -45,3 +47,5 @@ Pedí aprobación en WhatsApp Manager, idioma español de Argentina (`es_AR`), p
 - Ejecutá `npx vitest run lib/whatsapp-bot.test.ts` y la suite SQL de CI con `supabase/tests/whatsapp_bot.sql`. Para el runtime, desde la carpeta de la función corré `deno check --no-lock index.ts`.
 - Desde el destinatario habilitado escribí al número de prueba. Verificá saludo, preguntas de a una, consentimiento, correo controlado, unidades, fotos y confirmación. Antes de publicar comprobá que la URL pública no muestre el borrador. Revisá la invitación y publicá únicamente en desarrollo.
 - En conversaciones independientes probá una derivación y una baja. Repetí un evento con el mismo wamid y verificá que aparezca una sola vez. El número de prueba no reproduce toda la coexistencia. Al habilitarla, verificá el eco y la pausa con una conversación controlada antes de activar anuncios. No copies cuerpos, firmas, URLs de verificación ni teléfonos a logs.
+
+El aviso a Fer usa el ID del mensaje que originó la derivación como clave estable. Hace hasta tres intentos de 12 segundos cada uno, con esperas de uno y dos segundos. Si fallan, la derivación queda registrada en Leads.

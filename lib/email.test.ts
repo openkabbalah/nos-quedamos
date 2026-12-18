@@ -53,8 +53,8 @@ function setup(provider = "") {
   return { run, mail, current, send, patch }
 }
 
-it("usa Resend por defecto con clave de idempotencia", async () => {
-  const { run, send, patch } = setup()
+it("usa Resend configurado con clave de idempotencia", async () => {
+  const { run, send, patch } = setup("resend")
   await run()
   const [url, init] = send.mock.calls[0]
   expect(url).toBe("https://api.resend.com/emails")
@@ -67,8 +67,8 @@ it("usa Resend por defecto con clave de idempotencia", async () => {
   expect(patch).toHaveBeenCalledWith(expect.objectContaining({ provider_id: "resend-id" }))
 })
 
-it("envía por Brevo y registra messageId", async () => {
-  const { run, send, patch } = setup("brevo")
+it("envía por Brevo por defecto y registra messageId", async () => {
+  const { run, send, patch } = setup()
   await run()
   const [url, init] = send.mock.calls[0]
   expect(url).toBe("https://api.brevo.com/v3/smtp/email")

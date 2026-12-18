@@ -1,3 +1,4 @@
+import { contactoWhatsApp } from "@/lib/contacto"
 import { ReferralBanner, RequestForm } from "@/components/referrals/public"
 import type { Metadata } from "next"
 import Link from "next/link"
@@ -38,7 +39,9 @@ const title = "Programa de embajadores | Nos Quedamos"
 const description =
   "Recomendá Nos Quedamos a alojamientos de Argentina y cobrá el 30% de cada abono que paguen mientras sigan activos. Calculá tu comisión y sumate por WhatsApp."
 const whatsapp =
-  "https://wa.me/5493534117558?text=" +
+  "https://wa.me/" +
+  contactoWhatsApp +
+  "?text=" +
   encodeURIComponent("Hola, quiero ser embajador de Nos Quedamos")
 export const metadata: Metadata = {
   title,

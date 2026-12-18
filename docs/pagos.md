@@ -15,8 +15,10 @@ Usá proyectos separados de desarrollo y producción. Los secretos se configuran
 
 Aplicá las migraciones antes de desplegar la función `payments`. Configurá sus secretos según el proveedor.
 
-- Resend es el predeterminado si omitís `EMAIL_PROVIDER` o usás `EMAIL_PROVIDER=resend`. Configurá `RESEND_API_KEY` y `RESEND_FROM`.
-- Para Brevo usá `EMAIL_PROVIDER=brevo`, `BREVO_API_KEY` y `BREVO_FROM`.
+- Brevo es el predeterminado si omitís `EMAIL_PROVIDER` o usás `EMAIL_PROVIDER=brevo`. Configurá `BREVO_API_KEY` y `BREVO_FROM`.
+- Solo para `EMAIL_PROVIDER=resend` configurá `RESEND_API_KEY` y `RESEND_FROM`.
+
+El bot y el formulario de bajas usan el mismo selector. Configurá el proveedor en Supabase y también en el Worker de Cloudflare. Los destinos internos figuran en [bot](bot.md) y [legales](legales.md).
 
 Usá solo la dirección verificada en el remitente. Otro valor de `EMAIL_PROVIDER` detiene el proceso antes de tomar mensajes. Si cambiás de proveedor, revisá primero los envíos pendientes.
 
@@ -42,7 +44,7 @@ Si se acreditó tarde, se intenta recuperar el mismo tipo de unidad, los turnos 
 
 Resend usa el ID del mensaje como clave de idempotencia durante 24 horas. Se evitan reenvíos después de 23 horas desde la creación.
 
-Brevo no admite `Idempotency-Key`. Antes de cada reintento se verifica que siga vigente el intento en curso en `message_log` y que no haya fecha de envío ni identificador del proveedor. **Puede haber duplicados** si Brevo aceptó el mensaje pero hubo un timeout, un error de red o un fallo al guardar la respuesta. En ese caso la base puede no reflejar el envío.
+La cola de pagos con Brevo controla los reintentos en la base. Antes de cada reintento se verifica que siga vigente el intento en curso en `message_log` y que no haya fecha de envío ni identificador del proveedor. **Puede haber duplicados** si Brevo aceptó el mensaje pero hubo un timeout, un error de red o un fallo al guardar la respuesta. En ese caso la base puede no reflejar el envío.
 
 Ante errores se reintentan con espera creciente hasta cinco intentos. Revisá los registros `failed` y el historial del proveedor antes de reenviar. Si la cola no avanza, comprobá Vault, `cron.job_run_details` y los estados HTTP en `net._http_response`.
 
