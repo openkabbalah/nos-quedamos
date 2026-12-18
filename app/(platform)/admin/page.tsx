@@ -132,6 +132,9 @@ export default async function Page({
     <main className="platform">
       <header className="flex flex-wrap justify-between gap-3">
         <h1>Alojamientos</h1>
+        <Link className="font-semibold text-link underline" href="/admin/leads">
+          Leads
+        </Link>
         <Link className="font-semibold text-link underline" href="/admin/referidos">
           Referidos {inbox > 0 && "· " + inbox + " solicitudes nuevas"}
         </Link>
