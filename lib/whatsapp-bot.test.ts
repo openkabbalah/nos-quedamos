@@ -241,7 +241,7 @@ it("consulta a Fer fuera de la base y responde ventas antes del perfil", async (
   })
   expect(await decidir({ ...job, text: "¿Puedo integrar mi ERP?" }, env)).toMatchObject({
     op: "escalar",
-    reply: expect.stringContaining("Fer"),
+    reply: "No tengo ese dato confirmado.",
   })
 })
 it("aclara una ambigüedad y deriva al segundo fallo", async () => {
@@ -281,7 +281,7 @@ it.each(["brevo", "resend"])(
     const done = procesar(
       { ...job, id, limited: true },
       (name) => config[name],
-      vi.fn().mockResolvedValue(lead),
+      vi.fn().mockImplementation((_name, args) => (args.op === "escalar" ? lead : null)),
     )
     await vi.runAllTimersAsync()
     await done
@@ -417,4 +417,91 @@ it("conserva tipos parciales y exige reconfirmar si cambia el email", async () =
     state = a.state
   }
   expect(state.perfil?.email).toBe("nuevo@example.test")
+})
+
+it.each(["quiero hablar con alguien", "¿HAY ALGUIEN?", "Con Fér"])(
+  "deriva sin consultar al modelo: %s",
+  async (text) => {
+    const mock = vi.fn()
+    vi.stubGlobal("fetch", mock)
+    expect(await decidir({ ...job, text }, env)).toEqual({ op: "escalar" })
+    expect(mock).not.toHaveBeenCalled()
+  },
+)
+
+it.each(["válido", "ausente", "inválido"])(
+  "ofrece el contacto con número %s",
+  async (modo) => {
+    const numero = "1".repeat(12)
+    const config = (key: string) => {
+      if (key !== "FER_WHATSAPP") return env()
+      if (modo === "ausente") throw Error("Falta configuración")
+      return modo === "válido" ? numero : "+" + numero
+    }
+    const mock = vi.fn().mockResolvedValue(Response.json({ messages: [{ id: "out" }] }))
+    vi.stubGlobal("fetch", mock)
+    const rpc = vi
+      .fn()
+      .mockImplementation((_name, args) => (args.op === "permiso" ? true : null))
+    await procesar({ ...job, at: Date.now(), text: "Quiero hablar con alguien" }, config, rpc)
+    expect(mock).toHaveBeenCalledTimes(1)
+    const message = JSON.parse(mock.mock.calls[0][1].body).text.body
+    expect(message).toBe(
+      "Te paso con Fer para que te ayude personalmente." +
+        (modo === "válido"
+          ? " Podés escribirle directo acá: https://wa.me/" +
+            numero +
+            "?text=Hola%20Fer%2C%20vengo%20del%20asistente%20de%20Nos%20Quedamos"
+          : ""),
+    )
+    expect(rpc).toHaveBeenCalledWith("wa_accion", expect.objectContaining({ op: "escalar" }))
+    expect(JSON.stringify(rpc.mock.calls)).not.toContain(numero)
+  },
+)
+
+it("envía un único aviso posterior y respeta las 12 h y la baja", async () => {
+  const state: Job["state"] = { derivacion: new Date(Date.now() - 1000).toISOString() }
+  const mock = vi.fn().mockResolvedValue(Response.json({ messages: [{ id: "out" }] }))
+  vi.stubGlobal("fetch", mock)
+  const rpc = vi.fn().mockImplementation((_name, args) => {
+    if (args.op === "permiso_aviso" && !state.aviso) {
+      state.aviso = args.mid
+      return true
+    }
+    return null
+  })
+  const paused = { ...job, at: Date.now(), enabled: false, state, text: "¿Hay alguien?" }
+  await procesar({ ...paused, text: "BAJA" }, env, rpc)
+  await procesar(
+    { ...paused, state: { derivacion: new Date(Date.now() - 13 * 3600000).toISOString() } },
+    env,
+    rpc,
+  )
+  expect(mock).not.toHaveBeenCalled()
+  for (const id of ["primero", "segundo"])
+    await procesar({ ...paused, id }, () => "2".repeat(11), rpc)
+  expect(mock).toHaveBeenCalledTimes(1)
+  expect(JSON.parse(mock.mock.calls[0][1].body).text.body).toMatch(
+    /^Fer ya recibió tu mensaje y te responde a la brevedad\. Si preferís, escribile directo: https:\/\/wa\.me\//,
+  )
+  expect(rpc).not.toHaveBeenCalledWith("wa_accion", expect.objectContaining({ op: "escalar" }))
+})
+
+it("conserva el motivo de la consulta y deriva aun si falla Graph", async () => {
+  const mock = vi
+    .fn()
+    .mockResolvedValueOnce(
+      response({ ...tool, intencion: "pregunta_venta", escalar_a_humano: true }),
+    )
+    .mockRejectedValueOnce(new Error("red"))
+  vi.stubGlobal("fetch", mock)
+  vi.spyOn(console, "error").mockImplementation(() => {})
+  const rpc = vi
+    .fn()
+    .mockImplementation((_name, args) => (args.op === "permiso" ? true : null))
+  await procesar({ ...job, at: Date.now() }, env, rpc)
+  expect(JSON.parse(mock.mock.calls[1][1].body).text.body).toMatch(
+    /^No tengo ese dato confirmado\. Te paso con Fer/,
+  )
+  expect(rpc).toHaveBeenCalledWith("wa_accion", expect.objectContaining({ op: "escalar" }))
 })

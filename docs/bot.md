@@ -3,25 +3,26 @@
 ## Preparar un entorno de prueba
 
 1. Usá un proyecto de Supabase de desarrollo separado y el número de prueba de Meta. En WhatsApp → Configuración de la API agregá un destinatario propio y verificá su código. No registres el número comercial durante esta prueba.
-2. Aplicá Leads y después, en orden, `20261221100000_whatsapp_bot.sql` y `20261225100000_bot_conversacional.sql`. Verificá el bucket existente `property-photos`, Auth con SMTP y la URL de redirección `<APP_URL>/auth/invitacion`. El panel y la función deben apuntar al mismo proyecto.
+2. Aplicá Leads y después, en orden, `20261221100000_whatsapp_bot.sql`, `20261225100000_bot_conversacional.sql` y `20261226100000_bot_derivar_fer.sql`. Verificá el bucket existente `property-photos`, Auth con SMTP y la URL de redirección `<APP_URL>/auth/invitacion`. El panel y la función deben apuntar al mismo proyecto.
 3. Configurá los secretos en **Supabase → Edge Functions → Secrets**. No los pegues en el código, en el historial del shell ni en tickets. No se necesitan variables públicas nuevas en Cloudflare.
 4. Desplegá el panel y ejecutá `supabase functions deploy whatsapp-bot` en el proyecto de prueba. El bloque en `supabase/config.toml` desactiva JWT solo para el webhook, que valida la firma del cuerpo original. Zod se resuelve con el mapa de importaciones de la función para validar la salida de Anthropic también en Deno.
 5. Para recuperar trabajos interrumpidos, habilitá pg_cron y pg_net y guardá en Vault **solo la URL pública** de la función con nombre `whatsapp_bot_url`. Verificá el trabajo `wa-reanudar` en cron.job. Usa un ticket interno de un uso válido 55 segundos. Si pg_cron no existía al migrar, ejecutá el bloque de programación de la migración después de habilitarlo.
 
-| Variable                                | Uso                                                                                |
-| --------------------------------------- | ---------------------------------------------------------------------------------- |
-| WHATSAPP_VERIFY_TOKEN                   | Valor privado elegido por Fer para la verificación GET                             |
-| META_APP_SECRET                         | Secreto de la aplicación Meta para el HMAC SHA-256                                 |
-| PHONE_NUMBER_ID                         | Identificador del número emisor de Meta en ese entorno, no el teléfono ni la WABA  |
-| WHATSAPP_TOKEN                          | Token de Graph con acceso al número y permiso whatsapp_business_messaging          |
-| ANTHROPIC_API_KEY                       | Acceso a Messages                                                                  |
-| ANTHROPIC_MODEL                         | Cualquier modelo de Anthropic con soporte para tool use                            |
-| APP_URL                                 | URL HTTPS de la aplicación sin barra final                                         |
-| FER_EMAIL                               | Casilla privada de derivaciones, independiente de PLATFORM_CONTACT y SUPPORT_EMAIL |
-| EMAIL_PROVIDER                          | brevo por defecto o resend                                                         |
-| BREVO_API_KEY, BREVO_FROM               | Clave y dirección verificada para Brevo                                            |
-| RESEND_API_KEY, RESEND_FROM             | Solo si elegís Resend, clave y dirección verificada                                |
-| SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY | Variables que provee Supabase al runtime. Nunca pasarlas al navegador              |
+| Variable                                | Uso                                                                                                     |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| WHATSAPP_VERIFY_TOKEN                   | Valor privado elegido por Fer para la verificación GET                                                  |
+| META_APP_SECRET                         | Secreto de la aplicación Meta para el HMAC SHA-256                                                      |
+| PHONE_NUMBER_ID                         | Identificador del número emisor de Meta en ese entorno, no el teléfono ni la WABA                       |
+| WHATSAPP_TOKEN                          | Token de Graph con acceso al número y permiso whatsapp_business_messaging                               |
+| ANTHROPIC_API_KEY                       | Acceso a Messages                                                                                       |
+| ANTHROPIC_MODEL                         | Cualquier modelo de Anthropic con soporte para tool use                                                 |
+| APP_URL                                 | URL HTTPS de la aplicación sin barra final                                                              |
+| FER_WHATSAPP                            | Secreto opcional de la función. Número internacional de Fer con 10 a 15 dígitos, sin signo ni espacios. |
+| FER_EMAIL                               | Casilla privada de derivaciones, independiente de PLATFORM_CONTACT y SUPPORT_EMAIL                      |
+| EMAIL_PROVIDER                          | brevo por defecto o resend                                                                              |
+| BREVO_API_KEY, BREVO_FROM               | Clave y dirección verificada para Brevo                                                                 |
+| RESEND_API_KEY, RESEND_FROM             | Solo si elegís Resend, clave y dirección verificada                                                     |
+| SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY | Variables que provee Supabase al runtime. Nunca pasarlas al navegador                                   |
 
 ## Webhook de Meta
 
@@ -56,3 +57,9 @@ El aviso a Fer usa el ID del mensaje que originó la derivación como clave esta
 El bot usa `tool_choice: { type: "auto" }` con cualquier modelo que admita herramientas, incluso si rechaza la selección forzada. El mensaje de sistema pide llamar a `clasificar`. Si falta esa llamada o los datos no pasan la validación, el bot deriva la conversación a Fer.
 
 Los errores HTTP de Anthropic y Meta incluyen el estado y un extracto saneado de hasta 300 caracteres. Se conservan categorías, códigos y motivos técnicos conocidos. Se omite el texto libre porque puede incluir credenciales o datos del lead.
+
+## Contacto directo de Fer
+
+Al pedir una persona, el bot deriva sin consultar al modelo. Si hay permiso y la ventana de 24 horas sigue abierta, cada derivación ofrece el contacto de Fer. El dueño configura `FER_WHATSAPP` en Supabase. Si falta o es inválido se envía el texto sin enlace. El número es visible para quien recibe el enlace y se omite del historial enviado al modelo.
+
+El bot queda pausado. Durante las 12 horas siguientes puede enviar un solo recordatorio ante otro mensaje del lead. La reserva del aviso se hace bajo bloqueo en `wa_accion` antes de contactar a Meta para evitar duplicados incluso ante una entrega incierta. Una baja, la intervención de Fer o reactivar el bot cancelan el aviso pendiente. No se inicia otra derivación ni se manda otro correo por el recordatorio.
