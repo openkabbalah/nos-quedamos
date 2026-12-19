@@ -1,3 +1,4 @@
+import { paymentCents } from "../_shared/amount.ts"
 import { mailProvider, mailRequest } from "../_shared/mail.ts"
 import { emailTemplate, type Summary } from "./email-template.ts"
 
@@ -256,15 +257,13 @@ function service(env: Env) {
     const payment = await request(api + "/v1/payments/" + id, access)
     const rejected = ["rejected", "cancelled"].includes(payment.status)
     if (!rejected && payment.status !== "approved") return new Response(null, { status: 200 })
-    const amount = Math.round(payment.transaction_amount * 100)
+    const amount = paymentCents(payment.transaction_amount)
     if (
       String(payment.id) !== id ||
       String(payment.collector_id) !== collector ||
       payment.currency_id !== "ARS" ||
       payment.live_mode !== !sandbox() ||
-      !Number.isSafeInteger(amount) ||
-      amount <= 0 ||
-      amount / 100 !== payment.transaction_amount ||
+      amount === null ||
       !payment.external_reference
     )
       return new Response(null, { status: 400 })

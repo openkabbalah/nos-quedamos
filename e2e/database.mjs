@@ -125,6 +125,14 @@ const server = createServer(async (req, res) => {
   }
   try {
     if (req.url === "/") return send(true)
+    if (req.url.startsWith("/rest/v1/properties?") && req.method === "GET") {
+      const params = new URL(req.url, "http://localhost").searchParams
+      const { rows } = await db.query("select id from properties where id=$1 and status=$2", [
+        params.get("id")?.slice(3),
+        params.get("status")?.slice(3),
+      ])
+      return send(rows)
+    }
     if (req.url === "/demo") return send(demo)
     let body = ""
     for await (const chunk of req) body += chunk

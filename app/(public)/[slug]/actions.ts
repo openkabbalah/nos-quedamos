@@ -17,11 +17,15 @@ function validate(input: StayRequest) {
 
 export async function calendar(property: string, month: string, start: string | null) {
   if (start && Math.abs(Date.parse(month) - Date.parse(start)) > 366 * 86400000) return {}
-  return rpc<Record<string, string>>("booking_calendar", {
+  const days = await rpc<Record<string, string>>("booking_calendar", {
     p_property: property,
     p_month: month,
     p_start: start,
   })
+  if (!start) return days
+  return Object.fromEntries(
+    Object.entries(days).filter(([day]) => day > start && nights(start, day) <= 366),
+  )
 }
 
 export async function search(input: StayRequest) {
@@ -43,6 +47,15 @@ export async function begin(input: StayRequest, ref: string, form: FormData) {
     !/^\+\d{7,15}$/.test(phone)
   )
     return null
+  // El identificador llega del navegador. Una vista previa no puede tomar stock.
+  const { data: published, error } = await backend()
+    .from("properties")
+    .select("id")
+    .eq("id", input.propertyId)
+    .eq("status", "active")
+    .maybeSingle()
+  if (error) throw Error("No pudimos verificar el alojamiento")
+  if (!published) return null
   return rpc<Hold>("begin_checkout", {
     p_request: input,
     p_ref: ref,

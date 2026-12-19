@@ -53,7 +53,7 @@ export async function loadOperations(p: string, page: string) {
             day: d.day,
             title: d.name + " · " + t.name,
             type: t.id,
-            price: Math.round((t.base_price * 1.15) / 100),
+            price: Number((BigInt(t.base_price) * 115n + 5000n) / 10000n),
           })) ?? [],
     ),
   }
@@ -71,9 +71,11 @@ export async function updateOperation(p: string, f: FormData) {
     })
     return !error
   }
+  const total = BigInt(price) * 100n
+  if (total > BigInt(Number.MAX_SAFE_INTEGER)) return false
   const { error } = await c
     .from("group_quotes")
-    .update({ detail: f.get("detail"), total: price * 100, status: "offered" })
+    .update({ detail: f.get("detail"), total: Number(total), status: "offered" })
     .eq("property_id", p)
     .eq("id", id)
     .eq("status", "requested")

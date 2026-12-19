@@ -227,3 +227,80 @@ it("los bebés no ocupan plazas y la seña excluye adicionales tras ambos descue
     balance: 17280000n,
   })
 })
+
+it("audita RLS de todas las tablas públicas con property_id", async () => {
+  const result =
+    await db.query(`select c.relname from pg_class c join pg_attribute a on a.attrelid=c.oid
+ where c.relnamespace='public'::regnamespace and c.relkind in ('r','p') and a.attname='property_id'
+ and not a.attisdropped and not c.relrowsecurity`)
+  expect(result.rows).toEqual([])
+})
+
+it("respeta los precios Base y Pro y los importes de fundador", async () => {
+  const { prices } = await import("./plan")
+  const { plans } = await import("./plans")
+  for (const plan of ["base", "pro"] as const) {
+    for (const founder of [false, true]) {
+      const { rows } = await db.query<{ fee: string }>(
+        "select private.plan_price($1,$2)::text as fee",
+        [founder, plan === "pro"],
+      )
+      const amount = plans[plan][founder ? "founder" : "price"] * 100
+      expect(rows[0].fee).toBe(String(amount))
+      expect(
+        founder ? (plan === "base" ? prices.founderBase : prices.founderPro) : prices[plan],
+      ).toBe(amount)
+    }
+  }
+})
+
+it("aplica el tope del descuento sin descontar adicionales ni producir saldo negativo", async () => {
+  await db.exec(`insert into promotions(property_id,name,kind,amount,conditions) values ('${propertyId}','Total','long_stay',999999999,'{"min_nights":2}');
+ update properties set pet_fee=1051,max_pets=1,pet_per_night=false`)
+  const [option] = await quote({ ...request, pets: 1 })
+  expect(option.promotion?.discount).toBe(option.lodging)
+  expect(option).toMatchObject({ deposit: 0n, total: 1051n, balance: 1051n })
+})
+
+it("respeta la salida contigua, la baja de una unidad y el bloqueo al cruzar el año", async () => {
+  await db.exec(`update units set cleaning_status='out_of_service' where name<>'B1';
+ insert into blocks(property_id,unit_id,check_in,check_out) select property_id,id,'2099-12-31','2100-01-02' from units where name='B1'`)
+  const buscar = (checkIn: string, checkOut: string) =>
+    quote({ ...request, checkIn, checkOut })
+  expect(await buscar("2099-12-30", "2099-12-31")).toHaveLength(1)
+  expect(await buscar("2099-12-30", "2100-01-01")).toEqual([])
+  expect(await buscar("2100-01-02", "2100-01-03")).toHaveLength(1)
+})
+
+it("dos intentos con la misma cotización dejan un solo hold en la última unidad", async () => {
+  await db.exec(`update units set cleaning_status='out_of_service' where name<>'B1';
+ update properties set whatsapp='5490000000000'`)
+  const payload = { ...request, total: "1", deposit: "0" }
+  const { rows } = await db.query<{ ref: string }>(
+    "select booking_options($1)->0->>'ref' ref",
+    [payload],
+  )
+  // PGlite serializa en una conexión. La segunda consulta usa la referencia anterior.
+  await db.exec(`create function pg_temp.intent(req jsonb,ref text,c jsonb) returns boolean language plpgsql as $$
+ begin
+   perform begin_checkout(req,ref,c);
+   return true;
+ exception when raise_exception then
+   if sqlerrm<>'La cotización cambió' then raise; end if;
+   return false;
+ end $$;`)
+  const attempts = await Promise.all(
+    ["A", "B"].map((name) =>
+      db.query<{ ok: boolean }>("select pg_temp.intent($1,$2,$3) ok", [
+        payload,
+        rows[0].ref,
+        { name, email: name + "@example.test", phone: "+5490000000000" },
+      ]),
+    ),
+  )
+  expect(attempts.map((r) => r.rows[0].ok)).toEqual([true, false])
+  const { rows: held } = await db.query(
+    "select total::text,deposit::text from bookings join holds on bookings.id=holds.booking_id",
+  )
+  expect(held).toEqual([{ total: "24000000", deposit: "4800000" }])
+})

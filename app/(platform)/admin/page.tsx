@@ -1,3 +1,4 @@
+import { localDate, timeZone } from "@/lib/dates"
 import Link from "next/link"
 import { Shell } from "@/components/shell"
 import { Access } from "@/components/auth/access"
@@ -280,7 +281,7 @@ export default async function Page({
                 : s.status === "active"
                   ? "Activo"
                   : "Prueba"}{" "}
-              · {s.until?.slice(0, 10) ?? "Sin vencimiento"}
+              · {s.until ? localDate(new Date(s.until)) : "Sin vencimiento"}
             </strong>
           </div>
           <p>
@@ -289,14 +290,15 @@ export default async function Page({
           </p>
           {s.upgrade && !s.addon && (
             <p className="font-semibold text-pending">
-              Pidió pasarse a Pro el {new Date(s.upgrade).toLocaleDateString("es-AR")}
+              Pidió pasarse a Pro el{" "}
+              {new Date(s.upgrade).toLocaleDateString("es-AR", { timeZone })}
             </p>
           )}
           <p>
             {s.founder && (
               <>
                 Fundador #{s.founder} · Precio promocional hasta{" "}
-                {new Date(s.founderUntil).toLocaleDateString("es-AR")} ·{" "}
+                {new Date(s.founderUntil).toLocaleDateString("es-AR", { timeZone })} ·{" "}
               </>
             )}
             {s.units} unidades · {s.team} integrantes · {s.reservations} reservas en 30 días
