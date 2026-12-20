@@ -7,10 +7,18 @@ test.beforeEach(async ({ page }) => {
   )
 })
 function events(page: Page) {
-  return page.evaluate(() => window.fbq?.queue?.filter((row) => row[0] === "track"))
+  return page.evaluate(() =>
+    window.fbq?.queue
+      ?.filter((row) => row[0] === "track")
+      .map((row) => row.slice(0, row[1] === "Lead" ? 3 : 2)),
+  )
 }
 
 test("verificación en el head, navegación y clic en WhatsApp", async ({ page }) => {
+  const ids: string[] = []
+  page.on("request", (req) => {
+    if (req.url().includes("/api/meta/")) ids.push(req.postDataJSON().eventId)
+  })
   const html = await (await page.request.get("/")).text()
   expect(html.split("</head>")[0]).toContain(
     'name="facebook-domain-verification" content="wc7orqhpi8svhuvc4dgfxn3ocqacux"',
@@ -30,6 +38,15 @@ test("verificación en el head, navegación y clic en WhatsApp", async ({ page }
   const label = await link.getAttribute("data-meta-lead")
   await link.evaluate((a) => a.addEventListener("click", (e) => e.preventDefault()))
   await link.click()
+  await expect.poll(() => ids.length).toBe(3)
+  expect(new Set(ids).size).toBe(3)
+  expect(
+    await page.evaluate(() =>
+      window.fbq?.queue
+        ?.filter((row) => row[0] === "track")
+        .map((row) => (row[3] as { eventID: string }).eventID),
+    ),
+  ).toEqual(ids)
   expect((await events(page))?.at(-1)).toEqual(["track", "Lead", { content_name: label }])
 })
 
