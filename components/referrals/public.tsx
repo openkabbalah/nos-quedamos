@@ -47,6 +47,15 @@ async function submit(lead: boolean, form: FormData) {
       op: lead ? "lead" : "register",
       payload: { ...payload, code },
     }).catch(() => false))
+  if (ok && !lead) {
+    const jar = await cookies()
+    jar.set("nq_trial_event", "1", {
+      path: "/registro",
+      maxAge: 300,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+    })
+  }
   redirect(path + "?solicitud=" + (ok ? "lista" : "error") + "#solicitud")
 }
 
@@ -98,6 +107,7 @@ export function RequestForm({ lead = false, status }: { lead?: boolean; status?:
         <div className="mt-5 flex flex-wrap justify-between gap-3 text-sm underline">
           <Link href="/embajador">Ingresá al panel de embajador</Link>
           <a
+            data-meta-lead="Embajadores - WhatsApp"
             href={
               "https://wa.me/" +
               contactoWhatsApp +

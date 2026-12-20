@@ -56,6 +56,14 @@ export default function Page() {
           comerciales podemos medir visitas y campañas con herramientas de Google.
         </li>
       </ul>
+      <p>
+        Usamos el Pixel de Meta en las páginas de marketing para medir anuncios y mostrarte
+        publicidad. Meta recibe eventos de visitas, clics en WhatsApp y solicitudes de alta de
+        prueba. Nunca enviamos al Pixel datos de pago ni de reservas. Podés oponerte a la
+        publicidad personalizada desde la{" "}
+        <a href="https://www.facebook.com/adpreferences/">configuración de anuncios de Meta</a>
+        .
+      </p>
       <h2>Quiénes reciben información</h2>
       <p>
         Compartimos los datos necesarios con el alojamiento correspondiente y con proveedores
