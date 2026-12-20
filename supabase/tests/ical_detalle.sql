@@ -16,6 +16,23 @@ begin
   if result->>'events' is distinct from '1' or not exists(select from blocks where feed_id=f and
       summary='Reserved' and kind='reserva' and phone_last4='0071' and reservation_url=url
       and check_in=d and ical_start=d-1 and external_uid='uno') then raise exception 'Reserva de Airbnb'; end if;
+  foreach invalid in array array[
+    E'BEGIN:VCALENDAR\nBEGIN:VEVENT\nUID:a',
+    head||'Reserved'||tail||E'\nBEGIN:VEVENT',
+    replace(head,'UID:uno','UID:')||tail,
+    replace(head,to_char(d-1,'YYYYMMDD'),'20990230')||tail,
+    replace(head,to_char(d+2,'YYYYMMDD'),to_char(d-1,'YYYYMMDD'))||tail,
+    replace(head,'DTEND','X-DTEND')||tail,
+    replace(head,'DTSTART','X-DTSTART')||tail,
+    head||E'Bad\nBEGIN:VALARM'||tail,
+    head||E'Bad\nEND:VEVENT\nBEGIN:VEVENT\nUID:otro'||tail,
+    E'BEGIN:VCALENDAR\nX-LARGE:'||repeat('a',2000000)||E'\nEND:VCALENDAR'
+  ] loop
+    result:=ical_feed_apply(f,invalid);
+    if result->>'error' is distinct from 'true' or not exists(select from ical_feeds where id=f and error is not null and events=1)
+      or not exists(select from blocks where feed_id=f and external_uid='uno' and check_out=d+2)
+      then raise exception 'Se perdió el último lote válido'; end if;
+  end loop;
   details:=panel_window(p,d,d+4)#>'{blocks,0,ical}';
   if details->>'reservationUrl' is distinct from url or details->>'source' is distinct from 'airbnb'
      or details->>'syncedAt' is null or details::text like '%privado%' then raise exception 'Detalle del panel'; end if;
@@ -37,5 +54,8 @@ begin
   perform ical_feed_apply(f,head||E'CLOSED - Not available\nDESCRIPTION:Reservation URL: '||url||tail);
   if not exists(select from blocks where feed_id=f and kind='desconocido' and reservation_url is null and reason='Booking')
     then raise exception 'Booking no identifica el tipo'; end if;
+  result:=ical_feed_apply(f,E'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n');
+  if result->>'events' is distinct from '0' or exists(select from blocks where feed_id=f)
+    or exists(select from ical_feeds where id=f and error is not null) then raise exception 'Vacío legítimo'; end if;
 end $$;
 rollback;

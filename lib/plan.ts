@@ -80,3 +80,21 @@ export type ReviewsData = {
     created: string
   }[]
 }
+
+// Nunca entregar un prefijo: podría parecer un calendario vacío legítimo.
+export async function readCalendar(response: Response) {
+  if (response.status !== 200 || !response.body) return null
+  const reader = response.body
+    .pipeThrough(new TextDecoderStream("utf-8", { fatal: true }))
+    .getReader()
+  let text = ""
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) return text
+    if (text.length + value.length > 2_000_000) {
+      await reader.cancel()
+      return null
+    }
+    text += value
+  }
+}

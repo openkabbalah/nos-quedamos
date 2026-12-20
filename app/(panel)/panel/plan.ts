@@ -1,7 +1,7 @@
 "use server"
 import { serverClient } from "@/lib/supabase/server"
 import { backend } from "@/lib/booking-server"
-import type { PlanData } from "@/lib/plan"
+import { readCalendar, type PlanData } from "@/lib/plan"
 
 async function client() {
   const c = await serverClient()
@@ -41,7 +41,7 @@ export async function syncNow(p: string): Promise<PlanData | string> {
         redirect: "follow",
         signal: AbortSignal.timeout(15000),
       })
-      body = res.ok ? (await res.text()).slice(0, 2_000_000) : null
+      body = await readCalendar(res)
     } catch {}
     await backend().rpc("ical_feed_apply", { f: f.id, body })
   }
