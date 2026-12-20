@@ -1,10 +1,10 @@
 # Auditoría de reservas, pagos y disponibilidad · diciembre de 2026
 
-Base revisada en `main` al commit `43a6abd`. Los casos usan la sede ficticia y los importes de `supabase/seed.sql`. Las pruebas de base se hicieron en PGlite efímero, sin conexión a ningún proyecto Supabase. No se agregaron migraciones ni se aplicaron en entornos persistentes.
+Base revisada en `main` al commit `43a6abd`. Los casos usan la sede ficticia y los importes de `supabase/seed.sql`. Las pruebas de base se hicieron en PGlite efímero, sin conexión a ningún proyecto Supabase. Seguimiento sobre `9eb71f0`. Se agregaron cuatro migraciones, probadas únicamente en la base efímera. Para activar los cambios, aplicarlas en orden antes de desplegar el panel.
 
 ## Riesgo alto
 
-### A1 · Un iCal incompleto libera noches ocupadas — pendiente
+### A1 · Un iCal incompleto libera noches ocupadas — corregido
 
 **Archivo** · `supabase/migrations/20261224100000_ical_detalle.sql`, función `private.ical_apply`. También afecta la sincronización automática.
 
@@ -16,25 +16,27 @@ BEGIN:VEVENT
 UID:a
 ```
 
-El segundo resultado informa cero eventos y cero conflictos. El bloqueo anterior desaparece. El importador comprueba la cabecera y borra el lote anterior antes de distinguir un archivo truncado de un calendario vacío legítimo. El panel además recorta el cuerpo a dos millones de caracteres en `app/(panel)/panel/plan.ts`.
+Antes, la segunda llamada borraba el bloqueo e informaba cero eventos. El panel también podía entregar un fragmento de una descarga grande.
 
-**Prioridad** · Migración nueva para validar la estructura completa antes de reemplazar los bloqueos, conservar el último lote válido ante errores y mostrar el fallo. Rechazar cuerpos demasiado grandes en vez de truncarlos. Probar también un calendario completo vacío que sí debe liberar las fechas.
+**Corrección** · `20261230100000_ical_completo.sql` valida el documento completo antes de borrar bloqueos. Exige componentes balanceados, UID, inicio y fin válidos en cada VEVENT. La sincronización manual y la automática conservan el lote anterior y exponen el error en Panel → Plan. El panel descarta respuestas parciales y detiene la lectura al superar 2.000.000 de caracteres. Un calendario válido sin eventos sí libera las noches. Pruebas en `supabase/tests/ical_detalle.sql` y `lib/plan.test.ts`.
 
-### A2 · Una llegada vendible queda oculta — pendiente
+### A2 · Una llegada vendible queda oculta — corregido
 
 **Archivo** · `supabase/migrations/20261213031000_publica.sql`, función `booking_calendar`.
 
-**Reproducción verificada** · Con el inventario inicial y mínimos de una noche, crear un plan directo y marcar `closed_departure=true` el 02/02/2099 en todos los tipos. Consultar febrero sin llegada. Falta el 01/02, aunque `quote` del 01/02 al 03/02 para dos adultos devuelve dos opciones. Para decidir si ofrece la llegada, el calendario solo intenta una noche y los mínimos configurados.
+**Reproducción verificada** · Con el inventario inicial y mínimos de una noche, crear un plan directo y marcar `closed_departure=true` el 02/02/2099 en todos los tipos. Consultar febrero sin llegada. Antes faltaba el 01/02, aunque `quote` del 01/02 al 03/02 para dos adultos devuelve dos opciones. Para decidir si ofrece la llegada, el calendario solo intentaba una noche y los mínimos configurados.
 
-**Corrección propuesta** · Migración que busque la primera salida permitida dentro de la estadía continua de cada unidad. Medir el costo con calendarios grandes. Conservar las restricciones de entrada, mínimos y cierres de cada noche.
+**Corrección** · `20261230101000_calendario_entradas.sql` calcula las reglas por tipo y busca la primera salida permitida hasta el límite público de 366 noches. Acumula el mayor mínimo de las noches recorridas, respeta las restricciones de llegada y corta al encontrar una noche cerrada o sin precio. Exige una misma unidad disponible durante todo el intervalo. Si ninguna cubre la primera salida válida, extender la estadía tampoco sirve. Con entrada elegida se conserva la validación exacta de `quote_types`. Regresión en `supabase/tests/quote.sql`.
 
-### A3 · Un borrador puede tomar inventario — corregido en el checkout público
+**Medición local** · PGlite con la sede inicial ampliada a 10 tipos, 104 unidades, 3.970 tarifas diarias y 3.120 bloqueos de una noche cada diez días. Desde el 01/02/2099, mínimo de dos noches y salida cerrada cada cuatro días desde el 02/02. Tras `ANALYZE` y una consulta de calentamiento por versión, la mediana de cinco consultas sin entrada fue 197 ms antes (24 llegadas) y 24 ms después (31 llegadas). El calendario devuelve 31 días desde la fecha inicial, incluidos los primeros días de marzo. Los tiempos dependen del entorno.
+
+### A3 · Un borrador puede tomar inventario — corregido en la acción pública y la RPC
 
 **Archivos** · `app/(public)/[slug]/actions.ts`, `lib/auditoria.test.ts`, `e2e/database.mjs`.
 
 **Reproducción verificada** · En una sede ficticia en borrador con WhatsApp y tarifas, usar una referencia válida y datos de contacto de prueba. Antes, la acción enviaba el pedido aunque la página no estuviera publicada. Ahora exige una propiedad activa antes de abrir el checkout. La prueba confirma que no se llama a la RPC si falta la sede activa.
 
-**Límite** · La RPC interna con rol de servicio todavía admite el borrador, comprobado en memoria. Para que la garantía sea atómica ante un cambio de estado entre lectura y escritura, agregarla también a `begin_checkout_core` bajo el bloqueo de propiedad en una futura migración. La demo sigue permitiendo cotizar.
+**Corrección en la RPC** · `20261230102000_checkout_activo.sql` verifica `status = 'active'` dentro de `begin_checkout_core` después de bloquear la propiedad y antes de consumir cupones o escribir huéspedes y reservas. En `supabase/tests/checkout.sql` se obtiene una cotización de demo, se cambia la propiedad a borrador y se comprueba el rechazo del checkout. `demos.sql` mantiene la cobertura de la demo.
 
 ## Riesgo medio
 
@@ -56,9 +58,9 @@ Simular un pago aprobado de 48999.999 ARS. La conciliación pedía confirmar 4.9
 
 **Archivos** · `app/(platform)/admin/page.tsx` y `lib/admin-dates.test.ts`. Renderizar el superadmin con vencimiento `2027-01-01T02:59:59Z`. Mostraba 1 de enero, en Córdoba corresponde 31 de diciembre. Se corrigieron también las fechas de solicitud de Pro y del precio fundador. El instante de vencimiento sigue intacto.
 
-### M4 · El check-in online puede cerrarse tres horas antes — pendiente
+### M4 · El check-in online puede cerrarse tres horas antes — corregido
 
-**Archivos** · `supabase/migrations/20261216100000_experiencia.sql` y `20261213120000_resenas.sql`. Revisión de código. En una sesión UTC a las 22 de Córdoba del día previo a la salida, `current_date` ya es el día de salida. La condición `check_out > current_date` deja de cumplirse. Reproducir comparando el día de `2027-01-01T01:00:00Z` en UTC y en Córdoba. Migrar las comparaciones de fecha civil a Córdoba en resumen y validación de visita. Revisar también el resumen semanal en `20261213070000_operacion.sql`.
+**Corrección** · `20261230103000_fechas_cordoba.sql` usa la fecha de `America/Argentina/Cordoba` en `stay_summary`, `visit_link` y en los conteos y la clave de envío de `private.weekly`. Los cobros mantienen su intervalo móvil de siete días. En `supabase/tests/resenas.sql`, con sesión UTC y salida el 01/01/2027, el resumen y el enlace siguen disponibles a la 01:00 UTC (22:00 del 31/12 en Córdoba) y cierran a las 03:00 UTC. El correo semanal usa el 31/12.
 
 ### M5 · Devoluciones posteriores a la acreditación — pendiente de decisión
 
@@ -84,4 +86,4 @@ Pruebas de B1 a B3 en `lib/auditoria.test.ts` y de B4 en `lib/platform/csv.test.
 - **Fechas**. Estadías con salida exclusiva, bisiesto y cambio de año. El checkout recibe los turnos ya convertidos a Córdoba por SQL. Prueba de 15 días, bloqueo de escritura al vencimiento y siete días de gracia de página pública revisados en `platform.sql`. Un hold vencido se libera. Una reserva pendiente de verificación por transferencia o WhatsApp sigue ocupando hasta que se resuelva. El plazo del hold no le corresponde.
 - **Stock y permisos**. Se comprobó RLS habilitada en tablas públicas con `property_id`, aislamiento entre sedes, cancelaciones, bloqueos, unidades fuera de servicio, capacidad y conflictos de iCal. Con dos intentos sobre la última unidad se creó un solo hold y los importes enviados por el cliente se ignoraron. PGlite serializa las consultas en una conexión. Queda pendiente ensayar dos sesiones PostgreSQL independientes. Se revisaron el bloqueo de propiedad y la exclusión GiST en `private.occupancy`.
 - **Pagos**. Se verificaron firma, rechazo de campos inválidos, repetición de webhook y pago tardío con y sin cupo. No se enviaron pagos ni mensajes reales.
-- **Pruebas adicionales**. Se ejecutaron en memoria los archivos de `supabase/tests` para access, checkout, quote, panel, platform, planes, descuento_reprogramar, ical_detalle y clientes. Para repetir las regresiones automatizadas usar `npm test`. El flujo web se cubre con `playwright test e2e/booking.spec.ts` después del build.
+- **Pruebas adicionales**. Se ejecutaron las 15 suites de `supabase/tests` en memoria con bootstrap, las migraciones y dos cargas de la semilla, en el orden de CI. Para repetir las regresiones automatizadas usar `npm test`. El flujo web se cubre con `playwright test e2e/booking.spec.ts` después del build.
