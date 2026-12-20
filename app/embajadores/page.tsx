@@ -1,7 +1,6 @@
 import { contactoWhatsApp } from "@/lib/contacto"
 import { ReferralBanner, RequestForm } from "@/components/referrals/public"
 import type { Metadata } from "next"
-import Link from "next/link"
 import {
   ArrowRight,
   ArrowUpRight,
@@ -16,6 +15,7 @@ import {
   BriefcaseBusiness,
 } from "lucide-react"
 import {
+  ResourceLink,
   SiteHeader,
   SiteFooter,
   JsonLd,
@@ -290,14 +290,14 @@ export default async function Ambassadors({
               ["/", "Conocé Nos Quedamos"],
               ["/alojamientos", "Explorá los alojamientos"],
             ].map(([href, text]) => (
-              <Link
+              <ResourceLink
                 key={href}
                 href={href}
                 className="inline-flex items-center gap-1 font-semibold underline underline-offset-4"
               >
                 {text}
                 <ArrowUpRight aria-hidden size={18} />
-              </Link>
+              </ResourceLink>
             ))}
           </div>
         </section>

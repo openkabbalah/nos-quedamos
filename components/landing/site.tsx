@@ -2,6 +2,7 @@ import { contactoEmail } from "@/lib/contacto"
 import { plans } from "@/lib/plans"
 import { Logo } from "@/components/logo"
 import { Menu } from "lucide-react"
+import { MarketingPixel } from "@/components/analytics/meta-pixel"
 import { GoogleTag } from "./google-tag"
 import { almaCalma, rutaCasoAlmaCalma } from "@/content/casos/alma-calma"
 import Link from "next/link"
@@ -201,6 +202,14 @@ export function MarketingExitLink(props: React.ComponentPropsWithoutRef<"a">) {
   return <a {...props} />
 }
 
+export function ResourceLink(props: React.ComponentPropsWithoutRef<"a"> & { href: string }) {
+  return props.href === "/alojamientos" ? (
+    <MarketingExitLink {...props} />
+  ) : (
+    <Link {...props} />
+  )
+}
+
 export function SiteHeader({
   cta,
   ctaLabel = "Quiero probarlo",
@@ -213,6 +222,7 @@ export function SiteHeader({
   return (
     <header className="sticky top-0 z-30 border-b border-black/10 bg-white/85 backdrop-blur">
       <GoogleTag />
+      <MarketingPixel />
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-4 max-[350px]:gap-1 max-[350px]:px-2 sm:gap-4 sm:px-5">
         <Link
           href="/"
@@ -228,7 +238,7 @@ export function SiteHeader({
               {label}
             </a>
           ))}
-          <Link href="/alojamientos">Alojamientos</Link>
+          <MarketingExitLink href="/alojamientos">Alojamientos</MarketingExitLink>
           <Link href="/guia">Guía</Link>
         </nav>
         <details className="relative sm:hidden">
@@ -236,9 +246,12 @@ export function SiteHeader({
             <Menu size={20} />
           </summary>
           <nav className="absolute top-full left-1/2 grid -translate-x-1/2 rounded-xl border border-black/10 bg-white p-2 text-sm shadow-lg">
-            <Link href="/alojamientos" className="rounded-lg px-4 py-3 hover:bg-[#E6FBFE]">
+            <MarketingExitLink
+              href="/alojamientos"
+              className="rounded-lg px-4 py-3 hover:bg-[#E6FBFE]"
+            >
               Alojamientos
-            </Link>
+            </MarketingExitLink>
             <Link href="/guia" className="rounded-lg px-4 py-3 hover:bg-[#E6FBFE]">
               Guía
             </Link>
@@ -249,6 +262,7 @@ export function SiteHeader({
             Ingresá
           </MarketingExitLink>
           <a
+            data-meta-lead={ctaLabel}
             href={cta}
             className="rounded-full bg-primary px-3 py-2 text-xs sm:px-4 sm:text-sm font-semibold whitespace-nowrap text-[#05333D]"
           >
@@ -270,7 +284,7 @@ export function SiteFooter() {
             .filter(({ enFooter }) => enFooter)
             .map(({ href, label }) => (
               <li key={href}>
-                <Link href={href}>{label}</Link>
+                <ResourceLink href={href}>{label}</ResourceLink>
               </li>
             ))}
           <li>

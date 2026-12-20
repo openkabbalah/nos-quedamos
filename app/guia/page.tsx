@@ -182,6 +182,7 @@ export default function GuiaPage() {
         ))}
         <div className="mb-16 rounded-3xl bg-[#0B2A33] px-5 py-10 text-center">
           <a
+            data-meta-lead="Guía - WhatsApp"
             href={contact(
               "Hola, necesito ayuda para poner mi link de reservas en Instagram y WhatsApp.",
             )}

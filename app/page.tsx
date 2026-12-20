@@ -38,6 +38,7 @@ import {
 
 export const dynamic = "force-dynamic"
 export const metadata: Metadata = {
+  other: { "facebook-domain-verification": "wc7orqhpi8svhuvc4dgfxn3ocqacux" },
   title: "Nos Quedamos | Motor de reservas sin comisiones en Argentina",
   description:
     "Tu propio motor de reservas: el huésped ve fechas libres y precio final, paga la seña y la reserva te llega confirmada. Sin comisión por reserva, con Mercado Pago y sincronizado con Airbnb y Booking. Desde $49.000 por mes. 15 días gratis.",
@@ -224,6 +225,7 @@ export default async function Landing() {
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <a
+              data-meta-lead="Prueba - Portada"
               href={founderLink}
               className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-4 font-semibold text-[#05333D] shadow-lg shadow-primary/30"
             >
@@ -447,6 +449,7 @@ export default async function Landing() {
               </div>
             )}
             <a
+              data-meta-lead="Prueba - Fundadores"
               href={founderLink}
               className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#22D3EE] px-7 py-4 font-semibold text-[#05333D]"
             >
@@ -552,6 +555,7 @@ export default async function Landing() {
                 ))}
               </ul>
               <a
+                data-meta-lead={"Probar plan " + name}
                 href={contact("Hola, quiero probar el plan " + name + " de Nos Quedamos.")}
                 className={
                   "mt-8 block rounded-full py-3.5 text-center font-semibold " +
@@ -598,6 +602,7 @@ export default async function Landing() {
           Tu próxima reserva puede llegar sola.
         </h2>
         <a
+          data-meta-lead="Prueba - Cierre"
           href={founderLink}
           className="mt-8 inline-flex items-center gap-2 rounded-full bg-primary px-8 py-4 font-semibold text-[#05333D]"
         >
