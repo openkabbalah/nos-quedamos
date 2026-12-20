@@ -8,7 +8,13 @@ import {
   type Job,
 } from "../supabase/functions/whatsapp-bot/flow"
 import { contenido } from "../supabase/functions/whatsapp-bot/templates"
-import { backend, enviar, procesar } from "../supabase/functions/whatsapp-bot/service"
+import {
+  backend,
+  enviar,
+  procesar,
+  drain,
+  recordar,
+} from "../supabase/functions/whatsapp-bot/service"
 afterEach(() => {
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
@@ -504,4 +510,127 @@ it("conserva el motivo de la consulta y deriva aun si falla Graph", async () => 
     /^No tengo ese dato confirmado\. Te paso con Fer/,
   )
   expect(rpc).toHaveBeenCalledWith("wa_accion", expect.objectContaining({ op: "escalar" }))
+})
+
+it.each(["¿Me pasás la demo?", "Quiero un ejemplo", "¿Cómo se ve?"])(
+  "muestra Alma Calma sin escalar: %s",
+  async (text) => {
+    const fetcher = vi.fn()
+    vi.stubGlobal("fetch", fetcher)
+    const a = await decidir({ ...job, text }, env)
+    expect(a).toMatchObject({
+      op: "estado",
+      reply: expect.stringContaining("https://nosquedamos.com.ar/alma-calma"),
+    })
+    expect(fetcher).not.toHaveBeenCalled()
+  },
+)
+
+it("contesta antes de retomar, separa los permisos y deja de pedirlos al aceptar", async () => {
+  const venta = {
+    ...tool,
+    intencion: "pregunta_venta",
+    datos_extraidos: {},
+    respuesta: "Base cuesta $49.000. ¿Aceptás que usemos tus datos y fotos?",
+  }
+  const mock = vi.fn()
+  for (const item of [tool, venta, tool, { ...tool, acepta: true }, venta])
+    mock.mockResolvedValueOnce(response(item))
+  vi.stubGlobal("fetch", mock)
+  let state: Job["state"] = {}
+  const replies: string[] = []
+  for (const text of [
+    "Sol Córdoba",
+    "¿Precio?",
+    "¿Cómo se ve?",
+    "Sol Córdoba",
+    "Acepto",
+    "¿Precio?",
+  ]) {
+    const a = await decidir({ ...job, state, text }, env)
+    if (a.op !== "estado") throw Error("Se interrumpió la charla")
+    state = a.state
+    replies.push(a.reply)
+  }
+  expect(replies[0]).toContain("¿Aceptás?")
+  expect(replies[1]).toBe("Base cuesta $49.000.")
+  expect(replies[2]).toContain("alma-calma")
+  expect(replies[3]).toContain("¿Nos autorizás")
+  expect(state.consentimiento).toBe(true)
+  expect(replies.slice(4).join(" ")).not.toMatch(/aceptás|autorizás/i)
+})
+
+it("espera la ventana y contesta una vez al lote con nombre y localidad", async () => {
+  vi.useFakeTimers()
+  const fetcher = vi
+    .fn()
+    .mockResolvedValueOnce(
+      response({
+        ...tool,
+        datos_extraidos: { nombre: "Sensaciones serranas", localidad: "Casa grande" },
+      }),
+    )
+    .mockResolvedValueOnce(Response.json({ messages: [{ id: "salida" }] }))
+  vi.stubGlobal("fetch", fetcher)
+  const text = "Sensaciones serranas\nCasa grande"
+  const rpc = vi
+    .fn()
+    .mockResolvedValueOnce({ ...job, text, at: Date.now() })
+    .mockResolvedValueOnce(true)
+    .mockResolvedValueOnce(true)
+    .mockResolvedValueOnce(true)
+    .mockResolvedValueOnce(null)
+  const task = drain(env, rpc)
+  await vi.advanceTimersByTimeAsync(8000)
+  expect(fetcher).not.toHaveBeenCalled()
+  await vi.advanceTimersByTimeAsync(200)
+  await task
+  expect(fetcher).toHaveBeenCalledTimes(2)
+  expect(
+    JSON.parse(JSON.parse(fetcher.mock.calls[0][1].body).messages[0].content).mensaje,
+  ).toBe(text)
+  expect(JSON.parse(fetcher.mock.calls[1][1].body).text.body).toContain("¿Aceptás?")
+  expect(rpc.mock.calls.filter(([, args]) => args.op === "enviado")).toHaveLength(1)
+})
+
+it.each([
+  [12, 3, 1],
+  [11, 3, 1],
+  [0, 3, 0],
+  [15, 21, 1],
+  [15, 0.25, 0],
+  [15, 24, 0],
+])("recordatorio a las %i UTC, tras %i horas", async (hour, age, count) => {
+  vi.useFakeTimers()
+  vi.setSystemTime(Date.UTC(2026, 11, 21, hour))
+  const fetcher = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json({ messages: [{ id: "salida" }] }))
+  vi.stubGlobal("fetch", fetcher)
+  const rpc = vi
+    .fn()
+    .mockResolvedValueOnce({
+      ...job,
+      at: Date.now() - age * 3600000,
+      hasta: hour === 0 ? Date.now() : Date.now() + 60000,
+      paso: "nombre",
+    })
+    .mockResolvedValue(null)
+  await recordar(env, rpc)
+  await recordar(env, rpc)
+  expect(fetcher).toHaveBeenCalledTimes(count)
+  if (count)
+    expect(rpc).toHaveBeenCalledWith(
+      "wa_resultado_recordatorio",
+      expect.objectContaining({ externo: "salida" }),
+    )
+})
+
+it("sin recontacto posible deja la atención a Fer y no llama a Meta", async () => {
+  const fetcher = vi.fn()
+  vi.stubGlobal("fetch", fetcher)
+  const rpc = vi.fn().mockResolvedValueOnce({ manual: true })
+  expect(await recordar(env, rpc)).toBe(true)
+  expect(fetcher).not.toHaveBeenCalled()
+  expect(rpc).toHaveBeenCalledTimes(1)
 })
