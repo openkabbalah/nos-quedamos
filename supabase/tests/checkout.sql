@@ -62,3 +62,22 @@ begin
 end;
 $$;
 rollback;
+
+begin;
+do $$
+declare
+ p uuid:=(select id from properties where slug='alma-calma');
+ req jsonb:=jsonb_build_object('propertyId',p,'checkIn','2099-02-01','checkOut','2099-02-03',
+ 'adults',2,'children',0,'babies',0,'pets',0,'extras','[]'::jsonb);
+ ref text;
+begin
+ update properties set status='demo',demo_token=gen_random_uuid(),whatsapp='5490000000000' where id=p;
+ ref:=booking_options(req)->0->>'ref';
+ if ref is null then raise exception 'La demo debe poder cotizar'; end if;
+ update properties set status='draft',demo_token=null where id=p;
+ begin
+   perform begin_checkout(req,ref,'{"name":"Prueba","email":"test@example.test","phone":"+5491100000000"}');
+   raise exception 'Borrador tomó inventario';
+ exception when insufficient_privilege then null; end;
+end $$;
+rollback;
