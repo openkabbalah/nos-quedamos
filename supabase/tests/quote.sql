@@ -77,3 +77,36 @@ begin
 end;
 $$;
 rollback;
+
+begin;
+do $$
+declare
+ p uuid:=(select id from properties where slug='alma-calma');
+ plan uuid; d date:='2099-02-01';
+begin
+ insert into rate_plans(property_id,name) values(p,'Directo') returning id into plan;
+ update properties set active_plan_id=plan where id=p;
+ insert into rates(property_id,rate_plan_id,unit_type_id,day,price,closed_departure)
+ select p,plan,id,d+1,9000000,true from unit_types where property_id=p;
+ if not (booking_calendar(p,d) ? d::text) or jsonb_array_length(quote(p,d,d+2,2))<>2
+   or booking_calendar(p,d,d) ? (d+1)::text or not (booking_calendar(p,d,d) ? (d+2)::text)
+ then raise exception 'Llegada con primera salida cerrada'; end if;
+ update rates set min_nights=3 where rate_plan_id=plan;
+ insert into rates(property_id,rate_plan_id,unit_type_id,day,price,closed)
+ select p,plan,id,d+2,9000000,true from unit_types where property_id=p;
+ if booking_calendar(p,d) ? d::text then raise exception 'Mínimo intermedio cruza cierre'; end if;
+ update rates set closed=false,closed_arrival=true where rate_plan_id=plan;
+ if not (booking_calendar(p,d) ? d::text) or booking_calendar(p,d) ? (d+1)::text
+ then raise exception 'Restricción exclusiva de entrada'; end if;
+ insert into seasons(property_id,unit_type_id,name,starts_on,ends_on,price,arrival_days)
+ select p,id,'Restricción de llegada',d,d+2,7000000,array[extract(isodow from d+1)::smallint]
+ from unit_types where property_id=p;
+ if booking_calendar(p,d) ? d::text then raise exception 'Entrada prohibida por temporada'; end if;
+ update seasons set arrival_days=array[extract(isodow from d)::smallint] where property_id=p;
+ if booking_calendar(p,d)->>d::text is distinct from '7000000' then raise exception 'Precio o entrada de temporada'; end if;
+ insert into blocks(property_id,unit_id,check_in,check_out,reason)
+ select p,id,d+i,d+i+1,'Prueba' from units cross join lateral
+ (select case when name in ('B1','B3') then 0 else 2 end as i) s where property_id=p;
+ if booking_calendar(p,d) ? d::text then raise exception 'Se mezclaron unidades'; end if;
+end $$;
+rollback;
