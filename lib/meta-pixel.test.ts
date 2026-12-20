@@ -20,5 +20,21 @@ it("envía solo la etiqueta del CTA", () => {
   const fbq = vi.fn()
   vi.stubGlobal("window", { fbq })
   track("Lead", { content_name: "Plan Pro" })
-  expect(fbq).toHaveBeenCalledWith("track", "Lead", { content_name: "Plan Pro" })
+  expect(fbq).toHaveBeenCalledWith(
+    "track",
+    "Lead",
+    { content_name: "Plan Pro" },
+    { eventID: expect.any(String) },
+  )
+})
+
+it("reutiliza el UUID del alta sin volver a enviar la conversión al servidor", () => {
+  const fbq = vi.fn()
+  const fetch = vi.fn()
+  vi.stubGlobal("window", { fbq, location: new URL("https://nosquedamos.com.ar/registro") })
+  vi.stubGlobal("fetch", fetch)
+  const id = crypto.randomUUID()
+  track("CompleteRegistration", undefined, id)
+  expect(fbq).toHaveBeenCalledWith("track", "CompleteRegistration", {}, { eventID: id })
+  expect(fetch).not.toHaveBeenCalled()
 })

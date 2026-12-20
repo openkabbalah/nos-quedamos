@@ -1,3 +1,4 @@
+import { pixelId as id } from "./meta-marketing"
 type Pixel = ((...args: unknown[]) => void) & {
   callMethod?: (...args: unknown[]) => void
   queue?: unknown[][]
@@ -10,7 +11,6 @@ declare global {
   }
 }
 
-const id = process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "3045700652444342"
 let initialized: Pixel | undefined
 
 export function initPixel() {
@@ -38,12 +38,30 @@ export function initPixel() {
 export function track(
   event: "Lead" | "PageView" | "CompleteRegistration",
   params?: { content_name: string },
+  registrationId?: string,
 ) {
   if (typeof window === "undefined") return
+  const eventID = event === "CompleteRegistration" ? registrationId : crypto.randomUUID()
+  if (!eventID) return
   try {
-    if (params) window.fbq?.("track", event, params)
-    else window.fbq?.("track", event)
+    window.fbq?.("track", event, params ?? {}, { eventID })
   } catch {
-    // Un bloqueador no debe interrumpir la navegación.
+    // El envío al servidor es independiente del Pixel.
+  }
+  if (event === "CompleteRegistration" || !window.location) return
+  const route = event === "Lead" ? "event" : "page-view"
+  try {
+    void fetch("/api/meta/" + route, {
+      method: "POST",
+      keepalive: true,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        eventName: event,
+        eventId: eventID,
+        url: window.location.origin + window.location.pathname,
+      }),
+    }).catch(() => {})
+  } catch {
+    // No interrumpir la navegación si el navegador bloquea la medición.
   }
 }

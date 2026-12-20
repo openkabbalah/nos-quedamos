@@ -1,5 +1,6 @@
 import { contactoWhatsApp } from "@/lib/contacto"
-import { cookies } from "next/headers"
+import { scheduleMetaEvent } from "@/lib/meta-capi"
+import { cookies, headers } from "next/headers"
 import { rpc } from "@/lib/booking-server"
 import { redirect } from "next/navigation"
 import Link from "next/link"
@@ -49,7 +50,16 @@ async function submit(lead: boolean, form: FormData) {
     }).catch(() => false))
   if (ok && !lead) {
     const jar = await cookies()
-    jar.set("nq_trial_event", "1", {
+    const eventId = crypto.randomUUID()
+    scheduleMetaEvent({
+      eventName: "CompleteRegistration",
+      eventId,
+      eventSourceUrl: "https://nosquedamos.com.ar/registro",
+      request: { headers: await headers() },
+      email: payload.email,
+      phone: payload.phone,
+    })
+    jar.set("nq_trial_event", eventId, {
       path: "/registro",
       maxAge: 300,
       sameSite: "lax",

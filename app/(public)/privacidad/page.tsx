@@ -59,8 +59,11 @@ export default function Page() {
       <p>
         Usamos el Pixel de Meta en las páginas de marketing para medir anuncios y mostrarte
         publicidad. Meta recibe eventos de visitas, clics en WhatsApp y solicitudes de alta de
-        prueba. Nunca enviamos al Pixel datos de pago ni de reservas. Podés oponerte a la
-        publicidad personalizada desde la{" "}
+        prueba. También enviamos esos eventos desde el servidor, junto con tu dirección IP,
+        información del navegador y los identificadores de cookies de Meta disponibles. Cuando
+        pedís la prueba, enviamos tu correo y teléfono transformados con un hash SHA-256 para
+        que Meta pueda asociar el evento. Nunca enviamos datos de pago ni de reservas a Meta.
+        Podés oponerte a la publicidad personalizada desde la{" "}
         <a href="https://www.facebook.com/adpreferences/">configuración de anuncios de Meta</a>
         .
       </p>

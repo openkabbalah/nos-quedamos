@@ -1,5 +1,6 @@
 "use client"
 
+import { marketingPaths } from "@/lib/meta-marketing"
 import Script from "next/script"
 import { usePathname, useSearchParams } from "next/navigation"
 import { Suspense, useEffect, useLayoutEffect, useRef } from "react"
@@ -33,13 +34,18 @@ function MetaPixel() {
     if (key === last.current) return
     last.current = key
     track("PageView")
+    const registrationId = document.cookie
+      .split("; ")
+      .find((c) => c.startsWith("nq_trial_event="))
+      ?.split("=")[1]
     if (
       path === "/registro" &&
       query.get("solicitud") === "lista" &&
-      document.cookie.split("; ").includes("nq_trial_event=1")
+      registrationId &&
+      /^[a-f0-9-]{36}$/.test(registrationId)
     ) {
       document.cookie = "nq_trial_event=; Path=/registro; Max-Age=0; SameSite=Lax"
-      track("CompleteRegistration")
+      track("CompleteRegistration", undefined, registrationId)
     }
   }, [path, query])
 
@@ -51,12 +57,7 @@ function MetaPixel() {
 // Solo se incluye desde SiteHeader. Nunca medir rutas con tokens de huéspedes.
 export function MarketingPixel() {
   const path = usePathname()
-  if (
-    !/^\/(?:motor-de-reservas-[a-z0-9-]+|alternativas-a-bamo|sincronizar-airbnb-booking|casos-de-exito(?:\/[a-z0-9-]+)?|guia|registro|embajadores|espera|regalo)?$/.test(
-      path,
-    )
-  )
-    return null
+  if (!marketingPaths.has(path)) return null
   return (
     <Suspense fallback={null}>
       <MetaPixel />
