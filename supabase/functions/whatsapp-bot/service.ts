@@ -61,12 +61,13 @@ async function photo(media: string, env: Env) {
   return env("SUPABASE_URL") + "/storage/v1/object/public/" + path
 }
 export async function enviar(
-  j: Job,
+  j: Pick<Job, "at" | "phone">,
   reply: string,
   env: Env,
   permiso: () => Promise<unknown>,
+  intentos = 4,
 ) {
-  for (let attempt = 0; attempt < 4; attempt++) {
+  for (let attempt = 0; attempt < intentos; attempt++) {
     if (attempt) await wait(500 * 2 ** attempt)
     let allowed = await permiso()
     while (allowed === "esperar") {
@@ -221,11 +222,51 @@ export async function procesar(j: Job, env: Env, rpc: Rpc) {
     await escalar()
   }
 }
-export async function drain(env: Env, rpc: Rpc) {
+type Recordatorio = Pick<Job, "id" | "phone" | "at"> & { paso: string }
+export async function recordar(env: Env, rpc: Rpc) {
+  const j = (await rpc("wa_recordatorio", {})) as Recordatorio | null
+  if (!j) return false
+  const mensaje =
+    j.paso === "nombre"
+      ? "¿Seguimos con la prueba? Cuando puedas, contame el nombre y la localidad del alojamiento."
+      : j.paso === "localidad"
+        ? "¿En qué localidad está tu alojamiento? Cuando quieras, seguimos con la prueba."
+        : "¿Te quedó alguna duda sobre la prueba? Estoy acá para ayudarte."
+  let externo: string | null = null
+  try {
+    externo = await enviar(
+      j,
+      mensaje,
+      env,
+      async () => {
+        const now = Date.now()
+        const hour = Number(
+          new Intl.DateTimeFormat("es-AR", {
+            timeZone: "America/Argentina/Cordoba",
+            hour: "2-digit",
+            hourCycle: "h23",
+          }).format(now),
+        )
+        return hour >= 9 && hour < 21 && now - j.at < 20 * 3600000
+      },
+      1,
+    )
+  } catch {
+    console.error("No se confirmó el recordatorio")
+  }
+  await rpc("wa_resultado_recordatorio", { intento: j.id, mensaje, externo })
+  return true
+}
+export async function drain(env: Env, rpc: Rpc, ticket = false) {
+  if (!ticket) await wait(8100)
   const start = Date.now()
   while (Date.now() - start < 45000) {
-    const j = (await rpc("wa_siguiente", {})) as Job | null
-    if (!j) return
+    const j = (await rpc("wa_lote", {})) as Job | null
+    if (!j) {
+      if (!ticket || !(await recordar(env, rpc))) return
+      await wait(60)
+      continue
+    }
     await procesar(j, env, rpc)
   }
 }

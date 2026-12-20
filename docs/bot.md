@@ -63,3 +63,11 @@ Los errores HTTP de Anthropic y Meta incluyen el estado y un extracto saneado de
 Al pedir una persona, el bot deriva sin consultar al modelo. Si hay permiso y la ventana de 24 horas sigue abierta, cada derivación ofrece el contacto de Fer. El dueño configura `FER_WHATSAPP` en Supabase. Si falta o es inválido se envía el texto sin enlace. El número es visible para quien recibe el enlace y se omite del historial enviado al modelo.
 
 El bot queda pausado. Durante las 12 horas siguientes puede enviar un solo recordatorio ante otro mensaje del lead. La reserva del aviso se hace bajo bloqueo en `wa_accion` antes de contactar a Meta para evitar duplicados incluso ante una entrega incierta. Una baja, la intervención de Fer o reactivar el bot cancelan el aviso pendiente. No se inicia otra derivación ni se manda otro correo por el recordatorio.
+
+## Lotes, demo y seguimiento inicial
+
+Aplicá primero `20261228100000_bot_mejoras_leads.sql` y después desplegá `whatsapp-bot`. Verificá pg_cron, pg_net, el secreto de Vault `whatsapp_bot_url` y el job existente `wa-reanudar`. La migración actualiza funciones y el job sin reescribir conversaciones.
+
+El webhook acusa recibo enseguida. Tras ocho segundos de silencio, `wa_lote` agrupa los mensajes pendientes del mismo lead, conserva los originales y entrega un solo turno. Alma Calma se muestra únicamente como demo. El permiso para usar datos y fotos se gestiona en el flujo con dos respuestas intermedias como mínimo.
+
+El cron habilita un único recordatorio por lead nuevo a partir de 150 minutos sin respuesta, de 9 a antes de las 21 en Córdoba y antes de cumplir 20 horas desde la entrada. No usa plantillas. Revisá en `lead_eventos` el estado `recordatorio_reservado`, `recordatorio_enviado` o `recordatorio_fallido`. Ante una entrega incierta se evita reintentar para prevenir duplicados.

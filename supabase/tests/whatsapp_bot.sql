@@ -79,3 +79,45 @@ begin
  begin perform wa_siguiente(); raise exception 'Cola pública'; exception when insufficient_privilege then null; end;
 end $$;
 rollback;
+
+-- Turnos y recordatorios del bot de leads. Reloj de Córdoba controlado.
+begin;
+do $$
+declare
+ x jsonb:=jsonb_build_object('id','lote1','text','Sensaciones serranas','author','lead','at',floor(extract(epoch from now())),'history',false,'phone','+5493510000012');
+ l uuid; j jsonb; t timestamptz:='2026-12-20 12:00:00+00'; r uuid;
+begin
+ perform wa_ingreso(jsonb_build_array(x,x||'{"id":"lote2","text":"Casa grande"}'));
+ select id into strict l from leads where whatsapp=x->>'phone';
+ if wa_lote() is not null then raise exception 'Respondió antes de 8 segundos'; end if;
+ update lead_mensajes set bot_pendiente=bot_pendiente-interval '9 seconds' where lead_id=l;
+ j:=wa_lote();
+ if j->>'text' is distinct from E'Sensaciones serranas\nCasa grande' or wa_lote() is not null
+ then raise exception 'No agrupó el turno: %',j->>'attempt'; end if;
+ perform wa_accion((j->>'id')::uuid,'estado','{"paso":"consentir"}');
+ perform wa_accion((j->>'id')::uuid,'enviado','{"wamid":"lote_out","texto":"¿Aceptás?"}');
+ if wa_lote() is not null then raise exception 'Turno duplicado'; end if;
+ update lead_mensajes set created_at=t-case when autor='lead' then interval '4 hours' else interval '3 hours' end where lead_id=l;
+ if exists(select from private.wa_candidatos(t-interval '1 minute')) or exists(select from private.wa_candidatos(t+interval '12 hours'))
+ then raise exception 'Fuera de horario'; end if;
+ if not exists(select from private.wa_candidatos(t) where lead=l) then raise exception 'Falta recordatorio'; end if;
+ update leads set bot_activo=false,bot_pausa=now()+interval '12 hours' where id=l;
+ if exists(select from private.wa_candidatos(t)) then raise exception 'Pausa humana'; end if;
+ update leads set bot_activo=true,etapa='calificado' where id=l;
+ if exists(select from private.wa_candidatos(t)) then raise exception 'Etapa avanzada'; end if;
+ update leads set etapa='nuevo' where id=l;
+ update lead_mensajes set created_at=t-interval '21 hours' where lead_id=l and autor='lead';
+ if exists(select from private.wa_candidatos(t)) then raise exception 'Pasaron 20 horas'; end if;
+ update lead_mensajes set created_at=t-interval '25 hours' where lead_id=l and autor='lead';
+ if exists(select from private.wa_candidatos(t)) then raise exception 'Ventana cerrada'; end if;
+ update lead_mensajes set created_at=t-interval '1 hour' where lead_id=l and autor='lead';
+ if exists(select from private.wa_candidatos(t)) then raise exception 'El lead ya respondió'; end if;
+ update lead_mensajes set created_at=t-interval '4 hours' where lead_id=l and autor='lead';
+ r:=(private.wa_recordatorio(t)->>'id')::uuid;
+ if r is null or exists(select from private.wa_candidatos(t)) then raise exception 'Reserva duplicada'; end if;
+ perform wa_resultado_recordatorio(r,'Seguimos','recordatorio1');
+ perform wa_resultado_recordatorio(r,'Seguimos','recordatorio2');
+ if (select count(*) from lead_eventos where lead_id=l and tipo='recordatorio_enviado')<>1
+ or (select count(*) from lead_mensajes where lead_id=l and autor='bot')<>2 then raise exception 'Envío duplicado'; end if;
+end $$;
+rollback;

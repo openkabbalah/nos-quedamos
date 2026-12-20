@@ -16,7 +16,9 @@ Deno.serve(async (req: Request) => {
   try {
     return await handle(req, env, rpc, () =>
       EdgeRuntime.waitUntil(
-        drain(env, rpc).catch(() => console.error("No se pudo completar la cola")),
+        drain(env, rpc, req.headers.has("x-ticket")).catch(() =>
+          console.error("No se pudo completar la cola"),
+        ),
       ),
     )
   } catch {
