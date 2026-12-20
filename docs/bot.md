@@ -60,7 +60,7 @@ Los errores HTTP de Anthropic y Meta incluyen el estado y un extracto saneado de
 
 ## Contacto directo de Fer
 
-Al pedir una persona, el bot deriva sin consultar al modelo. Si hay permiso y la ventana de 24 horas sigue abierta, cada derivación ofrece el contacto de Fer. El dueño configura `FER_WHATSAPP` en Supabase. Si falta o es inválido se envía el texto sin enlace. El número es visible para quien recibe el enlace y se omite del historial enviado al modelo.
+Al pedir una persona, el bot deriva sin consultar al modelo. Si hay permiso y la ventana de 24 horas sigue abierta, cada derivación ofrece el contacto de Fer. El dueño configura `FER_WHATSAPP` en Supabase. La derivación y el aviso posterior muestran el teléfono como texto, sin enlace. Para celulares argentinos del área 353 se usa el formato `+54 9 353 XXX-XXXX`. En los demás casos se antepone `+` a los dígitos. Si la variable falta o es inválida, se omite el teléfono. El número se agrega solo al enviar a WhatsApp y queda fuera del historial del modelo.
 
 El bot queda pausado. Durante las 12 horas siguientes puede enviar un solo recordatorio ante otro mensaje del lead. La reserva del aviso se hace bajo bloqueo en `wa_accion` antes de contactar a Meta para evitar duplicados incluso ante una entrega incierta. Una baja, la intervención de Fer o reactivar el bot cancelan el aviso pendiente. No se inicia otra derivación ni se manda otro correo por el recordatorio.
 

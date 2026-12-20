@@ -109,28 +109,24 @@ async function avisar(id: string, env: Env, key: string) {
     12000,
   )
 }
-function enlaceFer(env: Env, seguimiento: boolean) {
+function contactoFer(env: Env, seguimiento: boolean) {
   let numero: string
   try {
     numero = env("FER_WHATSAPP")
   } catch {
     return ""
   }
-  if (!/^\d{10,15}$/.test(numero)) return ""
-  const link =
-    "https://wa.me/" +
-    numero +
-    "?text=" +
-    encodeURIComponent("Hola Fer, vengo del asistente de Nos Quedamos")
-  return (
-    (seguimiento ? " Si preferís, escribile directo: " : " Podés escribirle directo acá: ") +
-    link
-  )
+  if (!/^[1-9]\d{9,14}$/.test(numero)) return ""
+  const local = /^549353(\d{3})(\d{4})$/.exec(numero)
+  const telefono = local ? `+54 9 353 ${local[1]}-${local[2]}` : "+" + numero
+  return seguimiento
+    ? ` Si preferís, escribile directo al ${telefono}.`
+    : ` Podés escribirle directo a Fer al ${telefono}.`
 }
 
 export async function procesar(j: Job, env: Env, rpc: Rpc) {
   const accion = (op: string, data: unknown = {}) => rpc("wa_accion", { mid: j.id, op, data })
-  // El enlace se agrega al enviar. No queda en el historial que recibe el modelo.
+  // El número se agrega al enviar. No queda en el historial que recibe el modelo.
   async function contacto(seguimiento: boolean, prefix = "") {
     if (!contenido(j.at, Date.now(), "")) return {}
     const base = seguimiento
@@ -138,7 +134,7 @@ export async function procesar(j: Job, env: Env, rpc: Rpc) {
       : "Te paso con Fer para que te ayude personalmente."
     const texto = (prefix ? prefix + " " : "") + base
     try {
-      const wamid = await enviar(j, texto + enlaceFer(env, seguimiento), env, () =>
+      const wamid = await enviar(j, texto + contactoFer(env, seguimiento), env, () =>
         accion(seguimiento ? "permiso_aviso" : "permiso"),
       )
       return wamid ? { texto, wamid } : {}

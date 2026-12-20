@@ -435,35 +435,36 @@ it.each(["quiero hablar con alguien", "¿HAY ALGUIEN?", "Con Fér"])(
   },
 )
 
-it.each(["válido", "ausente", "inválido"])(
-  "ofrece el contacto con número %s",
-  async (modo) => {
-    const numero = "1".repeat(12)
-    const config = (key: string) => {
-      if (key !== "FER_WHATSAPP") return env()
-      if (modo === "ausente") throw Error("Falta configuración")
-      return modo === "válido" ? numero : "+" + numero
-    }
-    const mock = vi.fn().mockResolvedValue(Response.json({ messages: [{ id: "out" }] }))
-    vi.stubGlobal("fetch", mock)
-    const rpc = vi
-      .fn()
-      .mockImplementation((_name, args) => (args.op === "permiso" ? true : null))
-    await procesar({ ...job, at: Date.now(), text: "Quiero hablar con alguien" }, config, rpc)
-    expect(mock).toHaveBeenCalledTimes(1)
-    const message = JSON.parse(mock.mock.calls[0][1].body).text.body
-    expect(message).toBe(
-      "Te paso con Fer para que te ayude personalmente." +
-        (modo === "válido"
-          ? " Podés escribirle directo acá: https://wa.me/" +
-            numero +
-            "?text=Hola%20Fer%2C%20vengo%20del%20asistente%20de%20Nos%20Quedamos"
-          : ""),
-    )
-    expect(rpc).toHaveBeenCalledWith("wa_accion", expect.objectContaining({ op: "escalar" }))
-    expect(JSON.stringify(rpc.mock.calls)).not.toContain(numero)
-  },
-)
+it.each([
+  ["local", "5493530001234", "+54 9 353 000-1234"],
+  ["internacional", "14155550123", "+14155550123"],
+  ["ausente", "", ""],
+  ["inválido", "+5493530001234", ""],
+  ["corto", "123", ""],
+  ["prefijo inválido", "0000000000", ""],
+])("ofrece el contacto con número %s", async (modo, numero, esperado) => {
+  const config = (key: string) => {
+    if (key !== "FER_WHATSAPP") return env()
+    if (modo === "ausente") throw Error("Falta configuración")
+    return numero
+  }
+  const mock = vi.fn().mockResolvedValue(Response.json({ messages: [{ id: "out" }] }))
+  vi.stubGlobal("fetch", mock)
+  const rpc = vi
+    .fn()
+    .mockImplementation((_name, args) => (args.op === "permiso" ? true : null))
+  await procesar({ ...job, at: Date.now(), text: "Quiero hablar con alguien" }, config, rpc)
+  expect(mock).toHaveBeenCalledTimes(1)
+  const message = JSON.parse(mock.mock.calls[0][1].body).text.body
+  expect(message).toBe(
+    "Te paso con Fer para que te ayude personalmente." +
+      (esperado ? ` Podés escribirle directo a Fer al ${esperado}.` : ""),
+  )
+  expect(message).not.toMatch(/wa\.me|https?:/i)
+  expect(rpc).toHaveBeenCalledWith("wa_accion", expect.objectContaining({ op: "escalar" }))
+  if (esperado) expect(JSON.stringify(rpc.mock.calls)).not.toContain(esperado)
+  if (numero) expect(JSON.stringify(rpc.mock.calls)).not.toContain(numero)
+})
 
 it("envía un único aviso posterior y respeta las 12 h y la baja", async () => {
   const state: Job["state"] = { derivacion: new Date(Date.now() - 1000).toISOString() }
@@ -487,9 +488,10 @@ it("envía un único aviso posterior y respeta las 12 h y la baja", async () => 
   for (const id of ["primero", "segundo"])
     await procesar({ ...paused, id }, () => "2".repeat(11), rpc)
   expect(mock).toHaveBeenCalledTimes(1)
-  expect(JSON.parse(mock.mock.calls[0][1].body).text.body).toMatch(
-    /^Fer ya recibió tu mensaje y te responde a la brevedad\. Si preferís, escribile directo: https:\/\/wa\.me\//,
+  expect(JSON.parse(mock.mock.calls[0][1].body).text.body).toBe(
+    "Fer ya recibió tu mensaje y te responde a la brevedad. Si preferís, escribile directo al +22222222222.",
   )
+  expect(JSON.stringify(rpc.mock.calls)).not.toContain("22222222222")
   expect(rpc).not.toHaveBeenCalledWith("wa_accion", expect.objectContaining({ op: "escalar" }))
 })
 
