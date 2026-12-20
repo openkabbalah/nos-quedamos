@@ -222,10 +222,11 @@ export async function procesar(j: Job, env: Env, rpc: Rpc) {
     await escalar()
   }
 }
-type Recordatorio = Pick<Job, "id" | "phone" | "at"> & { paso: string }
+type Recordatorio = Pick<Job, "id" | "phone" | "at"> & { paso: string; hasta: number }
 export async function recordar(env: Env, rpc: Rpc) {
-  const j = (await rpc("wa_recordatorio", {})) as Recordatorio | null
+  const j = (await rpc("wa_recordatorio", {})) as Recordatorio | { manual: true } | null
   if (!j) return false
+  if ("manual" in j) return true
   const mensaje =
     j.paso === "nombre"
       ? "¿Seguimos con la prueba? Cuando puedas, contame el nombre y la localidad del alojamiento."
@@ -240,14 +241,8 @@ export async function recordar(env: Env, rpc: Rpc) {
       env,
       async () => {
         const now = Date.now()
-        const hour = Number(
-          new Intl.DateTimeFormat("es-AR", {
-            timeZone: "America/Argentina/Cordoba",
-            hour: "2-digit",
-            hourCycle: "h23",
-          }).format(now),
-        )
-        return hour >= 9 && hour < 21 && now - j.at < 20 * 3600000
+        // SQL ya validó el calendario. Volver a controlar el cierre al salir a Meta.
+        return now >= j.at + 30 * 60000 && now < j.hasta
       },
       1,
     )

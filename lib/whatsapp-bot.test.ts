@@ -595,20 +595,26 @@ it("espera la ventana y contesta una vez al lote con nombre y localidad", async 
 
 it.each([
   [12, 3, 1],
-  [11, 3, 0],
+  [11, 3, 1],
   [0, 3, 0],
-  [15, 21, 0],
+  [15, 21, 1],
+  [15, 0.25, 0],
   [15, 24, 0],
 ])("recordatorio a las %i UTC, tras %i horas", async (hour, age, count) => {
   vi.useFakeTimers()
-  vi.setSystemTime(Date.UTC(2026, 11, 20, hour))
+  vi.setSystemTime(Date.UTC(2026, 11, 21, hour))
   const fetcher = vi
     .fn()
     .mockResolvedValueOnce(Response.json({ messages: [{ id: "salida" }] }))
   vi.stubGlobal("fetch", fetcher)
   const rpc = vi
     .fn()
-    .mockResolvedValueOnce({ ...job, at: Date.now() - age * 3600000, paso: "nombre" })
+    .mockResolvedValueOnce({
+      ...job,
+      at: Date.now() - age * 3600000,
+      hasta: hour === 0 ? Date.now() : Date.now() + 60000,
+      paso: "nombre",
+    })
     .mockResolvedValue(null)
   await recordar(env, rpc)
   await recordar(env, rpc)
@@ -618,4 +624,13 @@ it.each([
       "wa_resultado_recordatorio",
       expect.objectContaining({ externo: "salida" }),
     )
+})
+
+it("sin recontacto posible deja la atención a Fer y no llama a Meta", async () => {
+  const fetcher = vi.fn()
+  vi.stubGlobal("fetch", fetcher)
+  const rpc = vi.fn().mockResolvedValueOnce({ manual: true })
+  expect(await recordar(env, rpc)).toBe(true)
+  expect(fetcher).not.toHaveBeenCalled()
+  expect(rpc).toHaveBeenCalledTimes(1)
 })

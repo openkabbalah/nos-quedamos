@@ -66,8 +66,12 @@ El bot queda pausado. Durante las 12 horas siguientes puede enviar un solo recor
 
 ## Lotes, demo y seguimiento inicial
 
-Aplicá primero `20261228100000_bot_mejoras_leads.sql` y después desplegá `whatsapp-bot`. Verificá pg_cron, pg_net, el secreto de Vault `whatsapp_bot_url` y el job existente `wa-reanudar`. La migración actualiza funciones y el job sin reescribir conversaciones.
+Aplicá primero `20261228100000_bot_mejoras_leads.sql` y luego `20261229100000_bot_horario_recontacto.sql`. Después desplegá `whatsapp-bot`. Verificá pg_cron, pg_net, el secreto de Vault `whatsapp_bot_url` y el job existente `wa-reanudar`. La migración actualiza funciones y el job sin reescribir conversaciones.
 
 El webhook acusa recibo enseguida. Tras ocho segundos de silencio, `wa_lote` agrupa los mensajes pendientes del mismo lead, conserva los originales y entrega un solo turno. Alma Calma se muestra únicamente como demo. El permiso para usar datos y fotos se gestiona en el flujo con dos respuestas intermedias como mínimo.
 
-El cron habilita un único recordatorio por lead nuevo a partir de 150 minutos sin respuesta, de 9 a antes de las 21 en Córdoba y antes de cumplir 20 horas desde la entrada. No usa plantillas. Revisá en `lead_eventos` el estado `recordatorio_reservado`, `recordatorio_enviado` o `recordatorio_fallido`. Ante una entrega incierta se evita reintentar para prevenir duplicados.
+El cron corre cada minuto. El recordatorio único apunta a 2 h 30 min desde el último mensaje del lead. Se envía de lunes a sábado entre las 08:00 inclusive y las 21:00 exclusive en Córdoba, excepto feriados nacionales. Si el momento ideal queda afuera, se usa la próxima apertura dentro de las 24 h. Si la ventana vence antes, se adelanta al último minuto hábil, respetando 30 minutos de espera. Si no hay horario posible, Fer ve **sin recontacto posible** en la línea de tiempo. El bot nunca envía plantillas en este flujo.
+
+La función privada `wa_habil` calcula los feriados nacionales fijos, trasladables, Carnaval y Viernes Santo según la Ley 27.399. Revisá cada año los traslados excepcionales por decreto en el calendario oficial y actualizá esa función cuando corresponda. Los días no laborables turísticos y los feriados configurados por un alojamiento no forman parte del calendario nacional del bot.
+
+Revisá en `lead_eventos` el estado `recordatorio_reservado`, `recordatorio_enviado` o `recordatorio_fallido`. Ante una entrega incierta se evita reintentar para prevenir duplicados.

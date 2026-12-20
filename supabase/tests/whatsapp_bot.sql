@@ -85,7 +85,7 @@ begin;
 do $$
 declare
  x jsonb:=jsonb_build_object('id','lote1','text','Sensaciones serranas','author','lead','at',floor(extract(epoch from now())),'history',false,'phone','+5493510000012');
- l uuid; j jsonb; t timestamptz:='2026-12-20 12:00:00+00'; r uuid;
+ l uuid; j jsonb; t timestamptz:='2026-12-21 11:00:00+00'; r uuid;
 begin
  perform wa_ingreso(jsonb_build_array(x,x||'{"id":"lote2","text":"Casa grande"}'));
  select id into strict l from leads where whatsapp=x->>'phone';
@@ -98,7 +98,7 @@ begin
  perform wa_accion((j->>'id')::uuid,'enviado','{"wamid":"lote_out","texto":"¿Aceptás?"}');
  if wa_lote() is not null then raise exception 'Turno duplicado'; end if;
  update lead_mensajes set created_at=t-case when autor='lead' then interval '4 hours' else interval '3 hours' end where lead_id=l;
- if exists(select from private.wa_candidatos(t-interval '1 minute')) or exists(select from private.wa_candidatos(t+interval '12 hours'))
+ if exists(select from private.wa_candidatos(t-interval '1 minute')) or exists(select from private.wa_agenda(t+interval '13 hours') where programado is not null)
  then raise exception 'Fuera de horario'; end if;
  if not exists(select from private.wa_candidatos(t) where lead=l) then raise exception 'Falta recordatorio'; end if;
  update leads set bot_activo=false,bot_pausa=now()+interval '12 hours' where id=l;
@@ -107,7 +107,7 @@ begin
  if exists(select from private.wa_candidatos(t)) then raise exception 'Etapa avanzada'; end if;
  update leads set etapa='nuevo' where id=l;
  update lead_mensajes set created_at=t-interval '21 hours' where lead_id=l and autor='lead';
- if exists(select from private.wa_candidatos(t)) then raise exception 'Pasaron 20 horas'; end if;
+ if not exists(select from private.wa_candidatos(t)) then raise exception 'Todavía hay ventana'; end if;
  update lead_mensajes set created_at=t-interval '25 hours' where lead_id=l and autor='lead';
  if exists(select from private.wa_candidatos(t)) then raise exception 'Ventana cerrada'; end if;
  update lead_mensajes set created_at=t-interval '1 hour' where lead_id=l and autor='lead';
@@ -119,5 +119,40 @@ begin
  perform wa_resultado_recordatorio(r,'Seguimos','recordatorio2');
  if (select count(*) from lead_eventos where lead_id=l and tipo='recordatorio_enviado')<>1
  or (select count(*) from lead_mensajes where lead_id=l and autor='bot')<>2 then raise exception 'Envío duplicado'; end if;
+end $$;
+rollback;
+
+begin;
+set local timezone='America/Argentina/Cordoba';
+do $$
+declare caso record; l uuid; t timestamptz:='2026-12-19 20:45'; resultado jsonb;
+begin
+ for caso in select * from (values
+   ('sábado normal','2026-12-19 10:00','2026-12-19 12:30'),
+   ('cierra domingo','2026-12-19 20:00','2026-12-19 20:59'),
+   ('mínimo de 30 minutos','2026-12-19 20:29','2026-12-19 20:59'),
+   ('sábado tarde','2026-12-19 20:30',null),
+   ('domingo antes de las 8','2026-12-20 07:45',null),
+   ('domingo hasta el lunes','2026-12-20 16:00','2026-12-21 08:00'),
+   ('antes de abrir','2026-12-21 04:30','2026-12-21 08:00'),
+   ('después de cerrar','2026-12-21 21:15','2026-12-22 08:00'),
+   ('feriado fijo','2026-12-25 10:30','2026-12-26 08:00'),
+   ('feriado trasladado','2026-11-23 12:00','2026-11-24 08:00'),
+   ('viernes santo','2026-04-03 16:00','2026-04-04 08:00'),
+   ('carnaval','2026-02-16 11:00',null),
+   ('víspera de feriado','2026-12-24 20:00','2026-12-24 20:59'),
+   ('cambio de año','2026-12-31 22:00',null)
+ ) as casos(nombre,entrada,esperado) loop
+   if private.wa_horario(caso.entrada::timestamptz) is distinct from caso.esperado::timestamptz
+   then raise exception 'Horario incorrecto para %',caso.nombre; end if;
+ end loop;
+ insert into leads(whatsapp,origen,bot_activo,bot_estado) values('+5493510000033','bot',true,'{"paso":"nombre"}') returning id into l;
+ insert into lead_mensajes(lead_id,direccion,autor,texto,created_at) values
+   (l,'in','lead','Hola',t),(l,'out','bot','¿Cómo se llama?',t+interval '10 seconds');
+ resultado:=private.wa_recordatorio(t+interval '1 minute');
+ if resultado is distinct from '{"manual":true}'::jsonb
+   or private.wa_recordatorio(t+interval '2 minutes') is not null
+   or (select count(*) from lead_eventos where lead_id=l and tipo='sin recontacto posible')<>1
+ then raise exception 'Debe marcarse una sola vez para Fer'; end if;
 end $$;
 rollback;
