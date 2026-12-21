@@ -35,9 +35,9 @@ begin
    insert into storage.objects values('property-photos',gen_random_uuid()::text||'/logo-124.jpg');
    raise exception 'Se subió una imagen en otra carpeta';
  exception when insufficient_privilege then null; end;
- perform save_setting(p,'properties',p,'{"name":"Prueba","listed":false}');
+ perform save_setting(p,'properties',p,'{"name":"Prueba","directory_opt_in":false}');
  if (property_directory()->'items') @> '[{"slug":"alma-calma"}]' then raise exception 'La sede sigue publicada'; end if;
- perform save_setting(p,'properties',p,'{"listed":true}');
+ perform save_setting(p,'properties',p,'{"directory_opt_in":true}');
  if not (property_directory()->'items') @> '[{"name":"Prueba","slug":"alma-calma"}]' then raise exception 'No se publicó la sede'; end if;
  perform save_setting(p,'coupons',null,'{"code":"TEST","batch":5,"percent":10}');
  if (select count(*) from coupons where property_id=p and code like 'TEST-%')<>5 then raise exception 'Lote'; end if;
@@ -60,7 +60,7 @@ begin
  if panel_properties()#>>'{0,role}' is distinct from 'reception' then raise exception 'Rol'; end if;
  perform panel_report(p);
  begin
-   perform save_setting(p,'properties',p,'{"listed":false}');
+   perform save_setting(p,'properties',p,'{"directory_opt_in":false}');
    raise exception 'Recepción pudo ocultar la propiedad';
  exception when insufficient_privilege then null; end;
  begin

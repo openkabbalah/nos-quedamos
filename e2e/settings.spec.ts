@@ -64,7 +64,10 @@ test("un dueño configura una sede vacía y publica una tarifa reservable", asyn
   await expect(page.getByText("Guardamos tu diseño.")).toBeVisible()
   await menu()
   await click("Ajustes")
-  const listed = page.getByRole("switch", { name: "Aparecer en el directorio" })
+  const listed = page.getByRole("switch", { name: "Aparecer en el listado" })
+  await expect(listed).not.toBeChecked()
+  await listed.check()
+  await save()
   await expect(listed).toBeChecked()
   await listed.uncheck()
   await fill({

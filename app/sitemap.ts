@@ -1,8 +1,11 @@
+import { rpc } from "@/lib/booking-server"
 import { rutaCasoAlmaCalma } from "@/content/casos/alma-calma"
 import type { MetadataRoute } from "next"
 import { recursos, site } from "@/components/landing/site"
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = "force-dynamic"
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const slugs = await rpc<string[]>("directory_slugs", {}).catch(() => [])
   const actualizado = new Date("2026-12-13")
   return [
     { url: site + "/", lastModified: actualizado, changeFrequency: "weekly", priority: 1 },
@@ -18,12 +21,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: 0.9,
     })),
-    {
-      url: site + "/alma-calma",
-      lastModified: actualizado,
-      changeFrequency: "monthly",
+    ...slugs.map((slug) => ({
+      url: site + "/" + slug,
+      changeFrequency: "weekly" as const,
       priority: 0.6,
-    },
+    })),
     { url: site + "/privacidad", changeFrequency: "yearly", priority: 0.1 },
     { url: site + "/terminos", changeFrequency: "yearly", priority: 0.1 },
     { url: site + "/eliminar-datos", changeFrequency: "yearly", priority: 0.1 },
