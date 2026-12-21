@@ -838,12 +838,10 @@ it.each([hasta, hasta - 13 * 3600000 - 1, hasta - 3600000])(
     vi.stubGlobal("fetch", fetch)
     await enviarPlantilla(
       habilitado,
-      vi
-        .fn()
-        .mockResolvedValueOnce({
-          ...turno,
-          at: now - (now === hasta - 3600000 ? 24 : 48) * 3600000,
-        }),
+      vi.fn().mockResolvedValueOnce({
+        ...turno,
+        at: now - (now === hasta - 3600000 ? 24 : 48) * 3600000,
+      }),
     )
     expect(fetch).not.toHaveBeenCalled()
   },
