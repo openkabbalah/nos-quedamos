@@ -1,3 +1,4 @@
+import { phoneKey } from "@/lib/guests"
 import { contactoWhatsApp } from "@/lib/contacto"
 import { scheduleMetaEvent } from "@/lib/meta-capi"
 import { cookies, headers } from "next/headers"
@@ -42,6 +43,7 @@ async function submit(lead: boolean, form: FormData) {
   const payload = Object.fromEntries(
     ["name", "email", "phone", "occupation"].map((k) => [k, String(form.get(k) ?? "").trim()]),
   )
+  if (!lead && code) payload.phone = phoneKey(payload.phone)
   const ok =
     !form.get("website") &&
     (await rpc<boolean>("referral_public", {

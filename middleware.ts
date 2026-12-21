@@ -2,12 +2,33 @@ import { createServerClient } from "@supabase/ssr"
 import { NextResponse, type NextRequest } from "next/server"
 import { publishableKey, supabaseUrl } from "@/lib/supabase/config"
 
+async function available(candidate: string) {
+  if (!supabaseUrl || !publishableKey) return false
+  try {
+    const result = await fetch(supabaseUrl + "/rest/v1/rpc/referral_available", {
+      method: "POST",
+      headers: { apikey: publishableKey, "Content-Type": "application/json" },
+      redirect: "error",
+      body: JSON.stringify({ candidate }),
+      signal: AbortSignal.timeout(2500),
+    })
+    return result.ok && (await result.json()) === true
+  } catch {
+    return false
+  }
+}
+
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request })
   const path = request.nextUrl.pathname
   if (["/", "/registro", "/alojamientos", "/embajadores"].includes(path)) {
     const ref = request.nextUrl.searchParams.get("ref")?.trim().toUpperCase()
-    if (ref && /^[A-Z0-9_-]{3,40}$/.test(ref)) {
+    if (
+      !request.cookies.has("nq_ref") &&
+      ref &&
+      /^[A-Z0-9_-]{3,40}$/.test(ref) &&
+      (await available(ref))
+    ) {
       response.cookies.set("nq_ref", ref, {
         maxAge: 60 * 86400,
         httpOnly: true,

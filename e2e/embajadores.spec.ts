@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test"
 test("embajadores: condiciones, WhatsApp y comisión por plan", async ({ page, request }) => {
   await page.goto("/embajadores")
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Recomendá Nos Quedamos y cobrá el 30% de cada alojamiento que se sume con tu código",
+    "Recomendá Nos Quedamos · 30% de comisión sobre abonos pagados",
   )
   await expect(page).toHaveTitle(/embajadores/i)
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(

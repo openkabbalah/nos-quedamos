@@ -2,9 +2,9 @@
 import { useState } from "react"
 import { Check } from "lucide-react"
 import { plans, ars } from "@/lib/plans"
-import { monthlyCommission, commissionPercent } from "@/lib/ambassadors"
+import { monthlyCommission } from "@/lib/ambassadors"
 
-export function Calculator() {
+export function Calculator({ commissionPercent }: { commissionPercent: number }) {
   const [plan, setPlan] = useState<keyof typeof plans>("base")
   const [count, setCount] = useState(1)
   return (
@@ -67,10 +67,10 @@ export function Calculator() {
           aria-live="polite"
           className="mt-3 block text-4xl font-bold tracking-tight text-primary tabular-nums sm:text-5xl"
         >
-          {ars(monthlyCommission(plan, count))}
+          {ars(monthlyCommission(plan, count, commissionPercent))}
         </output>
         <p className="mt-5 text-sm text-cyan-50">
-          {ars(monthlyCommission(plan, 1))} por alojamiento × {count}
+          {ars(monthlyCommission(plan, 1, commissionPercent))} por alojamiento × {count}
         </p>
         <p className="mt-6 border-t border-white/20 pt-5 text-sm text-cyan-50">
           {commissionPercent}% del abono mensual del plan {plans[plan].name}, sin descuentos.

@@ -1,7 +1,11 @@
 import { plans } from "./plans"
 
-export const commissionPercent = 30
-
-export function monthlyCommission(plan: keyof typeof plans, properties: number) {
-  return (plans[plan].price * commissionPercent * properties) / 100
+export function monthlyCommission(
+  plan: keyof typeof plans,
+  properties: number,
+  percent: number,
+) {
+  const basisPoints = Math.round(percent * 100)
+  const cents = Math.round((plans[plan].price * 100 * basisPoints) / 10000)
+  return (cents * properties) / 100
 }
