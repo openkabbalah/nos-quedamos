@@ -4,13 +4,50 @@ test("el retorno de MP usa el estado del servidor y espera al webhook", async ({
   page,
   request,
 }, info) => {
+  const { post, reference, url, hold } = await retry(
+    page,
+    request,
+    info.project.name === "mobile" ? "06" : "05",
+  )
+  await post("/mp-retry", { reference })
+  await page.goto(url + "&status=rejected")
+  await expect(page.getByText("Estamos confirmando tu pago")).toBeVisible()
+  await expect(page.getByRole("link", { name: /WhatsApp/ })).toBeVisible()
+  const burst = page.locator("canvas[aria-hidden=true]")
+  await expect(burst).toHaveCount(0)
+  await post("/mp-test", { reference })
+  await expect(page.getByText("¡Reserva confirmada!")).toBeVisible({ timeout: 10000 })
+  await expect(burst).toHaveCount(1)
+  await expect(page.getByText(hold.code)).toBeVisible()
+  await expect
+    .poll(() =>
+      page.evaluate((code) => sessionStorage.getItem("celebrated:" + code), hold.code),
+    )
+    .toBe("1")
+  await page.reload()
+  await expect(page.getByText("¡Reserva confirmada!")).toBeVisible()
+  await expect(burst).toHaveCount(0)
+  await expect(page.getByRole("link", { name: "Agregar al calendario" })).toHaveAttribute(
+    "download",
+    "reserva.ics",
+  )
+  await expect(page.getByRole("link", { name: "Volver al inicio" })).toHaveAttribute(
+    "href",
+    "/alma-calma",
+  )
+})
+
+async function retry(
+  page: import("@playwright/test").Page,
+  request: import("@playwright/test").APIRequestContext,
+  month: string,
+) {
   const db = "http://127.0.0.1:3102"
   const post = async (path: string, data: object) => {
     const response = await request.post(db + path, { data })
     expect(response.ok()).toBeTruthy()
     return response.json()
   }
-  const month = info.project.name === "mobile" ? "06" : "05"
   const r = {
     propertyId: "10000000-0000-4000-8000-000000000001",
     checkIn: "2098-" + month + "-10",
@@ -42,30 +79,34 @@ test("el retorno de MP usa el estado del servidor y espera al webhook", async ({
   )
   await page.getByRole("button", { name: "Reintentar" }).click()
   await expect(page.getByText(/Tu lugar está reservado/)).toBeVisible()
-  await post("/mp-retry", { reference })
-  await page.goto(url + "&status=rejected")
-  await expect(page.getByText("Estamos confirmando tu pago")).toBeVisible()
-  await expect(page.getByRole("link", { name: /WhatsApp/ })).toBeVisible()
-  const burst = page.locator("canvas[aria-hidden=true]")
-  await expect(burst).toHaveCount(0)
-  await post("/mp-test", { reference })
-  await expect(page.getByText("¡Reserva confirmada!")).toBeVisible({ timeout: 10000 })
-  await expect(burst).toHaveCount(1)
-  await expect(page.getByText(hold.code)).toBeVisible()
-  await expect
-    .poll(() =>
-      page.evaluate((code) => sessionStorage.getItem("celebrated:" + code), hold.code),
-    )
-    .toBe("1")
-  await page.reload()
-  await expect(page.getByText("¡Reserva confirmada!")).toBeVisible()
-  await expect(burst).toHaveCount(0)
-  await expect(page.getByRole("link", { name: "Agregar al calendario" })).toHaveAttribute(
-    "download",
-    "reserva.ics",
+
+  return { post, reference, url, hold }
+}
+
+test("el QR y el botón comparten la preferencia y esperan la acreditación", async ({
+  page,
+  request,
+}, info) => {
+  const { post, reference, hold } = await retry(
+    page,
+    request,
+    info.project.name === "mobile" ? "08" : "07",
   )
-  await expect(page.getByRole("link", { name: "Volver al inicio" })).toHaveAttribute(
+  await page.getByLabel(/Acepto los términos/).check()
+  await page.getByRole("button", { name: /Mostrar QR/ }).click()
+  await expect(page.getByText("Esperando pago")).toBeVisible()
+  const image = page.getByRole("img", { name: /QR para abrir/ })
+  await expect(image).toBeVisible()
+  await expect(image).toHaveJSProperty("complete", true)
+  expect(await image.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(
+    0,
+  )
+  await expect(page.getByRole("link", { name: "Pagar con Mercado Pago" })).toHaveAttribute(
     "href",
-    "/alma-calma",
+    "https://sandbox.mercadopago.com.ar/checkout/v1/redirect?pref_id=123-AbC",
   )
+  await post("/mp-test", { reference })
+  await expect(page.getByText("¡Reserva confirmada!")).toBeVisible({ timeout: 12000 })
+  await expect(image).toHaveCount(0)
+  await expect(page.getByText(hold.code)).toBeVisible()
 })

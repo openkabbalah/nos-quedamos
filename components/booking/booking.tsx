@@ -1,5 +1,8 @@
 "use client"
-import { useState } from "react"
+import dynamic from "next/dynamic"
+import { paymentResult, type Result } from "@/app/(public)/[slug]/result"
+import type { checkoutQr } from "@/lib/checkout-qr"
+import { useState, useEffect } from "react"
 import { Celebration, DrawCheck, prepareSound } from "./feedback"
 import { guestTheme } from "@/lib/guest-theme"
 import { ArrowLeft, ChevronRight } from "lucide-react"
@@ -22,6 +25,8 @@ import {
   money,
   type Method,
 } from "./checkout"
+
+const PaymentResult = dynamic(() => import("./payment-result").then((m) => m.PaymentResult))
 
 function sameUnits(a: Option, b: Option) {
   return (
@@ -62,6 +67,27 @@ export function Booking({
   const [selected, select] = useState<Option | undefined>(retry?.selected)
   const [remaining, setRemaining] = useState("0")
   const [hold, setHold] = useState<Hold | undefined>(retry?.hold)
+  const [qr, setQr] = useState<ReturnType<typeof checkoutQr>>()
+  const [outcome, setOutcome] = useState<Result>()
+  useEffect(() => {
+    if (!qr || !hold) return
+    let stop = false
+    let timer: ReturnType<typeof setTimeout>
+    async function poll() {
+      const next = await paymentResult(p.slug, qr!.reference).catch(() => null)
+      if (stop) return
+      if (next && next.status !== "pending") {
+        setOutcome(next)
+        return
+      }
+      if (Date.now() < Date.parse(hold!.expiresAt) + 30000) timer = setTimeout(poll, 4000)
+    }
+    timer = setTimeout(poll, 3000)
+    return () => {
+      stop = true
+      clearTimeout(timer)
+    }
+  }, [qr, hold, p.slug])
   const [method, setMethod] = useState<Method>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
@@ -121,6 +147,7 @@ export function Booking({
         return setError(
           "Revisá que coincidan los emails y los números de WhatsApp con su prefijo.",
         )
+      setQr(undefined)
       setHold(result)
       go(4)
     }, "Cambió la disponibilidad o no se pudo bloquear la unidad. Volvé a consultar.")
@@ -174,7 +201,8 @@ export function Booking({
           } catch {
             // El navegador puede bloquear el almacenamiento de sesión.
           }
-          window.location.assign(checkout)
+          if ("image" in checkout) setQr(checkout)
+          else window.location.assign(checkout.checkout)
           return
         }
         const result = await finish(hold.token, m, form)
@@ -193,6 +221,8 @@ export function Booking({
       }
     }, "No se pudo confirmar la reserva. Verificá que el bloqueo siga vigente.")
   }
+  if (qr && outcome)
+    return <PaymentResult property={p} initial={outcome} reference={qr.reference} />
   const style = guestTheme(p)
   return (
     <div
@@ -418,6 +448,7 @@ export function Booking({
                 )}
                 {!demo && step === 4 && hold && selected && (
                   <Payment
+                    qr={qr}
                     p={p}
                     hold={hold}
                     option={selected}

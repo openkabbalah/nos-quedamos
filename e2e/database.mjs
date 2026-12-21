@@ -309,6 +309,17 @@ const server = createServer(async (req, res) => {
       )
       return send(rows)
     }
+    if (req.url === "/functions/v1/payments" && args.action === "preference") {
+      const { rows } = await db.query(
+        "update private.checkouts set accepted_at=clock_timestamp() where token=$1 and mp_rejected_at>=accepted_at and expires_at>now() returning mp_reference as reference",
+        [args.token],
+      )
+      if (!rows.length) return send({}, 400)
+      return send({
+        reference: rows[0].reference,
+        checkout: "https://sandbox.mercadopago.com.ar/checkout/v1/redirect?pref_id=123-AbC",
+      })
+    }
     if (req.url === "/mp-retry") {
       await db.query(
         "update private.checkouts set accepted_at=clock_timestamp() where mp_reference=$1",

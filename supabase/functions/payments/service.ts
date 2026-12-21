@@ -244,7 +244,7 @@ function service(env: Env) {
     const checkout = sandbox() ? result.sandbox_init_point : result.init_point
     if (!checkout || new URL(checkout).protocol !== "https:")
       throw new PaymentError("Preferencia inválida")
-    return { checkout }
+    return gift ? { checkout } : { checkout, reference: c.reference }
   }
   async function webhook(req: Request, params: URLSearchParams) {
     const id = params.get("data.id") || ""

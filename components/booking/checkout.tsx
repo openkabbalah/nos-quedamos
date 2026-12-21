@@ -1,3 +1,4 @@
+import type { checkoutQr } from "@/lib/checkout-qr"
 import Image from "next/image"
 import { ChevronDown, LockKeyhole, ShieldCheck, LoaderCircle } from "lucide-react"
 import { Count } from "./feedback"
@@ -573,6 +574,7 @@ export function CopyField({ label, value }: { label: string; value: string }) {
 
 export type Method = "transfer" | "whatsapp" | "mercadopago" | "voucher"
 export function Payment({
+  qr,
   p,
   hold,
   option,
@@ -582,6 +584,7 @@ export function Payment({
 }: {
   p: Property
   hold: Hold
+  qr?: ReturnType<typeof checkoutQr>
   option: Option
   busy: boolean
   submit: (m: Method, f: FormData) => void
@@ -599,6 +602,48 @@ export function Payment({
     )
     return () => clearTimeout(id)
   }, [hold])
+  if (qr && hold.mercadoPago)
+    return (
+      <section
+        className={card + " grid justify-items-center gap-4 text-center"}
+        aria-label="Pago con Mercado Pago"
+      >
+        {expired ? (
+          <p role="status">
+            Venció el tiempo de pago. Si ya pagaste, esperá la confirmación por correo antes de
+            volver a reservar.
+          </p>
+        ) : (
+          <>
+            <CountdownBanner expiresAt={hold.expiresAt} />
+            <h2>Seña de {money(option.deposit)}</h2>
+            <p className="max-w-sm text-sm">
+              Escaneá el QR con la cámara del celular y completá el pago en Mercado Pago.
+            </p>
+            <Image
+              unoptimized
+              src={qr.image}
+              width={248}
+              height={248}
+              className="h-auto max-w-full rounded-xl border bg-white"
+              alt="QR para abrir esta seña en Mercado Pago"
+            />
+            <p role="status" className="flex items-center gap-2 font-semibold">
+              <Clock aria-hidden size={18} />
+              Esperando pago
+            </p>
+            <p className="text-sm">
+              Esta pantalla se actualiza sola. Si ya pagaste, no vuelvas a pagar.
+            </p>
+            <Button asChild className="w-full">
+              <a href={qr.checkout} rel="noreferrer">
+                Pagar con Mercado Pago
+              </a>
+            </Button>
+          </>
+        )}
+      </section>
+    )
   if (expired)
     return (
       <section className={card}>
@@ -611,7 +656,7 @@ export function Payment({
       className={card + " grid gap-4"}
       onSubmit={(e) => {
         e.preventDefault()
-        submit(method, new FormData(e.currentTarget))
+        submit(method, new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter))
       }}
     >
       <CountdownBanner expiresAt={hold.expiresAt} />
@@ -712,6 +757,11 @@ export function Payment({
           "Reservar por WhatsApp"
         )}
       </Button>
+      {method === "mercadopago" && hold.mercadoPago && (
+        <Button type="submit" name="qr" value="1" variant="outline" disabled={busy}>
+          Mostrar QR para pagar desde el celular
+        </Button>
+      )}
     </form>
   )
 }
