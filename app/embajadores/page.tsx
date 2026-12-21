@@ -31,13 +31,14 @@ import {
 } from "@/components/landing/site"
 import { h2, body } from "@/components/landing/content"
 import { Button } from "@/components/ui/button"
+import { rpc } from "@/lib/booking-server"
 import { Calculator } from "./calculator"
 import { Illustration } from "./illustration"
 
 const path = "/embajadores"
 const title = "Programa de embajadores | Nos Quedamos"
 const description =
-  "Recomendá Nos Quedamos a alojamientos de Argentina y cobrá el 30% de cada abono que paguen mientras sigan activos. Calculá tu comisión y sumate por WhatsApp."
+  "Recomendá Nos Quedamos a alojamientos de Argentina y conocé las condiciones de la comisión sobre abonos pagados. Calculá tu comisión y sumate por WhatsApp."
 const whatsapp =
   "https://wa.me/" +
   contactoWhatsApp +
@@ -59,83 +60,86 @@ export const metadata: Metadata = {
   },
 }
 
-const steps = [
-  [
-    Link2,
-    "Recibís tu código",
-    "Escribinos por WhatsApp. Te damos un código y un link propios para compartir.",
-  ],
-  [
-    MessagesSquare,
-    "Hacés la presentación",
-    "Mostrale el motor de reservas a un alojamiento que conozcas. Compartí tu link y contale que recibís una comisión.",
-  ],
-  [
-    Wallet,
-    "Cobrás con cada pago",
-    "Desde el primer abono, recibís el 30% de lo que pague ese alojamiento mientras siga activo.",
-  ],
-] as const
-const terms = [
-  [
-    "Comisión",
-    "El 30% de lo que paga el alojamiento. Si tiene un descuento, calculamos tu comisión sobre el abono ya descontado.",
-  ],
-  ["Plazo", "Mientras el alojamiento que recomendaste siga activo."],
-  ["Cuándo cobrás", "Desde que paga su primer abono y cada vez que vuelve a pagar."],
-  ["Seguimiento", "Identificamos tus recomendaciones por tu código y tu link personal."],
-  [
-    "Tu panel",
-    "En tu panel podés ver los alojamientos que recomendaste, tus comisiones y los pagos pendientes.",
-  ],
-  ["Transparencia", "Cuando recomiendes Nos Quedamos, indicá que recibís una comisión."],
-]
-const profiles = [
-  [Compass, "Viajeros", "Conocés muchos lugares y tenés contacto con quienes te hospedan."],
-  [
-    Smartphone,
-    "Community managers",
-    "Manejás las redes de alojamientos y querés que las consultas terminen en reservas directas.",
-  ],
-  [
-    Camera,
-    "Fotógrafos de alojamientos",
-    "Cuando entregás las fotos, podés mostrar cómo usarlas para recibir reservas.",
-  ],
-  [
-    BriefcaseBusiness,
-    "Consultores de turismo",
-    "Asesorás a dueños que quieren organizar sus reservas y cobrar señas online.",
-  ],
-  [
-    Landmark,
-    "Cámaras y asociaciones",
-    "Podés acercarles a tus asociados una herramienta para vender de forma directa.",
-  ],
-] as const
-const faqs = [
-  [
-    "¿Cómo me sumo al programa?",
-    "Escribinos por WhatsApp. Te damos un link y un código personal para identificar a los alojamientos que recomendás.",
-  ],
-  [
-    "¿Cobro durante los 15 días de prueba?",
-    "Durante la prueba gratuita todavía no hay un abono pago. Tu primera comisión se genera cuando el alojamiento paga por primera vez.",
-  ],
-  [
-    "¿Qué pasa si el alojamiento tiene un descuento?",
-    "El 30% se calcula sobre lo que efectivamente paga. Por ejemplo, si el abono con descuento es de $40.000, tu comisión por ese pago es de $12.000.",
-  ],
-  [
-    "¿Qué pasa si el alojamiento cambia de plan o se da de baja?",
-    "Si cambia de plan, tu comisión se ajusta al nuevo importe que pague. Si se da de baja, dejás de generar comisiones por ese alojamiento.",
-  ],
-  [
-    "¿Cómo explico que recibo una comisión?",
-    "“Si te sumás con mi código, recibo una comisión por cada abono que pagues”. Podés incluir esa frase cuando compartís tu link.",
-  ],
-] as const
+function content(rate: string) {
+  const steps = [
+    [
+      Link2,
+      "Recibís tu código",
+      "Escribinos por WhatsApp. Te damos un código y un link propios para compartir.",
+    ],
+    [
+      MessagesSquare,
+      "Hacés la presentación",
+      "Mostrale el motor de reservas a un alojamiento que conozcas. Compartí tu link y contale que recibís una comisión.",
+    ],
+    [
+      Wallet,
+      "Cobrás con cada pago",
+      `Desde el primer abono se calcula ${rate} sobre lo que pague ese alojamiento mientras siga activo.`,
+    ],
+  ] as const
+  const terms = [
+    [
+      "Comisión",
+      `Se aplica ${rate} al importe efectivamente pagado, después de los descuentos.`,
+    ],
+    ["Plazo", "Mientras el alojamiento que recomendaste siga activo."],
+    ["Cuándo cobrás", "Desde que paga su primer abono y cada vez que vuelve a pagar."],
+    ["Seguimiento", "Identificamos tus recomendaciones por tu código y tu link personal."],
+    [
+      "Tu panel",
+      "En tu panel podés ver los alojamientos que recomendaste, tus comisiones y los pagos pendientes.",
+    ],
+    ["Transparencia", "Cuando recomiendes Nos Quedamos, indicá que recibís una comisión."],
+  ]
+  const profiles = [
+    [Compass, "Viajeros", "Conocés muchos lugares y tenés contacto con quienes te hospedan."],
+    [
+      Smartphone,
+      "Community managers",
+      "Manejás las redes de alojamientos y querés que las consultas terminen en reservas directas.",
+    ],
+    [
+      Camera,
+      "Fotógrafos de alojamientos",
+      "Cuando entregás las fotos, podés mostrar cómo usarlas para recibir reservas.",
+    ],
+    [
+      BriefcaseBusiness,
+      "Consultores de turismo",
+      "Asesorás a dueños que quieren organizar sus reservas y cobrar señas online.",
+    ],
+    [
+      Landmark,
+      "Cámaras y asociaciones",
+      "Podés acercarles a tus asociados una herramienta para vender de forma directa.",
+    ],
+  ] as const
+  const faqs = [
+    [
+      "¿Cómo me sumo al programa?",
+      "Escribinos por WhatsApp. Te damos un link y un código personal para identificar a los alojamientos que recomendás.",
+    ],
+    [
+      "¿Cobro durante los 15 días de prueba?",
+      "Durante la prueba gratuita todavía no hay un abono pago. Tu primera comisión se genera cuando el alojamiento paga por primera vez.",
+    ],
+    [
+      "¿Qué pasa si el alojamiento tiene un descuento?",
+      "La comisión se calcula sobre el abono ya descontado. Si el crédito cubre todo el abono, ese mes no se genera comisión.",
+    ],
+    [
+      "¿Qué pasa si el alojamiento cambia de plan o se da de baja?",
+      "Si cambia de plan, tu comisión se ajusta al nuevo importe que pague. Si se da de baja, dejás de generar comisiones por ese alojamiento.",
+    ],
+    [
+      "¿Cómo explico que recibo una comisión?",
+      "“Si te sumás con mi código, recibo una comisión por cada abono que pagues”. Podés incluir esa frase cuando compartís tu link.",
+    ],
+  ] as const
 
+  return { steps, terms, faqs, profiles }
+}
 function Join() {
   return (
     <Button
@@ -154,6 +158,12 @@ export default async function Ambassadors({
 }: {
   searchParams: Promise<{ solicitud?: string }>
 }) {
+  const percent = await rpc<number | string>("referral_rate", {})
+    .then(Number)
+    .catch(() => null)
+  const rate =
+    percent === null ? "el porcentaje de tu código" : percent.toLocaleString("es-AR") + "%"
+  const { steps, terms, faqs, profiles } = content(rate)
   return (
     <div
       style={{ ...landingTheme, "--nq-cyan": "#00758C" } as React.CSSProperties}
@@ -184,11 +194,11 @@ export default async function Ambassadors({
               style={display}
               className="text-[clamp(2.1rem,5vw,3.75rem)] leading-[1.07] text-balance"
             >
-              Recomendá Nos Quedamos y cobrá el{" "}
+              Recomendá Nos Quedamos{" "}
               <span className="bg-[linear-gradient(transparent_70%,var(--primary)_70%)]">
-                30%
+                {percent === null ? "· Comisión" : "· " + rate + " de comisión"}
               </span>{" "}
-              de cada alojamiento que se sume con tu código
+              sobre abonos pagados
             </h1>
             <p className={body + " max-w-lg"}>
               Recibís una comisión cada vez que el alojamiento paga su abono, mientras siga
@@ -251,7 +261,11 @@ export default async function Ambassadors({
           <p className={body}>
             Elegí un plan y mové el control para probar distintas cantidades de alojamientos.
           </p>
-          <Calculator />
+          {percent !== null ? (
+            <Calculator commissionPercent={percent} />
+          ) : (
+            <p>Consultá el porcentaje vigente con el equipo.</p>
+          )}
           <p className="mt-4 text-sm leading-relaxed text-neutral-600">
             Ejemplo ilustrativo. Montos sin IVA. Depende de cuántos alojamientos estén activos
             y del plan que paguen.

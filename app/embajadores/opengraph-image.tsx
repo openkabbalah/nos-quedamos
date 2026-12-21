@@ -1,5 +1,4 @@
 import { ImageResponse } from "next/og"
-import { commissionPercent } from "@/lib/ambassadors"
 
 export const alt = "Programa de embajadores de Nos Quedamos"
 export const size = { width: 1200, height: 630 }
@@ -36,9 +35,9 @@ export default function Image() {
             fontWeight: 700,
           }}
         >
-          {commissionPercent}%
+          Programa
         </span>
-        de comisión por cada abono que paguen
+        de embajadores
       </div>
     </div>,
     size,

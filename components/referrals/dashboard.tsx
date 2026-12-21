@@ -206,7 +206,7 @@ export async function ReferralDashboard({
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
-            ["Ganado · " + d.month, month],
+            ["Comisiones · " + d.month, month],
             ["Acumulado", total(d.ledger)],
             ["Pendiente de cobro", total(d.ledger.filter((x) => x.status === "pending"))],
             ["Pagado", total(d.ledger.filter((x) => x.status === "paid"))],
@@ -218,8 +218,27 @@ export async function ReferralDashboard({
           ))}
         </div>
       )}
+      {!owner && (
+        <section>
+          <h2>Liquidaciones por mes de abono</h2>
+          <Grid
+            head={["Mes", "Cobrado", "Pendiente"]}
+            rows={[...new Set(d.ledger.map((l) => l.period))].map((period) => {
+              const rows = d.ledger.filter((l) => l.period === period)
+              return [
+                period,
+                pesos(total(rows.filter((l) => l.status === "paid"))),
+                pesos(total(rows.filter((l) => l.status === "pending"))),
+              ]
+            })}
+          />
+        </section>
+      )}
       <section>
-        <h2>Alojamientos referidos</h2>
+        <h2>
+          Alojamientos referidos · {d.referrals.filter((r) => r.status === "Activo").length}{" "}
+          activos
+        </h2>
         <Grid
           head={[
             "Alojamiento",

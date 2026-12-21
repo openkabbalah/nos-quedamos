@@ -47,6 +47,41 @@ begin
  or not exists(select from referral_ledger where status='applied') or (select count(*) from referral_ledger)<>2
  then raise exception 'Recibo enteramente cubierto'; end if;
 end $$;
+do $$
+declare partner uuid; code1 text; other uuid; request_id uuid; client_id uuid; inst uuid; info jsonb;
+begin
+ partner:=(referral_admin('ambassador','{"name":"Foto","email":"foto@test.ar","phone":"5491100000001"}')#>>'{}')::uuid;
+ select code into strict code1 from referral_codes where ambassador_id=partner;
+ perform referral_admin('config','{"commission":12.25,"cap":100,"days":15}');
+ assert referral_rate()=12.25;
+ assert (select commission_pct=12.25 from referral_codes where ambassador_id=partner);
+ assert (select commission_cents=3002 from referral_ledger where kind='cash');
+ begin
+   perform referral_public('register',jsonb_build_object('code',code1,'email','foto@test.ar','name','Foto','phone','5491100000002'));
+   raise exception 'Autorreferencia por email';
+ exception when invalid_parameter_value then null; end;
+ perform referral_public('register',jsonb_build_object('code',code1,'email','contacto@test.ar','name','Hotel Norte','phone','5491100000002'));
+ perform referral_public('register','{"code":"LOSREARTES","email":"contacto@test.ar","name":"Hotel Norte","phone":"+54 9 11 0000 0002"}');
+ update leads set codigo_referido='LOSREARTES' where whatsapp='+5491100000002';
+ assert (select codigo_referido=code1 from leads where whatsapp='+5491100000002');
+ assert (select count(distinct code_id)=1 from private.referral_requests where email='contacto@test.ar');
+ select id into request_id from private.referral_requests where email='contacto@test.ar' limit 1;
+ client_id:=(platform_admin('create',null,jsonb_build_object('plan','Base','name','Hotel Norte','email','contacto@test.ar','slug','hotel-norte','request',request_id,'ref','LOSREARTES'))#>>'{}')::uuid;
+ assert (select property_id=client_id from leads where whatsapp='+5491100000002');
+ assert (select c.code=code1 from referrals r join referral_codes c on c.id=r.code_id where r.referred_property_id=client_id);
+ begin
+  perform referral_admin('reassign',jsonb_build_object('id',client_id,'code','LOSREARTES'));
+  raise exception 'Reasignación';
+ exception when invalid_parameter_value then null; end;
+ begin
+  perform referral_admin('code',jsonb_build_object('type','ambassador','beneficiary',partner,'code','OTRO','label','Otro'));
+  raise exception 'Código duplicado';
+ exception when invalid_parameter_value then null; end;
+ inst:=(referral_admin('ambassador','{"name":"Cámara","email":"camara@test.ar"}')#>>'{}')::uuid;
+ perform referral_admin('code',jsonb_build_object('type','institutional','beneficiary',inst,'code','CAMARA','label','Convenio','commission',50));
+ assert (select commission_pct=0 and referred_trial_days=30 and referred_discount_pct=20 from referral_codes where code='CAMARA');
+ assert exists(select from private.referral_audit where entidad='referral_ledger' and despues->>'status'='paid' and actor=auth.uid());
+end $$;
 set local role authenticated;
 set local request.jwt.claims='{"sub":"20000000-0000-4000-8000-000000000020"}';
 do $$ declare d jsonb;

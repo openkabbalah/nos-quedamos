@@ -84,6 +84,8 @@ for (const { person } of partners)
     person.email,
   ])
 const procedures = {
+  referral_rate: [],
+  referral_available: ["candidate"],
   referral_admin: ["op", "payload"],
   referral_public: ["op", "payload"],
   referral_dashboard: ["scope", "p"],
@@ -203,7 +205,12 @@ const server = createServer(async (req, res) => {
       return send({ message: "Too many attempts" }, 429)
     if (
       req.url.startsWith("/auth/v1/invite") &&
-      ["staff@example.test", ...partners.map((x) => x.person.email)].includes(args.email)
+      [
+        "staff@example.test",
+        "mobile@staff.test",
+        "desktop@staff.test",
+        ...partners.map((x) => x.person.email),
+      ].includes(args.email)
     )
       return send({ ...user, email: args.email })
     if (req.url.startsWith("/auth/v1/recover")) {

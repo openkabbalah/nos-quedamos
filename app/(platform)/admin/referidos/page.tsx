@@ -5,9 +5,9 @@ import { backend } from "@/lib/booking-server"
 import { appUrl } from "@/lib/supabase/config"
 import { Grid, History, Receipts, shell } from "@/components/referrals/dashboard"
 import { Button } from "@/components/ui/button"
-import { money, type AdminData, type Code } from "@/lib/referrals"
+import { money, total, type AdminData, type Code } from "@/lib/referrals"
 
-const path = "/admin/referidos"
+const path = "/admin/embajadores"
 async function change(form: FormData) {
   "use server"
   const client = await serverClient()
@@ -46,7 +46,12 @@ async function change(form: FormData) {
       status = "invite"
     }
   }
-  redirect(path + "?result=" + status)
+  redirect(
+    path +
+      "?result=" +
+      status +
+      (op === "pay" ? "&month=" + encodeURIComponent(String(form.get("month"))) : ""),
+  )
 }
 
 function Hidden({ id }: { id: string }) {
@@ -116,6 +121,9 @@ export default async function Page({
   const q = await searchParams
   const m = q.month || d.month
   const rate = d.config.commission_pct
+  const monthly = d.ledger.filter((l) => l.period === m)
+  const cash = monthly.filter((l) => l.kind === "cash")
+
   return (
     <main className={shell}>
       <header className="flex flex-wrap justify-between">
@@ -209,6 +217,11 @@ export default async function Page({
       </section>
       <section>
         <h2>Códigos</h2>
+        <p className="mb-4">
+          Cada alta recibe un código automático. Podés personalizarlo antes del primer uso. El
+          convenio institucional tiene 30 días gratis, 20 % de descuento permanente y no genera
+          efectivo.
+        </p>
         <form action={change} className={fields}>
           <label>
             Código nuevo
@@ -223,7 +236,6 @@ export default async function Page({
             <select name="type">
               <option value="ambassador">Embajador</option>
               <option value="institutional">Institucional</option>
-              <option value="property">Alojamiento</option>
             </select>
           </label>
           <label>
@@ -237,13 +249,6 @@ export default async function Page({
                       {a.name}
                     </option>
                   ))}
-              </optgroup>
-              <optgroup label="Alojamientos">
-                {d.properties.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.name}
-                  </option>
-                ))}
               </optgroup>
             </select>
           </label>
@@ -261,8 +266,14 @@ export default async function Page({
             </summary>
             <form className={fields + " mt-4"} action={change}>
               <Hidden id={c.id} />
-              <Benefits code={c} rate={rate} />
-              <Save op="code">Guardar beneficios</Save>
+              {c.type === "institutional" ? (
+                <p>30 días gratis y 20 % de descuento permanente.</p>
+              ) : (
+                <>
+                  <Benefits code={c} rate={rate} />
+                  <Save op="code">Guardar beneficios</Save>
+                </>
+              )}
               <Save op="codeStatus">{c.active ? "Desactivar código" : "Activar código"}</Save>
             </form>
           </details>
@@ -270,19 +281,14 @@ export default async function Page({
       </section>
       <section>
         <h2>Alojamientos referidos</h2>
-        <p className="mb-4">La reasignación conserva beneficios y liquidaciones anteriores.</p>
+        <p className="mb-4">Se conserva la atribución del primer contacto.</p>
         <Grid
-          head={["Alojamiento", "Estado", "Origen", "Código", "Nuevo código"]}
+          head={["Alojamiento", "Estado", "Origen", "Código"]}
           rows={d.referrals.map((r) => [
             r.name,
             r.status,
             r.source === "link" ? "Link" : "Manual",
             r.code,
-            <form action={change} key={r.id} className="flex gap-2">
-              <Hidden id={r.id} />
-              <input aria-label={"Código para " + r.name} required name="code" />
-              <Save op="reassign">Reasignar</Save>
-            </form>,
           ])}
         />
       </section>
@@ -351,8 +357,22 @@ export default async function Page({
           <Button>Ver período</Button>
           <a href={path + "/csv?month=" + encodeURIComponent(m)}>Exportar CSV</a>
         </form>
+        <div className="mb-5 flex flex-wrap gap-4 text-sm">
+          <p>
+            Pendiente de pago ·{" "}
+            <strong>{money(String(total(cash.filter((l) => l.status === "pending"))))}</strong>
+          </p>
+          <p>
+            Pagado ·{" "}
+            <strong>{money(String(total(cash.filter((l) => l.status === "paid"))))}</strong>
+          </p>
+          <p>
+            Crédito de alojamientos ·{" "}
+            <strong>{money(String(total(monthly.filter((l) => l.kind === "credit"))))}</strong>
+          </p>
+        </div>
         <History
-          entries={d.ledger.filter((l) => l.period === m)}
+          entries={monthly}
           settle={(l) =>
             l.kind === "cash" && l.status === "pending" ? (
               <form action={change} className="grid gap-2">
@@ -363,6 +383,7 @@ export default async function Page({
                   placeholder="Referencia del pago"
                   aria-label="Nota de liquidación"
                 />
+                <input type="hidden" name="month" value={m} />
                 <Save op="pay">Marcar pagada</Save>
               </form>
             ) : (
@@ -373,6 +394,10 @@ export default async function Page({
       </section>
       <section>
         <h2>Configuración general</h2>
+        <p>
+          La comisión general se aplica a códigos nuevos y a los que usan el porcentaje
+          anterior. Las liquidaciones ya registradas se conservan.
+        </p>
         <form action={change} className={fields}>
           <label>
             Comisión de códigos nuevos (%)
