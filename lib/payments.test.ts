@@ -94,6 +94,9 @@ it.each([false, true])(
     const sent: string[] = []
     let reference = ""
     let paymentStatus = "approved"
+    let refunded = 0
+    let statusDetail = ""
+    const alerts: string[] = []
     let failure: unknown
     vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
       try {
@@ -146,6 +149,8 @@ it.each([false, true])(
               collector_id: 42,
               currency_id: "ARS",
               transaction_amount: amount,
+              transaction_amount_refunded: refunded,
+              status_detail: statusDetail,
               external_reference: reference,
             })
           case "/rest/v1/rpc/mp_rejected":
@@ -154,6 +159,16 @@ it.each([false, true])(
               input.p_collector,
               input.p_reference,
               input.p_created,
+            ])
+            return Response.json(null)
+          case "/rest/v1/rpc/mp_adjustment":
+            await db.query("select mp_adjustment($1,$2,$3,$4,$5,$6)", [
+              input.p_property,
+              input.p_collector,
+              input.p_reference,
+              input.p_payment,
+              input.p_amount,
+              input.p_state,
             ])
             return Response.json(null)
           case "/rest/v1/rpc/mp_credit":
@@ -173,6 +188,10 @@ it.each([false, true])(
             return Response.json([])
           case "/emails":
             expect(input.reply_to).toBe("owner@example.test")
+            if (input.subject.startsWith("Revisar pago")) {
+              expect(input.to).toEqual(["owner@example.test"])
+              alerts.push(input.text)
+            }
             if (input.to[0] === "ana@example.test") {
               if (input.subject.startsWith("Confirmación"))
                 expect(input.html).toContain("Código de reserva")
@@ -260,6 +279,49 @@ it.each([false, true])(
         start: "2099-05-22",
         end: "2099-05-25",
       })
+      // Ni otra cuenta ni un importe distinto deben generar avisos.
+      await db.query("select mp_adjustment($1,'otra',$2,'123',4800000,'refunded')", [
+        property,
+        reference,
+      ])
+      await db.query("select mp_adjustment($1,'42',$2,'123',1,'refunded')", [
+        property,
+        reference,
+      ])
+      expect((await db.query("select * from private.mp_adjustments")).rows).toEqual([])
+      for (const [state, label] of [
+        ["approved", "una devolución parcial"],
+        ["refunded", "una devolución del pago"],
+        ["charged_back", "un contracargo"],
+      ]) {
+        paymentStatus = state
+        refunded = state === "approved" ? 100 : 0
+        const previous = alerts.length
+        for (let i = 0; i < 2; i++) {
+          expect((await notify(signature)).status).toBe(200)
+          await post({ action: "mail" })
+          if (failure) throw failure
+        }
+        if (state === "approved") {
+          refunded = 0
+          statusDetail = "partially_refunded"
+          expect((await notify(signature)).status).toBe(200)
+          await post({ action: "mail" })
+          if (failure) throw failure
+          statusDetail = ""
+        }
+        expect(alerts).toHaveLength(previous + 1)
+        expect(alerts[previous]).toContain(label)
+        expect(alerts[previous]).toContain("pago 123 de la reserva " + result.code)
+        expect(await resultFor()).toEqual(result)
+      }
+      expect(
+        (await db.query("select state from private.mp_adjustments order by state")).rows,
+      ).toEqual([
+        { state: "charged_back" },
+        { state: "partially_refunded" },
+        { state: "refunded" },
+      ])
     }
     if (gift) {
       expect(await resultFor()).toBeNull()
@@ -305,6 +367,11 @@ it.each([false, true])("pago tardío con todas las unidades ocupadas = %s", asyn
   ])
   expect(result.rows).toEqual([{ result: full ? "refund_pending" : "confirmed" }])
   if (full) {
+    await db.query("select mp_adjustment($1,'42',$2,'123',4800000,'refunded')", [
+      property,
+      rows[0].ref,
+    ])
+    expect((await db.query("select * from private.mp_adjustments")).rows).toEqual([])
     expect((await db.query("select status from bookings")).rows).toEqual([
       { status: "expired" },
     ])

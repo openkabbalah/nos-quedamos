@@ -256,7 +256,15 @@ function service(env: Env) {
     const { access, collector } = await account(property)
     const payment = await request(api + "/v1/payments/" + id, access)
     const rejected = ["rejected", "cancelled"].includes(payment.status)
-    if (!rejected && payment.status !== "approved") return new Response(null, { status: 200 })
+    const adjustment = ["charged_back", "refunded"].includes(payment.status)
+      ? payment.status
+      : payment.status === "approved" &&
+          (payment.status_detail === "partially_refunded" ||
+            paymentCents(payment.transaction_amount_refunded) !== null)
+        ? "partially_refunded"
+        : null
+    if (!rejected && !adjustment && payment.status !== "approved")
+      return new Response(null, { status: 200 })
     const amount = paymentCents(payment.transaction_amount)
     if (
       String(payment.id) !== id ||
@@ -276,7 +284,9 @@ function service(env: Env) {
       })
       return new Response(null, { status: 200 })
     }
-    await rpc("mp_credit", {
+    // La RPC exige un pago acreditado y sólo encola el aviso para revisión.
+    await rpc(adjustment ? "mp_adjustment" : "mp_credit", {
+      ...(adjustment ? { p_state: adjustment } : {}),
       p_property: property,
       p_collector: collector,
       p_reference: payment.external_reference,
@@ -343,7 +353,11 @@ function service(env: Env) {
         }
       }
       const sender = mail.sender.replace(/[^\p{L}\p{N} .-]/gu, "").slice(0, 80)
-      const owner = ["Transferencia declarada", "Devolución pendiente"].includes(mail.event)
+      const owner = [
+        "Transferencia declarada",
+        "Devolución pendiente",
+        "Revisar pago de Mercado Pago",
+      ].includes(mail.event)
       const subject = mail.event + " · " + sender
       const texto =
         mail.body.replaceAll("{app}", env("APP_URL")) +

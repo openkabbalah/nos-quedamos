@@ -16,11 +16,23 @@ begin
  b:=panel_apply(p,jsonb_build_object('action','create','unit',u,'start',d,'end',d+7,
     'name','Prueba','adults',2,'channel','direct'));
  mover:=jsonb_build_object('action','move','fromUnit',u,'unit',u);
- if not exists(select from bookings where id=b and promotion_id=pr and discount=8399993)
+ if not exists(select from bookings where id=b and promotion_id=pr and discount=8399993 and deposit=15120000)
    then raise exception 'Descuento inicial'; end if;
+ perform panel_apply(p,panel_detail(p,b)||mover||jsonb_build_object('end',d+1));
+ if not exists(select from bookings where id=b and total=precio and balance=precio and deposit=2400000
+   and promotion_id is null and discount=0) then raise exception '7 a 1 sin cobros'; end if;
+ update properties set deposit_percent=100 where id=p;
+ perform panel_apply(p,panel_detail(p,b)||mover||jsonb_build_object('end',d+3));
+ if not exists(select from bookings where id=b and deposit=total and total=precio*3)
+   then raise exception 'El redondeo de la seña superó el total'; end if;
+ update properties set deposit_percent=20 where id=p;
+ perform panel_apply(p,panel_detail(p,b)||mover||jsonb_build_object('end',d+7));
+ insert into payments(property_id,booking_id,amount,method,status,receipt)
+ values(p,b,15120000,'transfer','pending','comprobante');
  perform panel_apply(p,panel_detail(p,b)||mover||jsonb_build_object('end',d+3));
  if not exists(select from bookings where id=b and promotion_id is null and discount=0
-   and total=35999970 and balance=35999970) then raise exception '7 a 3 noches'; end if;
+   and total=35999970 and balance=35999970 and deposit=7200000)
+   or not exists(select from payments where booking_id=b and status='pending' and amount=15120000 and receipt='comprobante') then raise exception '7 a 3 noches'; end if;
  if not exists(select from audit_log where entity_id=b and action='move'
    and after_data->>'description' like '%Promoción quitada%') then raise exception 'Historia'; end if;
  perform panel_apply(p,panel_detail(p,b)||mover||jsonb_build_object('end',d+7));
@@ -46,7 +58,14 @@ begin
  perform panel_apply(p,panel_detail(p,b)||mover||jsonb_build_object('end',d+3));
  if not exists(select from bookings where id=b and coupon_id is null and discount=0)
     or (select uses from coupons where id=c)<>0 then raise exception 'Mínimo del cupón'; end if;
- insert into payments(property_id,booking_id,amount,method,status) values(p,b,precio*4,'cash','paid');
+ insert into payments(property_id,booking_id,amount,method,status) values(p,b,1000000,'cash','paid');
+ perform panel_apply(p,panel_detail(p,b)||mover||jsonb_build_object('end',d+1));
+ if not exists(select from bookings where id=b and total=precio and balance=precio-1000000 and deposit=7200000)
+ then raise exception 'Una noche con pago parcial'; end if;
+ perform panel_apply(p,panel_detail(p,b)||mover||jsonb_build_object('end',d+3));
+ if not exists(select from bookings where id=b and balance=precio*3-1000000 and deposit=7200000)
+ then raise exception 'Tres noches con pago parcial'; end if;
+ insert into payments(property_id,booking_id,amount,method,status) values(p,b,precio*4-1000000,'mercadopago','approved');
  perform panel_apply(p,panel_detail(p,b)||mover||jsonb_build_object('end',d+4));
  if not exists(select from bookings where id=b and balance=0 and total=precio*4 and discount=0)
    then raise exception 'Pago total sin descuento'; end if;

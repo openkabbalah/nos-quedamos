@@ -1,6 +1,6 @@
 # Auditoría de reservas, pagos y disponibilidad · diciembre de 2026
 
-Base revisada en `main` al commit `43a6abd`. Los casos usan la sede ficticia y los importes de `supabase/seed.sql`. Las pruebas de base se hicieron en PGlite efímero, sin conexión a ningún proyecto Supabase. Seguimiento sobre `9eb71f0`. Se agregaron cuatro migraciones, probadas únicamente en la base efímera. Para activar los cambios, aplicarlas en orden antes de desplegar el panel.
+Base revisada en `main` al commit `43a6abd`. Los casos usan la sede ficticia y los importes de `supabase/seed.sql`. Las pruebas de base se hicieron en PGlite efímero, sin conexión a ningún proyecto Supabase. Seguimiento sobre `9eb71f0`. Se agregaron cuatro migraciones iniciales y dos para M1 y M5, probadas únicamente en la base efímera. Para activar los cambios, aplicarlas en orden antes de desplegar el panel.
 
 ## Riesgo alto
 
@@ -40,13 +40,13 @@ Antes, la segunda llamada borraba el bloqueo e informaba cero eventos. El panel 
 
 ## Riesgo medio
 
-### M1 · Una seña teórica impide acortar una reserva sin pagos — pendiente
+### M1 · Una seña teórica impide acortar una reserva sin pagos — corregido
 
 **Archivo** · `supabase/migrations/20261223100000_descuento_reprogramar.sql`, función `private.reschedule`.
 
-**Reproducción verificada** · En el escenario de `supabase/tests/descuento_reprogramar.sql`, cambiar el primer movimiento de siete a una noche en vez de tres. Con $119.999,90 por noche y promoción del 10 % desde cinco noches, la seña inicial es $151.200. Sin pagos, la operación falla con «Importe inferior al cobrado». A tres noches el total correcto es $359.999,70 y la seña permanece en $151.200.
+**Decisión aplicada** · `20261231100000_reprogramar_sena.sql` recalcula la seña sin cobros efectivos sobre el nuevo total con el porcentaje vigente del alojamiento, redondeo a $100 y tope en el total. Si ya se cobró, conserva la seña hasta ese tope y descuenta únicamente pagos `paid` y `approved` del saldo. Rechaza un importe inferior a lo cobrado. Los comprobantes pendientes conservan su monto y quedan para revisión manual.
 
-**Decisión** · Definir si recalcular la seña impaga o limitarla al nuevo total y qué hacer con comprobantes pendientes. La migración debe conservar los pagos efectivos y la protección contra saldos negativos.
+**Prueba** · En `supabase/tests/descuento_reprogramar.sql`, con $119.999,90 por noche, promoción del 10 % desde cinco noches y seña del 20 %, la seña pasa de $151.200 por siete noches a $24.000 por una o $72.000 por tres. También se prueban el tope, los pagos parciales y el rechazo de una reducción por debajo del cobro efectivo.
 
 ### M2 · Abonos con fracciones de centavo — corregido
 
@@ -62,11 +62,11 @@ Simular un pago aprobado de 48999.999 ARS. La conciliación pedía confirmar 4.9
 
 **Corrección** · `20261230103000_fechas_cordoba.sql` usa la fecha de `America/Argentina/Cordoba` en `stay_summary`, `visit_link` y en los conteos y la clave de envío de `private.weekly`. Los cobros mantienen su intervalo móvil de siete días. En `supabase/tests/resenas.sql`, con sesión UTC y salida el 01/01/2027, el resumen y el enlace siguen disponibles a la 01:00 UTC (22:00 del 31/12 en Córdoba) y cierran a las 03:00 UTC. El correo semanal usa el 31/12.
 
-### M5 · Devoluciones posteriores a la acreditación — pendiente de decisión
+### M5 · Devoluciones posteriores a la acreditación — corregido con revisión manual
 
-**Archivo** · `supabase/functions/payments/service.ts`, función `webhook`. Si la consulta del pago al proveedor devuelve `refunded` o `charged_back` después de acreditado, se responde 200 sin conciliar el saldo. Una devolución parcial que siga aprobada tampoco se descuenta. Reproducir simulando una segunda notificación del mismo pago con esos estados. El estado `refund_pending` de un pago tardío sin cupo es un circuito distinto.
+**Decisión aplicada** · `supabase/functions/payments/service.ts` y `20261231101000_mp_ajustes_manuales.sql` registran una sola vez por pago acreditado y estado cada devolución parcial, devolución total o contracargo. La RPC comprueba propiedad, cuenta, referencia, pago e importe original. En la misma transacción encola un correo por dueño con número de pago y código de reserva. El dueño debe revisar Mercado Pago y ajustar la reserva a mano. No se alteran pagos, saldos ni fechas. El circuito de `refund_pending` sigue separado.
 
-Definir con el dueño cómo imputar devoluciones parciales y contracargos, cuándo reabrir saldo y cuándo liberar fechas. Hasta entonces, conciliar estos casos contra Mercado Pago. Un registro idempotente de ajustes requiere diseño y migración.
+**Prueba** · `lib/payments.test.ts` repite el webhook firmado con respuestas simuladas del proveedor y comprueba el registro, el correo y la reserva sin cambios. Aplicar ambas migraciones en orden y después redesplegar `payments`.
 
 ## Riesgo bajo
 
