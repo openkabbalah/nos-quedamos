@@ -126,14 +126,18 @@ export function Settings({
   p,
   refresh,
   standalone,
+  initialTab,
 }: {
   p: string
   refresh: () => void
+  initialTab?: string
   standalone?: "photos" | "location"
 }) {
   const { loadSettings, saveSetting, uploadPhoto, demo } = useSource()
   const [data, set] = useState<SettingsData>()
-  const [tab, change] = useState<string>(standalone ?? "properties")
+  const [tab, change] = useState<string>(
+    standalone ?? (initialTab === "policies" ? "properties" : initialTab) ?? "properties",
+  )
   const [edit, select] = useState<Row>()
   const [message, notify] = useState("")
   const [revision, bump] = useState(0)
@@ -150,6 +154,11 @@ export function Settings({
       ok = false
     }
   }, [p, loadSettings])
+  const ready = !!data
+  useEffect(() => {
+    if (ready && initialTab === "policies")
+      document.querySelector<HTMLTextAreaElement>('main textarea[name="policies"]')?.focus()
+  }, [ready, initialTab])
   if (!data) return <p>{message || "Cargando ajustes…"}</p>
   const property = data.properties[0]
   const single = ["properties", "photos", "location", "integration", "payment"].includes(tab)
@@ -269,7 +278,7 @@ export function Settings({
       )}
       <section className="sheet space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2>{title}</h2>
+          <h2 data-guide={tab === "rates" ? "tarifas" : undefined}>{title}</h2>
           {single ? (
             <a
               className="flex items-center gap-1 text-sm text-link"

@@ -204,3 +204,10 @@ export async function editGuest(p: string, id: string, fields: unknown) {
 export async function importGuests(p: string, rows: unknown[]) {
   return saveGuests(p, rows, null)
 }
+
+export async function tourProgress(marca: string) {
+  return read<string[]>("panel_guia", { marca })
+}
+export async function loadSetup(p: string) {
+  return read<import("@/lib/tour").Setup>("panel_arranque", { p })
+}

@@ -16,10 +16,12 @@ export default async function Page({
     if (inviteError) throw Error("No se pudieron consultar las invitaciones.")
     const { data, error } = await client.rpc("panel_properties")
     if (error) throw Error("Error al consultar tus alojamientos.")
+    const { data: seen } = await client.rpc("panel_guia", { marca: "" })
     if (data?.length)
       return (
         <Panel
           properties={data}
+          seen={seen ?? ["saltar"]}
           email={user.email ?? ""}
           today={localDate(new Date())}
           url={supabaseUrl}

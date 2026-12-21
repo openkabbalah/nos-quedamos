@@ -47,7 +47,7 @@ export default async function Page({
         </p>
       )}
       {data.map((p) => (
-        <article key={p.id} className="space-y-4 rounded-2xl border p-5">
+        <article id={p.id} key={p.id} className="space-y-4 rounded-2xl border p-5">
           <h2 className="text-xl font-bold">
             {p.name} · {p.location}
           </h2>
