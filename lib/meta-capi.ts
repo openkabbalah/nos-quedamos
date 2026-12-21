@@ -19,6 +19,18 @@ async function hash(value: string) {
 export async function sendMetaEvent(event: MetaEvent) {
   const token = process.env.META_CAPI_TOKEN
   if (!token) return
+  const sensitive = [token, encodeURIComponent(token), event.email, event.phone, event.eventId]
+  function diagnostic(message: string) {
+    let text = message.replace(/https?:\/\/\S+/gi, "[URL]")
+    for (const value of sensitive) {
+      if (value) text = text.replaceAll(value, value === token ? "[token]" : "[dato]")
+    }
+    return text
+      .replace(/(?:access_token=|bearer\s+)\S+/gi, "[token]")
+      .replace(/\S+@\S+|\+?\d[\d .()-]{6,}\d|\b[\da-f]{32,}\b/gi, "[dato]")
+      .replace(/\s+/g, " ")
+      .slice(0, 300)
+  }
   try {
     const source = new URL(event.eventSourceUrl)
     if (!marketingPaths.has(source.pathname)) return
@@ -48,20 +60,30 @@ export async function sendMetaEvent(event: MetaEvent) {
         },
       ],
     }
-    const response = await fetch(
-      `https://graph.facebook.com/v21.0/${pixelId}/events?access_token=${encodeURIComponent(token)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(3000),
-        redirect: "error",
-        cache: "no-store",
-      },
+    sensitive.push(...Object.values(payload.data[0].user_data).flat(), email, phone)
+    const response = await fetch(`https://graph.facebook.com/v21.0/${pixelId}/events`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(3000),
+      // Workers admite manual sin flags adicionales. Nunca reenviar el Bearer.
+      redirect: "manual",
+    })
+    if (!response.ok) {
+      const body = await response.json().catch(() => null)
+      const error = body?.error
+      console.warn(
+        "Meta CAPI",
+        response.status,
+        Number.isInteger(error?.code) ? error.code : "sin código",
+        typeof error?.message === "string" ? diagnostic(error.message) : "sin mensaje",
+      )
+    }
+  } catch (error) {
+    console.warn(
+      "Meta CAPI sin envío",
+      error instanceof Error ? diagnostic(error.name + ": " + error.message) : "desconocido",
     )
-    if (!response.ok) console.warn("Meta CAPI", response.status)
-  } catch {
-    console.warn("Meta CAPI sin envío")
   }
 }
 

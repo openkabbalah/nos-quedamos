@@ -63,11 +63,59 @@ it("omite envíos sin configurar", async () => {
   await sendMetaEvent(event)
   expect(post.mock.calls.length).toBe(0)
 })
-it("tolera fallos de red y omite el detalle del error", async () => {
-  const log = vi.spyOn(console, "warn").mockImplementation(() => {})
-  post.mockRejectedValue(new Error("detalle privado"))
+it("usa Bearer sin token en la URL ni opciones incompatibles con Workers", async () => {
+  post.mockResolvedValue(new Response())
   await sendMetaEvent(event)
-  expect(log.mock.calls).toEqual([["Meta CAPI sin envío"]])
+  const [url, init] = post.mock.calls[0]
+  expect(new URL(String(url)).search).toBe("")
+  expect(
+    new Headers(init?.headers).get("authorization") ===
+      "Bearer " + process.env.META_CAPI_TOKEN,
+  ).toBe(true)
+  expect(init?.cache).toBeUndefined()
+  expect(init?.redirect).toBe("manual")
+  expect(init?.signal).toBeInstanceOf(AbortSignal)
+})
+
+it("diagnostica excepciones sin exponer la URL, credenciales ni contacto", async () => {
+  const log = vi.spyOn(console, "warn").mockImplementation(() => {})
+  const token = process.env.META_CAPI_TOKEN
+  post.mockRejectedValue(
+    new TypeError(
+      `Invalid redirect https://graph.facebook.com/events?access_token=${token} ${token} test@example.test`,
+    ),
+  )
+  await expect(sendMetaEvent(event)).resolves.toBeUndefined()
+  expect(log.mock.calls).toEqual([
+    ["Meta CAPI sin envío", "TypeError: Invalid redirect [URL] [token] [dato]"],
+  ])
+})
+
+it("registra el estado y el error de Meta sin valores privados", async () => {
+  const log = vi.spyOn(console, "warn").mockImplementation(() => {})
+  const headers = new Headers({ "cf-connecting-ip": "2001:db8::1", cookie: "_fbp=privado" })
+  post.mockResolvedValue(
+    Response.json(
+      {
+        error: {
+          code: 190,
+          message: `Invalid token ${process.env.META_CAPI_TOKEN} 2001:db8::1 privado`,
+        },
+      },
+      { status: 401 },
+    ),
+  )
+  await expect(sendMetaEvent({ ...event, request: { headers } })).resolves.toBeUndefined()
+  expect(log.mock.calls).toEqual([
+    ["Meta CAPI", 401, 190, "Invalid token [token] [dato] [dato]"],
+  ])
+})
+
+it("conserva el estado HTTP si la respuesta no es JSON", async () => {
+  const log = vi.spyOn(console, "warn").mockImplementation(() => {})
+  post.mockResolvedValue(new Response("texto privado", { status: 502 }))
+  await expect(sendMetaEvent(event)).resolves.toBeUndefined()
+  expect(log.mock.calls).toEqual([["Meta CAPI", 502, "sin código", "sin mensaje"]])
 })
 function request(eventName: string, path = "/") {
   return new Request(origin + "/api/meta/event", {
