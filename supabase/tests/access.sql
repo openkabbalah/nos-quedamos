@@ -71,6 +71,8 @@ $$;
 set local role authenticated;
 do $$
 begin
+  perform public.panel_guia('calendario');
+  if public.panel_guia('calendario')<>'["calendario"]'::jsonb then raise exception 'Paso duplicado'; end if;
   if (select count(*) from public.bookings) <> 2 then raise exception 'Reservas propias invisibles'; end if;
   begin
     update public.booking_units set nightly_prices='{1,1}';
@@ -87,8 +89,14 @@ declare
   t text;
   leaked boolean;
 begin
-  -- push_subscriptions es por persona (RLS por user_id), no por alojamiento.
-  for t in select tablename from pg_tables where schemaname='public' and tablename<>'push_subscriptions'
+  if exists(select from public.panel_tour) or public.panel_guia('')<>'[]'::jsonb then
+    raise exception 'Progreso de otra cuenta visible';
+  end if;
+  if public.panel_arranque('10000000-0000-4000-8000-000000000001') is not null then
+    raise exception 'Checklist de otra propiedad visible';
+  end if;
+  -- Estas dos tablas tienen RLS por usuario.
+  for t in select tablename from pg_tables where schemaname='public' and tablename not in ('push_subscriptions','panel_tour')
   loop
     -- Referidos solo admite acceso por RPC, incluso para titulares.
     if t in ('ambassadors','referral_codes','referrals','referral_ledger','ambassador_leads') then

@@ -30,6 +30,7 @@ const token = [
   "dGVzdA",
 ].join(".")
 await db.exec(`insert into auth.users(id,email,email_confirmed_at) values ('${user.id}','${user.email}',now());
+  insert into panel_tour(user_id,paso) values ('${user.id}','fin');
   insert into properties(organization_id,name,slug)
     select organization_id,'Zeta '||device,'zeta-'||device from properties cross join (values('desktop'),('mobile')) d(device) where slug='alma-calma';
   insert into members(property_id,user_id,role) select id,'${user.id}','owner' from properties;
@@ -94,6 +95,8 @@ const procedures = {
   import_demo: ["payload"],
   platform_admin: ["op", "p", "payload"],
   panel_properties: [],
+  panel_guia: ["marca"],
+  panel_arranque: ["p"],
   accept_team: [],
   panel_report: ["p"],
   panel_guests: ["p"],
@@ -192,6 +195,10 @@ const server = createServer(async (req, res) => {
       return send({ Key: req.url })
     }
     const args = JSON.parse(body || "{}")
+    if (req.method === "POST" && req.url === "/tour/reset") {
+      await db.query("delete from panel_tour where user_id=$1", [user.id])
+      return send(true)
+    }
     if (req.url.startsWith("/auth/v1/token") && args.email === "limit@example.test")
       return send({ message: "Too many attempts" }, 429)
     if (

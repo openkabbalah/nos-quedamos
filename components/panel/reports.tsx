@@ -123,6 +123,7 @@ function Reservations({ report, today, units, open }: View) {
           Buscar
           <input
             placeholder="Nombre o código"
+            data-guide="reservas"
             type="search"
             onChange={(e) => search(e.target.value)}
           />

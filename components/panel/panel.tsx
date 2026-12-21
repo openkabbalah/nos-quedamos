@@ -1,4 +1,6 @@
 "use client"
+import { SetupList, Tour } from "./tour"
+import { firstStep, type Step } from "@/lib/tour"
 import Link from "next/link"
 import { useCallback, useEffect, useState } from "react"
 import { createBrowserClient } from "@supabase/ssr"
@@ -69,6 +71,7 @@ const navigation = [
 ] as const
 type Page = (typeof navigation)[number][0]
 type Props = {
+  seen?: string[]
   properties: Property[]
   email: string
   today: string
@@ -78,12 +81,24 @@ type Props = {
 }
 export function Panel(props: Props) {
   const [id, select] = useState(props.properties[0].id)
+  const [closed, setClosed] = useState(false)
   const property = props.properties.find((p) => p.id === id) ?? props.properties[0]
-  return <Workspace {...props} key={property.id} property={property} select={select} />
+  return (
+    <Workspace
+      {...props}
+      seen={closed ? undefined : props.seen}
+      endGuide={() => setClosed(true)}
+      key={property.id}
+      property={property}
+      select={select}
+    />
+  )
 }
 
 function Workspace({
   properties,
+  seen,
+  endGuide,
   email,
   today,
   url,
@@ -91,11 +106,25 @@ function Workspace({
   vapid,
   property: p,
   select,
-}: Props & { property: Property; select: (id: string) => void }) {
+}: Props & { endGuide: () => void; property: Property; select: (id: string) => void }) {
   const src = useSource()
   const owner = p.role === "owner"
   const cleaner = p.role === "housekeeping"
-  const [page, setPage] = useState<Page>(cleaner ? "Limpieza" : "Calendario")
+  const [step, setStep] = useState<Step | undefined>(() =>
+    !cleaner && !src.demo && seen ? firstStep(owner, seen) : undefined,
+  )
+  const [tab, setTab] = useState(step === "tarifas" ? "rates" : "properties")
+  const [page, setPage] = useState<Page>(
+    cleaner
+      ? "Limpieza"
+      : step === "reservas"
+        ? "Reservas"
+        : step === "tarifas"
+          ? "Ajustes"
+          : step === "publicar"
+            ? "Inicio"
+            : "Calendario",
+  )
   const [more, setMore] = useState(false)
   const [day, onDay] = useState(today)
   const [data, setData] = useState<CalendarData>()
@@ -119,8 +148,24 @@ function Workspace({
   const go = (value: Page) => {
     close()
     setMore(false)
+    setTab("properties")
     setPage(value)
     onDay(today)
+  }
+  const setup = (key: string) => {
+    go(key === "photos" ? "Fotos" : key === "location" ? "Ubicación" : "Ajustes")
+    setTab(key)
+    window.scrollTo(0, 0)
+  }
+  const move = (next?: Step) => {
+    setStep(next)
+    if (!next) {
+      endGuide()
+      requestAnimationFrame(() => document.getElementById("open-guide")?.focus())
+      return
+    }
+    if (next === "tarifas") setup("rates")
+    else go(next === "publicar" ? "Inicio" : next === "reservas" ? "Reservas" : "Calendario")
   }
   const open = (id: string) => {
     showError("")
@@ -333,7 +378,22 @@ function Workspace({
               Nueva reserva
             </Button>
           )}
+          {!src.demo && !cleaner && (
+            <Button
+              id="open-guide"
+              variant="outline"
+              aria-haspopup="dialog"
+              onClick={() => move("calendario")}
+            >
+              <CircleHelp />
+              Ver guía
+            </Button>
+          )}
         </header>
+        {step && <Tour key={step} step={step} owner={owner} move={move} />}
+        {owner && !src.demo && page === "Inicio" && (
+          <SetupList p={p.id} slug={p.slug} epoch={epoch} open={setup} />
+        )}
         {error && !editor && !selected && (
           <div
             role="alert"
@@ -468,7 +528,7 @@ function Workspace({
             <a className="mb-4 block underline" href={"/panel/comunicaciones?p=" + p.id}>
               Mercado Pago y plantillas
             </a>
-            <Settings p={p.id} refresh={refresh} />
+            <Settings key={tab} initialTab={tab} p={p.id} refresh={refresh} />
           </>
         )}
         {page === "Experiencias" && <Operations p={p.id} page={page} epoch={epoch} />}

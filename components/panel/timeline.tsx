@@ -174,7 +174,7 @@ export function Timeline({
         >
           <ChevronLeft size={17} />
         </button>
-        <button className="control" onClick={() => jump(today)}>
+        <button data-guide="calendario" className="control" onClick={() => jump(today)}>
           Hoy
         </button>
         <button

@@ -135,3 +135,14 @@
 .staff .sheet input[type="color"] {
   height: 48px;
 }
+
+.staff .guide-target {
+  position: relative;
+  z-index: 45;
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 200vmax rgb(0 0 0 / 0.48);
+}
+html:has(.staff dialog[aria-labelledby="guide-heading"][open]) {
+  overflow: hidden;
+}
