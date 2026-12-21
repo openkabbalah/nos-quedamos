@@ -69,3 +69,13 @@ En los logs de la Edge Function buscá `payments`, la acción y la causa. Por ej
 Los errores HTTP incluyen el estado y la ruta sin parámetros de consulta ni encabezados. Los errores de red y de lectura de JSON usan mensajes controlados para evitar que se registren tokens, secretos o fragmentos del cuerpo de respuesta. Los errores inesperados se registran como `Error interno`.
 
 Si Mercado Pago rechaza el canje en `/oauth/token`, el log agrega `error`, `message`, `status` y `cause` del JSON, con las credenciales ocultas. Si el cuerpo no es JSON válido, solo se registra el error HTTP con la ruta.
+
+## QR para pagar la seña desde otro dispositivo
+
+Se usa el enlace de Checkout Pro como QR. En el [SDK oficial de Mercado Pago para Node 3.7.0](https://www.npmjs.com/package/mercadopago/v/3.7.0), el cliente `Order` crea una orden en `/v1/orders` y contempla configuración QR con modo dinámico y punto de venta. El cliente `Preference` usa `/checkout/preferences` y devuelve `init_point` y `sandbox_init_point`. Crear otra orden agregaría un segundo circuito de cobro. El QR de esta integración se lee con la cámara del teléfono y abre Checkout Pro. La compatibilidad con el lector interno de la app puede variar.
+
+1. Redesplegá primero la función `payments` y después el sitio. No requiere migraciones ni nuevas credenciales. La RPC `mp_checkout` exige Pro y una cuenta conectada.
+2. El huésped elige Mercado Pago, acepta los términos y puede ir directo al pago o tocar **Mostrar QR**. En esta segunda opción, el servidor genera un SVG con `uqr` (sin dependencias adicionales ni servicio externo) a partir de la URL HTTPS de la preferencia. El botón junto al QR abre exactamente esa misma URL. Se conservan la seña, el vencimiento y la referencia. La credencial del vendedor permanece en la función.
+3. La computadora consulta `mp_result` con la referencia y el slug. El webhook verificado sigue siendo la única fuente de acreditación. Al vencer el bloqueo se ocultan el QR y el botón. Si el huésped ya pagó, debe esperar el correo de confirmación antes de volver a reservar.
+
+Para validar en sandbox, repetí la prueba de aceptación de este documento desde una computadora. Escaneá con la cámara de un celular, verificá la misma seña y completá el pago con la cuenta compradora de prueba. Dejá abierta la computadora y comprobá que pase de **Esperando pago** a **Reserva confirmada** sin recargar. Repetí con otra reserva sin pagar para comprobar el vencimiento. Evitá registrar URL, QR, tokens o datos de pago en logs o capturas.

@@ -106,10 +106,13 @@ export async function finish(token: string, method: "transfer" | "whatsapp", for
   }
 }
 
-export async function preference(token: string, form: FormData): Promise<string> {
+export async function preference(token: string, form: FormData) {
   if (!form.has("terms")) throw Error("Falta aceptar")
   const { payments } = await import("@/lib/payments-server")
-  return (await payments({ action: "preference", token })).checkout
+  const { checkout, reference } = await payments({ action: "preference", token })
+  if (!form.has("qr")) return { checkout: String(checkout) }
+  const { checkoutQr } = await import("@/lib/checkout-qr")
+  return checkoutQr(checkout, reference)
 }
 export async function redeem(t: string, f: FormData) {
   if (!f.has("terms")) throw Error("Falta aceptar")

@@ -225,7 +225,10 @@ it.each([false, true])(
         : undefined,
     })
     if (failure) throw failure
-    expect(await response.json()).toEqual({ checkout: "https://sandbox.test/pay" })
+    expect(await response.json()).toEqual({
+      checkout: "https://sandbox.test/pay",
+      ...(gift ? {} : { reference }),
+    })
     const signature = createHmac("sha256", "test")
       .update("id:123;request-id:abc;ts:123;")
       .digest("hex")

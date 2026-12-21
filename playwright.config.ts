@@ -18,6 +18,7 @@ export default defineConfig({
         NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:3102",
         NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "local",
         SUPABASE_SERVER_URL: "http://127.0.0.1:3102",
+        PAYMENTS_INTERNAL: "local-only",
         SUPABASE_SECRET_KEY: "test-only",
       },
     },
