@@ -1,7 +1,7 @@
 import { BotError, diagnostic, logFailure } from "./errors.ts"
 import { sendNotice } from "../_shared/mail.ts"
 import { baja, decidir, type Env, type Job } from "./flow.ts"
-import { contenido } from "./templates.ts"
+import { contenido, turnoValido, type PlantillaPrueba } from "./templates.ts"
 import type { Rpc } from "./webhook.ts"
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 const graph = "https://graph.facebook.com/v25.0/"
@@ -60,6 +60,58 @@ async function photo(media: string, env: Env) {
   await backend(env)("/storage/v1/object/" + path, blob, { "content-type": mime })
   return env("SUPABASE_URL") + "/storage/v1/object/public/" + path
 }
+function publicar(
+  phone: string,
+  content: NonNullable<ReturnType<typeof contenido>>,
+  env: Env,
+) {
+  return fetch(graph + env("PHONE_NUMBER_ID") + "/messages", {
+    method: "POST",
+    redirect: "error",
+    headers: { ...json, Authorization: "Bearer " + env("WHATSAPP_TOKEN") },
+    body: JSON.stringify({
+      messaging_product: "whatsapp",
+      to: phone.slice(1),
+      ...content,
+    }),
+    signal: AbortSignal.timeout(10000),
+  })
+}
+
+type Turno = { id: string; phone: string; at: number; hasta: number; nombre: PlantillaPrueba }
+
+export async function enviarPlantilla(env: Env, rpc: Rpc) {
+  try {
+    if (env("WA_PLANTILLAS") !== "1") return false
+  } catch {
+    return false
+  }
+  // El permiso consume el único intento antes de salir a Graph.
+  const turno = (await rpc("wa_reservar_plantilla", {})) as Turno | null
+  if (!turno) return false
+  const { id, phone, at, hasta, nombre } = turno
+  let externo: string | null = null
+  let codigo: number | null = null
+  try {
+    const now = Date.now()
+    if (turnoValido(nombre, at, hasta, now)) {
+      const content = contenido(at, now, "", nombre)
+      if (content?.template) {
+        const r = await publicar(phone, content, env)
+        const data = await r.json()
+        const wamid = data?.messages?.[0]?.id
+        if (r.ok && typeof wamid === "string" && wamid) externo = wamid
+        else codigo = Number.isSafeInteger(data?.error?.code) ? data.error.code : r.status
+      }
+    }
+  } catch {
+    // Un timeout puede ocurrir después de que Meta acepte el mensaje.
+  }
+  if (!externo) console.error("Plantilla sin confirmar, revisión manual", codigo)
+  await rpc("wa_resultado_plantilla", { intento: id, externo, codigo })
+  return true
+}
+
 export async function enviar(
   j: Pick<Job, "at" | "phone">,
   reply: string,
@@ -76,16 +128,7 @@ export async function enviar(
     }
     const content = contenido(j.at, Date.now(), reply)
     if (!allowed || !content) return null
-    const r = await fetch(graph + env("PHONE_NUMBER_ID") + "/messages", {
-      method: "POST",
-      headers: { ...json, Authorization: "Bearer " + env("WHATSAPP_TOKEN") },
-      body: JSON.stringify({
-        messaging_product: "whatsapp",
-        to: j.phone.slice(1),
-        ...content,
-      }),
-      signal: AbortSignal.timeout(10000),
-    })
+    const r = await publicar(j.phone, content, env)
     if (r.ok) {
       const id = (await r.json()).messages?.[0]?.id
       if (typeof id === "string" && id) return id
@@ -255,7 +298,8 @@ export async function drain(env: Env, rpc: Rpc, ticket = false) {
   while (Date.now() - start < 45000) {
     const j = (await rpc("wa_lote", {})) as Job | null
     if (!j) {
-      if (!ticket || !(await recordar(env, rpc))) return
+      if (!ticket || (!(await recordar(env, rpc)) && !(await enviarPlantilla(env, rpc))))
+        return
       await wait(60)
       continue
     }
