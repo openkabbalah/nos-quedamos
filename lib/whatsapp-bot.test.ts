@@ -11,6 +11,7 @@ import { contenido } from "../supabase/functions/whatsapp-bot/templates"
 import {
   backend,
   enviar,
+  enviarPlantilla,
   procesar,
   drain,
   recordar,
@@ -774,4 +775,94 @@ it("una falla del modelo deriva con contacto sin atribuirle una pregunta al lead
   expect(JSON.parse(fetcher.mock.calls[1][1].body).text.body).toBe(
     "Te paso con Fer para que te ayude personalmente. Podés escribirle directo a Fer al +54 9 353 000-1234.",
   )
+})
+
+const habilitado = (k: string) => (k === "WA_PLANTILLAS" ? "1" : env())
+const hasta = Date.parse("2027-01-04T21:00:00-03:00")
+const turno = {
+  id: crypto.randomUUID(),
+  phone: job.phone,
+  at: hasta - 48 * 3600000,
+  hasta,
+  nombre: "seguimiento_prueba",
+}
+
+it("sin interruptor, baja o derivación no envía plantillas", async () => {
+  const rpc = vi.fn().mockResolvedValue(null)
+  const fetch = vi.fn()
+  vi.stubGlobal("fetch", fetch)
+  await enviarPlantilla(() => {
+    throw Error()
+  }, rpc)
+  await enviarPlantilla(() => "0", rpc)
+  expect(rpc).not.toHaveBeenCalled()
+  await enviarPlantilla(habilitado, rpc)
+  expect(rpc).toHaveBeenCalledOnce()
+  expect(fetch).not.toHaveBeenCalled()
+})
+
+it.each(["seguimiento_prueba", "prueba_por_vencer"])(
+  "envía una sola vez %s y registra wamid",
+  async (nombre) => {
+    vi.spyOn(Date, "now").mockReturnValue(hasta - 13 * 3600000)
+    const rpc = vi
+      .fn()
+      .mockResolvedValueOnce({ ...turno, nombre })
+      .mockResolvedValue(null)
+    const fetch = vi
+      .fn()
+      .mockResolvedValue(Response.json({ messages: [{ id: "wamid.test" }] }))
+    vi.stubGlobal("fetch", fetch)
+    await enviarPlantilla(habilitado, rpc)
+    await enviarPlantilla(habilitado, rpc)
+    expect(fetch).toHaveBeenCalledOnce()
+    expect(fetch.mock.calls[0][1].redirect).toBe("error")
+    expect(JSON.parse(fetch.mock.calls[0][1].body)).toMatchObject({
+      type: "template",
+      template: { name: nombre, language: { code: "es_AR" } },
+    })
+    expect(rpc).toHaveBeenCalledWith("wa_resultado_plantilla", {
+      intento: turno.id,
+      externo: "wamid.test",
+      codigo: null,
+    })
+  },
+)
+
+it.each([hasta, hasta - 13 * 3600000 - 1, hasta - 3600000])(
+  "controla horario y ventana antes de enviar (%#)",
+  async (now) => {
+    vi.spyOn(Date, "now").mockReturnValue(now)
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    const fetch = vi.fn()
+    vi.stubGlobal("fetch", fetch)
+    await enviarPlantilla(
+      habilitado,
+      vi.fn().mockResolvedValueOnce({
+        ...turno,
+        at: now - (now === hasta - 3600000 ? 24 : 48) * 3600000,
+      }),
+    )
+    expect(fetch).not.toHaveBeenCalled()
+  },
+)
+
+it("Meta rechaza la plantilla y queda para revisión sin reintentar ni exponer datos", async () => {
+  vi.spyOn(Date, "now").mockReturnValue(hasta - 3600000)
+  const log = vi.spyOn(console, "error").mockImplementation(() => {})
+  const rpc = vi.fn().mockResolvedValueOnce(turno).mockResolvedValue(null)
+  const fetch = vi
+    .fn()
+    .mockResolvedValue(
+      Response.json({ error: { code: 132001, message: "privado" } }, { status: 400 }),
+    )
+  vi.stubGlobal("fetch", fetch)
+  await enviarPlantilla(habilitado, rpc)
+  expect(fetch).toHaveBeenCalledOnce()
+  expect(rpc).toHaveBeenLastCalledWith("wa_resultado_plantilla", {
+    intento: turno.id,
+    externo: null,
+    codigo: 132001,
+  })
+  expect(log.mock.calls).toEqual([["Plantilla sin confirmar, revisión manual", 132001]])
 })

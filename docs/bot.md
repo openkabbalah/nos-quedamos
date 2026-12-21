@@ -42,7 +42,7 @@ En producción usá **Embedded Signup → conectar app existente** con el númer
 
 ## Plantillas
 
-Pedí aprobación en WhatsApp Manager, idioma español de Argentina (`es_AR`), para `seguimiento_prueba`, `prueba_por_vencer` y `bienvenida`. Meta define la categoría según el texto. Usá solo plantillas aprobadas y con consentimiento de contacto. Esta fase no programa campañas. Desde las 24 horas del último mensaje entrante el bot no manda texto libre y deriva a Fer. Los nombres permitidos y el formato están en `templates.ts`.
+Pedí aprobación en WhatsApp Manager, idioma español de Argentina (`es_AR`), para `seguimiento_prueba`, `prueba_por_vencer` y `bienvenida`. Meta define la categoría según el texto. Usá solo plantillas aprobadas y con consentimiento de contacto. Desde las 24 horas del último mensaje entrante el bot no manda texto libre. Los nombres permitidos y el formato están en `templates.ts`.
 
 ## Verificación
 
@@ -70,7 +70,13 @@ Aplicá primero `20261228100000_bot_mejoras_leads.sql` y luego `20261229100000_b
 
 El webhook acusa recibo enseguida. Tras ocho segundos de silencio, `wa_lote` agrupa los mensajes pendientes del mismo lead, conserva los originales y entrega un solo turno. Alma Calma se muestra únicamente como demo. El permiso para usar datos y fotos se gestiona en el flujo con dos respuestas intermedias como mínimo.
 
-El cron corre cada minuto. El recordatorio único apunta a 2 h 30 min desde el último mensaje del lead. Se envía de lunes a sábado entre las 08:00 inclusive y las 21:00 exclusive en Córdoba, excepto feriados nacionales. Si el momento ideal queda afuera, se usa la próxima apertura dentro de las 24 h. Si la ventana vence antes, se adelanta al último minuto hábil, respetando 30 minutos de espera. Si no hay horario posible, Fer ve **sin recontacto posible** en la línea de tiempo. El bot nunca envía plantillas en este flujo.
+El cron corre cada minuto. El recordatorio único apunta a 2 h 30 min desde el último mensaje del lead. Se envía de lunes a sábado entre las 08:00 inclusive y las 21:00 exclusive en Córdoba, excepto feriados nacionales. Si el momento ideal queda afuera, se usa la próxima apertura dentro de las 24 h. Si la ventana vence antes, se adelanta al último minuto hábil, respetando 30 minutos de espera. Si no hay horario posible, Fer ve **sin recontacto posible** en la línea de tiempo. Este recordatorio de leads nuevos sigue siendo de texto libre.
+
+## Seguimiento de pruebas
+
+Aplicá `20270101100000_bot_plantillas.sql` y redesplegá `whatsapp-bot`. Dejá `WA_PLANTILLAS` sin configurar hasta que Meta apruebe ambas plantillas sin parámetros. Activá con `WA_PLANTILLAS=1` en la función y desactivá quitando la variable. El cron usa el horario hábil anterior y exige al menos un mensaje entrante. Envía `seguimiento_prueba` tras más de 24 h sin respuesta si quedan más de tres días, y `prueba_por_vencer` únicamente el día en que faltan tres días, incluso si la ventana sigue abierta. Si ese día es inhábil se omite el aviso. No se programa `bienvenida`.
+
+Hay un solo intento por lead y plantilla. Si Graph rechaza el envío o no lo confirma, se registra `plantilla_fallida`, se pausa el bot y se marca el seguimiento manual para hoy. Revisá en Meta antes de contactar al lead, ya que un timeout no confirma el rechazo.
 
 La función privada `wa_habil` calcula los feriados nacionales fijos, trasladables, Carnaval y Viernes Santo según la Ley 27.399. Revisá cada año los traslados excepcionales por decreto en el calendario oficial y actualizá esa función cuando corresponda. Los días no laborables turísticos y los feriados configurados por un alojamiento no forman parte del calendario nacional del bot.
 
