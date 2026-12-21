@@ -71,11 +71,17 @@ async function hold() {
   return rows[0].token
 }
 
-it.each([false, true])(
-  "OAuth, webhook firmado duplicado y un solo mail de confirmación (voucher = %s)",
-  async (gift) => {
+it.each([
+  [false, false],
+  [true, false],
+  [false, true],
+  [true, true],
+])(
+  "OAuth, webhook firmado duplicado y un solo mail de confirmación (voucher = %s, orders = %s)",
+  async (gift, orders) => {
     const amount = gift ? 60000 : 48000
     const config: Record<string, string> = {
+      MP_API: orders ? "orders" : "preferences",
       EMAIL_PROVIDER: "resend",
       MP_MODE: "sandbox",
       SUPABASE_URL: "https://db.test",
@@ -135,7 +141,47 @@ it.each([false, true])(
               (await db.query<{ c: unknown }>("select mp_checkout($1) c", [input.p_token]))
                 .rows[0].c,
             )
+          case "/v1/orders":
+            expect(orders).toBe(true)
+            reference = input.external_reference
+            expect(new Headers(init.headers).get("X-Idempotency-Key")).toBe(reference)
+            expect(input).toMatchObject({
+              type: "online",
+              currency: "ARS",
+              total_amount: amount + ".00",
+              expiration_time: expect.stringMatching(/^PT[1-9]\d*S$/),
+            })
+            expect(input.config.online.callback_url).toContain("property=" + property)
+            return Response.json({ checkout_url: "https://sandbox.test/pay" })
+          case "/v1/orders/ORD123":
+            return Response.json({
+              id: "ORD123",
+              type: "online",
+              user_id: "42",
+              external_reference: reference,
+              currency: "ARS",
+              total_amount: amount + ".00",
+              created_date: new Date(Date.now() + 1000).toISOString(),
+              status:
+                paymentStatus === "approved"
+                  ? "processed"
+                  : paymentStatus === "rejected"
+                    ? "failed"
+                    : paymentStatus,
+              transactions: {
+                payments: [
+                  {
+                    id: "PAY123",
+                    amount: amount + ".00",
+                    status: paymentStatus === "approved" ? "processed" : paymentStatus,
+                    status_detail: statusDetail || undefined,
+                    refunded_amount: String(refunded),
+                  },
+                ],
+              },
+            })
           case "/checkout/preferences":
+            expect(orders).toBe(false)
             expect(new Headers(init.headers).get("Authorization")).toBe("Bearer sensitive")
             expect(input.items[0]).toMatchObject({ currency_id: "ARS", unit_price: amount })
             reference = input.external_reference
@@ -229,15 +275,20 @@ it.each([false, true])(
       checkout: "https://sandbox.test/pay",
       ...(gift ? {} : { reference }),
     })
+    config.MP_API = orders ? "preferences" : "orders"
+    const id = orders ? "ORD123" : "123"
     const signature = createHmac("sha256", "test")
-      .update("id:123;request-id:abc;ts:123;")
+      .update("id:" + id.toLowerCase() + ";request-id:abc;ts:123;")
       .digest("hex")
     const notify = (hash: string) =>
       handle(
-        new Request("https://db.test/functions/v1/payments?data.id=123&property=" + property, {
-          method: "POST",
-          headers: { "x-request-id": "abc", "x-signature": "ts=123,v1=" + hash },
-        }),
+        new Request(
+          "https://db.test/functions/v1/payments?data.id=" + id + "&property=" + property,
+          {
+            method: "POST",
+            headers: { "x-request-id": "abc", "x-signature": "ts=123,v1=" + hash },
+          },
+        ),
         env,
       )
     const resultFor = async (slug = "alma-calma") =>
@@ -251,6 +302,11 @@ it.each([false, true])(
     expect(await resultFor("otra-sede")).toBeNull()
     if (!gift) {
       expect(await resultFor()).toMatchObject({ status: "pending", paid: "0" })
+      for (const state of ["pending", "expired"]) {
+        paymentStatus = state
+        expect((await notify(signature)).status).toBe(200)
+        expect(await resultFor()).toMatchObject({ status: "pending", paid: "0" })
+      }
       paymentStatus = "rejected"
       expect((await notify(signature)).status).toBe(200)
       expect(await resultFor()).toMatchObject({ status: "rejected" })
@@ -315,7 +371,9 @@ it.each([false, true])(
         }
         expect(alerts).toHaveLength(previous + 1)
         expect(alerts[previous]).toContain(label)
-        expect(alerts[previous]).toContain("pago 123 de la reserva " + result.code)
+        expect(alerts[previous]).toContain(
+          "pago " + (orders ? "PAY123" : "123") + " de la reserva " + result.code,
+        )
         expect(await resultFor()).toEqual(result)
       }
       expect(

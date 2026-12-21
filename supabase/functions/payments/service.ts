@@ -1,4 +1,4 @@
-import { paymentCents } from "../_shared/amount.ts"
+import { onlineOrder, orderId, orderResult, legacyResult } from "./orders.ts"
 import { mailProvider, mailRequest } from "../_shared/mail.ts"
 import { emailTemplate, type Summary } from "./email-template.ts"
 
@@ -102,7 +102,7 @@ export async function signed(req: Request, id: string, secret: string) {
   )
   if (!/^\d+$/.test(parts.ts)) return reject("x-signature inválido (ts)")
   if (!/^[0-9a-f]{64}$/.test(parts.v1)) return reject("x-signature inválido (v1)")
-  if (!/^\d+$/.test(id)) return reject("data.id no numérico")
+  if (!/^\d+$/.test(id) && !orderId.test(id)) return reject("data.id no numérico")
   const key = await crypto.subtle.importKey(
     "raw",
     encoder.encode(secret),
@@ -115,7 +115,9 @@ export async function signed(req: Request, id: string, secret: string) {
     "HMAC",
     key,
     signature,
-    encoder.encode("id:" + id + ";request-id:" + requestId + ";ts:" + parts.ts + ";"),
+    encoder.encode(
+      "id:" + id.toLowerCase() + ";request-id:" + requestId + ";ts:" + parts.ts + ";",
+    ),
   )
   return valid || reject("HMAC no coincide")
 }
@@ -219,31 +221,35 @@ function service(env: Env) {
     const amount = Number(c.deposit)
     if (!Number.isSafeInteger(amount) || amount <= 0) throw new PaymentError("Seña inválida")
     const back = env("APP_URL") + "/" + c.slug + (gift ? "/extras" : "")
+    const orders = env("MP_API") === "orders"
+    const test = sandbox()
+    const callback =
+      url + "/functions/v1/payments?property=" + c.property + "&source_news=webhooks"
+    const title = gift ? "Voucher de regalo" : "Seña de reserva " + c.code
+    const body = orders
+      ? onlineOrder(c.reference, amount, c.expires, title, callback, back)
+      : {
+          external_reference: c.reference,
+          items: [{ title, quantity: 1, currency_id: "ARS", unit_price: amount / 100 }],
+          expires: true,
+          expiration_date_from: new Date().toISOString(),
+          expiration_date_to: new Date(c.expires).toISOString(),
+          notification_url: callback,
+          back_urls: { success: back, pending: back, failure: back },
+        }
     const result = await request(
-      api + "/checkout/preferences",
+      api + (orders ? "/v1/orders" : "/checkout/preferences"),
       access,
-      {
-        external_reference: c.reference,
-        items: [
-          {
-            title: gift ? "Voucher de regalo" : "Seña de reserva " + c.code,
-            quantity: 1,
-            currency_id: "ARS",
-            unit_price: amount / 100,
-          },
-        ],
-        expires: true,
-        expiration_date_from: new Date().toISOString(),
-        expiration_date_to: new Date(c.expires).toISOString(),
-        notification_url:
-          url + "/functions/v1/payments?property=" + c.property + "&source_news=webhooks",
-        back_urls: { success: back, pending: back, failure: back },
-      },
+      body,
       { "X-Idempotency-Key": c.reference },
     )
-    const checkout = sandbox() ? result.sandbox_init_point : result.init_point
+    const checkout = orders
+      ? result.checkout_url
+      : test
+        ? result.sandbox_init_point
+        : result.init_point
     if (!checkout || new URL(checkout).protocol !== "https:")
-      throw new PaymentError("Preferencia inválida")
+      throw new PaymentError("Enlace de pago inválido")
     return gift ? { checkout } : { checkout, reference: c.reference }
   }
   async function webhook(req: Request, params: URLSearchParams) {
@@ -254,33 +260,27 @@ function service(env: Env) {
     if (!property || !/^[-a-f0-9]{36}$/.test(property))
       return new Response(null, { status: 400 })
     const { access, collector } = await account(property)
-    const payment = await request(api + "/v1/payments/" + id, access)
-    const rejected = ["rejected", "cancelled"].includes(payment.status)
-    const adjustment = ["charged_back", "refunded"].includes(payment.status)
-      ? payment.status
-      : payment.status === "approved" &&
-          (payment.status_detail === "partially_refunded" ||
-            paymentCents(payment.transaction_amount_refunded) !== null)
-        ? "partially_refunded"
-        : null
-    if (!rejected && !adjustment && payment.status !== "approved")
-      return new Response(null, { status: 200 })
-    const amount = paymentCents(payment.transaction_amount)
-    if (
-      String(payment.id) !== id ||
-      String(payment.collector_id) !== collector ||
-      payment.currency_id !== "ARS" ||
-      payment.live_mode !== !sandbox() ||
-      amount === null ||
-      !payment.external_reference
+    // El selector sólo afecta altas. Los dos tipos de notificación sobreviven al rollback.
+    const orders = orderId.test(id)
+    const resource = await request(
+      api + (orders ? "/v1/orders/" : "/v1/payments/") + id,
+      access,
     )
-      return new Response(null, { status: 400 })
+    const payment = (orders ? orderResult : legacyResult)(resource, id, collector, !sandbox())
+    if (!payment) return new Response(null, { status: 400 })
+    const { amount, status } = payment
+    const rejected = ["rejected", "cancelled"].includes(status)
+    const adjustment = ["charged_back", "refunded", "partially_refunded"].includes(status)
+      ? status
+      : null
+    if (!rejected && !adjustment && status !== "approved")
+      return new Response(null, { status: 200 })
     if (rejected) {
       await rpc("mp_rejected", {
         p_property: property,
         p_collector: collector,
-        p_reference: payment.external_reference,
-        p_created: payment.date_created,
+        p_reference: payment.reference,
+        p_created: payment.created,
       })
       return new Response(null, { status: 200 })
     }
@@ -289,8 +289,8 @@ function service(env: Env) {
       ...(adjustment ? { p_state: adjustment } : {}),
       p_property: property,
       p_collector: collector,
-      p_reference: payment.external_reference,
-      p_payment: id,
+      p_reference: payment.reference,
+      p_payment: payment.payment,
       p_amount: amount,
     })
     return new Response(null, { status: 200 })

@@ -79,3 +79,27 @@ Se usa el enlace de Checkout Pro como QR. En el [SDK oficial de Mercado Pago par
 3. La computadora consulta `mp_result` con la referencia y el slug. El webhook verificado sigue siendo la única fuente de acreditación. Al vencer el bloqueo se ocultan el QR y el botón. Si el huésped ya pagó, debe esperar el correo de confirmación antes de volver a reservar.
 
 Para validar en sandbox, repetí la prueba de aceptación de este documento desde una computadora. Escaneá con la cámara de un celular, verificá la misma seña y completá el pago con la cuenta compradora de prueba. Dejá abierta la computadora y comprobá que pase de **Esperando pago** a **Reserva confirmada** sin recargar. Repetí con otra reserva sin pagar para comprobar el vencimiento. Evitá registrar URL, QR, tokens o datos de pago en logs o capturas.
+
+## Orders con checkout alojado
+
+La Edge Function `payments` lee `MP_API`. Se mantiene `preferences` por defecto. Solo `orders` cambia las altas de señas y regalos. La acción interna sigue llamándose `preference`. Ante un error no se crea un segundo cobro. Volvé a `preferences` para las altas siguientes y mantené ambos webhooks habilitados.
+
+Referencia consultada: documentación distribuida en el [SDK oficial Node 3.7.0](https://www.npmjs.com/package/mercadopago/v/3.7.0), en `dist/clients/order/create/types.d.ts`, `commonTypes.d.ts` y los métodos create, get y refund. El portal de Developers devolvió HTTP 403 durante la implementación. El SDK describe los campos opcionales, pero queda por verificar en sandbox que la cuenta argentina admita checkout alojado, el TTL corto y el callback por orden. No activar en producción antes de esa verificación.
+
+| Operación     | Preferences                                | Orders                                                                                                                                                                                                       |
+| ------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Crear         | POST /checkout/preferences                 | POST /v1/orders de tipo online, config.online con callback_url y retornos                                                                                                                                    |
+| Botón y QR    | init_point o sandbox_init_point            | checkout_url HTTPS del mismo cobro                                                                                                                                                                           |
+| Importe       | unit_price en pesos                        | total_amount y unit_price en pesos decimales como texto. La RPC entrega centavos de la seña sin extras. external_reference también sirve de X-Idempotency-Key                                                |
+| Vencimiento   | expiration_date_to                         | expiration_time en segundos ISO 8601 restantes, redondeados hacia abajo al emitir. Puede haber latencia. El vencimiento local sigue rigiendo y el circuito de pagos tardíos se conserva                      |
+| Notificación  | ID numérico, GET /v1/payments/{id}         | ID ORD alfanumérico, minúsculas para la firma, GET /v1/orders/{id} con el ID original                                                                                                                        |
+| Acreditación  | approved                                   | processed con una transacción acreditada por el total. mp_credit deduplica por ID de pago                                                                                                                    |
+| Otros estados | rejected o cancelled                       | failed, rejected o cancelación registran rechazo. Pendiente y expired no acreditan. La reserva vence por su propio reloj                                                                                     |
+| Ajustes       | refunded, partially_refunded, charged_back | Estado, refunded_amount o movimientos de refunds y chargebacks de la transacción. mp_adjustment avisa una vez por estado, sin modificar saldos. POST /v1/orders/{id}/refund queda fuera del flujo automático |
+
+### Prueba antes de habilitar Orders
+
+1. En un proyecto aislado desplegá payments con MP_MODE=sandbox y credenciales de prueba. Conectá al vendedor de prueba y habilitá notificaciones firmadas de pagos y órdenes. Dejá una preferencia pendiente.
+2. Cambiá MP_API a orders. Pagá la preferencia previa. Generá otra reserva con centavos y extras. Comprobá que el botón y el QR abran el mismo checkout por la seña y que el retorno muestre el estado de la referencia. Verificá que el callback conserve property y data.id, y que user_id corresponda al vendedor. Usá comprador de prueba distinto del vendedor.
+3. Simulá aprobación, rechazo, pendiente y vencimiento en operaciones distintas. Reenviá el webhook de aprobación y verificá un pago y una confirmación. Probá reembolso parcial y total desde el proveedor y verificá un aviso por estado sin cambios de saldo.
+4. Volvé a preferences con una orden pendiente y completala. Si falta checkout_url o no se reciben los callbacks firmados, mantené preferences e investigá la habilitación con Mercado Pago.
