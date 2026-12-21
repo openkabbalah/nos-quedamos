@@ -5,6 +5,9 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "binding": "ASSETS", "directory": ".open-next/assets" },
+  "observability": {
+    "logs": { "enabled": true, "invocation_logs": true },
+  },
   // Variables públicas (no secretas). Las del dashboard se pierden en cada deploy.
   "vars": {
     "NEXT_PUBLIC_META_PIXEL_ID": "3045700652444342",
