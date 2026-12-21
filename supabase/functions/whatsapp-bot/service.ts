@@ -112,7 +112,7 @@ async function avisar(id: string, env: Env, key: string) {
 function contactoFer(env: Env, seguimiento: boolean) {
   let numero: string
   try {
-    numero = env("FER_WHATSAPP")
+    numero = env("FER_WHATSAPP").trim()
   } catch {
     return ""
   }
@@ -133,8 +133,9 @@ export async function procesar(j: Job, env: Env, rpc: Rpc) {
       ? "Fer ya recibió tu mensaje y te responde a la brevedad."
       : "Te paso con Fer para que te ayude personalmente."
     const texto = (prefix ? prefix + " " : "") + base
+    const mensaje = texto + contactoFer(env, seguimiento)
     try {
-      const wamid = await enviar(j, texto + contactoFer(env, seguimiento), env, () =>
+      const wamid = await enviar(j, mensaje, env, () =>
         accion(seguimiento ? "permiso_aviso" : "permiso"),
       )
       return wamid ? { texto, wamid } : {}

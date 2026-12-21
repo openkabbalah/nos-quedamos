@@ -507,7 +507,7 @@ it("conserva el motivo de la consulta y deriva aun si falla Graph", async () => 
   const rpc = vi
     .fn()
     .mockImplementation((_name, args) => (args.op === "permiso" ? true : null))
-  await procesar({ ...job, at: Date.now() }, env, rpc)
+  await procesar({ ...job, text: "¿Funciona con mi ERP?", at: Date.now() }, env, rpc)
   expect(JSON.parse(mock.mock.calls[1][1].body).text.body).toMatch(
     /^No tengo ese dato confirmado\. Te paso con Fer/,
   )
@@ -635,4 +635,143 @@ it("sin recontacto posible deja la atención a Fer y no llama a Meta", async () 
   expect(await recordar(env, rpc)).toBe(true)
   expect(fetcher).not.toHaveBeenCalled()
   expect(rpc).toHaveBeenCalledTimes(1)
+})
+
+const murano = "Murano Resort y esta en Capao da Canoa Brasil"
+const brasil = { nombre: "Murano Resort", localidad: "Capao da Canoa, Brasil" }
+
+it.each([
+  [murano, brasil],
+  [
+    "Posada Azul y está en Punta del Este Uruguay",
+    { nombre: "Posada Azul", localidad: "Punta del Este, Uruguay" },
+  ],
+  [
+    "Hostal Sol y está en San José Costa Rica",
+    { nombre: "Hostal Sol", localidad: "San José, Costa Rica" },
+  ],
+  [
+    "Los Pinos y está en Villa Carlos Paz",
+    { nombre: "Los Pinos", localidad: "Villa Carlos Paz" },
+  ],
+] as const)("califica sin depender del modelo: %s", async (text, perfil) => {
+  const fetcher = vi.fn().mockRejectedValue(new Error("sin conexión"))
+  vi.stubGlobal("fetch", fetcher)
+  const a = await decidir(
+    {
+      ...job,
+      text,
+      state: { paso: "nombre", perfil: {} },
+      history: [{ direccion: "out", texto: "¿Cómo se llama tu alojamiento y dónde está?" }],
+    },
+    env,
+  )
+  expect(a).toMatchObject({
+    op: "estado",
+    state: { paso: "consentir", perfil },
+    reply: expect.stringContaining("¿Aceptás?"),
+  })
+  expect(fetcher).not.toHaveBeenCalled()
+})
+
+it.each(["confuso", "desconocida", "consulta_producto"])(
+  "recupera datos explícitos aunque el modelo diga %s",
+  async (intencion) => {
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValue(
+          response({ ...tool, intencion, escalar_a_humano: true, datos_extraidos: brasil }),
+        ),
+    )
+    expect(
+      await decidir(
+        { ...job, text: "Murano Resort, Capao da Canoa, Brasil", state: { paso: "nombre" } },
+        env,
+      ),
+    ).toMatchObject({ op: "estado", state: { perfil: brasil, paso: "consentir" } })
+  },
+)
+
+it.each([
+  "¿Cómo cobro la seña en Brasil?",
+  "¿Puedo usar reales?",
+  "¿Cómo facturan?",
+  "¿En qué moneda se cobra?",
+  "¿Puedo integrar mi ERP?",
+])("deriva con el teléfono solo en el envío: %s", async (text) => {
+  const mock = vi.fn().mockImplementation(async (url: string) =>
+    url.includes("anthropic.com")
+      ? response({
+          ...tool,
+          intencion: "desconocida",
+          escalar_a_humano: true,
+          datos_extraidos: {},
+        })
+      : Response.json({ messages: [{ id: "ok" }] }),
+  )
+  vi.stubGlobal("fetch", mock)
+  const rpc = vi
+    .fn()
+    .mockImplementation((_name, args) => (args.op === "permiso" ? true : null))
+  await procesar(
+    { ...job, text, at: Date.now(), state: { paso: "consentir", perfil: brasil } },
+    (key) => (key === "FER_WHATSAPP" ? "5493530001234" : env()),
+    rpc,
+  )
+  const msg = JSON.parse(mock.mock.calls.at(-1)?.[1].body).text.body
+  expect(msg).toMatch(/Te paso con Fer.*\+54 9 353 000-1234\.$/)
+  expect(msg).not.toContain("wa.me")
+  expect(JSON.stringify(rpc.mock.calls)).not.toContain("000-1234")
+  expect(rpc).toHaveBeenCalledWith("wa_accion", expect.objectContaining({ op: "escalar" }))
+  if (!text.includes("ERP")) expect(mock).toHaveBeenCalledTimes(1)
+})
+
+it("guarda el perfil de Brasil 22 minutos después del saludo y sigue sin derivar", async () => {
+  const fetcher = vi.fn().mockResolvedValue(Response.json({ messages: [{ id: "ok" }] }))
+  vi.stubGlobal("fetch", fetcher)
+  const rpc = vi.fn().mockResolvedValue(true)
+  await procesar(
+    {
+      ...job,
+      at: Date.now() - 22 * 60000,
+      text: murano,
+      state: { paso: "nombre", perfil: {} },
+    },
+    env,
+    rpc,
+  )
+  expect(rpc).toHaveBeenCalledWith(
+    "wa_accion",
+    expect.objectContaining({
+      op: "estado",
+      data: expect.objectContaining({ perfil: brasil, paso: "consentir" }),
+    }),
+  )
+  expect(rpc).not.toHaveBeenCalledWith("wa_accion", expect.objectContaining({ op: "escalar" }))
+  expect(fetcher).toHaveBeenCalledTimes(1)
+  expect(JSON.parse(fetcher.mock.calls[0][1].body).text.body).not.toContain(
+    "No tengo ese dato",
+  )
+})
+
+it("una falla del modelo deriva con contacto sin atribuirle una pregunta al lead", async () => {
+  const fetcher = vi
+    .fn()
+    .mockRejectedValueOnce(new Error("error"))
+    .mockResolvedValueOnce(Response.json({ messages: [{ id: "ok" }] }))
+  vi.stubGlobal("fetch", fetcher)
+  vi.spyOn(console, "error").mockImplementation(() => {})
+  const rpc = vi
+    .fn()
+    .mockImplementation((_name, args) => (args.op === "permiso" ? true : null))
+  await procesar(
+    { ...job, text: "Nuestra posada se llama Sol", state: { paso: "nombre" }, at: Date.now() },
+    (key) => (key === "FER_WHATSAPP" ? "5493530001234" : env()),
+    rpc,
+  )
+  expect(JSON.parse(fetcher.mock.calls[1][1].body).text.body).toBe(
+    "Te paso con Fer para que te ayude personalmente. Podés escribirle directo a Fer al +54 9 353 000-1234.",
+  )
 })
