@@ -42,6 +42,8 @@ where a.slug='alma-calma' and b.code='<CODIGO>';
 
 Si se acreditó tarde, se intenta recuperar el mismo tipo de unidad, los turnos y el cupón. Si no hay disponibilidad, cambió el método, el importe es incorrecto o hay otro pago aprobado, revisá la operación marcada `refund_pending` y gestioná la devolución manual en Mercado Pago. El aviso al dueño incluye el número de operación.
 
+Si Mercado Pago informa una devolución parcial, total o un contracargo de un pago ya acreditado, se registra en `private.mp_adjustments` y se encola un aviso por dueño una vez por pago y estado. Revisá el número de pago y el código de reserva del correo en Mercado Pago y en el panel. Conciliá el importe acumulado y ajustá la reserva a mano. El sistema mantiene los saldos y las fechas hasta tu intervención. Las devoluciones parciales sucesivas del mismo pago comparten el aviso.
+
 Resend usa el ID del mensaje como clave de idempotencia durante 24 horas. Se evitan reenvíos después de 23 horas desde la creación.
 
 La cola de pagos con Brevo controla los reintentos en la base. Antes de cada reintento se verifica que siga vigente el intento en curso en `message_log` y que no haya fecha de envío ni identificador del proveedor. **Puede haber duplicados** si Brevo aceptó el mensaje pero hubo un timeout, un error de red o un fallo al guardar la respuesta. En ese caso la base puede no reflejar el envío.
