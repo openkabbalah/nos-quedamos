@@ -29,6 +29,7 @@ const token = [
   encode({ sub: user.id, role: user.role, exp: Math.floor(Date.now() / 1000) + 3600 }),
   "dGVzdA",
 ].join(".")
+await db.exec("update properties set directory_opt_in=true where slug='alma-calma'")
 await db.exec(`insert into auth.users(id,email,email_confirmed_at) values ('${user.id}','${user.email}',now());
   insert into panel_tour(user_id,paso) values ('${user.id}','fin');
   insert into properties(organization_id,name,slug)
@@ -93,6 +94,7 @@ const procedures = {
   stay_summary: ["link", "completed"],
   mp_result: ["external_reference", "p_slug"],
   property_directory: ["filters"],
+  directory_slugs: [],
   demo_page: ["token"],
   import_demo: ["payload"],
   platform_admin: ["op", "p", "payload"],

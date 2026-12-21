@@ -18,6 +18,8 @@ import {
 } from "@/components/landing/site"
 import {
   directoryFilters,
+  dateIssue,
+  bookingLink,
   directoryLink,
   services,
   type Directory,
@@ -25,13 +27,14 @@ import {
   type Listing,
   type Params,
 } from "@/lib/directory"
+import { localDate } from "@/lib/dates"
 import { pesos } from "@/lib/money"
 import { supabaseUrl, publishableKey } from "@/lib/supabase/config"
 
 const path = "/alojamientos"
 const title = "Alojamientos con reserva directa | Nos Quedamos"
 const description =
-  "Encontrá cabañas, bungalows y posadas por localidad, precio por noche, capacidad y servicios. Reservá directo con el alojamiento."
+  "Encontrá cabañas, bungalows y posadas por localidad, fechas, precio por noche, capacidad y servicios. Reservá directo con el alojamiento."
 export const metadata: Metadata = {
   title,
   description,
@@ -62,9 +65,9 @@ function FilterBar({ filters: f }: { filters: Filters }) {
       action={path}
       method="get"
       role="search"
-      className="sticky top-[68px] z-20 max-h-[65dvh] overflow-auto rounded-2xl border border-black/10 bg-white p-3 shadow-lg sm:p-5"
+      className="md:sticky md:top-[68px] z-20 md:max-h-[65dvh] md:overflow-auto rounded-2xl border border-black/10 bg-white p-3 shadow-lg sm:p-5"
     >
-      <div className="grid grid-cols-2 items-end gap-3 text-sm font-semibold text-[#0B2A33] md:grid-cols-[1fr_1fr_0.6fr_0.8fr_auto]">
+      <div className="grid grid-cols-2 items-end gap-3 text-sm font-semibold text-[#0B2A33] md:grid-cols-4">
         <label>
           Nombre
           <input
@@ -94,7 +97,7 @@ function FilterBar({ filters: f }: { filters: Filters }) {
             name="personas"
             type="number"
             min="1"
-            max="999999999"
+            max="100"
             placeholder="1"
             defaultValue={f.personas}
           />
@@ -110,6 +113,34 @@ function FilterBar({ filters: f }: { filters: Filters }) {
             placeholder="Sin límite"
             defaultValue={f.precio}
           />
+        </label>
+        <label>
+          Llegada
+          <input
+            type="date"
+            className={input}
+            name="desde"
+            min={localDate(new Date())}
+            defaultValue={f.desde}
+          />
+        </label>
+        <label>
+          Salida
+          <input
+            type="date"
+            className={input}
+            name="hasta"
+            min={localDate(new Date())}
+            defaultValue={f.hasta}
+          />
+        </label>
+        <label>
+          Ordenar por
+          <select className={input} name="orden" defaultValue={f.orden ?? ""}>
+            <option value="">Nombre</option>
+            <option value="asc">Menor precio</option>
+            <option value="desc">Mayor precio</option>
+          </select>
         </label>
         <button className="flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 font-bold hover:bg-[#5DE6F9]">
           <Search size={17} />
@@ -159,23 +190,30 @@ function photoUrl(photo: string | null, absolute = false) {
     return undefined
   }
 }
-function Card({ item: p }: { item: Listing }) {
+function Card({ item: p, filters }: { item: Listing; filters: Filters }) {
+  const photo = photoUrl(p.photo) || "/sierras.svg"
+  const optimize =
+    photo.startsWith("/") ||
+    /^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\/property-photos\//.test(
+      photo,
+    )
   const location = [p.locality, p.province].filter(Boolean).join(", ")
   const chips = Array.from(
     new Set([...(p.max_pets > 0 ? ["Acepta mascotas"] : []), ...p.amenities]),
   ).slice(0, 3)
   return (
     <MarketingExitLink
-      href={"/" + p.slug}
+      href={bookingLink(p.slug, filters)}
       className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-black/10 bg-white shadow-sm hover:shadow-lg"
     >
       <div className="relative aspect-[1.55] overflow-hidden bg-[#E6FBFE]">
         <Image
-          unoptimized
+          unoptimized={!optimize}
+          sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 365px"
           fill
           alt={p.name}
           className="object-cover motion-safe:transition-transform motion-safe:group-hover:scale-105"
-          src={photoUrl(p.photo) || "/sierras.svg"}
+          src={photo}
         />
       </div>
       <div className="flex flex-1 flex-col gap-3 p-5 wrap-anywhere">
@@ -223,7 +261,8 @@ function Card({ item: p }: { item: Listing }) {
 
 export default async function Page({ searchParams }: { searchParams: Promise<Params> }) {
   const filters = directoryFilters(await searchParams)
-  const result = await listings(filters)
+  const issue = dateIssue(filters)
+  const result = issue ? null : await listings(filters)
   const page = filters.pagina
   const offset = (page - 1) * pageSize
   const cta = contact(trialText)
@@ -250,6 +289,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<Par
               item: {
                 "@type": "LodgingBusiness",
                 name: p.name,
+                "@id": site + "/" + p.slug + "#alojamiento",
+                priceRange:
+                  p.price !== null
+                    ? "Desde ARS " + pesos(BigInt(p.price)) + " por noche"
+                    : undefined,
                 url: site + "/" + p.slug,
                 image: photoUrl(p.photo, true),
                 address:
@@ -276,15 +320,27 @@ export default async function Page({ searchParams }: { searchParams: Promise<Par
           </p>
         </div>
         <FilterBar key={directoryLink(filters, page)} filters={filters} />
-        {result ? (
+        {issue ? (
+          <p role="alert" className="my-6 rounded-xl border p-4">
+            {issue}
+          </p>
+        ) : result ? (
           <section aria-label="Resultados" className="py-8">
             <p role="status" className="mb-5 font-semibold">
               {result.total} {result.total === 1 ? "alojamiento" : "alojamientos"}
             </p>
+            {result.items.length > 0 && (
+              <p className="mb-5 text-sm text-neutral-600">
+                Capacidad por unidad.{" "}
+                {filters.desde
+                  ? "Mostramos el promedio por noche para las fechas y las personas elegidas."
+                  : "Elegí fechas para ver disponibilidad y el precio de tu estadía."}
+              </p>
+            )}
             {result.items.length ? (
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {result.items.map((p) => (
-                  <Card item={p} key={p.slug} />
+                  <Card filters={filters} item={p} key={p.slug} />
                 ))}
               </div>
             ) : (

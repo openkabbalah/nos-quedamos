@@ -36,7 +36,7 @@ export const sections: Record<string, [string, Field[], string?]> = {
     [
       name,
       ["slug", "Enlace público (sin espacios)", "text!"],
-      ["listed", "Aparecer en el directorio", "check", "true"],
+      ["directory_opt_in", "Aparecer en el listado", "check", "false"],
       ["description", "Descripción", "area"],
       ["check_in", "Ingreso", "time"],
       ["check_out", "Salida", "time"],

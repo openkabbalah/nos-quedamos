@@ -28,3 +28,28 @@ test("el directorio filtra en la URL y nunca lista demos", async ({ page }) => {
     true,
   )
 })
+
+test("fechas y precio compartibles, ficha y sitemap con autorización", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/alojamientos")
+  await page.getByLabel("Llegada").fill("2099-02-01")
+  await page.getByLabel("Salida").fill("2099-02-06")
+  await page.getByLabel("Personas (mín.)").fill("4")
+  await page.getByLabel("Ordenar por").selectOption("asc")
+  await page.getByRole("button", { name: "Buscar" }).click()
+  await expect(page).toHaveURL(/desde=2099-02-01&hasta=2099-02-06&orden=asc/)
+  const results = page.getByRole("region", { name: "Resultados" })
+  await expect(results.getByText(/108.000/)).toBeVisible()
+  await expect(results.getByRole("link", { name: /Alma Calma/ })).toHaveAttribute(
+    "href",
+    "/alma-calma?desde=2099-02-01&hasta=2099-02-06&personas=4",
+  )
+  const html = await (await request.get(page.url())).text()
+  expect(html).toContain('"@type":"LodgingBusiness"')
+  const sitemap = await (await request.get("/sitemap.xml")).text()
+  expect(sitemap).toContain("/alojamientos</loc>")
+  expect(sitemap).toContain("/alma-calma</loc>")
+  expect(sitemap).not.toContain("/zeta-")
+})
