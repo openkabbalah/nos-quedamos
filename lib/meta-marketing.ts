@@ -14,3 +14,8 @@ export const marketingPaths = new Set([
   "/registro",
   "/embajadores",
 ])
+
+export function clickCookie(url: URL) {
+  const click = url.searchParams.get("fbclid")
+  if (click && /^[A-Za-z0-9._~-]{1,500}$/.test(click)) return `fb.1.${Date.now()}.${click}`
+}

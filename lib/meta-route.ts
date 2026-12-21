@@ -4,13 +4,27 @@ import { scheduleMetaEvent } from "./meta-capi"
 import { marketingPaths } from "./meta-marketing"
 
 export function metaRoute(name: "Lead" | "PageView") {
+  const identifier = z
+    .string()
+    .regex(/^[a-zA-Z0-9._~-]{1,550}$/)
+    .optional()
   const schema = z
     .object({
       eventName: z.literal(name),
       eventId: z.string().uuid(),
-      url: z.string().max(512).url(),
+      url: z.string().max(1024).url(),
+      fbc: identifier,
+      fbp: identifier,
+      email: z.string().trim().max(254).email().optional().catch(undefined),
+      phone: z.string().max(40).optional(),
+      externalId: z.string().uuid().optional(),
     })
     .strict()
+    .refine(
+      (d) =>
+        name === "Lead" ||
+        (d.email === undefined && d.phone === undefined && d.externalId === undefined),
+    )
   // Límite local por instancia del Worker y por tipo de evento.
   const counts = new Map<string, number>()
   let minute = 0
@@ -33,9 +47,14 @@ export function metaRoute(name: "Lead" | "PageView") {
     if (source.origin !== origin || !marketingPaths.has(source.pathname))
       return new Response(null, { status: 400 })
     scheduleMetaEvent({
+      fbc: data.data.fbc,
+      fbp: data.data.fbp,
+      externalId: data.data.externalId,
+      email: data.data.email,
+      phone: data.data.phone,
       eventName: name,
       eventId: data.data.eventId,
-      eventSourceUrl: origin + source.pathname,
+      eventSourceUrl: source.href,
       request,
     })
     return new Response(null, { status: 204 })

@@ -1,6 +1,7 @@
 import "server-only"
 import { after } from "next/server"
-import { marketingPaths, pixelId } from "./meta-marketing"
+import { phoneKey } from "./guests"
+import { clickCookie, marketingPaths, pixelId } from "./meta-marketing"
 
 type MetaEvent = {
   eventName: "Lead" | "PageView" | "CompleteRegistration"
@@ -9,6 +10,9 @@ type MetaEvent = {
   request?: Pick<Request, "headers">
   email?: string
   phone?: string
+  externalId?: string
+  fbp?: string
+  fbc?: string
 }
 
 async function hash(value: string) {
@@ -19,7 +23,16 @@ async function hash(value: string) {
 export async function sendMetaEvent(event: MetaEvent) {
   const token = process.env.META_CAPI_TOKEN
   if (!token) return
-  const sensitive = [token, encodeURIComponent(token), event.email, event.phone, event.eventId]
+  const sensitive = [
+    token,
+    encodeURIComponent(token),
+    event.email,
+    event.phone,
+    event.eventId,
+    event.externalId,
+    event.fbp,
+    event.fbc,
+  ]
   function diagnostic(message: string) {
     let text = message.replace(/https?:\/\/\S+/gi, "[URL]")
     for (const value of sensitive) {
@@ -39,7 +52,32 @@ export async function sendMetaEvent(event: MetaEvent) {
     const cookie = (name: string) =>
       cookies?.find((c) => c.startsWith(name + "="))?.slice(name.length + 1)
     const email = event.email?.toLowerCase().replace(/\s/g, "")
-    const phone = event.phone?.replace(/\D/g, "")
+    const digits =
+      event.phone && /^[+0-9 ().-]+$/.test(event.phone) ? phoneKey(event.phone) : ""
+    const phone =
+      /^[1-9]\d{7,14}$/.test(digits) &&
+      (/^(?:\+|00)/.test(event.phone?.trim() ?? "") || digits.length >= 11)
+        ? digits
+        : undefined
+    const ref = headers?.get("referer")
+    const page = ref && URL.canParse(ref) ? new URL(ref) : undefined
+    const fbc =
+      cookie("_fbc") ||
+      event.fbc ||
+      clickCookie(source) ||
+      (page?.origin === source.origin && marketingPaths.has(page.pathname)
+        ? clickCookie(page)
+        : undefined)
+    const fbp = cookie("_fbp") || event.fbp
+    sensitive.push(
+      fbc,
+      fbp,
+      fbc?.split(".").slice(3).join("."),
+      source.searchParams.get("fbclid") ?? undefined,
+      page?.searchParams.get("fbclid") ?? undefined,
+      email,
+      phone,
+    )
     const payload = {
       test_event_code: process.env.META_CAPI_TEST_CODE || undefined,
       data: [
@@ -52,8 +90,9 @@ export async function sendMetaEvent(event: MetaEvent) {
           user_data: {
             client_ip_address: headers?.get("cf-connecting-ip") || undefined,
             client_user_agent: headers?.get("user-agent") || undefined,
-            fbp: cookie("_fbp"),
-            fbc: cookie("_fbc"),
+            fbp,
+            fbc,
+            external_id: event.externalId ? [await hash(event.externalId)] : undefined,
             em: email ? [await hash(email)] : undefined,
             ph: phone ? [await hash(phone)] : undefined,
           },
