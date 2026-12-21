@@ -10,7 +10,23 @@ function whatsapp(event: MouseEvent) {
   const link = event.target instanceof Element ? event.target.closest("a") : null
   if (link?.protocol === "https:" && link.hostname === "wa.me") {
     // Solo etiquetas editoriales. El destino y el texto precargado pueden incluir datos personales.
-    track("Lead", { content_name: link.dataset.metaLead || "Probar Nos Quedamos" })
+    const form = ["/registro", "/embajadores"].includes(window.location.pathname)
+      ? document.querySelector("#solicitud form")
+      : null
+    const email = form?.querySelector<HTMLInputElement>('input[name="email"]')
+    const phone = form?.querySelector<HTMLInputElement>('input[name="phone"]')
+    track(
+      "Lead",
+      { content_name: link.dataset.metaLead || "Probar Nos Quedamos" },
+      undefined,
+      {
+        email:
+          email?.validity.valid && email.value.length <= 254
+            ? email.value.trim() || undefined
+            : undefined,
+        phone: phone?.value && phone.value.length <= 40 ? phone.value : undefined,
+      },
+    )
   }
 }
 
