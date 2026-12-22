@@ -1,6 +1,6 @@
 import { BotError, diagnostic, logFailure } from "./errors.ts"
 import { sendNotice } from "../_shared/mail.ts"
-import { baja, decidir, type Env, type Job } from "./flow.ts"
+import { sinFotos, baja, decidir, sinRespuesta, type Env, type Job } from "./flow.ts"
 import { contenido, turnoValido, type PlantillaPrueba } from "./templates.ts"
 import type { Rpc } from "./webhook.ts"
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
@@ -139,18 +139,58 @@ export async function enviar(
   }
   throw new BotError("No se confirmó el envío")
 }
-async function avisar(id: string, env: Env, key: string) {
+async function avisar(
+  id: string,
+  env: Env,
+  key: string,
+  subject = "Un lead necesita tu atención",
+  detalle = "",
+) {
   await sendNotice(
     env,
     {
       purpose: "lead",
       id: key,
       to: env("FER_EMAIL"),
-      subject: "Un lead necesita tu atención",
-      text: "Revisá la conversación en " + env("APP_URL") + "/admin/leads?id=" + id,
+      subject,
+      text: detalle + "Revisá la conversación en " + env("APP_URL") + "/admin/leads?id=" + id,
     },
     12000,
   )
+}
+type Aviso = {
+  lead: string
+  id: string
+  motivo: "alta" | "espera"
+  nombre: string | null
+  zona: string | null
+  unidades: number | null
+  fotos: number
+}
+export async function avisarFer(env: Env, rpc: Rpc) {
+  const a = (await rpc("wa_aviso_fer", {})) as Aviso | null
+  if (!a) return false
+  const subject =
+    a.motivo === "alta"
+      ? "Un alojamiento completó su borrador"
+      : "Onboarding sin respuesta hace más de una hora"
+  const detalle =
+    [
+      a.nombre ?? "Sin nombre",
+      a.zona ?? "Zona pendiente",
+      "Unidades: " + (a.unidades ?? "sin definir"),
+      "Fotos: " + a.fotos,
+    ].join(" · ") + "\n"
+  for (let i = 0; i < 3; i++) {
+    try {
+      await avisar(a.lead, env, a.id, subject, detalle)
+      return true
+    } catch {
+      if (i < 2) await wait(1000 * 2 ** i)
+    }
+  }
+  console.error("No se confirmó el aviso de onboarding")
+  return true
 }
 function contactoFer(env: Env, seguimiento: boolean) {
   let numero: string
@@ -175,7 +215,7 @@ export async function procesar(j: Job, env: Env, rpc: Rpc) {
     const base = seguimiento
       ? "Fer ya recibió tu mensaje y te responde a la brevedad."
       : "Te paso con Fer para que te ayude personalmente."
-    const texto = (prefix ? prefix + " " : "") + base
+    const texto = prefix === sinRespuesta ? prefix : (prefix ? prefix + " " : "") + base
     const mensaje = texto + contactoFer(env, seguimiento)
     try {
       const wamid = await enviar(j, mensaje, env, () =>
@@ -191,7 +231,10 @@ export async function procesar(j: Job, env: Env, rpc: Rpc) {
   async function escalar(reply?: string) {
     if (derivando) return
     derivando = true
-    const id = await accion("escalar", await contacto(false, reply))
+    const id = await accion("escalar", {
+      ...(await contacto(false, reply)),
+      revisar: reply === sinRespuesta,
+    })
     if (typeof id !== "string") return
     for (let i = 0; i < 3; i++) {
       try {
@@ -221,13 +264,24 @@ export async function procesar(j: Job, env: Env, rpc: Rpc) {
     await accion("fin")
     return
   }
+  let cierre = false
   try {
-    if (baja(j.text)) {
+    if (!sinFotos(j.state, j.text) && baja(j.text)) {
       await accion("baja")
       return
     }
-    if (j.limited || j.attempt > 1 || !contenido(j.at, Date.now(), "")) return await escalar()
+    if (j.limited || j.attempt > 1 || !contenido(j.at, Date.now(), "")) {
+      if (j.state.paso === "listo") {
+        await accion("fin")
+        return
+      }
+      return await escalar()
+    }
     const a = await decidir(j, env)
+    if (a.op === "fin") {
+      await accion("fin")
+      return
+    }
     if (a.op === "baja") {
       await accion("baja")
       return
@@ -245,20 +299,29 @@ export async function procesar(j: Job, env: Env, rpc: Rpc) {
         JSON.stringify({ email: a.perfil.email }),
       )
       reply =
+        "¡Tu borrador está listo! " +
         (invite.ok
-          ? "¡Tu borrador está listo! Aceptá la invitación por correo y revisalo en "
-          : "¡Tu borrador está listo! Ingresá con tu correo al panel y revisalo en ") +
-        url +
-        "/panel/publicar. Solo vos decidís cuándo publicar."
+          ? "Te mandamos la invitación por mail. Revisá también spam y promociones. "
+          : "Ya tenés cuenta. Ingresá con tu correo. ") +
+        "Al confirmar el borrador empezó tu prueba Pro de 15 días. Publicá cuando quieras en https://nosquedamos.com.ar/panel/publicar"
     } else if (a.op === "estado") {
+      cierre = a.state.cierre === true
       if (!(await accion("estado", a.state))) return
       reply = a.reply
     } else return
     const wamid = await enviar(j, reply, env, () => accion("permiso"))
+    if (!wamid && cierre) {
+      await accion("fin")
+      return
+    }
     if (!wamid) return await escalar()
     await accion("enviado", { texto: reply, wamid })
   } catch (e) {
     console.error("procesar:", diagnostic(e))
+    if (cierre) {
+      await accion("fin")
+      return
+    }
     await escalar()
   }
 }
@@ -298,7 +361,12 @@ export async function drain(env: Env, rpc: Rpc, ticket = false) {
   while (Date.now() - start < 45000) {
     const j = (await rpc("wa_lote", {})) as Job | null
     if (!j) {
-      if (!ticket || (!(await recordar(env, rpc)) && !(await enviarPlantilla(env, rpc))))
+      if (
+        !ticket ||
+        (!(await avisarFer(env, rpc)) &&
+          !(await recordar(env, rpc)) &&
+          !(await enviarPlantilla(env, rpc)))
+      )
         return
       await wait(60)
       continue

@@ -1,3 +1,5 @@
+import { conocimiento } from "../supabase/functions/whatsapp-bot/conocimiento"
+import { prices } from "./plan"
 import { afterEach, expect, it, vi } from "vitest"
 import { eventos, handle, firmado } from "../supabase/functions/whatsapp-bot/webhook"
 import {
@@ -9,6 +11,7 @@ import {
 } from "../supabase/functions/whatsapp-bot/flow"
 import { contenido } from "../supabase/functions/whatsapp-bot/templates"
 import {
+  avisarFer,
   backend,
   enviar,
   enviarPlantilla,
@@ -111,7 +114,7 @@ it("valida datos y no usa texto libre ni permisos inferidos por el modelo", asyn
   const result = await decidir({ ...job, state: { paso: "nombre" } }, env)
   expect(result).toMatchObject({
     op: "estado",
-    state: { paso: "consentir", perfil: tool.datos_extraidos },
+    state: { paso: "email", perfil: tool.datos_extraidos },
   })
   expect(JSON.stringify(result)).not.toContain(tool.respuesta)
   expect(extraido.safeParse({ ...tool, datos_extraidos: { cantidad: -1 } }).success).toBe(
@@ -156,7 +159,7 @@ it("Graph revalida permiso antes de reintentar y respeta el backoff", async () =
   expect(mock.mock.calls[0][0]).toMatch(/^https:\/\/graph.facebook.com\/.*\/messages$/)
 })
 it.each(["90.000", "$90 mil", "90000"])(
-  "arma el borrador con varios datos, precio %s y dos aceptaciones",
+  "arma el borrador con varios datos, precio %s y una sola confirmación",
   async (precio) => {
     const datos_extraidos = {
       ...tool.datos_extraidos,
@@ -178,15 +181,15 @@ it.each(["90.000", "$90 mil", "90000"])(
     for (const [text, paso] of [
       [
         "Sol, Córdoba, sol@example.test, dos dobles a " + precio + " y una triple a 100000",
-        "consentir",
+        "fotos",
       ],
-      ["Acepto", "fotos"],
+      ["LISTO", "fotos"],
       ["LISTO", "confirmar"],
     ]) {
       const a = await decidir({ ...job, state, text }, env)
       if (a.op !== "estado") throw Error("Faltó respuesta")
       expect(a.state.paso).toBe(paso)
-      if (paso === "consentir") expect(a.reply).toContain("enlaces públicos")
+      if (paso === "confirmar") expect(a.reply).toContain("enlaces públicos")
       if (paso === "confirmar") expect(a.reply).toContain("3 unidades")
       state = a.state
     }
@@ -248,7 +251,7 @@ it("consulta a Fer fuera de la base y responde ventas antes del perfil", async (
   })
   expect(await decidir({ ...job, text: "¿Puedo integrar mi ERP?" }, env)).toMatchObject({
     op: "escalar",
-    reply: "No tengo ese dato confirmado.",
+    reply: "No tengo ese dato confirmado. Lo consulto con Fer.",
   })
 })
 it("aclara una ambigüedad y deriva al segundo fallo", async () => {
@@ -414,6 +417,7 @@ it("conserva tipos parciales y exige reconfirmar si cambia el email", async () =
   for (const [text, paso] of [
     ["dos dobles", "tipos"],
     ["dos personas $90 mil", "fotos"],
+    ["LISTO", "fotos"],
     ["LISTO", "confirmar"],
     ["Sí, pero usá nuevo@example.test", "confirmar"],
   ]) {
@@ -510,7 +514,7 @@ it("conserva el motivo de la consulta y deriva aun si falla Graph", async () => 
     .mockImplementation((_name, args) => (args.op === "permiso" ? true : null))
   await procesar({ ...job, text: "¿Funciona con mi ERP?", at: Date.now() }, env, rpc)
   expect(JSON.parse(mock.mock.calls[1][1].body).text.body).toMatch(
-    /^No tengo ese dato confirmado\. Te paso con Fer/,
+    /^No tengo ese dato confirmado\. Lo consulto con Fer\./,
   )
   expect(rpc).toHaveBeenCalledWith("wa_accion", expect.objectContaining({ op: "escalar" }))
 })
@@ -529,7 +533,7 @@ it.each(["¿Me pasás la demo?", "Quiero un ejemplo", "¿Cómo se ve?"])(
   },
 )
 
-it("contesta antes de retomar, separa los permisos y deja de pedirlos al aceptar", async () => {
+it("contesta sin pedir permisos antes del resumen", async () => {
   const venta = {
     ...tool,
     intencion: "pregunta_venta",
@@ -537,30 +541,21 @@ it("contesta antes de retomar, separa los permisos y deja de pedirlos al aceptar
     respuesta: "Base cuesta $49.000. ¿Aceptás que usemos tus datos y fotos?",
   }
   const mock = vi.fn()
-  for (const item of [tool, venta, tool, { ...tool, acepta: true }, venta])
-    mock.mockResolvedValueOnce(response(item))
+  for (const item of [tool, venta, venta]) mock.mockResolvedValueOnce(response(item))
   vi.stubGlobal("fetch", mock)
   let state: Job["state"] = {}
   const replies: string[] = []
-  for (const text of [
-    "Sol Córdoba",
-    "¿Precio?",
-    "¿Cómo se ve?",
-    "Sol Córdoba",
-    "Acepto",
-    "¿Precio?",
-  ]) {
+  for (const text of ["Sol Córdoba", "¿Precio?", "¿Cómo se ve?", "¿Precio?"]) {
     const a = await decidir({ ...job, state, text }, env)
     if (a.op !== "estado") throw Error("Se interrumpió la charla")
     state = a.state
     replies.push(a.reply)
   }
-  expect(replies[0]).toContain("¿Aceptás?")
+  expect(replies[0]).toContain("email")
   expect(replies[1]).toBe("Base cuesta $49.000.")
   expect(replies[2]).toContain("alma-calma")
-  expect(replies[3]).toContain("¿Nos autorizás")
-  expect(state.consentimiento).toBe(true)
-  expect(replies.slice(4).join(" ")).not.toMatch(/aceptás|autorizás/i)
+  expect(state.paso).toBe("email")
+  expect(replies.join(" ")).not.toMatch(/aceptás|autorizás/i)
 })
 
 it("espera la ventana y contesta una vez al lote con nombre y localidad", async () => {
@@ -592,7 +587,7 @@ it("espera la ventana y contesta una vez al lote con nombre y localidad", async 
   expect(
     JSON.parse(JSON.parse(fetcher.mock.calls[0][1].body).messages[0].content).mensaje,
   ).toBe(text)
-  expect(JSON.parse(fetcher.mock.calls[1][1].body).text.body).toContain("¿Aceptás?")
+  expect(JSON.parse(fetcher.mock.calls[1][1].body).text.body).toContain("email")
   expect(rpc.mock.calls.filter(([, args]) => args.op === "enviado")).toHaveLength(1)
 })
 
@@ -669,8 +664,8 @@ it.each([
   )
   expect(a).toMatchObject({
     op: "estado",
-    state: { paso: "consentir", perfil },
-    reply: expect.stringContaining("¿Aceptás?"),
+    state: { paso: "email", perfil },
+    reply: expect.stringContaining("email"),
   })
   expect(fetcher).not.toHaveBeenCalled()
 })
@@ -691,7 +686,7 @@ it.each(["confuso", "desconocida", "consulta_producto"])(
         { ...job, text: "Murano Resort, Capao da Canoa, Brasil", state: { paso: "nombre" } },
         env,
       ),
-    ).toMatchObject({ op: "estado", state: { perfil: brasil, paso: "consentir" } })
+    ).toMatchObject({ op: "estado", state: { perfil: brasil, paso: "email" } })
   },
 )
 
@@ -717,12 +712,12 @@ it.each([
     .fn()
     .mockImplementation((_name, args) => (args.op === "permiso" ? true : null))
   await procesar(
-    { ...job, text, at: Date.now(), state: { paso: "consentir", perfil: brasil } },
+    { ...job, text, at: Date.now(), state: { paso: "email", perfil: brasil } },
     (key) => (key === "FER_WHATSAPP" ? "5493530001234" : env()),
     rpc,
   )
   const msg = JSON.parse(mock.mock.calls.at(-1)?.[1].body).text.body
-  expect(msg).toMatch(/Te paso con Fer.*\+54 9 353 000-1234\.$/)
+  expect(msg).toMatch(/(?:Te paso con Fer|Lo consulto con Fer).*\+54 9 353 000-1234\.$/)
   expect(msg).not.toContain("wa.me")
   expect(JSON.stringify(rpc.mock.calls)).not.toContain("000-1234")
   expect(rpc).toHaveBeenCalledWith("wa_accion", expect.objectContaining({ op: "escalar" }))
@@ -747,7 +742,7 @@ it("guarda el perfil de Brasil 22 minutos después del saludo y sigue sin deriva
     "wa_accion",
     expect.objectContaining({
       op: "estado",
-      data: expect.objectContaining({ perfil: brasil, paso: "consentir" }),
+      data: expect.objectContaining({ perfil: brasil, paso: "email" }),
     }),
   )
   expect(rpc).not.toHaveBeenCalledWith("wa_accion", expect.objectContaining({ op: "escalar" }))
@@ -865,4 +860,237 @@ it("Meta rechaza la plantilla y queda para revisión sin reintentar ni exponer d
     codigo: 132001,
   })
   expect(log.mock.calls).toEqual([["Plantilla sin confirmar, revisión manual", 132001]])
+})
+
+const ficha = {
+  ...tool.datos_extraidos,
+  email: "sol@example.test",
+  cantidad: 1,
+  tipos: [{ nombre: "Doble", cantidad: 1, capacidad: 2, precio: 250000 }],
+}
+it.each([
+  "ok",
+  "OK, GRÁCIAS!!!",
+  "Dale dale",
+  "¡Perfectooo!",
+  "Genial",
+  "Listo gracias",
+  "👍👍",
+  "Muchas gracias",
+])("cierra una vez sin derivar: %s", async (text) => {
+  const a = await decidir({ ...job, text, state: { paso: "listo" } }, env)
+  if (a.op !== "estado") throw Error("Cierre omitido")
+  expect(a.reply).toBe("¡Un placer! Cualquier duda, escribime por acá.")
+  const rpc = vi.fn()
+  await procesar({ ...job, state: a.state, text: "Graciasss" }, env, rpc)
+  expect(rpc.mock.calls.map(([, data]) => data.op)).toEqual(["fin"])
+  expect(
+    await decidir({ ...job, state: a.state, text: "Gracias, ¿cómo publico?" }, env),
+  ).toEqual({ op: "escalar" })
+})
+it("completa dos tipos en orden y pide solo el precio faltante", async () => {
+  const a = await decidir(
+    {
+      ...job,
+      state: {
+        paso: "tipos",
+        perfil: { ...ficha, tipos: [{ nombre: "Casa", precio: 450000 }, { nombre: "Loft" }] },
+      },
+      text: "1 de hasta 8 personas y 1 de hasta 4",
+    },
+    env,
+  )
+  expect(a).toMatchObject({
+    state: {
+      perfil: {
+        cantidad: 2,
+        tipos: [
+          { nombre: "Casa", cantidad: 1, capacidad: 8 },
+          { nombre: "Loft", cantidad: 1, capacidad: 4 },
+        ],
+      },
+    },
+    reply: expect.stringContaining("Loft: precio por noche"),
+  })
+  if (a.op === "estado") expect(a.reply).not.toMatch(/Casa|capacidad|cantidad/)
+})
+it("advierte una sola vez y permite continuar sin fotos o agregarlas", async () => {
+  const a = await decidir(
+    { ...job, state: { paso: "fotos", perfil: ficha }, text: "LISTO" },
+    env,
+  )
+  if (a.op !== "estado") throw Error("Falta aviso")
+  expect(a.reply).toBe(
+    "Tu borrador no tiene fotos. Sin fotos cuesta mucho que te reserven, ¿querés sumar al menos 3?",
+  )
+  for (const text of ["LISTO", "No"]) {
+    const b = await decidir({ ...job, state: a.state, text }, env)
+    expect(b).toMatchObject({
+      state: { paso: "confirmar", resumen: true },
+      reply: expect.stringContaining("0 fotos"),
+    })
+  }
+  expect(
+    await decidir({ ...job, state: a.state, text: "LISTO", medias: ["1", "2", "3"] }, env),
+  ).toMatchObject({ reply: expect.stringContaining("3 fotos") })
+  expect(await decidir({ ...job, state: a.state, text: "no me interesa" }, env)).toEqual({
+    op: "baja",
+  })
+})
+it("solo da de alta después del resumen y manda una única bienvenida con el acceso", async () => {
+  const mock = vi
+    .fn()
+    .mockImplementation(async (url: string) =>
+      url.includes("anthropic")
+        ? response({ ...tool, acepta: true, datos_extraidos: {} })
+        : url.includes("invite")
+          ? new Response()
+          : Response.json({ messages: [{ id: "salida" }] }),
+    )
+  vi.stubGlobal("fetch", mock)
+  const a = await decidir(
+    { ...job, state: { paso: "confirmar", perfil: ficha }, text: "Sí" },
+    env,
+  )
+  if (a.op !== "estado") throw Error("No debe aceptar un resumen antiguo")
+  for (const dato of [
+    "Córdoba",
+    "1 unidad",
+    "250.000",
+    "sol@example.test",
+    "enlaces públicos",
+    "sin publicar",
+  ])
+    expect(a.reply).toContain(dato)
+  const rpc = vi.fn().mockResolvedValue(true)
+  await procesar({ ...job, state: a.state, text: "Acepto", at: Date.now() }, env, rpc)
+  expect(rpc.mock.calls.map(([, data]) => data.op)).toEqual(["alta", "permiso", "enviado"])
+  const reply = rpc.mock.calls.at(-1)?.[1].data.texto
+  for (const dato of [
+    "invitación por mail",
+    "spam y promociones",
+    "https://nosquedamos.com.ar/panel/publicar",
+    "Pro de 15 días",
+    "cuando quieras",
+  ])
+    expect(reply).toContain(dato)
+})
+it.each(["$250.000", "250 mil", "250000 x noche", "250k"])(
+  "interpreta %s como tarifa nocturna solicitada",
+  async (text) => {
+    const a = await decidir(
+      {
+        ...job,
+        text,
+        state: {
+          paso: "tipos",
+          perfil: { ...ficha, tipos: [{ nombre: "Doble", cantidad: 1, capacidad: 2 }] },
+        },
+      },
+      env,
+    )
+    expect(a).toMatchObject({ state: { paso: "fotos", perfil: ficha } })
+  },
+)
+it("no convierte una tarifa por persona en precio de la unidad", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi
+      .fn()
+      .mockResolvedValueOnce(
+        response({ ...tool, datos_extraidos: { tipos: [{ precio: "250k" }] } }),
+      ),
+  )
+  const a = await decidir(
+    { ...job, text: "250k por persona", state: { paso: "tipos", perfil: ficha } },
+    env,
+  )
+  expect(a).toMatchObject({
+    state: { paso: "tipos" },
+    reply: expect.stringContaining("o por persona"),
+  })
+})
+it("pide corregir el correo y normaliza Perosnal antes de clasificar", async () => {
+  const mock = vi.fn().mockResolvedValueOnce(response(tool))
+  vi.stubGlobal("fetch", mock)
+  expect(
+    await decidir({ ...job, text: "ana@gmial.com", state: { paso: "email" } }, env),
+  ).toMatchObject({ reply: expect.stringContaining("correo") })
+  await decidir({ ...job, text: "Perosnal" }, env)
+  expect(JSON.parse(JSON.parse(mock.mock.calls[0][1].body).messages[0].content).mensaje).toBe(
+    "Personal",
+  )
+})
+it("retoma el último paso tras la plantilla sin interpretar el sí como permiso", async () => {
+  const a = await decidir(
+    {
+      ...job,
+      text: "Sí",
+      history: [{ direccion: "out", texto: "Plantilla: seguimiento_prueba" }],
+      state: { paso: "confirmar", resumen: true, perfil: ficha },
+    },
+    env,
+  )
+  expect(a).toMatchObject({ op: "estado", reply: expect.stringContaining("enlaces públicos") })
+})
+it.each(["alta", "espera"])(
+  "avisa a Fer por mail una vez por evento de %s",
+  async (motivo) => {
+    const mock = vi.fn().mockResolvedValue(new Response())
+    vi.stubGlobal("fetch", mock)
+    const rpc = vi
+      .fn()
+      .mockResolvedValueOnce({
+        lead: "abc",
+        id: "evento",
+        motivo,
+        nombre: "Sol",
+        zona: "Córdoba",
+        unidades: 3,
+        fotos: 2,
+      })
+      .mockResolvedValue(null)
+    const config = (key: string) => (key === "EMAIL_PROVIDER" ? "brevo" : env())
+    expect(await avisarFer(config, rpc)).toBe(true)
+    expect(await avisarFer(config, rpc)).toBe(false)
+    expect(mock).toHaveBeenCalledTimes(1)
+    expect(JSON.parse(mock.mock.calls[0][1].body)).toMatchObject({
+      headers: { idempotencyKey: "evento" },
+      textContent: expect.stringContaining("Sol · Córdoba · Unidades: 3 · Fotos: 2"),
+    })
+  },
+)
+it("documenta costos vigentes, operación, baja y revisión de consultas", async () => {
+  for (const price of [prices.base, prices.pro])
+    expect(conocimiento).toContain("$" + (price / 100).toLocaleString("es-AR"))
+  for (const dato of [
+    "15 días",
+    "solo lectura",
+    "abono es fijo",
+    "transferencia",
+    "Mercado Pago",
+    "iCal",
+    "Tarifas",
+    "Fotos",
+    "renovaciones",
+  ])
+    expect(conocimiento).toContain(dato)
+  expect(baja("¿Cómo puedo darme de baja?")).toBe(false)
+  const rpc = vi.fn().mockResolvedValue(null)
+  vi.stubGlobal(
+    "fetch",
+    vi
+      .fn()
+      .mockResolvedValue(
+        response({ ...tool, intencion: "desconocida", escalar_a_humano: true }),
+      ),
+  )
+  await procesar({ ...job, text: "¿Se integra con otro ERP?" }, env, rpc)
+  expect(rpc).toHaveBeenCalledWith(
+    "wa_accion",
+    expect.objectContaining({
+      op: "escalar",
+      data: expect.objectContaining({ revisar: true }),
+    }),
+  )
 })
