@@ -1,4 +1,4 @@
-import { conocimiento } from "../supabase/functions/whatsapp-bot/conocimiento"
+import { conocimiento, demo } from "../supabase/functions/whatsapp-bot/conocimiento"
 import { prices } from "./plan"
 import { afterEach, expect, it, vi } from "vitest"
 import { eventos, handle, firmado } from "../supabase/functions/whatsapp-bot/webhook"
@@ -12,6 +12,7 @@ import {
 import { contenido, parametros } from "../supabase/functions/whatsapp-bot/templates"
 import {
   avisarFer,
+  avisarWhatsApp,
   backend,
   enviar,
   enviarPlantilla,
@@ -1166,4 +1167,230 @@ it("el alta incompleta no requiere alojamiento ni fecha y saluda sin nombre", ()
       trial_fin: null,
     }),
   ).toEqual(["buenas"])
+})
+
+it("muestra el ejemplo y el valor antes de pedir datos al llegar del anuncio", async () => {
+  const a = await decidir(
+    { ...job, text: "¡Hola! Quiero probar Nos Quedamos 15 días gratis" },
+    env,
+  )
+  if (a.op !== "estado") throw Error("Faltó saludo")
+  expect(a.reply).toContain(
+    demo +
+      "\nEs tu propio link de reservas directas, sin comisión. ¿Cómo se llama tu alojamiento y dónde está?",
+  )
+  expect(a.reply.split(demo)).toHaveLength(2)
+  expect(a.reply).not.toMatch(/aceptás|autorizás|uso estos datos/i)
+})
+it.each(["nombre", "email", "fotos", "confirmar", "listo"] as const)(
+  "manda el ejemplo incluso en %s sin repetir la autorización",
+  async (paso) => {
+    const fetch = vi.fn()
+    vi.stubGlobal("fetch", fetch)
+    for (const text of [
+      "Pasame la demo",
+      "¿Es como Booking?",
+      "hola\n¿cómo se ve?",
+      "un ejemplo",
+    ]) {
+      const a = await decidir({ ...job, text, state: { paso, perfil: ficha } }, env)
+      expect(a).toMatchObject({
+        op: "estado",
+        state: { paso },
+        reply: expect.stringContaining(demo),
+      })
+      if (a.op === "estado") expect(a.reply).not.toMatch(/aceptás|autorizás|uso estos datos/i)
+    }
+    expect(fetch).not.toHaveBeenCalled()
+  },
+)
+it("responde la pregunta pendiente sin volver a pedir permiso al confirmar", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue(
+      response({
+        ...tool,
+        datos_extraidos: {},
+        intencion: "consulta_producto",
+        respuesta: "Es tu motor de reservas. ¿Uso estos datos y fotos?",
+      }),
+    ),
+  )
+  expect(
+    await decidir(
+      { ...job, state: { paso: "confirmar", perfil: ficha, resumen: true }, text: "¿Qué es?" },
+      env,
+    ),
+  ).toMatchObject({ op: "estado", reply: "Es tu motor de reservas." })
+})
+it.each(["nombre", "localidad", "consentir"])(
+  "el único recordatorio de %s aporta la demo",
+  async (paso) => {
+    const fetch = vi.fn().mockResolvedValue(Response.json({ messages: [{ id: "out" }] }))
+    vi.stubGlobal("fetch", fetch)
+    const rpc = vi.fn().mockResolvedValueOnce({
+      ...job,
+      paso,
+      at: Date.now() - 7200000,
+      hasta: Date.now() + 60000,
+    })
+    await recordar(env, rpc)
+    const texto = JSON.parse(fetch.mock.calls[0][1].body).text.body
+    expect(texto).toContain(demo)
+    expect(texto).toContain(
+      paso === "nombre"
+        ? "sin costo ni tarjeta"
+        : paso === "localidad"
+          ? "precio final"
+          : "duda sobre la prueba",
+    )
+  },
+)
+const ferEnv = (key: string) =>
+  (
+    ({
+      FER_WHATSAPP: "5493530001234",
+      WA_PLANTILLAS: "1",
+      WA_AVISO_FER_APROBADA: "1",
+      EMAIL_PROVIDER: "brevo",
+    }) as Record<string, string>
+  )[key] ?? env()
+const aviso = {
+  consulta: "¿Cómo sincronizo?\nana@example.test",
+  nombre: "Sol",
+  localidad: "Córdoba",
+  paso: "tipos",
+  telefono: job.phone,
+}
+it.each([1, 86400000])(
+  "usa la ventana de Fer con antigüedad %i y reserva una vez",
+  async (edad) => {
+    const rpc = vi
+      .fn()
+      .mockResolvedValueOnce({ ...aviso, entrada: Date.now() - edad })
+      .mockResolvedValue(null)
+    const fetch = vi.fn().mockResolvedValue(new Response())
+    vi.stubGlobal("fetch", fetch)
+    for (let i = 0; i < 2; i++)
+      await avisarWhatsApp(ferEnv, rpc, "lead", "origen", "derivacion")
+    expect(fetch).toHaveBeenCalledOnce()
+    const body = JSON.parse(fetch.mock.calls[0][1].body)
+    expect(body.to).toBe(ferEnv("FER_WHATSAPP"))
+    expect(JSON.stringify(body)).not.toContain("ana@example.test")
+    if (edad === 1)
+      expect(body.text.body.split("\n")).toEqual([
+        "Sol, Córdoba",
+        "Consulta: ¿Cómo sincronizo? …",
+        "Paso: unidades",
+        "Necesita atención personal",
+        job.phone,
+      ])
+    else {
+      expect(body.template.name).toBe("aviso_lead_fer")
+      expect(body.template.components[0].parameters[4]).toEqual({
+        type: "text",
+        text: job.phone,
+      })
+    }
+  },
+)
+it.each(["WA_PLANTILLAS", "WA_AVISO_FER_APROBADA"])(
+  "sin %s y sin ventana no escribe a Fer",
+  async (key) => {
+    const fetch = vi.fn()
+    vi.stubGlobal("fetch", fetch)
+    await avisarWhatsApp(
+      (k) => (k === key ? "0" : ferEnv(k)),
+      vi.fn().mockResolvedValue({ ...aviso, entrada: null }),
+      "lead",
+      "id",
+      "espera",
+    )
+    expect(fetch).not.toHaveBeenCalled()
+  },
+)
+it.each(["graph", "brevo"])(
+  "si falla %s el otro canal sigue funcionando sin duplicar",
+  async (canal) => {
+    vi.useFakeTimers()
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    const fetch = vi
+      .fn()
+      .mockImplementation(
+        async (url: string) => new Response(null, { status: url.includes(canal) ? 503 : 200 }),
+      )
+    vi.stubGlobal("fetch", fetch)
+    const rpc = vi
+      .fn()
+      .mockResolvedValueOnce({
+        id: "origen",
+        lead: "lead",
+        motivo: "espera",
+        nombre: "Sol",
+        zona: "Córdoba",
+        unidades: 1,
+        fotos: 0,
+      })
+      .mockResolvedValueOnce({ ...aviso, entrada: Date.now() })
+    const done = avisarFer(ferEnv, rpc)
+    await vi.runAllTimersAsync()
+    await done
+    expect(fetch.mock.calls.filter(([url]) => url.includes(canal))).toHaveLength(3)
+    expect(fetch.mock.calls.filter(([url]) => !url.includes(canal))).toHaveLength(1)
+  },
+)
+
+it("solo la entrada firmada de Fer abre su ventana y su chat no llega al modelo", async () => {
+  const secreto = env()
+  const numero = ferEnv("FER_WHATSAPP")
+  const body = JSON.stringify({
+    entry: [
+      {
+        changes: [
+          {
+            field: "messages",
+            value: {
+              metadata: { phone_number_id: "id" },
+              messages: [
+                { from: numero, id: "fer", timestamp: 100, text: { body: "privado" } },
+                {
+                  from: job.phone.slice(1),
+                  id: "cliente",
+                  timestamp: 120,
+                  text: { body: "hola" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    ],
+  })
+  const encoder = new TextEncoder()
+  const key = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(secreto),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  )
+  const hash = Buffer.from(
+    await crypto.subtle.sign("HMAC", key, encoder.encode(body)),
+  ).toString("hex")
+  const rpc = vi.fn()
+  await handle(
+    new Request("https://example.test", {
+      method: "POST",
+      body,
+      headers: { "X-Hub-Signature-256": "sha256=" + hash },
+    }),
+    (k) => (k === "META_APP_SECRET" ? secreto : k === "PHONE_NUMBER_ID" ? "id" : ferEnv(k)),
+    rpc,
+    vi.fn(),
+  )
+  expect(rpc).toHaveBeenCalledWith("wa_entrada_fer", { numero: "+" + numero, segundos: 100 })
+  expect(rpc).toHaveBeenCalledWith("wa_ingreso", {
+    items: [expect.objectContaining({ id: "cliente" })],
+  })
+  expect(JSON.stringify(rpc.mock.calls)).not.toContain("privado")
 })

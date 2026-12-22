@@ -1,3 +1,4 @@
+import { numeroFer } from "./fer.ts"
 import { z } from "zod"
 import { baja, type Env } from "./flow.ts"
 export async function firmado(bytes: ArrayBuffer, header: string | null, secret: string) {
@@ -110,7 +111,16 @@ export async function handle(req: Request, env: Env, rpc: Rpc, start: () => void
   const bytes = await req.arrayBuffer()
   if (!(await firmado(bytes, req.headers.get("x-hub-signature-256"), env("META_APP_SECRET"))))
     return new Response(null, { status: 401 })
-  const items = eventos(JSON.parse(new TextDecoder().decode(bytes)), env("PHONE_NUMBER_ID"))
+  const lote = eventos(JSON.parse(new TextDecoder().decode(bytes)), env("PHONE_NUMBER_ID"))
+  const fer = "+" + numeroFer(env)
+  // Los ecos e historiales privados tampoco deben entrar al contexto del modelo.
+  const entradas = lote.filter((m) => m.phone === fer && !m.history && m.author === "lead")
+  if (entradas.length)
+    await rpc("wa_entrada_fer", {
+      numero: fer,
+      segundos: Math.max(...entradas.map((m) => m.at)),
+    })
+  const items = lote.filter((m) => m.phone !== fer)
   if (items.length) {
     await rpc("wa_ingreso", { items })
     start()

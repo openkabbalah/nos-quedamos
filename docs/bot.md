@@ -106,3 +106,22 @@ Antes del merge aplicá `20270106100000_plantillas_parametros.sql` y `2027010710
 | prueba_por_vencer  | Primer nombre del contacto | Fin de prueba en Córdoba, por ejemplo «15 de enero» |
 
 Si falta el contacto se usa «buenas». Cada variable ocupa una sola línea de hasta 60 caracteres. Si la plantilla requiere un segundo dato y falta se registra `plantilla_no_corresponde` sin consumir el intento ni pausar el bot. Al completar el dato se vuelve a evaluar el horario y la elegibilidad. Las fallas anteriores de Graph siguen en revisión manual.
+
+## Demo y avisos de atención a Fer
+
+Aplicá `20270108100000_aviso_fer.sql` antes de desplegar `whatsapp-bot`. El saludo y los recordatorios usan la demo de Alma Calma como ejemplo de interfaz. El permiso único sigue en el resumen previo al alta.
+
+Las derivaciones y esperas de más de una hora mantienen el correo y suman un aviso independiente a FER_WHATSAPP. Para abrir la ventana, Fer debe escribir desde ese número al del bot después del deploy. Solo se registra la hora y una huella del destino en el reloj privado. Los ecos, el historial del chat interno y el contenido del aviso quedan fuera del modelo. El evento aviso_fer_whatsapp reserva un intento por origen, no certifica entrega. Hay hasta tres intentos ante 429 o 5xx. Ante respuesta incierta de red no se repite.
+
+Fuera de las 24 horas, pedí en WhatsApp Manager la aprobación de `aviso_lead_fer` (Utilidad, es_AR). Cuerpo con cinco variables posicionales:
+
+```text
+Alojamiento: {{1}}
+{{2}}
+{{3}}
+{{4}}
+{{5}}
+Fin del aviso.
+```
+
+Ejemplos ficticios en orden: “Posada Sol, Córdoba”, “Consulta: ¿Cómo sincronizo?”, “Paso: unidades”, “Necesita atención personal”, “+5493510000000”. Solo después de la aprobación Fer puede configurar WA_AVISO_FER_APROBADA=1. También debe estar activa WA_PLANTILLAS=1. Sin ambos permisos queda el mail fuera de ventana.

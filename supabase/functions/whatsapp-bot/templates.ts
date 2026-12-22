@@ -3,6 +3,7 @@ export const templates = [
   "seguimiento_prueba",
   "prueba_por_vencer",
   "bienvenida",
+  "aviso_lead_fer",
 ] as const
 export function contenido(
   at: number,
@@ -33,7 +34,10 @@ export function contenido(
   return { type: "text", text: { body: text } }
 }
 
-export type PlantillaPrueba = Exclude<(typeof templates)[number], "bienvenida">
+export type PlantillaPrueba = Exclude<
+  (typeof templates)[number],
+  "bienvenida" | "aviso_lead_fer"
+>
 
 export type DatosPlantilla = {
   nombre_contacto: string | null
@@ -91,4 +95,16 @@ export function turnoValido(
       ((nombre === "seguimiento_prueba" || nombre === "alta_incompleta") &&
         ahora - entrada > 86400000))
   )
+}
+
+// Utilidad, es_AR. Los saltos van en el cuerpo aprobado, nunca dentro de las variables.
+export function avisoLead(
+  at: number | null,
+  now: number,
+  lineas: string[],
+  aprobada: boolean,
+) {
+  if (at !== null && at <= now && now - at < 86400000)
+    return contenido(at, now, lineas.join("\n"))
+  return aprobada ? contenido(0, now, "", "aviso_lead_fer", lineas) : null
 }

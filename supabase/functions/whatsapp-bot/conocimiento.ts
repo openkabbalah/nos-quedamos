@@ -1,4 +1,4 @@
-export const demo = "Mirá cómo lo ve un huésped: https://nosquedamos.com.ar/alma-calma"
+export const demo = "https://nosquedamos.com.ar/alma-calma"
 // Fuentes: app/page.tsx, lib/plan.ts, app/sincronizar-airbnb-booking,
 // private.bot_alta, private.start_trial y panel_properties.
 export const conocimiento = `Nos Quedamos es un motor de reservas directas para alojamientos de cualquier país. Atendemos y calificamos igual a todos. La ubicación nunca es motivo de derivación. Los precios y condiciones de cobro documentados son de Argentina. No extrapoles medios de pago, monedas, facturación ni conversiones a otros países. Ante dudas sin respaldo, derivá a Fer. Compartís tu enlace en WhatsApp, Instagram o Google. El huésped elige fechas, ve precio final y paga la seña. No cobramos comisión por reserva, instalación ni permanencia.

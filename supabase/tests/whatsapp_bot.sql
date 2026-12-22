@@ -90,7 +90,8 @@ begin
  perform wa_ingreso(jsonb_build_array(x,x||'{"id":"lote2","text":"Casa grande"}'));
  select id into strict l from leads where whatsapp=x->>'phone';
  if wa_lote() is not null then raise exception 'Respondió antes de 8 segundos'; end if;
- update lead_mensajes set bot_pendiente=bot_pendiente-interval '9 seconds' where lead_id=l;
+ -- PGlite puede asignar el mismo milisegundo a ambos mensajes y ordenar por UUID.
+ update lead_mensajes set bot_pendiente=now()-case when wamid='lote1' then interval '10 seconds' else interval '9 seconds' end where lead_id=l;
  j:=wa_lote();
  if j->>'text' is distinct from E'Sensaciones serranas\nCasa grande' or wa_lote() is not null
  then raise exception 'No agrupó el turno: %',j->>'attempt'; end if;
@@ -154,5 +155,21 @@ begin
    or private.wa_recordatorio(t+interval '2 minutes') is not null
    or (select count(*) from lead_eventos where lead_id=l and tipo='sin recontacto posible')<>1
  then raise exception 'Debe marcarse una sola vez para Fer'; end if;
+end $$;
+rollback;
+
+begin;
+do $$
+declare l uuid; m uuid; d jsonb; destino text:='+5493530001234';
+begin
+ insert into public.leads(whatsapp,bot_activo,bot_estado) values('+5493510000999',false,'{"paso":"email","derivacion":"2026-12-22"}') returning id into l;
+ insert into public.lead_mensajes(lead_id,autor,direccion,texto) values(l,'lead','in','¿Hay alguien?') returning id into m;
+ perform public.wa_entrada_fer(destino,123456);
+ perform public.wa_entrada_fer(destino,100);
+ d:=public.wa_aviso_whatsapp(destino,l,m,'derivacion');
+ assert d->>'paso'='email' and (d->>'entrada')::numeric=123456000;
+ assert public.wa_aviso_whatsapp(destino,l,m,'derivacion') is null;
+ assert (select count(*) from public.lead_mensajes where lead_id=l)=1;
+ assert not has_function_privilege('authenticated','wa_aviso_whatsapp(text,uuid,uuid,text)','execute');
 end $$;
 rollback;
