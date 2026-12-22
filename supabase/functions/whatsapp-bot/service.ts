@@ -1,7 +1,13 @@
 import { BotError, diagnostic, logFailure } from "./errors.ts"
 import { sendNotice } from "../_shared/mail.ts"
 import { sinFotos, baja, decidir, sinRespuesta, type Env, type Job } from "./flow.ts"
-import { contenido, turnoValido, type PlantillaPrueba } from "./templates.ts"
+import {
+  contenido,
+  parametros,
+  type DatosPlantilla,
+  turnoValido,
+  type PlantillaPrueba,
+} from "./templates.ts"
 import type { Rpc } from "./webhook.ts"
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 const graph = "https://graph.facebook.com/v25.0/"
@@ -78,7 +84,13 @@ function publicar(
   })
 }
 
-type Turno = { id: string; phone: string; at: number; hasta: number; nombre: PlantillaPrueba }
+type Turno = DatosPlantilla & {
+  id: string
+  phone: string
+  at: number
+  hasta: number
+  nombre: PlantillaPrueba
+}
 
 export async function enviarPlantilla(env: Env, rpc: Rpc) {
   try {
@@ -90,12 +102,17 @@ export async function enviarPlantilla(env: Env, rpc: Rpc) {
   const turno = (await rpc("wa_reservar_plantilla", {})) as Turno | null
   if (!turno) return false
   const { id, phone, at, hasta, nombre } = turno
+  const params = parametros(nombre, turno)
+  if (!params) {
+    await rpc("wa_omitir_plantilla", { intento: id })
+    return true
+  }
   let externo: string | null = null
   let codigo: number | null = null
   try {
     const now = Date.now()
     if (turnoValido(nombre, at, hasta, now)) {
-      const content = contenido(at, now, "", nombre)
+      const content = contenido(at, now, "", nombre, params)
       if (content?.template) {
         const r = await publicar(phone, content, env)
         const data = await r.json()

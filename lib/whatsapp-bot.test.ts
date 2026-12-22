@@ -9,7 +9,7 @@ import {
   interpretar,
   type Job,
 } from "../supabase/functions/whatsapp-bot/flow"
-import { contenido } from "../supabase/functions/whatsapp-bot/templates"
+import { contenido, parametros } from "../supabase/functions/whatsapp-bot/templates"
 import {
   avisarFer,
   backend,
@@ -780,6 +780,9 @@ const turno = {
   at: hasta - 48 * 3600000,
   hasta,
   nombre: "seguimiento_prueba",
+  nombre_contacto: "  Carlos Alberto ",
+  nombre_alojamiento: "Cabañas\n del     Valle",
+  trial_fin: "2027-01-15",
 }
 
 it("sin interruptor, baja o derivación no envía plantillas", async () => {
@@ -814,7 +817,22 @@ it.each(["seguimiento_prueba", "prueba_por_vencer"])(
     expect(fetch.mock.calls[0][1].redirect).toBe("error")
     expect(JSON.parse(fetch.mock.calls[0][1].body)).toMatchObject({
       type: "template",
-      template: { name: nombre, language: { code: "es_AR" } },
+      template: {
+        name: nombre,
+        language: { code: "es_AR" },
+        components: [
+          {
+            type: "body",
+            parameters: [
+              { type: "text", text: "Carlos" },
+              {
+                type: "text",
+                text: nombre === "seguimiento_prueba" ? "Cabañas del Valle" : "15 de enero",
+              },
+            ],
+          },
+        ],
+      },
     })
     expect(rpc).toHaveBeenCalledWith("wa_resultado_plantilla", {
       intento: turno.id,
@@ -1093,4 +1111,39 @@ it("documenta costos vigentes, operación, baja y revisión de consultas", async
       data: expect.objectContaining({ revisar: true }),
     }),
   )
+})
+
+it("sanea las variables, usa buenas sin contacto y conserva fechas civiles", () => {
+  const nombre = "Á".repeat(60)
+  expect(
+    parametros("seguimiento_prueba", {
+      ...turno,
+      nombre_contacto: null,
+      nombre_alojamiento: "\t" + nombre + "Z",
+    }),
+  ).toEqual(["buenas", nombre])
+  expect(
+    parametros("prueba_por_vencer", {
+      ...turno,
+      nombre_contacto: " \n ",
+      trial_fin: "2028-02-29",
+    }),
+  ).toEqual(["buenas", "29 de febrero"])
+  expect(contenido(0, 0, "", "bienvenida")?.template).not.toHaveProperty("components")
+})
+it.each([
+  { nombre: "seguimiento_prueba", nombre_alojamiento: " \r\n " },
+  { nombre: "prueba_por_vencer", trial_fin: null },
+  { nombre: "prueba_por_vencer", trial_fin: "2027-02-29" },
+])("omite sin revisión manual cuando faltan parámetros de $nombre", async (datos) => {
+  vi.spyOn(Date, "now").mockReturnValue(hasta - 3600000)
+  const fetch = vi.fn()
+  vi.stubGlobal("fetch", fetch)
+  const rpc = vi.fn().mockResolvedValueOnce({ ...turno, ...datos })
+  await enviarPlantilla(habilitado, rpc)
+  expect(fetch).not.toHaveBeenCalled()
+  expect(rpc.mock.calls.map(([op]) => op)).toEqual([
+    "wa_reservar_plantilla",
+    "wa_omitir_plantilla",
+  ])
 })
