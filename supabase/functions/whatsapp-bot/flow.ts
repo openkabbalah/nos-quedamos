@@ -384,6 +384,8 @@ export async function decidir(j: Job, env: Env): Promise<Decision> {
         : "nombre"
   let avisoFotos = s.avisoFotos
   const anterior = j.history?.filter((m) => m.direccion === "out").at(-1)?.texto
+  const trasRecordatorio =
+    anterior === "Plantilla: seguimiento_prueba" || anterior === "Plantilla: alta_incompleta"
   function pasoActual(): Paso {
     if (p !== "nombre" && p !== "localidad") return p
     if (!d.nombre) return "nombre"
@@ -481,7 +483,7 @@ export async function decidir(j: Job, env: Env): Promise<Decision> {
   if (medias.length || text === "[sin texto]") return retry()
   if (
     /^(?:si|dale|hola|retomemos|continuar|seguir|sigamos|ok)[!. ]*$/.test(limpio(text)) &&
-    anterior === "Plantilla: seguimiento_prueba"
+    trasRecordatorio
   )
     return next(p)
   const mail = text
@@ -622,7 +624,7 @@ export async function decidir(j: Job, env: Env): Promise<Decision> {
   if (quiereDemo) return next(pasoActual(), demo)
   if (a.intencion === "confuso") return retry(a.respuesta)
   if (p === "confirmar" && !cambio && a.acepta && !preguntaExplicita && !faltantes(d).length) {
-    if (!s.resumen || anterior === "Plantilla: seguimiento_prueba") return next("confirmar")
+    if (!s.resumen || trasRecordatorio) return next("confirmar")
     return { op: "alta", perfil: completar(d), fotos }
   }
   if (!cambio && s.paso && p === s.paso)
