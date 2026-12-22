@@ -1,0 +1,180 @@
+[
+  {
+    "id": "alojamiento",
+    "titulo": "Cargá tu alojamiento en 5 pasos",
+    "minutos": 5,
+    "nota": "Guardá los cambios en cada pantalla.",
+    "pasos": [
+      {
+        "texto": "Completá los datos del alojamiento y su ubicación.",
+        "imagen": "datos.svg",
+        "alt": "Alojamiento, con «Nombre» resaltado."
+      },
+      {
+        "texto": "Cargá los tipos de unidad, sus precios y las unidades.",
+        "imagen": "tipos.svg",
+        "alt": "Ajustes, con «Tipos» resaltado."
+      },
+      {
+        "texto": "Subí fotos de tu alojamiento.",
+        "imagen": "fotos.svg",
+        "alt": "Fotos y video, con «Agregar fotos» resaltado."
+      },
+      {
+        "texto": "Elegí la seña y el medio de pago.",
+        "imagen": "cobros.svg",
+        "alt": "Cobros, con «Seña (%)» resaltado."
+      },
+      {
+        "texto": "Escribí tus condiciones de cancelación.",
+        "imagen": "politicas.svg",
+        "alt": "Alojamiento, con «Políticas de cancelación» resaltado."
+      }
+    ]
+  },
+  {
+    "id": "reservas",
+    "titulo": "Gestioná reservas y bloqueos",
+    "minutos": 2,
+    "nota": "Para terminar un bloqueo, tocá «Crear bloqueo».",
+    "pasos": [
+      {
+        "texto": "Buscá la reserva por nombre o código en Reservas.",
+        "imagen": "buscar.svg",
+        "alt": "Reservas, con «Nombre o código» resaltado."
+      },
+      {
+        "texto": "Para una reserva manual, tocá un día libre en Calendario.",
+        "imagen": "libre.svg",
+        "alt": "Calendario, con «Día libre» resaltado."
+      },
+      {
+        "texto": "Completá las fechas y los datos del huésped en Reserva.",
+        "imagen": "reserva.svg",
+        "alt": "Reserva, con «Unidad» resaltado."
+      },
+      {
+        "texto": "Tocá «Crear reserva».",
+        "imagen": "crear.svg",
+        "alt": "Reserva, con «Crear reserva» resaltado."
+      },
+      {
+        "texto": "Para cerrar fechas, elegí «Bloqueo» desde un día libre.",
+        "imagen": "bloqueo.svg",
+        "alt": "Calendario, con «Bloqueo» resaltado."
+      }
+    ]
+  },
+  {
+    "id": "transferencia",
+    "titulo": "Confirmá una reserva por transferencia",
+    "minutos": 1,
+    "nota": "Un comprobante solo no alcanza.",
+    "pasos": [
+      {
+        "texto": "Abrí la ficha de la reserva en Reservas.",
+        "imagen": "ficha.svg",
+        "alt": "Reservas, con «Seña pendiente» resaltado."
+      },
+      {
+        "texto": "Verificá el ingreso del dinero en tu cuenta bancaria.",
+        "imagen": "banco.svg",
+        "alt": "Tu banco, con «Transferencia» resaltado."
+      },
+      {
+        "texto": "Tocá «Verificar seña» en Pagos registrados de la ficha.",
+        "imagen": "verificar.svg",
+        "alt": "Pagos registrados, con «Verificar seña» resaltado."
+      }
+    ]
+  },
+  {
+    "id": "precios",
+    "titulo": "Cambiá precios y temporadas",
+    "minutos": 2,
+    "nota": "",
+    "pasos": [
+      {
+        "texto": "En Ajustes, cambiá el precio base en Tipos.",
+        "imagen": "base.svg",
+        "alt": "Tipos, con «Precio base ($)» resaltado."
+      },
+      {
+        "texto": "Tocá «Guardar cambios».",
+        "imagen": "guardar.svg",
+        "alt": "Tipos, con «Guardar cambios» resaltado."
+      },
+      {
+        "texto": "En Temporadas, tocá «Agregar».",
+        "imagen": "temporada.svg",
+        "alt": "Temporadas, con «Agregar» resaltado."
+      },
+      {
+        "texto": "Completá nombre, tipo de unidad, fechas, precio y mínimo de noches.",
+        "imagen": "precio.svg",
+        "alt": "Temporadas, con «Precio ($)» resaltado."
+      },
+      {
+        "texto": "Tocá «Guardar cambios».",
+        "imagen": "guardar-temporada.svg",
+        "alt": "Temporadas, con «Guardar cambios» resaltado."
+      }
+    ]
+  },
+  {
+    "id": "link",
+    "titulo": "Compartí tu link de reservas",
+    "minutos": 1,
+    "nota": "Compartilo después de publicar tu alojamiento.",
+    "pasos": [
+      {
+        "texto": "En Ajustes, tocá «Ver página pública» dentro de Alojamiento.",
+        "imagen": "publica.svg",
+        "alt": "Alojamiento, con «Ver página pública» resaltado."
+      },
+      {
+        "texto": "Copiá el link desde la barra de direcciones.",
+        "imagen": "copiar.svg",
+        "alt": "Navegador, con «nosquedamos…» resaltado."
+      },
+      {
+        "texto": "Pegá el link en tu mensaje de WhatsApp.",
+        "imagen": "mensaje.svg",
+        "alt": "WhatsApp, con «Pegar» resaltado."
+      }
+    ]
+  },
+  {
+    "id": "ical",
+    "titulo": "Conectá Airbnb o Booking por iCal",
+    "minutos": 3,
+    "nota": "Para el último paso, tocá «Copiar enlace» en Plan.",
+    "pasos": [
+      {
+        "texto": "Copiá el enlace del calendario de Airbnb o Booking.",
+        "imagen": "externo.svg",
+        "alt": "Calendario externo, con «Exportar calendario» resaltado."
+      },
+      {
+        "texto": "En Plan, elegí Airbnb o Booking para tu unidad.",
+        "imagen": "canal.svg",
+        "alt": "Airbnb y Booking, con «Airbnb o Booking» resaltado."
+      },
+      {
+        "texto": "Pegá el enlace del calendario en el campo de abajo.",
+        "imagen": "pegar.svg",
+        "alt": "Airbnb y Booking, con «Pegá el enlace .ics» resaltado."
+      },
+      {
+        "texto": "Tocá «Conectar».",
+        "imagen": "conectar.svg",
+        "alt": "Airbnb y Booking, con «Conectar» resaltado."
+      },
+      {
+        "texto": "Pegá el enlace de Nos Quedamos en Airbnb o Booking.",
+        "imagen": "exportar.svg",
+        "alt": "Airbnb y Booking, con «Copiar enlace» resaltado."
+      }
+    ]
+  }
+]

@@ -1,3 +1,4 @@
+import { contactoWhatsApp } from "@/lib/contacto"
 import { serverClient } from "@/lib/supabase/server"
 import { supabaseUrl, publishableKey } from "@/lib/supabase/config"
 import { localDate } from "@/lib/dates"
@@ -20,6 +21,7 @@ export default async function Page({
     if (data?.length)
       return (
         <Panel
+          whatsapp={contactoWhatsApp}
           properties={data}
           seen={seen ?? ["saltar"]}
           email={user.email ?? ""}
