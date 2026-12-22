@@ -1,4 +1,5 @@
 "use client"
+import { Guia } from "./guia"
 import { SetupList, Tour } from "./tour"
 import { firstStep, type Step } from "@/lib/tour"
 import Link from "next/link"
@@ -72,6 +73,7 @@ const navigation = [
 type Page = (typeof navigation)[number][0]
 type Props = {
   seen?: string[]
+  whatsapp?: string
   properties: Property[]
   email: string
   today: string
@@ -96,6 +98,7 @@ export function Panel(props: Props) {
 }
 
 function Workspace({
+  whatsapp,
   properties,
   seen,
   endGuide,
@@ -390,6 +393,17 @@ function Workspace({
             </Button>
           )}
         </header>
+        {page === "Inicio" && (
+          <button
+            className="mb-4 flex min-h-12 w-full items-center gap-3 rounded-xl border bg-[#E6FBFE] px-4 text-base font-semibold text-[#075E6E] hover:underline"
+            onClick={() => {
+              go("Ayuda")
+              window.scrollTo(0, 0)
+            }}
+          >
+            <CircleHelp aria-hidden /> Guía rápida <span className="ml-auto">5 min</span>
+          </button>
+        )}
         {step && <Tour key={step} step={step} owner={owner} move={move} />}
         {owner && !src.demo && page === "Inicio" && (
           <SetupList p={p.id} slug={p.slug} epoch={epoch} open={setup} />
@@ -505,13 +519,7 @@ function Workspace({
             </div>
           </>
         )}
-        {page === "Ayuda" && (
-          <p className="rounded-lg border bg-white p-5">
-            Elegí una celda libre para reservar o bloquear. Arrastrá la barra para cambiar la
-            unidad o la fecha. Usá los extremos para modificar la duración. También podés abrir
-            la ficha y editar la estadía.
-          </p>
-        )}
+        {page === "Ayuda" && <Guia property={p} whatsapp={whatsapp} setup={setup} />}
         {owner && (page === "Fotos" || page === "Ubicación") && (
           <Settings
             key={p.id + page}
