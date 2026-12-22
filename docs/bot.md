@@ -33,7 +33,7 @@ En producción usá **Embedded Signup → conectar app existente** con el númer
 ## Conversación y límites
 
 - El modelo recibe el perfil, los campos pendientes y hasta ocho mensajes anteriores de ese lead en orden cronológico. Las consultas de venta se responden con `conocimiento.ts` sin avanzar el registro. Revisá esa base al cambiar precios o condiciones.
-- El primer mensaje puede incluir varios datos. Se pide nombre y localidad y se explica el uso de los datos y las fotos. Una afirmación clara como “Acepto” solo vale en respuesta a la propuesta. Se registra el texto exacto en el evento de consentimiento. La cuenta requiere otra afirmación después del resumen.
+- Pedí juntos cantidad y capacidad de todos los tipos. El resumen incluye zona, unidades, tarifa nocturna, correo y cantidad de fotos. La única confirmación autoriza crear la cuenta y el borrador y explica los enlaces públicos. La versión 3 de consentimiento referencia la respuesta original y el turno del resumen. Si se corrige un dato hay que revisar el resumen actualizado.
 - Para crear el borrador hacen falta también el correo y los tipos de unidad con nombre, cantidad, capacidad y tarifa por noche. Se suman las cantidades (hasta 100). Canales y calendario son opcionales. Si faltan horarios se sugieren 14:00 y 10:00. Los datos pendientes quedan registrados en el evento de alta y los servicios y políticas faltantes figuran como “A completar en el panel”.
 - Se admiten hasta 10 imágenes JPEG, PNG o WebP de 5 MiB cada una. Se guardan referencias temporales hasta recibir **LISTO** y la confirmación del resumen. Después se descargan desde Meta y se suben al bucket público con rutas aleatorias. Quien tenga la URL de una foto podrá verla incluso antes de publicar el alojamiento.
 - La creación del borrador, tipos, unidades, invitación del equipo y prueba activa se hace en una transacción. La invitación de Auth se envía después. Si falla, Fer debe revisar la ficha y la invitación antes de reintentar el acceso. El dueño acepta su correo, revisa Ajustes y publica explícitamente en `/panel/publicar`.
@@ -47,7 +47,7 @@ Pedí aprobación en WhatsApp Manager, idioma español de Argentina (`es_AR`), p
 ## Verificación
 
 - Ejecutá `npx vitest run lib/whatsapp-bot.test.ts` y la suite SQL de CI con `supabase/tests/whatsapp_bot.sql`. Para el runtime, desde la carpeta de la función corré `deno check --no-lock index.ts`.
-- Desde el destinatario habilitado escribí al número de prueba. Verificá saludo, preguntas de hasta dos datos, consentimiento, correo controlado, unidades, fotos y confirmación. Antes de publicar comprobá que la URL pública no muestre el borrador. Revisá la invitación y publicá únicamente en desarrollo.
+- Desde el destinatario habilitado escribí al número de prueba. Verificá saludo, correo controlado, unidades, fotos y confirmación única. Antes de publicar comprobá que la URL pública no muestre el borrador. Revisá la invitación y publicá únicamente en desarrollo.
 - En conversaciones independientes probá una derivación y una baja. Repetí un evento con el mismo wamid y verificá que aparezca una sola vez. El número de prueba no reproduce toda la coexistencia. Al habilitarla, verificá el eco y la pausa con una conversación controlada antes de activar anuncios. No copies cuerpos, firmas, URLs de verificación ni teléfonos a logs.
 
 El aviso a Fer usa el ID del mensaje que originó la derivación como clave estable. Hace hasta tres intentos de 12 segundos cada uno, con esperas de uno y dos segundos. Si fallan, la derivación queda registrada en Leads.
@@ -68,7 +68,7 @@ El bot queda pausado. Durante las 12 horas siguientes puede enviar un solo recor
 
 Aplicá primero `20261228100000_bot_mejoras_leads.sql` y luego `20261229100000_bot_horario_recontacto.sql`. Después desplegá `whatsapp-bot`. Verificá pg_cron, pg_net, el secreto de Vault `whatsapp_bot_url` y el job existente `wa-reanudar`. La migración actualiza funciones y el job sin reescribir conversaciones.
 
-El webhook acusa recibo enseguida. Tras ocho segundos de silencio, `wa_lote` agrupa los mensajes pendientes del mismo lead, conserva los originales y entrega un solo turno. Alma Calma se muestra únicamente como demo. El permiso para usar datos y fotos se gestiona en el flujo con dos respuestas intermedias como mínimo.
+El webhook acusa recibo enseguida. Tras ocho segundos de silencio, `wa_lote` agrupa los mensajes pendientes del mismo lead, conserva los originales y entrega un solo turno. Alma Calma se muestra únicamente como demo.
 
 El cron corre cada minuto. El recordatorio único apunta a 2 h 30 min desde el último mensaje del lead. Se envía de lunes a sábado entre las 08:00 inclusive y las 21:00 exclusive en Córdoba, excepto feriados nacionales. Si el momento ideal queda afuera, se usa la próxima apertura dentro de las 24 h. Si la ventana vence antes, se adelanta al último minuto hábil, respetando 30 minutos de espera. Si no hay horario posible, Fer ve **sin recontacto posible** en la línea de tiempo. Este recordatorio de leads nuevos sigue siendo de texto libre.
 
@@ -81,3 +81,11 @@ Hay un solo intento por lead y plantilla. Si Graph rechaza el envío o no lo con
 La función privada `wa_habil` calcula los feriados nacionales fijos, trasladables, Carnaval y Viernes Santo según la Ley 27.399. Revisá cada año los traslados excepcionales por decreto en el calendario oficial y actualizá esa función cuando corresponda. Los días no laborables turísticos y los feriados configurados por un alojamiento no forman parte del calendario nacional del bot.
 
 Revisá en `lead_eventos` el estado `recordatorio_reservado`, `recordatorio_enviado` o `recordatorio_fallido`. Ante una entrega incierta se evita reintentar para prevenir duplicados.
+
+## Onboarding y avisos internos
+
+Aplicá primero `20270105100000_bot_onboarding.sql` y después redesplegá `whatsapp-bot`. El cron existente busca borradores completados y conversaciones en las que el bot lleva más de una hora esperando respuesta. El alta genera un aviso en el próximo ciclo. Para esperas rige el horario hábil del bot en Córdoba. Se manda un correo a FER_EMAIL por período de silencio, con hasta tres intentos y una clave estable. El evento aviso_fer identifica el intento, no garantiza entrega.
+
+En email, tipos, fotos o confirmación, pasadas 24 horas desde ambos mensajes se puede usar una única vez `seguimiento_prueba` sin parámetros, en horario hábil y solo con WA_PLANTILLAS=1. Antes de habilitarlo verificá que el texto aprobado sea aplicable también a una prueba aún no iniciada. No se envía si ya se intentó otro recordatorio inicial, hay baja, pausa o derivación. Al responder se retoma el paso guardado. Una respuesta afirmativa a la plantilla nunca autoriza el alta.
+
+Para la revisión semanal buscá en lead_eventos el tipo pregunta_sin_respuesta. detalle.mensaje apunta al último mensaje del turno en lead_mensajes. Revisá también los mensajes consecutivos de esa conversación. No se copian los textos al log.
