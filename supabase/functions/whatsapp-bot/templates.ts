@@ -1,4 +1,9 @@
-export const templates = ["seguimiento_prueba", "prueba_por_vencer", "bienvenida"] as const
+export const templates = [
+  "alta_incompleta",
+  "seguimiento_prueba",
+  "prueba_por_vencer",
+  "bienvenida",
+] as const
 export function contenido(
   at: number,
   now: number,
@@ -36,8 +41,9 @@ export type DatosPlantilla = {
   trial_fin: string | null
 }
 
-// Posiciones del cuerpo aprobado en es_AR, en orden desde {{1}}.
+// Posiciones del cuerpo en es_AR, en orden desde {{1}}.
 const orden = {
+  alta_incompleta: ["nombre_contacto"],
   seguimiento_prueba: ["nombre_contacto", "nombre_alojamiento"],
   prueba_por_vencer: ["nombre_contacto", "trial_fin"],
 } as const satisfies Record<PlantillaPrueba, readonly (keyof DatosPlantilla)[]>
@@ -82,6 +88,7 @@ export function turnoValido(
     ahora >= cierre - 13 * 3600000 &&
     ahora < cierre &&
     (nombre === "prueba_por_vencer" ||
-      (nombre === "seguimiento_prueba" && ahora - entrada > 86400000))
+      ((nombre === "seguimiento_prueba" || nombre === "alta_incompleta") &&
+        ahora - entrada > 86400000))
   )
 }

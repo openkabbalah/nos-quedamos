@@ -74,7 +74,7 @@ El cron corre cada minuto. El recordatorio único apunta a 2 h 30 min desde el �
 
 ## Seguimiento de pruebas
 
-Aplicá `20270101100000_bot_plantillas.sql` y redesplegá `whatsapp-bot`. Fer gestiona la activación con `WA_PLANTILLAS=1`. El cron usa el horario hábil anterior y exige al menos un mensaje entrante. Envía `seguimiento_prueba` tras más de 24 h sin respuesta si quedan más de tres días, y `prueba_por_vencer` únicamente el día en que faltan tres días, incluso si la ventana sigue abierta. Si ese día es inhábil se omite el aviso. No se programa `bienvenida`.
+Aplicá `20270101100000_bot_plantillas.sql` y redesplegá `whatsapp-bot`. Fer gestiona la activación con `WA_PLANTILLAS=1`. El cron usa el horario hábil anterior y exige al menos un mensaje entrante. Envía `prueba_por_vencer` únicamente el día en que faltan tres días, incluso si la ventana sigue abierta. Si ese día es inhábil se omite el aviso. No se programa `bienvenida`.
 
 Hay un solo intento por lead y plantilla. Si Graph rechaza el envío o no lo confirma, se registra `plantilla_fallida`, se pausa el bot y se marca el seguimiento manual para hoy. Revisá en Meta antes de contactar al lead, ya que un timeout no confirma el rechazo.
 
@@ -86,17 +86,23 @@ Revisá en `lead_eventos` el estado `recordatorio_reservado`, `recordatorio_envi
 
 Aplicá primero `20270105100000_bot_onboarding.sql` y después redesplegá `whatsapp-bot`. El cron existente busca borradores completados y conversaciones en las que el bot lleva más de una hora esperando respuesta. El alta genera un aviso en el próximo ciclo. Para esperas rige el horario hábil del bot en Córdoba. Se manda un correo a FER_EMAIL por período de silencio, con hasta tres intentos y una clave estable. El evento aviso_fer identifica el intento, no garantiza entrega.
 
-En email, tipos, fotos o confirmación, pasadas 24 horas desde ambos mensajes se puede usar una única vez `seguimiento_prueba` con los datos del alojamiento, en horario hábil y solo con WA_PLANTILLAS=1. Antes de habilitarlo verificá que el texto aprobado sea aplicable también a una prueba aún no iniciada. No se envía si ya se intentó otro recordatorio inicial, hay baja, pausa o derivación. Al responder se retoma el paso guardado. Una respuesta afirmativa a la plantilla nunca autoriza el alta.
+Con la adenda 31b, después de más de 24 horas desde ambos mensajes, en horario hábil y con `WA_PLANTILLAS=1`, se admite un solo intento de recontacto por lead entre ambas plantillas. La baja, la pausa, la derivación y los recordatorios iniciales previos lo impiden.
+
+- `alta_incompleta` corresponde a nombre, localidad, tipos, fotos o confirmar sin alojamiento vinculado. Marketing, es_AR, en revisión. Mantené desactivado el envío hasta su aprobación.
+- `seguimiento_prueba` requiere un prospecto sin paso de alta, sin prueba iniciada y con un evento `motor_visto` en `lead_eventos`. Enviar el enlace por sí solo no acredita la visita.
+
+Al responder se retoma el paso guardado. Una respuesta afirmativa a la plantilla nunca autoriza el alta.
 
 Para la revisión semanal buscá en lead_eventos el tipo pregunta_sin_respuesta. detalle.mensaje apunta al último mensaje del turno en lead_mensajes. Revisá también los mensajes consecutivos de esa conversación. No se copian los textos al log.
 
 ## Parámetros de las plantillas de Marketing (es_AR)
 
-Antes del merge aplicá `20270106100000_plantillas_parametros.sql`. Después redesplegá `whatsapp-bot`. La migración no activa envíos. El orden del cuerpo se define en la constante `orden` de `templates.ts`.
+Antes del merge aplicá `20270106100000_plantillas_parametros.sql` y `20270107100000_bot_alta_incompleta.sql`. Después redesplegá `whatsapp-bot`. La migración no activa envíos. El orden del cuerpo se define en la constante `orden` de `templates.ts`.
 
 | Plantilla          | {{1}}                      | {{2}}                                               |
 | ------------------ | -------------------------- | --------------------------------------------------- |
+| alta_incompleta    | Primer nombre del contacto | —                                                   |
 | seguimiento_prueba | Primer nombre del contacto | Nombre del alojamiento                              |
 | prueba_por_vencer  | Primer nombre del contacto | Fin de prueba en Córdoba, por ejemplo «15 de enero» |
 
-Si falta el contacto se usa «buenas». Cada variable ocupa una sola línea de hasta 60 caracteres. Si falta el segundo dato se registra `plantilla_no_corresponde` sin consumir el intento ni pausar el bot. Al completar el dato se vuelve a evaluar el horario y la elegibilidad. Las fallas anteriores de Graph siguen en revisión manual.
+Si falta el contacto se usa «buenas». Cada variable ocupa una sola línea de hasta 60 caracteres. Si la plantilla requiere un segundo dato y falta se registra `plantilla_no_corresponde` sin consumir el intento ni pausar el bot. Al completar el dato se vuelve a evaluar el horario y la elegibilidad. Las fallas anteriores de Graph siguen en revisión manual.

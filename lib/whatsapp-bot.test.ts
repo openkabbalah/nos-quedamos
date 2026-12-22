@@ -799,7 +799,7 @@ it("sin interruptor, baja o derivación no envía plantillas", async () => {
   expect(fetch).not.toHaveBeenCalled()
 })
 
-it.each(["seguimiento_prueba", "prueba_por_vencer"])(
+it.each(["alta_incompleta", "seguimiento_prueba", "prueba_por_vencer"])(
   "envía una sola vez %s y registra wamid",
   async (nombre) => {
     vi.spyOn(Date, "now").mockReturnValue(hasta - 13 * 3600000)
@@ -823,13 +823,17 @@ it.each(["seguimiento_prueba", "prueba_por_vencer"])(
         components: [
           {
             type: "body",
-            parameters: [
-              { type: "text", text: "Carlos" },
-              {
-                type: "text",
-                text: nombre === "seguimiento_prueba" ? "Cabañas del Valle" : "15 de enero",
-              },
-            ],
+            parameters:
+              nombre === "alta_incompleta"
+                ? [{ type: "text", text: "Carlos" }]
+                : [
+                    { type: "text", text: "Carlos" },
+                    {
+                      type: "text",
+                      text:
+                        nombre === "seguimiento_prueba" ? "Cabañas del Valle" : "15 de enero",
+                    },
+                  ],
           },
         ],
       },
@@ -1039,18 +1043,24 @@ it("pide corregir el correo y normaliza Perosnal antes de clasificar", async () 
     "Personal",
   )
 })
-it("retoma el último paso tras la plantilla sin interpretar el sí como permiso", async () => {
-  const a = await decidir(
-    {
-      ...job,
-      text: "Sí",
-      history: [{ direccion: "out", texto: "Plantilla: seguimiento_prueba" }],
-      state: { paso: "confirmar", resumen: true, perfil: ficha },
-    },
-    env,
-  )
-  expect(a).toMatchObject({ op: "estado", reply: expect.stringContaining("enlaces públicos") })
-})
+it.each(["alta_incompleta", "seguimiento_prueba"])(
+  "retoma el último paso tras %s sin interpretar el sí como permiso",
+  async (nombre) => {
+    const a = await decidir(
+      {
+        ...job,
+        text: "Sí",
+        history: [{ direccion: "out", texto: "Plantilla: " + nombre }],
+        state: { paso: "confirmar", resumen: true, perfil: ficha },
+      },
+      env,
+    )
+    expect(a).toMatchObject({
+      op: "estado",
+      reply: expect.stringContaining("enlaces públicos"),
+    })
+  },
+)
 it.each(["alta", "espera"])(
   "avisa a Fer por mail una vez por evento de %s",
   async (motivo) => {
@@ -1146,4 +1156,14 @@ it.each([
     "wa_reservar_plantilla",
     "wa_omitir_plantilla",
   ])
+})
+
+it("el alta incompleta no requiere alojamiento ni fecha y saluda sin nombre", () => {
+  expect(
+    parametros("alta_incompleta", {
+      nombre_contacto: null,
+      nombre_alojamiento: null,
+      trial_fin: null,
+    }),
+  ).toEqual(["buenas"])
 })
