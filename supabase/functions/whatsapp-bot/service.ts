@@ -1,9 +1,12 @@
+import { demo } from "./conocimiento.ts"
+import { numeroFer, opcional, resumenFer, type DatosAviso } from "./fer.ts"
 import { BotError, diagnostic, logFailure } from "./errors.ts"
 import { sendNotice } from "../_shared/mail.ts"
 import { sinFotos, baja, decidir, sinRespuesta, type Env, type Job } from "./flow.ts"
 import {
   contenido,
   parametros,
+  avisoLead,
   type DatosPlantilla,
   turnoValido,
   type PlantillaPrueba,
@@ -156,6 +159,67 @@ export async function enviar(
   }
   throw new BotError("No se confirmó el envío")
 }
+export async function avisarWhatsApp(
+  env: Env,
+  rpc: Rpc,
+  lead: string,
+  origen: string,
+  motivo: "derivacion" | "espera",
+) {
+  const numero = numeroFer(env)
+  if (!numero) return
+  const destino = "+" + numero
+  const aprobada =
+    opcional(env, "WA_PLANTILLAS") === "1" && opcional(env, "WA_AVISO_FER_APROBADA") === "1"
+  const datos = (await rpc("wa_aviso_whatsapp", {
+    destino,
+    lead,
+    origen,
+    motivo,
+  })) as DatosAviso | null
+  if (!datos) return
+  const lineas = resumenFer(datos, motivo)
+  for (let i = 0; i < 3; i++) {
+    if (i) await wait(1000 * 2 ** (i - 1))
+    const body = avisoLead(datos.entrada, Date.now(), lineas, aprobada)
+    if (!body) return
+    // Un timeout puede ocultar una entrega exitosa. Reintentar solo rechazos explícitos.
+    const r = await publicar(destino, body, env)
+    if (r.ok) return
+    if (r.status !== 429 && r.status < 500) break
+  }
+  throw new BotError("No se confirmó el aviso a Fer")
+}
+
+async function notificar(
+  env: Env,
+  rpc: Rpc,
+  lead: string,
+  id: string,
+  motivo: "alta" | "espera" | "derivacion",
+  subject?: string,
+  detalle?: string,
+) {
+  const correo = async () => {
+    for (let i = 0; i < 3; i++) {
+      try {
+        return await avisar(lead, env, id, subject, detalle)
+      } catch {
+        if (i < 2) await wait(1000 * 2 ** i)
+      }
+    }
+    console.error("No se confirmó el correo a Fer")
+  }
+  await Promise.all([
+    correo(),
+    motivo === "alta"
+      ? undefined
+      : avisarWhatsApp(env, rpc, lead, id, motivo).catch(() =>
+          console.error("No se confirmó el WhatsApp a Fer"),
+        ),
+  ])
+}
+
 async function avisar(
   id: string,
   env: Env,
@@ -198,25 +262,12 @@ export async function avisarFer(env: Env, rpc: Rpc) {
       "Unidades: " + (a.unidades ?? "sin definir"),
       "Fotos: " + a.fotos,
     ].join(" · ") + "\n"
-  for (let i = 0; i < 3; i++) {
-    try {
-      await avisar(a.lead, env, a.id, subject, detalle)
-      return true
-    } catch {
-      if (i < 2) await wait(1000 * 2 ** i)
-    }
-  }
-  console.error("No se confirmó el aviso de onboarding")
+  await notificar(env, rpc, a.lead, a.id, a.motivo, subject, detalle)
   return true
 }
 function contactoFer(env: Env, seguimiento: boolean) {
-  let numero: string
-  try {
-    numero = env("FER_WHATSAPP").trim()
-  } catch {
-    return ""
-  }
-  if (!/^[1-9]\d{9,14}$/.test(numero)) return ""
+  const numero = numeroFer(env)
+  if (!numero) return ""
   const local = /^549353(\d{3})(\d{4})$/.exec(numero)
   const telefono = local ? `+54 9 353 ${local[1]}-${local[2]}` : "+" + numero
   return seguimiento
@@ -253,14 +304,7 @@ export async function procesar(j: Job, env: Env, rpc: Rpc) {
       revisar: reply === sinRespuesta,
     })
     if (typeof id !== "string") return
-    for (let i = 0; i < 3; i++) {
-      try {
-        return await avisar(id, env, j.id)
-      } catch {
-        if (i < 2) await wait(1000 * 2 ** i)
-      }
-    }
-    console.error("Derivación registrada sin entrega de correo")
+    await notificar(env, rpc, id, j.id, "derivacion")
   }
   if (!j.enabled) {
     const desde = Date.parse(j.state.derivacion ?? "")
@@ -349,10 +393,14 @@ export async function recordar(env: Env, rpc: Rpc) {
   if ("manual" in j) return true
   const mensaje =
     j.paso === "nombre"
-      ? "¿Seguimos con la prueba? Cuando puedas, contame el nombre y la localidad del alojamiento."
+      ? "¿Querés ver cómo queda? " +
+        demo +
+        "\nSi te sirve, pasame el nombre y la localidad de tu alojamiento y te armo el borrador sin costo ni tarjeta."
       : j.paso === "localidad"
-        ? "¿En qué localidad está tu alojamiento? Cuando quieras, seguimos con la prueba."
-        : "¿Te quedó alguna duda sobre la prueba? Estoy acá para ayudarte."
+        ? "Mirá cómo se ven las fechas libres y el precio final: " +
+          demo +
+          "\nCon la localidad de tu alojamiento seguimos armando el borrador."
+        : "¿Te quedó alguna duda sobre la prueba? Mirá este ejemplo: " + demo
   let externo: string | null = null
   try {
     externo = await enviar(

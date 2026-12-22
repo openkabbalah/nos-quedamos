@@ -92,7 +92,7 @@ const preguntas = {
     "¿Qué tipos de unidad tenés? Pasame juntos cuántas hay de cada tipo y para cuántas personas son.",
   fotos: "Podés mandar hasta 10 fotos, de a una. Escribí LISTO para seguir con o sin fotos.",
   confirmar:
-    "Las fotos tendrán enlaces públicos. Publicás vos cuando quieras. ¿Nos autorizás a usar estos datos y fotos para crear tu cuenta y el borrador sin publicar?",
+    "Las fotos tendrán enlaces públicos. Vos decidís cuándo publicar. ¿Uso estos datos y fotos para crear tu cuenta y el borrador sin publicar?",
   listo: "",
 }
 type Paso = keyof typeof preguntas
@@ -349,7 +349,11 @@ export async function decidir(j: Job, env: Env): Promise<Decision> {
     esPregunta(text) && /\b(medios?|formas?|metodos?) de pagos?\b/.test(limpio(text))
   if (derivar(consultaCobro ? text.replace(/pagos?/gi, "cobro") : text))
     return { op: "escalar" }
-  if (s.paso === "listo") {
+  const frase = limpio(text)
+  const booking = /\b(?:como|parecido a|igual a|tipo) (?:el )?booking\b/.test(frase)
+  const quiereDemo =
+    booking || /\b(demos?|demostracion|ejemplos?|como (?:se ve|queda|lo ve))\b/.test(frase)
+  if (s.paso === "listo" && !quiereDemo) {
     const palabras = limpio(text)
       .replace(/(.)\1+/gu, "$1")
       .replace(/[^a-z0-9👍]+/gu, " ")
@@ -393,18 +397,26 @@ export async function decidir(j: Job, env: Env): Promise<Decision> {
     return !d.email ? "email" : faltantes(d).length ? "tipos" : "fotos"
   }
   function next(paso: Paso, reply = pregunta(paso, d, fotos.length), fallos = 0): Decision {
-    const saludo =
-      !s.paso && !anterior ? "¡Hola! Soy el asistente de Fer de Nos Quedamos. " : ""
+    const inicio = !s.paso && !anterior
+    const saludo = inicio ? "¡Hola! Soy el asistente de Fer de Nos Quedamos. " : ""
+    const valor =
+      inicio && !reply.includes(demo)
+        ? "Mirá cómo queda: " +
+          demo +
+          "\nEs tu propio link de reservas directas, sin comisión. "
+        : ""
     const resumen = paso === "confirmar" && reply === pregunta(paso, d, fotos.length)
     if (reply.length > 4000)
       return { op: "escalar", reply: "Necesito ayuda para revisar tantos tipos de unidad." }
     return {
       op: "estado",
       state: { paso, perfil: d, fotos, avisoFotos, resumen, fallos },
-      reply: saludo + reply,
+      reply: saludo + valor + reply,
     }
   }
   function retry(duda = ""): Decision {
+    if (p === "confirmar" && esPregunta(text) && !duda)
+      return { op: "escalar", reply: sinRespuesta }
     if (s.fallos) return { op: "escalar", reply: "No pude entender bien ese dato." }
     const preguntaActual = pregunta(p, d, fotos.length)
     const reformular = {
@@ -424,6 +436,28 @@ export async function decidir(j: Job, env: Env): Promise<Decision> {
       1,
     )
   }
+  if (quiereDemo && !requiereConsulta(text, d.localidad)) {
+    const costo = /precio|cuesta|planes?|cuanto|tarifa/.test(frase)
+    const comision = /comision/.test(frase)
+    const valor = booking
+      ? "Con Nos Quedamos compartís tu propio link de reservas directas, sin comisión por reserva. "
+      : comision
+        ? "No cobramos comisión por reserva. "
+        : ""
+    return next(
+      p,
+      (costo ? "Base cuesta $49.000 y Pro $79.000 por mes. " : "") +
+        valor +
+        "Mirá cómo lo ve un huésped: " +
+        demo,
+    )
+  }
+  if (
+    !s.paso &&
+    !anterior &&
+    /^¡?hola[!, .]*quiero probar nos quedamos 15 dias gratis[!. ]*$/.test(frase)
+  )
+    return next("nombre")
   const identificando = p === "nombre" || p === "localidad"
   const datos = identificando && !j.media && !j.medias?.length && presentacion(text)
   if (datos) {
@@ -431,29 +465,6 @@ export async function decidir(j: Job, env: Env): Promise<Decision> {
     return next(pasoActual())
   }
   if (requiereConsulta(text, d.localidad)) return { op: "escalar", reply: sinRespuesta }
-  const quiereDemo = /\b(demo|demostracion|ejemplo|como (?:se ve|queda|lo ve))\b/.test(
-    limpio(text),
-  )
-  if (
-    quiereDemo &&
-    (!text.includes("\n") ||
-      limpio(text)
-        .split("\n")
-        .every((line) =>
-          /demo|ejemplo|como se ve|hola|gracias|precio|cuanto|comision|prueba|probar/.test(
-            line,
-          ),
-        ))
-  ) {
-    const costo = /precio|cuesta|planes?|cuanto|tarifa/.test(limpio(text))
-    const comision = /comision/.test(limpio(text))
-    return next(
-      p,
-      (costo ? "Base cuesta $49.000 y Pro $79.000 por mes. " : "") +
-        (comision ? "No cobramos comisión por reserva. " : "") +
-        demo,
-    )
-  }
   const medias = j.medias ?? (j.media ? [j.media] : [])
   if (p === "fotos") {
     if (medias.length && fotos.length < 10) {
@@ -552,17 +563,13 @@ export async function decidir(j: Job, env: Env): Promise<Decision> {
     .split(/(?<=[.!?])\s+|(?=¿)/)
     .filter(
       (frase) =>
-        !/(?:acepta[sr]?|autorizas|consentimiento|das permiso|das tu ok|podemos usar|usamos tus datos)/.test(
+        !/(?:acepta[sr]?|autorizas|consentimiento|das permiso|das tu ok|te parece bien|uso estos datos|confirmas|podemos usar|usamos tus datos)/.test(
           limpio(frase),
         ) || !frase.includes("?"),
     )
     .join(" ")
     .replace(/ +/g, " ")
     .trim()
-  if (quiereDemo && (a.intencion === "desconocida" || a.intencion === "confuso"))
-    return next(p, demo)
-  if (quiereDemo && !a.respuesta.includes("nosquedamos.com.ar/alma-calma"))
-    a.respuesta = (a.respuesta + " " + demo).trim()
   if (
     a.escalar_a_humano ||
     !["datos", "confuso", "pregunta_venta", "consulta_producto"].includes(a.intencion)
@@ -621,7 +628,6 @@ export async function decidir(j: Job, env: Env): Promise<Decision> {
       }
     return next(pasoActual(), a.respuesta)
   }
-  if (quiereDemo) return next(pasoActual(), demo)
   if (a.intencion === "confuso") return retry(a.respuesta)
   if (p === "confirmar" && !cambio && a.acepta && !preguntaExplicita && !faltantes(d).length) {
     if (!s.resumen || trasRecordatorio) return next("confirmar")
