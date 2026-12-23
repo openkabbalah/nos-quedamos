@@ -3,25 +3,19 @@
 // buscador, la disponibilidad y los 4 pasos de reserva son los mismos para todas.
 import "@fontsource-variable/plus-jakarta-sans"
 import Image from "next/image"
-import {
-  CalendarDays,
-  Coffee,
-  MapPin,
-  PawPrint,
-  Search,
-  ShieldCheck,
-  Sun,
-  Tag,
-} from "lucide-react"
+import { Coffee, MapPin, PawPrint, Search, Sun } from "lucide-react"
 import { shortDate, type Property, type StayRequest } from "@/lib/booking"
 import { pesos } from "@/lib/money"
+import { Badge, Hint, Direct } from "./offers"
 import { Details, Gallery, party } from "./property"
 import type { Tab } from "./selectors"
 
 export type TemplateProps = {
   p: Property
   r: StayRequest
-  open: (tab: Tab, explore?: boolean) => void
+  price: (unit: Unit) => React.ReactNode
+  hint: boolean
+  open: (tab: Tab, explore?: boolean, unit?: Unit) => void
   submit: () => void
   busy: boolean
   error: string
@@ -68,23 +62,26 @@ function UnitTile({
   p,
   demo,
   pick,
+  price,
   wide = false,
 }: {
   t: Unit
   i: number
   p: Property
   demo: boolean
-  pick: () => void
+  price: TemplateProps["price"]
+  pick: (unit: Unit) => void
   wide?: boolean
 }) {
   return (
-    <button onClick={pick} className="group block w-full self-start text-left">
+    <button onClick={() => pick(t)} className="group block w-full self-start text-left">
       <div
         className={
           "relative overflow-hidden rounded-2xl bg-secondary " +
           (wide ? "aspect-[4/3]" : "aspect-square")
         }
       >
+        <Badge name={p.offers?.[0]?.name} />
         <Image
           unoptimized
           fill
@@ -99,13 +96,14 @@ function UnitTile({
           .filter(Boolean)
           .join(" · ")}
       </p>
-      {t.price && (
-        <p className="mt-1 text-sm">
-          <span className="text-muted-foreground">desde </span>
-          <strong>{money(t.price)}</strong> noche
-          {demo && <span className="text-muted-foreground"> · estimada</span>}
-        </p>
-      )}
+      {price(t) ??
+        (t.price && (
+          <p className="mt-1 text-sm">
+            <span className="text-muted-foreground">desde </span>
+            <strong>{money(t.price)}</strong> noche
+            {demo && <span className="text-muted-foreground"> · estimada</span>}
+          </p>
+        ))}
     </button>
   )
 }
@@ -187,12 +185,14 @@ function MobileBar({
   submit,
   busy,
   demo,
+  hint,
   narrow = false,
 }: TemplateProps & { narrow?: boolean }) {
   const from = lowest(p)
   const ready = r.checkIn && r.checkOut
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-white px-5 py-3 shadow-[0_-4px_20px_rgb(0_0_0/0.06)]">
+      <Hint show={hint} />
       <div
         className={
           "mx-auto flex items-center justify-between gap-3 " + (narrow ? "max-w-2xl" : "")
@@ -226,9 +226,9 @@ function MobileBar({
 export function GaleriaTemplate(props: TemplateProps) {
   const { p, r, open, submit, busy, error, demo } = props
   const from = lowest(p)
-  const pick = () => open("Llegada")
+  const pick = (t: Unit) => open("Llegada", false, t)
   return (
-    <div style={font} className="pb-24 lg:pb-0">
+    <div style={font} className="pb-32 lg:pb-0">
       <h1 className="text-2xl font-semibold sm:text-[28px]">{p.name}</h1>
       <p className="mt-1 mb-5 flex items-center gap-1 text-sm font-medium underline underline-offset-2">
         <MapPin size={15} /> {p.location}
@@ -237,26 +237,9 @@ export function GaleriaTemplate(props: TemplateProps) {
       <div className="mt-10 grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_370px]">
         <div className="min-w-0">
           <div className="grid gap-5 border-b pb-8">
-            <div className="flex gap-4">
-              <ShieldCheck className="mt-0.5 shrink-0" />
-              <div>
-                <strong>Reservás directo con los dueños</strong>
-                <p className="text-sm text-muted-foreground">
-                  Sin intermediarios ni comisiones: el mejor precio está acá.
-                </p>
-              </div>
+            <div className="lg:hidden">
+              <Direct />
             </div>
-            {p.promo && (
-              <div className="flex gap-4">
-                <Tag className="mt-0.5 shrink-0" />
-                <div>
-                  <strong>{p.promo}</strong>
-                  <p className="text-sm text-muted-foreground">
-                    Se aplica solo al elegir las fechas.
-                  </p>
-                </div>
-              </div>
-            )}
             {highlights(p)
               .slice(0, 2)
               .map(([Icon, text]) => (
@@ -270,7 +253,15 @@ export function GaleriaTemplate(props: TemplateProps) {
           <h2 className="mt-8 mb-5 text-[22px]">Elegí dónde quedarte</h2>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
             {p.types.map((t, i) => (
-              <UnitTile key={t.id} t={t} i={i} p={p} demo={demo} pick={pick} />
+              <UnitTile
+                price={props.price}
+                key={t.id}
+                t={t}
+                i={i}
+                p={p}
+                demo={demo}
+                pick={pick}
+              />
             ))}
           </div>
           <Details p={p} compact />
@@ -283,6 +274,7 @@ export function GaleriaTemplate(props: TemplateProps) {
               {demo && <span className="text-sm text-muted-foreground"> · estimada</span>}
             </p>
           )}
+          <Hint show={props.hint} />
           <Fields r={r} open={open} />
           <button
             disabled={busy}
@@ -291,6 +283,7 @@ export function GaleriaTemplate(props: TemplateProps) {
           >
             {busy ? "Buscando…" : "Ver disponibilidad"}
           </button>
+          <Direct />
           <Alert error={error} />
           <p className="mt-3 text-center text-sm text-muted-foreground">
             Todavía no se te cobra nada
@@ -313,7 +306,7 @@ export function GaleriaTemplate(props: TemplateProps) {
 
 export function ExplorarTemplate(props: TemplateProps) {
   const { p, r, open, submit, busy, error, demo } = props
-  const pick = () => open("Llegada")
+  const pick = (t: Unit) => open("Llegada", false, t)
   const segment = "min-w-0 flex-1 px-5 py-3 text-left hover:bg-secondary/50 rounded-full"
   const label = "block text-xs font-bold"
   return (
@@ -336,6 +329,7 @@ export function ExplorarTemplate(props: TemplateProps) {
         </div>
       </section>
       <div className="relative z-10 mx-auto -mt-10 max-w-4xl">
+        <Hint show={props.hint} />
         <div className="flex flex-col gap-1 rounded-3xl bg-white p-2 shadow-[0_10px_30px_rgb(0_0_0/0.18)] sm:flex-row sm:items-center sm:rounded-full">
           <button className={segment} onClick={() => open("Llegada")}>
             <span className={label}>Llegada</span>
@@ -361,6 +355,7 @@ export function ExplorarTemplate(props: TemplateProps) {
             <Search size={18} /> {busy ? "Buscando…" : "Buscar"}
           </button>
         </div>
+        <Direct />
         <Alert error={error} />
         <button
           className="mt-3 w-full text-center text-sm underline"
@@ -370,11 +365,6 @@ export function ExplorarTemplate(props: TemplateProps) {
         </button>
       </div>
       <div className="mt-10 flex flex-wrap gap-2">
-        {p.promo && (
-          <span className="rounded-full bg-[#fdeee7] px-4 py-2 text-sm font-bold text-[#9a3d1c]">
-            {p.promo}
-          </span>
-        )}
         {highlights(p).map(([Icon, text]) => (
           <span
             key={text}
@@ -392,11 +382,11 @@ export function ExplorarTemplate(props: TemplateProps) {
         {p.types.map((t, i) => (
           <article key={t.id} className="overflow-hidden rounded-3xl bg-white shadow-sm">
             <div className="p-3 pb-0">
-              <UnitTile t={t} i={i} p={p} demo={demo} pick={pick} wide />
+              <UnitTile price={props.price} t={t} i={i} p={p} demo={demo} pick={pick} wide />
             </div>
             <div className="px-4 pt-2 pb-4">
               <button
-                onClick={pick}
+                onClick={() => pick(t)}
                 className="w-full rounded-xl border border-primary py-2.5 text-sm font-bold text-primary hover:bg-primary hover:text-primary-foreground"
               >
                 Ver fechas libres
@@ -438,7 +428,7 @@ export function ExplorarTemplate(props: TemplateProps) {
 
 export function CompactaTemplate(props: TemplateProps) {
   const { p, error, demo } = props
-  const pick = () => props.open("Llegada")
+  const pick = (t: Unit) => props.open("Llegada", false, t)
   return (
     <div style={font} className="mx-auto max-w-2xl pb-28">
       <Gallery name={p.name} photos={p.gallery} video={p.video} />
@@ -454,36 +444,19 @@ export function CompactaTemplate(props: TemplateProps) {
           </span>
         ))}
       </div>
-      {p.promo && (
-        <div className="flex items-center gap-4 border-b py-5">
-          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
-            <CalendarDays size={20} />
-          </span>
-          <div>
-            <strong>{p.promo}</strong>
-            <p className="text-sm text-muted-foreground">
-              Se aplica solo al elegir las fechas
-            </p>
-          </div>
-        </div>
-      )}
+      <Direct />
       <h2 className="mt-7 mb-4 text-xl">Alojamientos</h2>
       <div className="-mr-4 flex snap-x gap-4 overflow-x-auto pr-4 pb-2 [scrollbar-width:none] sm:-mr-7">
         {p.types.map((t, i) => (
           <div key={t.id} className="w-60 shrink-0 snap-start">
-            <UnitTile t={t} i={i} p={p} demo={demo} pick={pick} wide />
+            <UnitTile price={props.price} t={t} i={i} p={p} demo={demo} pick={pick} wide />
           </div>
         ))}
       </div>
       <h2 className="mt-8 mb-2 text-xl">Sobre el lugar</h2>
       <p className="leading-7 whitespace-pre-line">{p.description}</p>
       <ul className="mt-6 divide-y text-[15px]">
-        {(
-          [
-            ["Seña para reservar", p.percent ? p.percent + "%" : ""],
-            ["Reservás con", "los dueños, sin comisiones"],
-          ] as const
-        ).map(
+        {([["Seña para reservar", p.percent ? p.percent + "%" : ""]] as const).map(
           ([k, v]) =>
             v && (
               <li key={k} className="flex justify-between gap-4 py-3.5">

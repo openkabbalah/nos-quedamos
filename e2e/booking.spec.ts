@@ -14,8 +14,8 @@ async function findUnits(page: Page, date: string) {
       name: date.slice(0, 8) + String(Number(date.slice(-2)) + 5).padStart(2, "0"),
     })
     .click()
-  await page.getByRole("button", { name: "Listo" }).click()
-  await page.getByRole("button", { name: "Consultar disponibilidad" }).click()
+  await expect(page.getByText("¿Quiénes viajan?")).toBeVisible()
+  await page.getByRole("dialog").getByRole("button", { name: "Ver disponibilidad" }).click()
 }
 async function checkout(page: Page, date: string) {
   await findUnits(page, date)
@@ -163,8 +163,8 @@ test("la demo permite cotizar sin publicar el slug ni bloquear unidades", async 
   await page.getByRole("button", { name: "Mes siguiente" }).click()
   await page.getByRole("button", { name: date }).click()
   await page.getByRole("button", { name: arrival(24) }).click()
-  await page.getByRole("button", { name: "Listo" }).click()
-  await page.getByRole("button", { name: "Consultar disponibilidad" }).click()
+  await expect(page.getByText("¿Quiénes viajan?")).toBeVisible()
+  await page.getByRole("dialog").getByRole("button", { name: "Ver disponibilidad" }).click()
   await page.getByRole("button", { name: "Elegir", exact: true }).first().click()
   await page.getByRole("button", { name: "Continuar", exact: true }).click()
   for (const [name, value] of Object.entries({
@@ -233,4 +233,65 @@ test("galería ampliada, foco y foto actual de la unidad", async ({ page }) => {
   await card.getByRole("button", { name: "Elegir", exact: true }).click()
   await expect(page.getByRole("heading", { name: "Adicionales" })).toBeVisible()
   await expect(dialog).toHaveCount(0)
+})
+
+test("desde un bungalow, conserva la elección, muestra el ahorro y permite corregir fechas", async ({
+  page,
+}) => {
+  await page.goto("/alma-calma")
+  await expect(page.getByText("Empezá acá: elegí tus fechas")).toBeVisible()
+  await page.getByRole("button", { name: "Bungalow Superior", exact: true }).click()
+  const modal = page.getByRole("dialog")
+  await expect(modal.getByText("Bungalow Superior")).toBeVisible()
+  await expect(modal.getByRole("button", { name: "Continuar" })).toBeDisabled()
+  await modal.getByLabel("Mes siguiente").click()
+  await modal.getByLabel(arrival(18)).click()
+  await expect(modal.getByLabel(arrival(23))).toHaveAttribute(
+    "aria-describedby",
+    "promo-calendar",
+  )
+  await modal.getByLabel(arrival(23)).click()
+  await expect(modal.getByText("¿Quiénes viajan?")).toBeVisible()
+  await modal.getByRole("button", { name: "Ver disponibilidad" }).click()
+  const primera = page.getByRole("article").first()
+  await expect(primera.getByText("La que elegiste")).toBeVisible()
+  await expect(primera.getByRole("heading")).toContainText("Bungalow Superior")
+  await expect(primera.locator("del")).toHaveText("$ 600.000")
+  await expect(primera.getByText("Ahorrás $ 60.000 (-10%)")).toBeVisible()
+  await expect(primera.getByText(/En Booking/)).toHaveCount(0)
+  await page.getByRole("button", { name: "Cambiar fechas o huéspedes" }).click()
+  await page.getByRole("button", { name: /Llegada/ }).click()
+  await expect(modal.getByRole("button", { name: "Ver disponibilidad" })).toBeEnabled()
+})
+
+test("si no hay lugar, conserva fechas y permite corregir el grupo en el modal", async ({
+  page,
+}) => {
+  await page.goto("/alma-calma")
+  await page.getByRole("button", { name: "Ver fechas con promo" }).click()
+  const modal = page.getByRole("dialog")
+  await modal.getByLabel("Mes siguiente").click()
+  await modal.getByLabel(arrival(18)).click()
+  await modal.getByLabel(arrival(23)).click()
+  for (let i = 0; i < 11; i++) await modal.getByLabel("Sumar Adultos").click()
+  await modal.getByRole("button", { name: "Ver disponibilidad" }).click()
+  await expect(modal.getByRole("alert")).toContainText("No hay lugar")
+  await expect(modal.getByLabel("Restar Adultos")).toBeEnabled()
+})
+
+test("las tres portadas Pro conservan la cabaña en el calendario", async ({
+  page,
+  request,
+}) => {
+  const { demo_token } = await (await request.get(fixture + "demo")).json()
+  await page.goto("/vista/" + demo_token)
+  for (const look of ["Galería", "Explorar", "Compacta"]) {
+    await page.getByRole("button", { name: look + " · Pro" }).click()
+    await page
+      .getByRole("button", { name: /Cabaña del lago/ })
+      .first()
+      .click()
+    await expect(page.getByRole("dialog")).toContainText("Cabaña del lago")
+    await page.keyboard.press("Escape")
+  }
 })

@@ -1,6 +1,10 @@
 import type { QuoteOption, QuoteRequest } from "./pricing"
 export type StayRequest = Omit<QuoteRequest, "guestId">
-export type Option = QuoteOption<string> & { ref: string }
+export type Option = QuoteOption<string> & {
+  ref: string
+  savings?: { before: string; amount: string; percent: number } | null
+  comparison?: { total: string; amount: string } | null
+}
 export type Property = {
   slug: string
   id: string
@@ -30,6 +34,13 @@ export type Property = {
   color: string
   background?: string | null
   earliest: string
+  offers?: {
+    name: string
+    kind: "long_stay" | "early" | "last_minute" | "weekdays"
+    conditions: { min_nights?: number; min_days?: number; max_days?: number; days?: number[] }
+    percent: number | null
+    amount: string | null
+  }[]
   promo: string
   pro?: boolean
   googlePlace?: string | null

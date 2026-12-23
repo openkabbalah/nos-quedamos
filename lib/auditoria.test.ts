@@ -74,8 +74,14 @@ it("rechaza presupuestos si la conversión a centavos pierde precisión", async 
   expect(from).not.toHaveBeenCalled()
 })
 it("el calendario no ofrece una salida que search va a rechazar", async () => {
-  rpc.mockResolvedValue({ "2029-01-01": "100", "2029-01-02": "100" })
-  expect(await calendar("p", "2029-01-01", "2028-01-01")).toEqual({ "2029-01-01": "100" })
+  rpc.mockResolvedValue({
+    prices: { "2029-01-01": "100", "2029-01-02": "100" },
+    offers: { "2029-01-01": true, "2029-01-02": true },
+  })
+  expect(await calendar("p", "2029-01-01", "2028-01-01")).toEqual({
+    prices: { "2029-01-01": "100" },
+    offers: { "2029-01-01": true },
+  })
 })
 it("no abre un checkout público de un borrador aunque tenga tarifa y WhatsApp", async () => {
   const properties = query(null)

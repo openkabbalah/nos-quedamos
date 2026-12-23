@@ -115,6 +115,7 @@ const procedures = {
   set_cleaning: ["p", "unit", "status", "notes"],
   booking_page: ["p_slug"],
   booking_options: ["p_request"],
+  booking_dates: ["p_property", "p_month", "p_start"],
   booking_calendar: ["p_property", "p_month", "p_start"],
   begin_checkout: ["p_request", "p_ref", "p_contact"],
   receipt_folder: ["p_token"],

@@ -12,6 +12,7 @@ import {
   type Property,
   type Hold,
 } from "@/lib/booking"
+import { Badge, Savings } from "./offers"
 import { pesos } from "@/lib/money"
 import { nights } from "@/lib/dates"
 import { party, Gallery } from "./property"
@@ -143,6 +144,7 @@ export function BookingSummary({
                 ),
             )}
           </details>
+          <Savings option={option} />
           <p className="flex justify-between text-xl font-semibold">
             <span>Total</span>
             <Count currency value={option.total} />
@@ -161,6 +163,7 @@ export function BookingSummary({
 }
 
 export function UnitCard({
+  preferred,
   option,
   p,
   selected,
@@ -168,16 +171,26 @@ export function UnitCard({
 }: {
   option: Option
   p: Property
+  preferred: boolean
   selected: boolean
   choose: () => void
 }) {
   return (
-    <article className={card + (selected ? " ring-2 ring-primary" : "")}>
+    <article className={card + (selected || preferred ? " ring-2 ring-primary" : "")}>
+      {preferred && (
+        <strong className="mb-3 inline-block text-[var(--ink)]">La que elegiste</strong>
+      )}
+      {option.units.length === 1 && option.units[0].available === 1 && (
+        <p className="mb-2 text-sm font-semibold">¡Última disponible!</p>
+      )}
       {option.units.map((u) => {
         const t = p.types.find((t) => t.id === u.typeId)
         return (
           <div key={u.typeId} className="mb-4">
-            <Gallery small name={u.name} photos={t?.photos?.length ? t.photos : p.gallery} />
+            <div className="relative">
+              <Badge name={option.promotion?.name} />
+              <Gallery small name={u.name} photos={t?.photos?.length ? t.photos : p.gallery} />
+            </div>
             <h3 className="mt-3 text-xl">
               {u.quantity} × {u.name}
             </h3>
@@ -190,6 +203,7 @@ export function UnitCard({
       })}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
         <div>
+          <Savings option={option} />
           <p className="text-xs">Total de la estadía</p>
           <strong className="text-xl">
             <Count currency value={option.total} />

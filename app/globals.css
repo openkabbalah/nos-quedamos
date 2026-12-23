@@ -185,3 +185,17 @@
     box-shadow: 0 0 0 4px #d9770626;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .guest .booking-hint {
+    animation: booking-hint 1.6s ease-out 3;
+  }
+}
+@keyframes booking-hint {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 28%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 7px transparent;
+  }
+}

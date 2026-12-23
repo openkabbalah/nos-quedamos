@@ -1,3 +1,4 @@
+import { shortDate } from "@/lib/booking"
 import { Count } from "./feedback"
 import { useEffect, useRef, useState } from "react"
 import { ChevronLeft, ChevronRight, Minus, Plus, X } from "lucide-react"
@@ -26,7 +27,10 @@ export function Modal({
     <dialog
       ref={ref}
       aria-label={title}
-      onCancel={onClose}
+      onCancel={(e) => {
+        e.preventDefault()
+        onClose()
+      }}
       onClick={(e) => {
         if (e.target === ref.current) onClose()
       }}
@@ -102,8 +106,16 @@ export function DateRangeModal({
   request,
   onClose,
   apply,
+  busy,
+  error,
+  unit,
+  clear,
   explore,
 }: {
+  busy: boolean
+  error: string
+  unit?: string
+  clear: () => void
   initial: Tab
   property: Property
   request: StayRequest
@@ -113,12 +125,26 @@ export function DateRangeModal({
 }) {
   const [tab, setTab] = useState(initial)
   const [draft, update] = useState(request)
+  const [advance, queue] = useState(false)
+  const ready = !!draft.checkOut
+  const search = ready && (!!request.checkOut || tab === "Huéspedes")
+  useEffect(() => {
+    if (!advance) return
+    const timer = setTimeout(() => {
+      queue(false)
+      setTab("Huéspedes")
+    }, 350)
+    return () => clearTimeout(timer)
+  }, [advance])
   const first = property.earliest.slice(0, 7) + "-01"
   const [month, setMonth] = useState(
     ((initial === "Salida" && request.checkOut) || request.checkIn || first).slice(0, 7) +
       "-01",
   )
-  const [days, setDays] = useState<{ key: string; data: Record<string, string> | null }>()
+  const [days, setDays] = useState<{
+    key: string
+    data: Awaited<ReturnType<typeof calendar>> | null
+  }>()
   const start = tab === "Salida" ? draft.checkIn : null
   const key = month + start
   useEffect(() => {
@@ -145,129 +171,190 @@ export function DateRangeModal({
   const tabClass = "py-3 border-b-2 text-sm"
   return (
     <Modal title="Elegí tu estadía" onClose={onClose}>
-      <div className="flex gap-3 border-b pr-5">
-        {(["Llegada", "Salida", "Huéspedes"] as const).map((name) => (
-          <button
-            className={
-              tabClass +
-              (tab === name
-                ? " border-primary font-semibold text-primary"
-                : " border-transparent")
-            }
-            key={name}
-            disabled={name === "Salida" && !draft.checkIn}
-            onClick={() => setTab(name)}
-          >
-            {name}
-          </button>
-        ))}
-      </div>
-      <h2 className="my-4 text-xl">
-        {tab === "Llegada"
-          ? "¿Qué día llegás?"
-          : tab === "Salida"
-            ? "¿Qué día te vas?"
-            : "¿Quiénes viajan?"}
-      </h2>
-      {tab === "Huéspedes" ? (
-        <GuestCounter property={property} request={draft} update={update} />
-      ) : (
-        <>
-          <div className="mb-3 flex justify-between items-center capitalize text-sm">
+      <fieldset disabled={busy} className="min-w-0">
+        {unit && <p className="pr-10 font-semibold">{unit}</p>}
+        <p className="pr-8 text-sm" aria-live="polite">
+          {draft.checkIn ? shortDate(draft.checkIn) : "Llegada"} →{" "}
+          {ready ? shortDate(draft.checkOut) : "Salida"}
+        </p>
+        <div className="flex gap-3 border-b pr-5">
+          {(["Llegada", "Salida", "Huéspedes"] as const).map((name) => (
             <button
-              aria-label="Mes anterior"
-              className="disabled:opacity-25 p-2"
-              disabled={month <= first}
-              onClick={() => setMonth(move(-1))}
+              className={
+                tabClass +
+                (tab === name
+                  ? " border-primary font-semibold text-primary"
+                  : " border-transparent")
+              }
+              key={name}
+              aria-pressed={name === tab}
+              disabled={
+                (name === "Salida" && !draft.checkIn) || (name === "Huéspedes" && !ready)
+              }
+              onClick={() => {
+                queue(false)
+                clear()
+                setTab(name)
+              }}
             >
-              <ChevronLeft />
+              {name}
             </button>
-            {date.toLocaleString("es-AR", { month: "long", year: "numeric", timeZone: "UTC" })}
-            <button
-              className="p-2"
-              aria-label="Mes siguiente"
-              onClick={() => setMonth(move(1))}
-            >
-              <ChevronRight />
-            </button>
-          </div>
-          <div className="grid grid-cols-7 text-center text-sm gap-y-1">
-            {"LMXJVSD".split("").map((d) => (
-              <span className="text-muted-foreground" key={d}>
-                {d}
-              </span>
-            ))}
-            {Array.from({ length: count }, (_, i) => {
-              const d = month.slice(0, 8) + String(i + 1).padStart(2, "0")
-              const price = days?.key === key && days.data?.[d]
-              const selected = d === draft.checkIn || d === draft.checkOut
-              const inRange = stay > 0 && d >= draft.checkIn && d <= draft.checkOut
-              return (
-                <button
-                  key={d}
-                  style={
-                    i === 0 ? { gridColumnStart: ((date.getUTCDay() + 6) % 7) + 1 } : undefined
-                  }
-                  aria-label={d}
-                  title={price ? pesos(BigInt(price)) : undefined}
-                  className={
-                    "min-h-11 rounded-lg enabled:hover:bg-secondary enabled:hover:text-primary " +
-                    (inRange ? "stay-range " : "") +
-                    (selected
-                      ? "bg-primary text-primary-foreground"
-                      : inRange
-                        ? "bg-secondary"
-                        : "disabled:text-stone-300")
-                  }
-                  disabled={!price}
-                  onClick={() => {
-                    void import("./interactions").then((m) => m.tap()).catch(() => {})
-                    if (tab === "Llegada") {
-                      update({ ...draft, checkIn: d, checkOut: "" })
-                      setTab("Salida")
-                    } else update({ ...draft, checkOut: d })
-                  }}
-                >
-                  {i + 1}
-                  {explore && price && tab === "Llegada" && (
-                    <span className="block text-[9px] sm:text-xs">
-                      {pesos(BigInt(price)).replace(" ", "")}
-                    </span>
-                  )}
-                </button>
-              )
-            })}
-          </div>
-          <p className="my-3 text-xs text-muted-foreground" role="status">
-            {days?.key !== key
-              ? "Consultando disponibilidad…"
-              : !days.data
-                ? "No pudimos consultar el calendario."
-                : explore && tab === "Llegada"
-                  ? "Precio desde por unidad y noche."
-                  : "En gris, fechas no disponibles."}
-          </p>
-        </>
-      )}
-      <div className="mt-4 flex items-center justify-between gap-2 border-t pt-4 text-sm">
-        <button
-          className="underline"
-          onClick={() => {
-            update({ ...draft, checkIn: "", checkOut: "" })
-            setTab("Llegada")
-          }}
-        >
-          Borrar
-        </button>
-        {draft.checkOut && (
-          <span>
-            <Count value={stay} /> {stay === 1 ? "noche" : "noches"}
-          </span>
+          ))}
+        </div>
+        <h2 className="my-4 text-xl">
+          {tab === "Llegada"
+            ? "¿Qué día llegás?"
+            : tab === "Salida"
+              ? "¿Qué día te vas?"
+              : "¿Quiénes viajan?"}
+        </h2>
+        {tab === "Huéspedes" ? (
+          <GuestCounter
+            property={property}
+            request={draft}
+            update={(v) => {
+              clear()
+              update(v)
+            }}
+          />
+        ) : (
+          <>
+            <div className="mb-3 flex justify-between items-center capitalize text-sm">
+              <button
+                aria-label="Mes anterior"
+                className="disabled:opacity-25 p-2"
+                disabled={month <= first}
+                onClick={() => setMonth(move(-1))}
+              >
+                <ChevronLeft />
+              </button>
+              {date.toLocaleString("es-AR", {
+                month: "long",
+                year: "numeric",
+                timeZone: "UTC",
+              })}
+              <button
+                className="p-2"
+                aria-label="Mes siguiente"
+                onClick={() => setMonth(move(1))}
+              >
+                <ChevronRight />
+              </button>
+            </div>
+            <div className="grid grid-cols-7 text-center text-sm gap-y-1">
+              {"LMXJVSD".split("").map((d) => (
+                <span className="text-muted-foreground" key={d}>
+                  {d}
+                </span>
+              ))}
+              {Array.from({ length: count }, (_, i) => {
+                const d = month.slice(0, 8) + String(i + 1).padStart(2, "0")
+                const price = days?.key === key && days.data?.prices[d]
+                const promo = price && days?.data?.offers[d]
+                const selected = d === draft.checkIn || d === draft.checkOut
+                const inRange = stay > 0 && d >= draft.checkIn && d <= draft.checkOut
+                return (
+                  <button
+                    key={d}
+                    style={
+                      i === 0
+                        ? { gridColumnStart: ((date.getUTCDay() + 6) % 7) + 1 }
+                        : undefined
+                    }
+                    aria-label={d}
+                    aria-describedby={promo ? "promo-calendar" : undefined}
+                    title={price ? pesos(BigInt(price)) : undefined}
+                    className={
+                      "relative min-h-11 rounded-lg enabled:hover:bg-secondary enabled:hover:text-primary " +
+                      (inRange ? "stay-range " : "") +
+                      (selected
+                        ? "bg-primary text-primary-foreground"
+                        : inRange
+                          ? "bg-secondary"
+                          : "disabled:text-stone-300")
+                    }
+                    disabled={!price}
+                    onClick={() => {
+                      clear()
+                      void import("./interactions").then((m) => m.tap()).catch(() => {})
+                      if (tab === "Llegada") {
+                        update({ ...draft, checkIn: d, checkOut: "" })
+                        setTab("Salida")
+                      } else {
+                        update({ ...draft, checkOut: d })
+                        queue(true)
+                      }
+                    }}
+                  >
+                    {promo && (
+                      <span
+                        aria-hidden
+                        className="absolute top-0.5 right-1 size-1.5 rounded-full bg-current"
+                      />
+                    )}
+                    {i + 1}
+                    {explore && price && tab === "Llegada" && (
+                      <span className="block text-[9px] sm:text-xs">
+                        {pesos(BigInt(price)).replace(" ", "")}
+                      </span>
+                    )}
+                  </button>
+                )
+              })}
+            </div>
+            {!!property.offers?.length && (
+              <p id="promo-calendar" className="mt-2 text-xs font-medium">
+                ●{" "}
+                {tab === "Llegada"
+                  ? "Llegadas con posible promo. Elegí la salida para verificarla."
+                  : "Salidas con promo para tu llegada."}
+              </p>
+            )}
+            <p className="my-3 text-xs text-muted-foreground" role="status">
+              {days?.key !== key
+                ? "Consultando disponibilidad…"
+                : !days.data
+                  ? "No pudimos consultar el calendario."
+                  : explore && tab === "Llegada"
+                    ? "Precio desde por unidad y noche."
+                    : "En gris, fechas no disponibles."}
+            </p>
+          </>
         )}
-        <Button disabled={tab !== "Huéspedes" && !draft.checkOut} onClick={() => apply(draft)}>
-          Listo
-        </Button>
-      </div>
+        {error && (
+          <p role="alert" className="mt-3 text-sm text-destructive">
+            {error}
+          </p>
+        )}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t pt-4 text-sm">
+          <button
+            className="underline"
+            onClick={() => {
+              queue(false)
+              clear()
+              update({ ...draft, checkIn: "", checkOut: "" })
+              setTab("Llegada")
+            }}
+          >
+            Borrar
+          </button>
+          {draft.checkOut && (
+            <span>
+              <Count value={stay} /> {stay === 1 ? "noche" : "noches"}
+            </span>
+          )}
+          <Button
+            disabled={busy || !draft.checkIn || (tab === "Salida" && !ready)}
+            onClick={() => {
+              queue(false)
+              if (search) apply(draft)
+              else setTab(ready ? "Huéspedes" : "Salida")
+            }}
+          >
+            {busy ? "Buscando…" : search ? "Ver disponibilidad" : "Continuar"}
+          </Button>
+        </div>
+      </fieldset>
     </Modal>
   )
 }

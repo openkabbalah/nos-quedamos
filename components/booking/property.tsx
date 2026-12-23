@@ -3,6 +3,7 @@ import { Lightbox } from "./lightbox"
 import { useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
+import { Direct, Hint } from "./offers"
 import {
   MapPin,
   Grid2x2,
@@ -20,7 +21,6 @@ import {
   ChevronDown,
   Users,
   Search,
-  Tag,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { shortDate, type Property, type StayRequest } from "@/lib/booking"
@@ -163,6 +163,7 @@ export function Gallery({
 }
 
 export function SearchCard({
+  hint,
   p,
   request,
   open,
@@ -171,6 +172,7 @@ export function SearchCard({
   error,
 }: {
   p: Property
+  hint: boolean
   request: StayRequest
   open: (tab: Tab, explore?: boolean) => void
   submit: () => void
@@ -198,6 +200,7 @@ export function SearchCard({
         <MapPin size={16} />
         {p.location}
       </div>
+      <Hint show={hint} />
       <div className="overflow-hidden rounded-2xl border">
         <div className="grid grid-cols-2">
           {fields.slice(0, 2).map(([label, Icon, value], i) => (
@@ -256,9 +259,7 @@ export function SearchCard({
         ¿Sin fechas definidas?{" "}
         <span className="font-medium underline underline-offset-4">Explorá el calendario</span>
       </button>
-      <p className="mt-5 flex items-center justify-center gap-2 border-t pt-4 text-xs text-muted-foreground">
-        <ShieldCheck size={14} /> Sin comisiones: reservás con los dueños
-      </p>
+      <Direct />
     </aside>
   )
 }
@@ -292,12 +293,6 @@ export function Details({ p, compact = false }: { p: Property; compact?: boolean
     <>
       {!compact && (
         <>
-          {p.promo && (
-            <div className="mt-5 flex items-center gap-3 rounded-2xl bg-[#f6e3d4] px-5 py-4 text-sm font-medium text-[#874224]">
-              <Tag size={19} />
-              {p.promo}
-            </div>
-          )}
           <h2 className="mt-8 text-3xl text-primary" style={{ fontFamily: "var(--display)" }}>
             Sobre el alojamiento
           </h2>
