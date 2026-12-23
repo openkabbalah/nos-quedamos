@@ -16,7 +16,11 @@ jobs:
       - run: npm run format:check
       - run: npm run lint
       - run: npm test
+      # Next incrusta las NEXT_PUBLIC_* al compilar y el panel lee desde el navegador.
       - run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:3102
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: local
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
   postgres:
