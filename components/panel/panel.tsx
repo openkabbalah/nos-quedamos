@@ -3,7 +3,7 @@ import { Guia } from "./guia"
 import { SetupList, Tour } from "./tour"
 import { firstStep, type Step } from "@/lib/tour"
 import Link from "next/link"
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { createBrowserClient } from "@supabase/ssr"
 import {
   CalendarDays,
@@ -32,7 +32,8 @@ import { Operations } from "./operations"
 import { Button } from "@/components/ui/button"
 import { signOut } from "@/app/auth/actions"
 import { InstallPanel, NotifyPanel } from "@/components/panel/install"
-import { useSource } from "./source"
+import { useSource, PanelSourceProvider } from "./source"
+import { directReads } from "./direct"
 import {
   states,
   cleaningStates,
@@ -85,15 +86,22 @@ export function Panel(props: Props) {
   const [id, select] = useState(props.properties[0].id)
   const [closed, setClosed] = useState(false)
   const property = props.properties.find((p) => p.id === id) ?? props.properties[0]
+  const base = useSource()
+  const source = useMemo(
+    () => (base.demo ? base : { ...base, ...directReads(props.url, props.anonKey) }),
+    [base, props.url, props.anonKey],
+  )
   return (
-    <Workspace
-      {...props}
-      seen={closed ? undefined : props.seen}
-      endGuide={() => setClosed(true)}
-      key={property.id}
-      property={property}
-      select={select}
-    />
+    <PanelSourceProvider value={source}>
+      <Workspace
+        {...props}
+        seen={closed ? undefined : props.seen}
+        endGuide={() => setClosed(true)}
+        key={property.id}
+        property={property}
+        select={select}
+      />
+    </PanelSourceProvider>
   )
 }
 
@@ -184,6 +192,7 @@ function Workspace({
     if (src.demo) return
     const client = createBrowserClient(url, anonKey)
     let timer: ReturnType<typeof setTimeout>
+    let connected = false
     const channel = client
       .channel("calendar-" + p.id)
       .on(
@@ -200,14 +209,25 @@ function Workspace({
         },
       )
       .subscribe((state) => {
-        setLive(state === "SUBSCRIBED")
+        connected = state === "SUBSCRIBED"
+        setLive(connected)
         if (state === "SUBSCRIBED") refresh()
       })
-    const fallback = setInterval(refresh, 30000)
+    // Con la pestaña oculta no se consulta. Cada 30 s solo si se cayó el tiempo real.
+    const visible = () => {
+      if (!document.hidden) refresh()
+    }
+    const fallback = setInterval(() => {
+      if (!connected) visible()
+    }, 30000)
+    const review = setInterval(visible, 300000)
+    document.addEventListener("visibilitychange", visible)
     window.addEventListener("focus", refresh)
     return () => {
       clearTimeout(timer)
       clearInterval(fallback)
+      clearInterval(review)
+      document.removeEventListener("visibilitychange", visible)
       window.removeEventListener("focus", refresh)
       void client.removeChannel(channel)
     }
