@@ -59,7 +59,7 @@ export function PanelStart({ whatsapp, vapid }: { whatsapp: string; vapid: strin
     }
   }, [])
   useEffect(() => {
-    void load()
+    queueMicrotask(load)
     window.addEventListener("nq:properties", load)
     return () => window.removeEventListener("nq:properties", load)
   }, [load])
