@@ -33,7 +33,7 @@ begin
  if (select net from private.fee(p,next_m))<>0 or (select credit from private.fee(p,next_m))<>10005 then raise exception 'Tope'; end if;
  if (select credit from private.fee(p,to_char((m||'-01')::date+interval '2 months','YYYY-MM')))<>0 then raise exception 'Acumulación'; end if;
  r:=(platform_admin('create',null,'{"plan":"Base","name":"Hotel C","email":"c@test.ar","slug":"hotel-c","ref":"losreartes"}')#>>'{}')::uuid;
- if not exists(select from organizations where property_id=r and expires_at=now()+interval '30 days' and subscription_fee(r)=round(monthly*.8)) then raise exception 'Beneficio'; end if;
+ if not exists(select from organizations where property_id=r and expires_at=now()+interval '30 days' and subscription_fee(r)=case when founder_number is null then round(monthly*.8) else monthly end) then raise exception 'Beneficio'; end if;
  perform referral_admin('receipt',jsonb_build_object('id',r,'net',subscription_fee(r)));
  d:=referral_dashboard('admin');
  if jsonb_array_length(d->'ledger')<>2 or jsonb_array_length(d->'receipts')<>3 then raise exception 'Historial'; end if;

@@ -295,11 +295,7 @@ export default async function Page({
             </p>
           )}
           <p>
-            {s.founder && (
-              <>
-                Fundador #{s.founder} · 30% de descuento de por vida ·{" "}
-              </>
-            )}
+            {s.founder && <>Fundador #{s.founder} · 30% de descuento de por vida · </>}
             {s.units} unidades · {s.team} integrantes · {s.reservations} reservas en 30 días
           </p>
           <form action={manage} className="flex flex-wrap gap-2">

@@ -43,8 +43,8 @@ export default function Page() {
           <strong>Reservas y check-in.</strong> Para gestionar la estadía y enviarte avisos
           usamos tus datos de contacto, fechas, acompañantes y preferencias. Según el
           alojamiento, el ingreso puede incluir documentación, patente, firma y datos sobre
-          alergias que decidas informar. Si el alojamiento lo pide para facturar, también tu documento
-          y domicilio.
+          alergias que decidas informar. Si el alojamiento lo pide para facturar, también tu
+          documento y domicilio.
         </li>
         <li>
           <strong>Pagos.</strong> Registramos importes, estado, referencias de pago y
