@@ -18,6 +18,10 @@ function returning(q: Query) {
   )
 }
 export const dynamic = "force-dynamic"
+// Foto elegida para la vista previa al compartir; el resto usa la primera de la galería.
+const shareImages: Record<string, { url: string; width: number; height: number }> = {
+  "alma-calma": { url: "/alma-calma/compartir.jpg", width: 1200, height: 900 },
+}
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params
   if (!process.env.SUPABASE_SECRET_KEY) return {}
@@ -40,7 +44,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       title,
       description,
       url: "/" + slug,
-      images: p.gallery.slice(0, 1),
+      images: shareImages[slug] ? [shareImages[slug]] : p.gallery.slice(0, 1),
       locale: "es_AR",
       type: "website",
     },
