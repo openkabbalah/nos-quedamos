@@ -44,6 +44,14 @@ begin
  perform save_setting(p,'rates',null,jsonb_build_object('starts_on',current_date,'ends_on',current_date+1,
     'unit_type_id',t,'price',20000,'min_nights',2,'closed',false,'closed_arrival',true,'closed_departure',true));
  if (select count(*) from rates where unit_type_id=t and day between current_date and current_date+1 and closed_arrival and closed_departure)<>2 then raise exception 'Rango'; end if;
+ begin
+   perform save_setting(p,'properties',p,'{"platform_markup":"15","platform_confirmed":false}');
+   raise exception 'Se habilitó la comparación sin confirmación';
+ exception when invalid_parameter_value then null; end;
+ perform save_setting(p,'properties',p,'{"platform_markup":"15","platform_confirmed":true}');
+ assert (panel_settings(p)#>>'{properties,0,platform_markup}')::numeric=15;
+ perform save_setting(p,'properties',p,'{"platform_markup":null}');
+ assert panel_settings(p)#>>'{properties,0,platform_markup}' is null;
  perform save_setting(p,'team_invites',null,'{"email":"staff@example.test","role":"reception"}');
 end;
 $$;
@@ -59,6 +67,10 @@ declare p uuid:=(panel_properties()#>>'{0,id}')::uuid;
 begin
  if panel_properties()#>>'{0,role}' is distinct from 'reception' then raise exception 'Rol'; end if;
  perform panel_report(p);
+ begin
+   perform save_setting(p,'properties',p,'{"platform_markup":"15","platform_confirmed":true}');
+   raise exception 'Recepción pudo activar la comparación';
+ exception when insufficient_privilege then null; end;
  begin
    perform save_setting(p,'properties',p,'{"directory_opt_in":false}');
    raise exception 'Recepción pudo ocultar la propiedad';

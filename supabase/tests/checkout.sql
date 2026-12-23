@@ -81,3 +81,23 @@ begin
  exception when insufficient_privilege then null; end;
 end $$;
 rollback;
+
+begin;
+do $$
+declare p uuid:='10000000-0000-4000-8000-000000000001';
+ d date:='2099-05-01'; q jsonb; dias jsonb; req jsonb:=jsonb_build_object(
+ 'propertyId',p,'checkIn',d,'checkOut',d+5,'adults',2,'children',0,'babies',0,'pets',0,'extras','[]'::jsonb);
+begin
+ insert into public.promotions(property_id,name,kind,conditions,percent)
+ values(p,'Cinco noches','long_stay','{"min_nights":5}',10);
+ q:=public.booking_options(req)->0;
+ assert q->>'comparison' is null and q#>>'{savings,before}'='40000000';
+ assert q#>>'{savings,amount}'='4000000' and q->>'total'='36000000';
+ dias:=public.booking_dates(p,d,d);
+ assert not (dias->'offers' ? (d+4)::text) and dias->'offers' ? (d+5)::text;
+ update public.properties set platform_markup=15,platform_confirmed=true where id=p;
+ q:=public.booking_options(req)->0;
+ assert q#>>'{comparison,total}'='41400000' and q#>>'{comparison,amount}'='5400000';
+ assert q->>'ref'=public.booking_options_before_savings(req)#>>'{0,ref}';
+end $$;
+rollback;

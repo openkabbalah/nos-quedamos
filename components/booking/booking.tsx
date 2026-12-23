@@ -9,6 +9,7 @@ import { ArrowLeft, ChevronRight } from "lucide-react"
 import { begin, search, finish, preference, redeem } from "@/app/(public)/[slug]/actions"
 import type { Property, StayRequest, Option, Hold, Template } from "@/lib/booking"
 import { bookingOptions, shortDate, templates } from "@/lib/booking"
+import { Badge, Offers, Savings } from "./offers"
 import { TemplateView } from "./templates"
 import { Button } from "@/components/ui/button"
 import { DateRangeModal, type Tab } from "./selectors"
@@ -62,6 +63,9 @@ export function Booking({
     extras: [],
     ...initial,
   })
+  const [picked, pick] = useState<Property["types"][number]>()
+  const [started, start] = useState(false)
+  const hint = !started && !r.checkIn
   const [modal, setModal] = useState<{ tab: Tab; explore: boolean }>()
   const [options, setOptions] = useState<Option[]>([])
   const [selected, select] = useState<Option | undefined>(retry?.selected)
@@ -98,7 +102,11 @@ export function Booking({
     setStep(n)
     window.scrollTo(0, 0)
   }
-  function open(tab: Tab, explore = false) {
+  function open(tab: Tab, explore = false, unit?: Property["types"][number]) {
+    start(true)
+    if (unit) pick(unit)
+    setError("")
+    if (!r.checkIn) tab = "Llegada"
     setModal({ tab, explore })
   }
   async function run(action: () => Promise<void>, message: string) {
@@ -113,15 +121,35 @@ export function Booking({
       setBusy(false)
     }
   }
-  function lookup() {
-    if (!r.checkIn || !r.checkOut) return open("Llegada")
-    const input = { ...r, extras: [], coupon: "" }
+  function unitPrice(t: Property["types"][number]) {
+    if (!r.checkOut) return null
+    const quote = options.find(
+      (o) => o.units.length === 1 && o.units[0].typeId === t.id && o.units[0].quantity === 1,
+    )
+    return quote ? (
+      <>
+        <Savings option={quote} />
+        <strong>{money(quote.total)} por la estadía</strong>
+      </>
+    ) : (
+      <span>Consultá disponibilidad para tu grupo</span>
+    )
+  }
+  function matches(o: Option) {
+    return o.units.some((u) => u.typeId === picked?.id)
+  }
+  function lookup(value = r) {
+    if (!value.checkIn || !value.checkOut) return open("Llegada")
+    const input = { ...value, extras: [], coupon: "" }
     void run(async () => {
       const found = await search(input)
       if (!found.length)
         return setError("No hay lugar para esa estadía. Probá otras fechas o cantidades.")
       setRequest(input)
-      setOptions(found)
+      setModal(undefined)
+      setOptions(
+        picked ? found.sort((a, b) => Number(matches(b)) - Number(matches(a))) : found,
+      )
       select(undefined)
       setDirty(false)
       go(1)
@@ -277,52 +305,73 @@ export function Booking({
         )
       )}
       <main className="mx-auto max-w-[1200px] px-4 pt-5 pb-20 sm:px-7 sm:pt-9">
+        {step === 0 && <Offers p={p} open={() => open("Llegada")} />}
+        {modal && (
+          <DateRangeModal
+            initial={modal.tab}
+            property={p}
+            request={r}
+            explore={modal.explore}
+            onClose={() => {
+              if (!busy) {
+                setModal(undefined)
+                setError("")
+              }
+            }}
+            apply={lookup}
+            unit={picked?.name}
+            busy={busy}
+            error={error}
+            clear={() => setError("")}
+          />
+        )}
         {step === 0 && look !== "clasica" ? (
           <>
             <TemplateView
               template={look}
+              price={unitPrice}
               p={p}
               r={r}
               open={open}
-              submit={lookup}
+              hint={hint}
+              submit={() => lookup()}
               busy={busy}
-              error={error}
+              error={modal ? "" : error}
               demo={demo}
             />
-            {modal && (
-              <DateRangeModal
-                initial={modal.tab}
-                property={p}
-                request={r}
-                explore={modal.explore}
-                onClose={() => setModal(undefined)}
-                apply={(v) => {
-                  setRequest(v)
-                  setModal(undefined)
-                  setError("")
-                }}
-              />
-            )}
           </>
         ) : step === 0 ? (
           <div className="grid items-start gap-5 lg:grid-cols-[360px_1fr] lg:gap-9">
             <h2 className="sr-only">Página de reservas</h2>
             <div className="lg:col-start-2 lg:row-start-1">
               <Gallery name={p.name} photos={p.gallery} video={p.video} />
-              {demo && (
+              {!!p.types.length && (
                 <section className="mt-5 grid gap-4 sm:grid-cols-2">
                   {p.types.map((t) => (
                     <article key={t.id} className={card}>
-                      {t.photos?.length ? (
-                        <Gallery small name={t.name ?? ""} photos={t.photos} />
-                      ) : null}
-                      <h2 className="mt-3">{t.name}</h2>
+                      <div className="relative">
+                        <Badge name={p.offers?.[0]?.name} />
+                        {t.photos?.length ? (
+                          <Gallery small name={t.name ?? ""} photos={t.photos} />
+                        ) : null}
+                      </div>
+                      <button
+                        className="mt-3 text-left font-semibold text-[var(--ink)] underline underline-offset-4"
+                        onClick={() => open("Llegada", false, t)}
+                      >
+                        {t.name}
+                      </button>
                       <p>
                         Hasta {t.capacity} personas · {t.beds}
                       </p>
                       <p>{t.description}</p>
                       <p>{t.amenities?.join(" · ")}</p>
-                      <strong>{money(t.price ?? "0")} por noche · Tarifa estimada</strong>
+                      {unitPrice(t) ??
+                        (t.price && (
+                          <strong>
+                            Desde {money(t.price)} por noche {demo && "· Tarifa estimada"}
+                          </strong>
+                        ))}
                     </article>
                   ))}
                 </section>
@@ -333,28 +382,15 @@ export function Booking({
                 p={p}
                 request={r}
                 open={open}
-                submit={lookup}
+                hint={hint}
+                submit={() => lookup()}
                 busy={busy}
-                error={error}
+                error={modal ? "" : error}
               />
             </div>
             <div className="lg:col-start-2 lg:row-start-2">
               <Details p={p} />
             </div>
-            {modal && (
-              <DateRangeModal
-                initial={modal.tab}
-                property={p}
-                request={r}
-                explore={modal.explore}
-                onClose={() => setModal(undefined)}
-                apply={(v) => {
-                  setRequest(v)
-                  setModal(undefined)
-                  setError("")
-                }}
-              />
-            )}
           </div>
         ) : (
           <>
@@ -384,9 +420,16 @@ export function Booking({
                     <p>
                       {shortDate(r.checkIn)} — {shortDate(r.checkOut)} · {party(r)}
                     </p>
-                    {options.map((o) => (
+                    {picked && !options.some(matches) && (
+                      <p role="status" className="rounded-2xl bg-secondary p-4">
+                        {picked.name} no está disponible para estas fechas y huéspedes. Mirá
+                        las otras opciones.
+                      </p>
+                    )}
+                    {options.map((o, index) => (
                       <UnitCard
                         key={o.ref}
+                        preferred={index === 0 && matches(o)}
                         option={o}
                         p={p}
                         selected={selected?.ref === o.ref}

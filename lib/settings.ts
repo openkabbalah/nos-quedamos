@@ -36,6 +36,12 @@ export const sections: Record<string, [string, Field[], string?]> = {
     [
       name,
       ["slug", "Enlace público (sin espacios)", "text!"],
+      [
+        "platform_markup",
+        "En Booking/Airbnb publico un N% más caro (opcional, hasta 100%)",
+        "percent",
+      ],
+      ["platform_confirmed", "Confirmo que es mi precio real en Booking/Airbnb", "check"],
       ["directory_opt_in", "Aparecer en el listado", "check", "false"],
       ["description", "Descripción", "area"],
       ["check_in", "Ingreso", "time"],
@@ -232,6 +238,13 @@ export function parseSettings(section: string, form: FormData) {
     else if (kind === "types") out[key] = form.getAll(key)
     else if (kind === "datetime-local") out[key] = v + ":00-03:00"
     else out[key] = v
+  }
+  if (section === "properties" && out.platform_markup != null) {
+    const pct = String(out.platform_markup)
+    if (!/^\d{1,3}(?:\.\d{1,2})?$/.test(pct) || Number(pct) <= 0 || Number(pct) > 100)
+      throw Error("El porcentaje debe ser mayor que 0 y hasta 100.")
+    if (!out.platform_confirmed)
+      throw Error("Confirmá tu precio real en Booking/Airbnb o dejá vacío el porcentaje.")
   }
   if (
     ["coupons", "promotions"].includes(section) &&

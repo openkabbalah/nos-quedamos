@@ -16,16 +16,26 @@ function validate(input: StayRequest) {
 }
 
 export async function calendar(property: string, month: string, start: string | null) {
-  if (start && Math.abs(Date.parse(month) - Date.parse(start)) > 366 * 86400000) return {}
-  const days = await rpc<Record<string, string>>("booking_calendar", {
+  if (start && Math.abs(Date.parse(month) - Date.parse(start)) > 366 * 86400000)
+    return { prices: {}, offers: {} }
+  const { prices: days, offers } = await rpc<{
+    prices: Record<string, string>
+    offers: Record<string, boolean>
+  }>("booking_dates", {
     p_property: property,
     p_month: month,
     p_start: start,
   })
-  if (!start) return days
-  return Object.fromEntries(
+  if (!start) return { prices: days, offers }
+  const prices = Object.fromEntries(
     Object.entries(days).filter(([day]) => day > start && nights(start, day) <= 366),
   )
+  return {
+    prices,
+    offers: Object.fromEntries(
+      Object.entries(offers).filter(([day]) => Object.hasOwn(prices, day)),
+    ),
+  }
 }
 
 export async function search(input: StayRequest) {
