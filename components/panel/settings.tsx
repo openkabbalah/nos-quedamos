@@ -242,7 +242,11 @@ export function Settings({
           : "Registro eliminado.",
       )
       refresh()
-      if (tab === "properties") router.refresh()
+      if (tab === "properties") {
+        router.refresh()
+        // El panel real carga la lista de alojamientos en el navegador.
+        window.dispatchEvent(new Event("nq:properties"))
+      }
     } catch (e) {
       notify(
         e instanceof Error && e.name === "Error" && !e.message.includes("Server Components")

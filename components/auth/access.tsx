@@ -1,19 +1,10 @@
 import { Recovery } from "./recovery"
-import { limited } from "@/lib/password"
+import { notices } from "@/lib/access-notices"
 import Link from "next/link"
 import { ArrowLeft, Mail } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { serverClient } from "@/lib/supabase/server"
 import { signIn, signOut } from "@/app/auth/actions"
-
-const notices: Record<string, string> = {
-  limited,
-  incorrect: "Datos incorrectos. Revisá el correo y la contraseña.",
-  error: "No pudimos iniciar sesión. Revisá tus datos o volvé a intentar más tarde.",
-  password: "Ingresá tu contraseña o pedí un enlace mágico.",
-  sent: "Si tenés una cuenta, revisá tu correo y abrí el enlace en este navegador.",
-  expired: "El enlace venció o es inválido. Pedí uno nuevo desde este navegador.",
-}
 
 export async function Access({
   path,

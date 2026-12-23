@@ -63,7 +63,8 @@ export const config = {
     "/embajadores",
     "/alojamientos",
     "/embajador",
-    "/panel/:path*",
+    // /panel es una página estática: la sesión la resuelve el navegador.
+    "/panel/:path+",
     "/admin/:path*",
   ],
 }
