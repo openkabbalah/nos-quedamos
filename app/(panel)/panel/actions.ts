@@ -108,6 +108,22 @@ export async function saveSetting(
   return ""
 }
 
+export async function saveGuestData(p: string, booking: string, data: Record<string, string>) {
+  const client = await serverClient()
+  if (!client) return "Iniciá sesión otra vez."
+  const { error } = await client.rpc("save_guest_data", { p, booking, data })
+  if (!error) return ""
+  return error.code === "22023"
+    ? "Revisá el documento: el DNI lleva 7 u 8 números."
+    : "No pudimos guardar los datos."
+}
+export async function setAskGuestData(p: string, value: boolean) {
+  const client = await serverClient()
+  if (!client) return "Iniciá sesión otra vez."
+  const { error } = await client.rpc("set_ask_guest_data", { p, value })
+  return error ? "No pudimos guardar el cambio." : ""
+}
+
 export async function uploadPhoto(p: string, file: File, logo = false) {
   const client = await serverClient()
   if (

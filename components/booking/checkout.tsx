@@ -365,6 +365,32 @@ function Prefix({ suffix }: { suffix: string }) {
   )
 }
 
+const provinces = [
+  "Buenos Aires",
+  "Ciudad Autónoma de Buenos Aires",
+  "Catamarca",
+  "Chaco",
+  "Chubut",
+  "Córdoba",
+  "Corrientes",
+  "Entre Ríos",
+  "Formosa",
+  "Jujuy",
+  "La Pampa",
+  "La Rioja",
+  "Mendoza",
+  "Misiones",
+  "Neuquén",
+  "Río Negro",
+  "Salta",
+  "San Juan",
+  "San Luis",
+  "Santa Cruz",
+  "Santa Fe",
+  "Santiago del Estero",
+  "Tierra del Fuego",
+  "Tucumán",
+]
 const floating =
   "peer h-14 w-full rounded-xl border bg-white px-3 pt-4 text-base aria-invalid:border-destructive"
 const caption =
@@ -381,12 +407,14 @@ export function Contact({
   busy: boolean
 }) {
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const [country, setCountry] = useState("Argentina")
+  const local = !country.trim() || country.trim().toLowerCase() === "argentina"
   function validate(form: HTMLFormElement, changed?: string) {
     const data = new FormData(form)
     const text = (name: string) => String(data.get(name) ?? "").trim()
     const tel = (s: string) => text("prefix" + s) + text("phone" + s).replace(/\D/g, "")
     const next: Record<string, string> = {}
-    for (const input of form.querySelectorAll("input")) {
+    for (const input of form.querySelectorAll<HTMLInputElement>("input,select")) {
       const n = input.name
       if (
         changed &&
@@ -407,6 +435,15 @@ export function Contact({
         next[n] = "Revisá el número y el prefijo."
       else if (n === "phoneAgain" && tel("") !== tel("Again"))
         next[n] = "Los números de WhatsApp no coinciden."
+      else if (n === "document") {
+        const value = text(n).replace(/[\s.-]/g, "")
+        const country = text("country").toLowerCase()
+        if (!(country === "argentina" ? /^\d{7,8}$/ : /^[a-z0-9]{5,20}$/i).test(value))
+          next[n] =
+            country === "argentina"
+              ? "El DNI lleva 7 u 8 números."
+              : "Revisá el número de documento."
+      }
     }
     setErrors(next)
     return !Object.keys(next).length
@@ -481,6 +518,68 @@ export function Contact({
           </div>
         )
       })}
+      {p.askGuestData && (
+        <fieldset className="grid gap-5 sm:col-span-2 sm:grid-cols-2">
+          <legend className="mb-3 text-sm">Datos para tu factura</legend>
+          {(
+            [
+              ["country", "País", "country-name", 60],
+              ["document", local ? "DNI" : "Pasaporte o documento", "off", 30],
+              ["province", local ? "Provincia" : "Provincia o estado", "address-level1", 80],
+              ["city", "Ciudad", "address-level2", 100],
+              ["address", "Calle y número", "street-address", 160],
+            ] as const
+          ).map(([name, label, auto, max]) => (
+            <div key={name} className={name === "address" ? "sm:col-span-2" : ""}>
+              <label className="relative block">
+                {name === "province" && local ? (
+                  <select
+                    className={floating}
+                    name={name}
+                    required
+                    defaultValue=""
+                    aria-invalid={!!errors[name]}
+                  >
+                    <option value="" disabled>
+                      Elegí…
+                    </option>
+                    {provinces.map((v) => (
+                      <option key={v}>{v}</option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    className={floating}
+                    placeholder=" "
+                    autoComplete={auto}
+                    name={name}
+                    required
+                    maxLength={max}
+                    {...(name === "country"
+                      ? { value: country, onChange: (e) => setCountry(e.target.value) }
+                      : {})}
+                    aria-invalid={!!errors[name]}
+                  />
+                )}
+                <span
+                  className={
+                    name === "province" && local
+                      ? "pointer-events-none absolute top-1.5 left-3 text-xs text-muted-foreground"
+                      : caption
+                  }
+                >
+                  {label}
+                </span>
+              </label>
+              {errors[name] && (
+                <p role="alert" className="mt-1 text-sm text-destructive">
+                  {errors[name]}
+                </p>
+              )}
+            </div>
+          ))}
+        </fieldset>
+      )}
       <label className="relative sm:col-span-2">
         <textarea
           placeholder=" "

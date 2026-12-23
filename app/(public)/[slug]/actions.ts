@@ -74,6 +74,11 @@ export async function begin(input: StayRequest, ref: string, form: FormData) {
       email,
       phone,
       notes: text("notes").slice(0, 1200),
+      country: text("country").slice(0, 60),
+      document: text("document").slice(0, 30),
+      province: text("province").slice(0, 80),
+      city: text("city").slice(0, 100),
+      address: text("address").slice(0, 160),
     },
   })
 }

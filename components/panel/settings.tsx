@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react"
+import { AskGuestData } from "./ask-guest-data"
 import { resolveMap } from "@/app/(panel)/panel/actions"
 import { validVideo, mp4Header, videoError } from "@/lib/property-media"
 import { useRouter } from "next/navigation"
@@ -312,6 +313,9 @@ export function Settings({
           <p role="status" className="rounded-lg bg-secondary p-3 text-sm">
             {message}
           </p>
+        )}
+        {tab === "properties" && !standalone && !demo && (
+          <AskGuestData p={p} initial={row.ask_guest_data === true} />
         )}
         {editing ? (
           <form

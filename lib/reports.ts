@@ -28,7 +28,14 @@ export type Reservation = {
 export type Guest = Pick<
   Reservation,
   "guest" | "name" | "phone" | "email" | "notes" | "preferences"
-> & { dni?: string | null }
+> & {
+  dni?: string | null
+  passport?: string | null
+  country?: string | null
+  province?: string | null
+  city?: string | null
+  address?: string | null
+}
 export type Report = {
   guests?: Guest[]
   rows: Reservation[]

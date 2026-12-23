@@ -68,6 +68,13 @@ export type Detail = Pick<
   email: string | null
   whatsapp: string | null
   dni: string | null
+  passport?: string | null
+  country?: string | null
+  province?: string | null
+  city?: string | null
+  address?: string | null
+  logo?: string | null
+  color?: string | null
   guestNotes: string | null
   stays: number
   arrival: string

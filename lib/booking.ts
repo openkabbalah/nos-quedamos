@@ -58,6 +58,7 @@ export type Property = {
     }[]
   } | null
   template?: Template
+  askGuestData?: boolean
   types: {
     name?: string
     capacity?: number

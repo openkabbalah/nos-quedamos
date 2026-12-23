@@ -1,4 +1,6 @@
 import { IcalDetails } from "./ical-detail"
+import { arrivalSheet, printSheet } from "@/lib/arrival-sheet"
+import { GuestData } from "./guest-data"
 import { loadGuests } from "@/app/(panel)/panel/actions"
 import type { Guest } from "@/lib/reports"
 import { guestMatches } from "@/lib/guests"
@@ -406,8 +408,10 @@ export function BookingModal({
   booking: b,
   owner,
   property,
-}: Common & { booking: Detail; owner: boolean; property: string }) {
+  propertyId,
+}: Common & { booking: Detail; owner: boolean; property: string; propertyId: string }) {
   const [cancel, setCancel] = useState(false)
+  const [blocked, setBlocked] = useState(false)
   const [template, setTemplate] = useState(0)
   const templates = b.templates.length
     ? b.templates
@@ -450,7 +454,7 @@ export function BookingModal({
             <div className="mt-3 space-y-1 break-words">
               <p>{b.email}</p>
               <p>{b.whatsapp}</p>
-              <p>DNI · {b.dni ?? "Sin cargar"}</p>
+              <p>DNI · {b.dni ?? b.passport ?? "Sin cargar"}</p>
               <p>{b.stays} estadías</p>
               <p>{b.guestNotes}</p>
             </div>
@@ -566,10 +570,18 @@ export function BookingModal({
             {b.status === "in_house" && (
               <Button onClick={() => cmd("checkout")}>Marcar check-out</Button>
             )}
-            <Button variant="outline" onClick={() => window.print()}>
+            <Button
+              variant="outline"
+              onClick={() => {
+                if (!printSheet(arrivalSheet(b, property))) setBlocked(true)
+              }}
+            >
               <Printer />
-              Imprimir
+              Imprimir ficha
             </Button>
+            {blocked && (
+              <p role="alert">Permití las ventanas emergentes para imprimir la ficha.</p>
+            )}
             {editable &&
               (cancel ? (
                 <div className="space-y-2">
@@ -591,6 +603,7 @@ export function BookingModal({
           <p>
             {b.adults} adultos · {b.children} niños · {b.babies} bebés · {b.pets} mascotas
           </p>
+          <GuestData key={b.id} p={propertyId} booking={b} readOnly={!propertyId} />
           <h3>Extras</h3>
           {!b.extras.length && <p>Sin adicionales</p>}
           {b.extras.map((e, i) => (

@@ -630,6 +630,7 @@ function Workspace({
           <BookingModal
             key={selected}
             property={p.name}
+            propertyId={src.demo ? "" : p.id}
             owner={owner}
             booking={detail}
             data={data}

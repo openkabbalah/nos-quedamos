@@ -275,8 +275,26 @@ function Customers({
           className="control"
           onClick={() =>
             download("clientes", [
-              ["Nombre", "Correo", "WhatsApp"],
-              ...rows.map(({ contact: b }) => [b.name, b.email ?? "", b.phone ?? ""]),
+              [
+                "Nombre",
+                "Correo",
+                "WhatsApp",
+                "DNI o pasaporte",
+                "Domicilio",
+                "Ciudad",
+                "Provincia",
+                "País",
+              ],
+              ...rows.map(({ contact: b }) => [
+                b.name,
+                b.email ?? "",
+                b.phone ?? "",
+                b.dni ?? b.passport ?? "",
+                b.address ?? "",
+                b.city ?? "",
+                b.province ?? "",
+                b.country ?? "",
+              ]),
             ])
           }
         >
