@@ -600,7 +600,7 @@ export default function SinComisiones() {
               regalamos dos meses.{" "}
               <strong className="text-[#222]">Programa Fundadores:</strong> los primeros 10
               alojamientos pagan {ars(plans.base.founder)} (Base) o {ars(plans.pro.founder)}{" "}
-              (Pro) por mes, congelado por 12 meses, sujeto a cupos.
+              (Pro) por mes, con 30% de descuento de por vida, sujeto a cupos.
             </p>
             <div className="mt-8">
               <Cta link={link} />

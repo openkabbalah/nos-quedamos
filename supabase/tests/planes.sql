@@ -25,6 +25,6 @@ begin
 end $$;
 reset role;
 do $$ begin
- if private.plan_price(true,true)<>5900000 or private.plan_price(false,true)<>7900000 then raise exception 'Precios'; end if;
+ if private.plan_price(true,true)<>5530000 or private.plan_price(false,true)<>7900000 then raise exception 'Precios'; end if;
 end $$;
 rollback;

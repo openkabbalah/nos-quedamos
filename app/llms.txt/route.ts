@@ -19,7 +19,7 @@ Nos Quedamos está pensado para alojamientos chicos y medianos (de 2 a 15 unidad
 - Plan Base: $49.000. Motor de reservas con la marca del alojamiento, calendario, panel, señas por transferencia, tarifas por temporada, promociones y cupones, equipo con permisos, informes, fichas de huéspedes y avisos automáticos por mail.
 - Plan Pro: $79.000. Todo lo de Base, más 4 diseños a elección, sincronización con Airbnb y Booking, cobro con Mercado Pago, dominio .com.ar incluido y reseñas propias y de Google.
 - Prueba gratis de 15 días con todo el plan Pro. Pago anual: 2 meses de regalo.
-- Programa fundadores (primeros 10 alojamientos): Base $39.000 y Pro $59.000, congelado por 12 meses.
+- Programa fundadores (primeros 10 alojamientos): 30% de descuento de por vida: Base $34.300 y Pro $55.300.
 
 ## Páginas
 - [Alojamientos](${site}/alojamientos): directorio de alojamientos con reserva directa, filtros por destino, capacidad, precio, mascotas y servicios.

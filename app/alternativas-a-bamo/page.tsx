@@ -416,8 +416,8 @@ export default function AlternativasABamo() {
             <h3 className={sub}>Programa Fundadores</h3>
             <p className={body}>
               Los primeros 10 alojamientos que se incorporen al programa pueden acceder a Base
-              por {ars(base.founder)} o Pro por {ars(pro.founder)} mensuales, con el precio
-              congelado por 12 meses. Sujeto a disponibilidad de cupos.
+              por {ars(base.founder)} o Pro por {ars(pro.founder)} mensuales, con 30% de
+              descuento de por vida. Sujeto a disponibilidad de cupos.
             </p>
           </div>
         </section>

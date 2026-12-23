@@ -34,7 +34,7 @@ function Addon({ checked = false }: { checked?: boolean }) {
   return (
     <label>
       <input type="checkbox" name="addon" defaultChecked={checked} /> Plan Pro · $79.000 por
-      mes ($59.000 fundadores). Sin tildar: Base · $49.000 ($39.000 fundadores)
+      mes ($55.300 fundadores). Sin tildar: Base · $49.000 ($34.300 fundadores)
     </label>
   )
 }
@@ -169,8 +169,8 @@ export default async function Page({
       <section className="mt-6">
         <h2>Demos · {demos.rows.length}</h2>
         <p>
-          Fundadores · {demos.founders}/10 asignados. Los primeros 10 reciben 12 meses a
-          $39.000. Abono regular $49.000 por mes.
+          Fundadores · {demos.founders}/10 asignados. Los primeros 10 pagan de por vida
+          $34.300. Abono regular $49.000 por mes.
         </p>
         <details>
           <summary>Preparar demo</summary>
@@ -297,8 +297,7 @@ export default async function Page({
           <p>
             {s.founder && (
               <>
-                Fundador #{s.founder} · Precio promocional hasta{" "}
-                {new Date(s.founderUntil).toLocaleDateString("es-AR", { timeZone })} ·{" "}
+                Fundador #{s.founder} · 30% de descuento de por vida ·{" "}
               </>
             )}
             {s.units} unidades · {s.team} integrantes · {s.reservations} reservas en 30 días

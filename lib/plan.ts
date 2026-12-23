@@ -32,8 +32,8 @@ export const sources = {
 export const prices = {
   base: 4900000,
   pro: 7900000,
-  founderBase: 3900000,
-  founderPro: 5900000,
+  founderBase: 3430000,
+  founderPro: 5530000,
 } as const
 export function icsDate(d: string) {
   return d.replaceAll("-", "")

@@ -249,8 +249,7 @@ export function Plan({ p, design = false }: { p: string; design?: boolean }) {
         )}
         {founder && (
           <p className="text-sm text-muted-foreground">
-            Sos uno de los 10 fundadores: tu precio queda congelado hasta el{" "}
-            {day(plan.founderUntil)}.
+            Sos uno de los 10 fundadores: tenés 30% de descuento de por vida.
           </p>
         )}
         {!plan.contracted && (

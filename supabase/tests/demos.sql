@@ -37,7 +37,7 @@ declare p uuid:=(current_setting('test.demo')::jsonb->>'id')::uuid;
 begin
  if has_function_privilege('private.create_demo(jsonb)','execute') or platform_admin('list',null,'{}') @> jsonb_build_array(jsonb_build_object('id',p)) then raise exception 'Fuga demo'; end if;
  perform platform_admin('activate',p,'{"email":"owner@example.test"}');
- if not exists(select from organizations where property_id=p and expires_at=now()+interval '15 days' and monthly=3900000 and founder_number=1)
+ if not exists(select from organizations where property_id=p and expires_at=now()+interval '15 days' and monthly=3430000 and founder_number=1)
  or not exists(select from team_invites where property_id=p and role='owner') then raise exception 'Activación'; end if;
 end $$;
 set local role service_role;
@@ -55,7 +55,7 @@ begin
    id_created:=(platform_admin('create',null,jsonb_build_object('name','Sede','plan','Base','slug','sede-'||i,
     'email','owner@example.test','addon',i=10))#>>'{}')::uuid;
    if not exists(select from organizations where property_id=id_created and monthly=
-     case when i=11 then 4900000 when i=10 then 5900000 else 3900000 end)
+     case when i=11 then 4900000 when i=10 then 5530000 else 3430000 end)
    then raise exception 'Precio incorrecto para activación %',i; end if;
  end loop;
  if platform_admin('demos',null,'{}')->>'founders'<>'10' then raise exception 'Cupo'; end if;

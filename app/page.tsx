@@ -168,7 +168,7 @@ const faqs = [
   ],
   [
     "¿Qué pasa después de los 15 días gratis?",
-    "Durante la prueba usás todo el plan Pro. Al terminar elegís Base o Pro. Si sos de los primeros 10, tu precio fundador queda congelado por 12 meses.",
+    "Durante la prueba usás todo el plan Pro. Al terminar elegís Base o Pro. Si sos de los primeros 10, tenés 30% de descuento de por vida.",
   ],
   [
     "¿Necesito tener página web?",
@@ -461,8 +461,8 @@ export default async function Landing() {
               [
                 [
                   Percent,
-                  "Precio congelado por 12 meses",
-                  "Base a $39.000 en vez de $49.000, o Pro a $59.000 en vez de $79.000.",
+                  "30% de descuento de por vida",
+                  "Base a $34.300 en vez de $49.000, o Pro a $55.300 en vez de $79.000.",
                 ],
                 [
                   Handshake,
@@ -503,12 +503,12 @@ export default async function Landing() {
         <div className="mx-auto mt-12 grid max-w-4xl gap-6 md:grid-cols-2">
           {(
             [
-              ["Base", "Para empezar a recibir reservas directas.", 49000, 39000, base, false],
+              ["Base", "Para empezar a recibir reservas directas.", 49000, 34300, base, false],
               [
                 "Pro",
                 "Para los que también venden en Airbnb y Booking.",
                 79000,
-                59000,
+                55300,
                 pro,
                 true,
               ],
@@ -539,7 +539,7 @@ export default async function Landing() {
                 / mes
               </p>
               <p className={"text-sm " + (featured ? "text-white/75" : "text-[#717171]")}>
-                Precio fundador por 12 meses · <s>$ {regular.toLocaleString("es-AR")}</s>
+                30% off de por vida · <s>$ {regular.toLocaleString("es-AR")}</s>
               </p>
               <ul className="mt-6 space-y-3">
                 {items.map((i) => (
