@@ -150,7 +150,7 @@ const pro = [
   "Tu dominio .com.ar incluido: lo registramos y lo dejamos funcionando",
   "20% de descuento si querés una web a medida",
   "Reseñas verificadas y de Google en tu página",
-  "Mensajes automáticos por WhatsApp (en desarrollo, listos el 23/12)",
+  "Mensajes automáticos por WhatsApp (en desarrollo)",
 ]
 
 const faqs = [
