@@ -1,6 +1,10 @@
 import { conocimiento, demo } from "../supabase/functions/whatsapp-bot/conocimiento"
 import { prices } from "./plan"
 import { afterEach, expect, it, vi } from "vitest"
+import {
+  mensajeDePrueba,
+  nombreDePrueba,
+} from "../supabase/functions/whatsapp-bot/reserva-prueba"
 import { eventos, handle, firmado } from "../supabase/functions/whatsapp-bot/webhook"
 import {
   baja,
@@ -1418,4 +1422,29 @@ it("solo la entrada firmada de Fer abre su ventana y su chat no llega al modelo"
     items: [expect.objectContaining({ id: "cliente" })],
   })
   expect(JSON.stringify(rpc.mock.calls)).not.toContain("privado")
+})
+it("responde la reserva de prueba sin consultar al modelo y sigue el alta", async () => {
+  const fetch = vi.fn()
+  vi.stubGlobal("fetch", fetch)
+  const a = await decidir(
+    { ...job, text: "Hola, quiero hacer una reserva de prueba con: Cabañas del Lago" },
+    env,
+  )
+  expect(a).toMatchObject({
+    op: "estado",
+    state: { paso: "localidad", perfil: { nombre: "Cabañas del Lago" } },
+  })
+  expect(a.op === "estado" && a.reply).toContain("/prueba?nombre=Caba%C3%B1as%20del%20Lago")
+  expect(fetch).not.toHaveBeenCalled()
+})
+it("limpia el nombre de la prueba y calcula el próximo fin de semana", () => {
+  expect(nombreDePrueba("reserva de prueba. Mi alojamiento es: http://x.com *Sol*")).toBe(
+    "http x com Sol",
+  )
+  expect(nombreDePrueba("reserva de prueba")).toBe("")
+  expect(nombreDePrueba("quiero reservar")).toBeNull()
+  // Viernes 25/12/2026: ofrece el siguiente, no el mismo día.
+  expect(mensajeDePrueba("Sol", Date.parse("2026-12-25T15:00:00Z"))).toContain(
+    "Del vie 1/1 al dom 3/1",
+  )
 })

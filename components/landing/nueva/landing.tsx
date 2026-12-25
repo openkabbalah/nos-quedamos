@@ -273,6 +273,11 @@ export function Landing({
     c2: paso(2),
     c3: paso(3),
     resumenTxt,
+    // El bot de WhatsApp reconoce este texto y responde con la simulación.
+    prueba:
+      whatsapp +
+      "?text=" +
+      encodeURIComponent("Hola, quiero hacer una reserva de prueba con: " + s.lugar.trim()),
     wa: whatsapp + "?text=" + encodeURIComponent(saludo + resumenTxt),
     explorar,
     legal,
@@ -1409,6 +1414,14 @@ export function Landing({
                   </Fragment>
                 ))}
               </div>
+              <a
+                data-meta-lead="Reserva de prueba"
+                href={v.prueba}
+                className="btn"
+                style={{ alignSelf: "flex-start", background: "#22D3EE", color: "#05333D" }}
+              >
+                {es ? "Hacé una reserva de prueba" : "Try a test booking"} →
+              </a>
               <a
                 href="#demo"
                 className="btn"

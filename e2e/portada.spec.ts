@@ -27,3 +27,11 @@ test("cambia de idioma y no desborda en pantallas chicas", async ({ page }) => {
     true,
   )
 })
+
+test("la página de prueba simula una reserva sin guardar nada", async ({ page }) => {
+  await page.goto("/prueba?nombre=Cabañas%20del%20Lago%3Cb%3E")
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cabañas del Lago b")
+  await page.getByRole("button", { name: "Reservar" }).click()
+  await page.getByRole("button", { name: "Simular el pago de la seña" }).click()
+  await expect(page.getByRole("status")).toContainText("Reserva confirmada")
+})

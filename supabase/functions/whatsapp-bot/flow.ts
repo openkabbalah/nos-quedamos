@@ -1,3 +1,4 @@
+import { mensajeDePrueba, nombreDePrueba } from "./reserva-prueba.ts"
 import { conocimiento, demo } from "./conocimiento.ts"
 import { BotError, logFailure } from "./errors.ts"
 import { z } from "zod"
@@ -51,9 +52,10 @@ const tipoParcial = perfil.shape.tipos.element.partial().extend({
 })
 function pesos(value: string | number | undefined) {
   if (typeof value !== "string") return value
-  const m = /^\$?\s*(\d{1,3}(?:\.\d{3})+|\d+)\s*(mil|k)?(?:\s*(?:x|por|\/)\s*(?:noche|persona))?$/i.exec(
-    value.trim(),
-  )
+  const m =
+    /^\$?\s*(\d{1,3}(?:\.\d{3})+|\d+)\s*(mil|k)?(?:\s*(?:x|por|\/)\s*(?:noche|persona))?$/i.exec(
+      value.trim(),
+    )
   if (!m) return undefined
   return perfil.shape.tipos.element.shape.precio.safeParse(
     Number(m[1].replaceAll(".", "")) * (m[2] ? 1000 : 1),
@@ -346,6 +348,30 @@ export async function decidir(j: Job, env: Env): Promise<Decision> {
   const text = j.text.trim().replace(/\bperosnal\b/gi, "Personal"),
     s = j.state
   if (!sinFotos(s, text) && text.split("\n").some(baja)) return { op: "baja" }
+  const prueba = nombreDePrueba(text)
+  if (prueba !== null) {
+    // Si todavía no había empezado el alta, sigue con la localidad.
+    const empieza = !s.paso || s.paso === "nombre" || s.paso === "localidad"
+    const nombre = corto.safeParse(prueba)
+    const perfilNuevo = nombre.success ? { ...s.perfil, nombre: nombre.data } : s.perfil
+    const falta = !perfilNuevo?.nombre
+      ? "nombre"
+      : !perfilNuevo.localidad
+        ? "localidad"
+        : undefined
+    return {
+      op: "estado",
+      state: empieza && falta ? { ...s, paso: falta, perfil: perfilNuevo, fallos: 0 } : s,
+      reply:
+        mensajeDePrueba(prueba) +
+        (empieza && falta
+          ? "\n\nSi querés la tuya de verdad, tenés 15 días gratis. " +
+            (falta === "nombre"
+              ? "¿Cómo se llama tu alojamiento?"
+              : "¿En qué pueblo o ciudad está?")
+          : ""),
+    }
+  }
   const consultaCobro =
     esPregunta(text) && /\b(medios?|formas?|metodos?) de pagos?\b/.test(limpio(text))
   if (derivar(consultaCobro ? text.replace(/pagos?/gi, "cobro") : text))
@@ -621,9 +647,7 @@ export async function decidir(j: Job, env: Env): Promise<Decision> {
       ...text.matchAll(/(\$\s*)?(\d{1,3}(?:\.\d{3})+|\d+)\s*(mil|k)?\b/gi),
     ].filter((m) => m[1] || m[3] || Number(m[2].replaceAll(".", "")) >= 1000)
     const unico =
-      importes.length === 1
-        ? pesos(importes[0][2] + (importes[0][3] ?? ""))
-        : undefined
+      importes.length === 1 ? pesos(importes[0][2] + (importes[0][3] ?? "")) : undefined
     if (unico)
       d.tipos = d.tipos.map((t) =>
         t.precio ? t : { ...t, precio: Number(unico), porPersona: true },
@@ -634,10 +658,7 @@ export async function decidir(j: Job, env: Env): Promise<Decision> {
     if (d.cantidad > 100) return { op: "escalar" }
   } else delete d.cantidad
   if (precioDudoso && tipos?.length) {
-    return next(
-      "tipos",
-      "¿Ese precio es por noche por unidad o por persona?",
-    )
+    return next("tipos", "¿Ese precio es por noche por unidad o por persona?")
   }
   const cambio = previo !== JSON.stringify(d)
   if (venta) {
