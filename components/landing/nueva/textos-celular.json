@@ -25,7 +25,8 @@
     "bloqd": "En tu calendario y, con Pro, en Airbnb y Booking",
     "mail": "Confirmación enviada",
     "maild": "Al huésped y a vos",
-    "ej": "Ejemplo"
+    "ej": "Ejemplo",
+    "alt": "Motor de reservas de una cabaña en el celular"
   },
   "en": {
     "p1": "1 · Picks dates",
@@ -53,6 +54,7 @@
     "bloqd": "In your calendar and, on Pro, Airbnb and Booking",
     "mail": "Confirmation sent",
     "maild": "To the guest and to you",
-    "ej": "Example"
+    "ej": "Example",
+    "alt": "Booking engine of a cabin on a phone"
   }
 }

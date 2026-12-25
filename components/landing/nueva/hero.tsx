@@ -40,7 +40,8 @@ export function Hero({ lang }: { lang: "es" | "en" }) {
               src="/alma-calma/p153.jpg"
               width={700}
               height={400}
-              alt=""
+              alt={h.alt}
+              priority
               style={{ width: "100%", height: "170px", objectFit: "cover", display: "block" }}
             />
             <div style={{ position: "relative", flex: "1" }}>

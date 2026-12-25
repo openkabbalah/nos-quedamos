@@ -56,7 +56,7 @@
     "prox": "Próximamente: responder WhatsApp, Instagram y Facebook desde una sola bandeja.",
     "pasA": "En 3 pasos,",
     "pasB": "empezás a reservar.",
-    "pasP": "La carga la hacemos nosotros.",
+    "pasP": "La carga la hacemos nosotros y tu motor de reservas queda funcionando.",
     "p1t": "Cargamos todo",
     "p1d": "Fotos, unidades, tarifas y políticas. Vos solo revisás.",
     "p2t": "Compartís tu link",
@@ -355,7 +355,40 @@
     ],
     "dias": ["Lun", "Mar", "Mié", "Jue", "Vie"],
     "horas": ["10:00", "12:00", "16:00", "18:00"],
-    "unidades": ["1", "2 a 4", "5 a 9", "10 o más"]
+    "unidades": ["1", "2 a 4", "5 a 9", "10 o más"],
+    "eyebrow": "Motor de reservas directas para cabañas y alojamientos en Argentina",
+    "razonesK": "POR QUÉ NOS QUEDAMOS",
+    "razonesA": "Un motor de reservas propio:",
+    "razonesB": "más reservas, menos mensajes.",
+    "comparacion": "Booking cobra alrededor del 15% por reserva y Airbnb le descuenta al anfitrión un 15,5%. Con el motor de reservas de Nos Quedamos pagás un abono fijo y cada reserva directa queda entera para vos.",
+    "altCelular": "Motor de reservas de una cabaña en el celular",
+    "altVista": "Ejemplo de página de reservas directas de un alojamiento",
+    "razones": [
+      {
+        "t": "Reservan a cualquier hora",
+        "d": "A las 2 de la mañana, en la playa o en el trabajo: ven precio y disponibilidad, eligen y reservan. Quien pregunta y espera respuesta, muchas veces termina reservando en otro lado."
+      },
+      {
+        "t": "Chau a las mil consultas por WhatsApp",
+        "d": "Se terminan el “¿tenés lugar?”, “¿cuánto sale?” y “pasame el CBU”. Tu teléfono deja de ser un call center y vos recuperás tu tiempo."
+      },
+      {
+        "t": "La seña entra sola",
+        "d": "Con tarjeta por Mercado Pago (plan Pro) la reserva se confirma automáticamente. Con transferencia, el huésped sube el comprobante y vos solo verificás."
+      },
+      {
+        "t": "Todo en un solo lugar, cero sobreventas",
+        "d": "Con Pro, tu página, Airbnb y Booking comparten calendario: una reserva en cualquier lado bloquea las fechas en todos."
+      },
+      {
+        "t": "Los huéspedes son tuyos",
+        "d": "En las plataformas, el cliente es de ellas. Acá sus datos quedan en tu panel y podés invitarlos a volver con un cupón."
+      },
+      {
+        "t": "Más paz mental",
+        "d": "Recordatorios automáticos, check-in online, reseñas que se piden solas y todo el negocio en tu celular. Menos planillas, menos olvidos, menos estrés."
+      }
+    ]
   },
   "en": {
     "navProd": "Product",
@@ -414,7 +447,7 @@
     "prox": "Coming soon: answer WhatsApp, Instagram and Facebook from a single inbox.",
     "pasA": "3 steps and",
     "pasB": "you are taking bookings.",
-    "pasP": "We do the setup.",
+    "pasP": "We do the setup and leave your booking engine running.",
     "p1t": "We load everything",
     "p1d": "Photos, units, rates and policies. You just review.",
     "p2t": "You share your link",
@@ -713,6 +746,39 @@
     ],
     "dias": ["Mon", "Tue", "Wed", "Thu", "Fri"],
     "horas": ["10:00", "12:00", "16:00", "18:00"],
-    "unidades": ["1", "2 to 4", "5 to 9", "10 or more"]
+    "unidades": ["1", "2 to 4", "5 to 9", "10 or more"],
+    "eyebrow": "Direct booking engine for cabins and lodgings in Argentina",
+    "razonesK": "WHY NOS QUEDAMOS",
+    "razonesA": "Your own booking engine:",
+    "razonesB": "more bookings, fewer messages.",
+    "comparacion": "Booking charges around 15% per reservation and Airbnb takes 15.5% from the host. With the Nos Quedamos booking engine you pay a flat fee and every direct booking is yours.",
+    "altCelular": "Booking engine of a cabin on a phone",
+    "altVista": "Sample direct booking page of a lodging",
+    "razones": [
+      {
+        "t": "They book at any time",
+        "d": "At 2 a.m., at the beach or at work: they see price and availability, pick and book. Whoever asks and waits often ends up booking elsewhere."
+      },
+      {
+        "t": "No more endless WhatsApp questions",
+        "d": "No more “any room?”, “how much?” and “send me your account”. Your phone stops being a call centre."
+      },
+      {
+        "t": "The deposit arrives on its own",
+        "d": "With cards through Mercado Pago (Pro) the booking is confirmed automatically. With bank transfer, the guest uploads the receipt and you just check it."
+      },
+      {
+        "t": "One place, no double bookings",
+        "d": "On Pro, your page, Airbnb and Booking share a calendar: a booking anywhere blocks the dates everywhere."
+      },
+      {
+        "t": "The guests are yours",
+        "d": "On platforms, the customer is theirs. Here their details stay in your panel and you can invite them back with a coupon."
+      },
+      {
+        "t": "More peace of mind",
+        "d": "Automatic reminders, online check-in, review requests and your whole business on your phone."
+      }
+    ]
   }
 }

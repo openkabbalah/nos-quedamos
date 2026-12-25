@@ -1,10 +1,19 @@
 "use client"
 
 import Image from "next/image"
+import {
+  CalendarSync,
+  HeartHandshake,
+  Leaf,
+  MessageCircleOff,
+  Moon,
+  Wallet,
+} from "lucide-react"
 import { Fragment, useEffect, useState } from "react"
 import { Logo } from "@/components/logo"
 import { MarketingExitLink, recursos, ResourceLink } from "@/components/landing/site"
 import { Hero } from "./hero"
+import { Tipeo } from "./tipeo"
 import { Logos, type LogoCliente } from "./logos"
 import { Menu, type MenuKind } from "./menu"
 import textos from "./textos.json"
@@ -20,6 +29,7 @@ function EnlacePie(props: React.ComponentPropsWithoutRef<"a"> & { href: string }
   )
 }
 
+const ICONOS = [Moon, MessageCircleOff, Wallet, CalendarSync, HeartHandshake, Leaf]
 const COLORES = ["#2f6f80", "#2d3a2e", "#8a4b2a", "#7a2e4a", "#1f3a8a"]
 
 export function Landing({
@@ -42,9 +52,6 @@ export function Landing({
     menu: null as MenuKind | null,
     movil: false,
     grupo: null as string | null,
-    frase: 0,
-    letras: textos.es.frases[0].length,
-    borra: false,
     fun: 0,
     linea: 0,
     faq: null as number | null,
@@ -60,34 +67,6 @@ export function Landing({
   })
   type State = typeof s
   const patch = (o: Partial<State>) => setState((prev) => ({ ...prev, ...o }))
-
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
-    const timer = setInterval(() => {
-      setState((prev) => {
-        const frases = textos[prev.lang].frases
-        const largo = frases[prev.frase].length
-        let { borra, frase } = prev
-        let letras = Math.min(prev.letras, largo + 30)
-        if (!borra) {
-          letras += 1
-          if (letras > largo + 28) {
-            borra = true
-            letras = largo
-          }
-        } else {
-          letras -= 2
-          if (letras <= 0) {
-            borra = false
-            letras = 0
-            frase = (frase + 1) % frases.length
-          }
-        }
-        return { ...prev, letras, borra, frase }
-      })
-    }, 65)
-    return () => clearInterval(timer)
-  }, [])
 
   useEffect(() => {
     const onScroll = () => {
@@ -181,7 +160,7 @@ export function Landing({
     lang: s.lang,
     esES: es,
     esEN: !es,
-    cambiaIdioma: () => patch({ lang: es ? "en" : "es", letras: 999, borra: false }),
+    cambiaIdioma: () => patch({ lang: es ? "en" : "es" }),
     menu: s.menu ?? "producto",
     abierto: !!s.menu,
     tProducto: abrirMenu("producto"),
@@ -194,7 +173,6 @@ export function Landing({
     iconoMenu: s.movil ? "✕" : "☰",
     tMovil: () => patch({ movil: !s.movil }),
     gruposMovil: grupos,
-    tipeo: t.frases[s.frase].slice(0, s.letras),
     acordeon: t.funs.map((f, i) => ({
       t: f.t,
       d: f.d,
@@ -528,6 +506,7 @@ export function Landing({
         <main>
           <section className="w g2" style={{ paddingTop: "64px", paddingBottom: "56px" }}>
             <div style={{ display: "flex", flexDirection: "column", gap: "22px" }}>
+              <p style={{ margin: "0", fontWeight: "600", color: "#05708A" }}>{v.t.eyebrow}</p>
               <h1 className="h1">
                 {v.t.h1a}{" "}
                 <span style={{ fontWeight: "800" }}>
@@ -543,8 +522,7 @@ export function Landing({
                   minHeight: "62px",
                 }}
               >
-                {v.tipeo}
-                <span className="cur" />
+                <Tipeo key={s.lang} frases={v.t.frases} />
               </div>
               <p
                 style={{
@@ -667,8 +645,7 @@ export function Landing({
                   {v.t.probK}
                 </div>
                 <h2 className="h2">
-                  {v.t.probA}
-                  <br />
+                  {v.t.probA} <br />
                   <b>{v.t.probB}</b>
                 </h2>
                 <p style={{ margin: "14px 0 0", fontSize: "18px", color: "#C3D5DA" }}>
@@ -873,6 +850,29 @@ export function Landing({
                   </p>
                 </div>
               </div>
+            </div>
+          </section>
+          <section className="w" style={{ paddingTop: "80px" }}>
+            <div style={{ textAlign: "center", marginBottom: "40px" }}>
+              <div className="k">{v.t.razonesK}</div>
+              <h2 className="h2">
+                {v.t.razonesA} <b>{v.t.razonesB}</b>
+              </h2>
+            </div>
+            <div className="g3">
+              {v.t.razones.map((r, i) => {
+                const Icono = ICONOS[i]
+                return (
+                  <article
+                    key={r.t}
+                    style={{ background: "#F5F8F9", borderRadius: "24px", padding: "28px" }}
+                  >
+                    <Icono size={26} color="#05708A" aria-hidden />
+                    <h3 style={{ margin: "16px 0 8px", fontSize: "20px" }}>{r.t}</h3>
+                    <p style={{ margin: "0", lineHeight: "1.55", color: "#47606A" }}>{r.d}</p>
+                  </article>
+                )
+              })}
             </div>
           </section>
           <section
@@ -1460,7 +1460,7 @@ export function Landing({
                 src="/alma-calma/p153.jpg"
                 width={700}
                 height={400}
-                alt=""
+                alt={v.t.altVista}
                 style={{
                   width: "100%",
                   height: "190px",
@@ -1513,6 +1513,9 @@ export function Landing({
                 <h2 className="h2">
                   {v.t.calA} <b>{v.t.calB}</b>
                 </h2>
+                <p style={{ margin: "0", lineHeight: "1.6", color: "#47606A" }}>
+                  {v.t.comparacion}
+                </p>
                 <label
                   style={{
                     display: "flex",
