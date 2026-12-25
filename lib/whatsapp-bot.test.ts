@@ -1015,7 +1015,7 @@ it.each(["$250.000", "250 mil", "250000 x noche", "250k"])(
     expect(a).toMatchObject({ state: { paso: "fotos", perfil: ficha } })
   },
 )
-it("no convierte una tarifa por persona en precio de la unidad", async () => {
+it("guarda la tarifa por persona sin pedir que la conviertan", async () => {
   vi.stubGlobal(
     "fetch",
     vi
@@ -1029,8 +1029,33 @@ it("no convierte una tarifa por persona en precio de la unidad", async () => {
     env,
   )
   expect(a).toMatchObject({
-    state: { paso: "tipos" },
-    reply: expect.stringContaining("o por persona"),
+    state: { perfil: { tipos: [{ precio: 250000, porPersona: true }] } },
+  })
+})
+it("aplica un único precio por persona a todos los tipos sin precio", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(response(tool)))
+  const tipos = [
+    { nombre: "Doble", cantidad: 1, capacidad: 2 },
+    { nombre: "Triple", cantidad: 2, capacidad: 3 },
+  ]
+  const a = await decidir(
+    {
+      ...job,
+      text: "Todas estoy cobrando $ 25000 x persona la noche con desayuno",
+      state: { paso: "tipos", perfil: { ...ficha, tipos } },
+    },
+    env,
+  )
+  expect(a).toMatchObject({
+    state: {
+      paso: "fotos",
+      perfil: {
+        tipos: [
+          { precio: 25000, porPersona: true },
+          { precio: 25000, porPersona: true },
+        ],
+      },
+    },
   })
 })
 it("pide corregir el correo y normaliza Perosnal antes de clasificar", async () => {
