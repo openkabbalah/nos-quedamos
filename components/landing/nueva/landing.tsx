@@ -11,6 +11,7 @@ import {
 } from "lucide-react"
 import { Fragment, useEffect, useState } from "react"
 import { Logo } from "@/components/logo"
+import { LoopVideo } from "@/components/landing/loop-video"
 import { MarketingExitLink, recursos, ResourceLink } from "@/components/landing/site"
 import { Hero } from "./hero"
 import { Tipeo } from "./tipeo"
@@ -873,6 +874,49 @@ export function Landing({
                   </article>
                 )
               })}
+            </div>
+          </section>
+          <section
+            id="videos"
+            style={{ background: "#F5F8F9", padding: "80px 0", marginTop: "80px" }}
+          >
+            <div className="w">
+              <div style={{ textAlign: "center", marginBottom: "40px" }}>
+                <div className="k">{v.t.videoK}</div>
+                <h2 className="h2">
+                  {v.t.videoA} <b>{v.t.videoB}</b>
+                </h2>
+              </div>
+              <div className="videos">
+                <figure style={{ margin: "0" }}>
+                  <div className="marco">
+                    <LoopVideo
+                      src="/videos/huesped.mp4"
+                      poster="/videos/huesped.jpg"
+                      label={v.t.v1a}
+                    />
+                  </div>
+                  <figcaption style={{ marginTop: "16px", lineHeight: "1.55" }}>
+                    <strong>{v.t.v1t}</strong>{" "}
+                    <span style={{ color: "#47606A" }}>{v.t.v1d}</span>
+                  </figcaption>
+                </figure>
+                <figure style={{ margin: "0 auto", width: "100%", maxWidth: "300px" }}>
+                  <div className="marco-celular">
+                    <LoopVideo
+                      src="/videos/celular.mp4"
+                      poster="/videos/celular.jpg"
+                      label={v.t.v2a}
+                    />
+                  </div>
+                  <figcaption
+                    style={{ marginTop: "16px", textAlign: "center", lineHeight: "1.55" }}
+                  >
+                    <strong>{v.t.v2t}</strong>{" "}
+                    <span style={{ color: "#47606A" }}>{v.t.v2d}</span>
+                  </figcaption>
+                </figure>
+              </div>
             </div>
           </section>
           <section

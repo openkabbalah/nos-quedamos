@@ -388,7 +388,16 @@
         "t": "Más paz mental",
         "d": "Recordatorios automáticos, check-in online, reseñas que se piden solas y todo el negocio en tu celular. Menos planillas, menos olvidos, menos estrés."
       }
-    ]
+    ],
+    "videoK": "MIRALO FUNCIONANDO",
+    "videoA": "Así reservan tus huéspedes,",
+    "videoB": "sin escribirte.",
+    "v1t": "Tu motor de reservas.",
+    "v1d": "El huésped elige fechas, ve qué está libre y el precio final, y deja la seña.",
+    "v2t": "Pensado para el celular,",
+    "v2d": "donde reservan la mayoría.",
+    "v1a": "Un huésped elige fechas y reserva en la página de Alma Calma",
+    "v2a": "La misma reserva desde el celular"
   },
   "en": {
     "navProd": "Product",
@@ -779,6 +788,15 @@
         "t": "More peace of mind",
         "d": "Automatic reminders, online check-in, review requests and your whole business on your phone."
       }
-    ]
+    ],
+    "videoK": "SEE IT WORKING",
+    "videoA": "This is how your guests book,",
+    "videoB": "without messaging you.",
+    "v1t": "Your booking engine.",
+    "v1d": "The guest picks dates, sees what is free and the final price, and pays the deposit.",
+    "v2t": "Made for phones,",
+    "v2d": "where most people book.",
+    "v1a": "A guest picks dates and books on the Alma Calma page",
+    "v2a": "The same booking on a phone"
   }
 }

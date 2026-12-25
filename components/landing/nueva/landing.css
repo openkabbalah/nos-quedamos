@@ -560,3 +560,27 @@ html:has(.nq) {
     padding-right: 9px !important;
   }
 }
+.nq .videos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 32px;
+  align-items: start;
+}
+.nq .marco {
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid #dce6e9;
+  background: #fff;
+  box-shadow: 0 30px 60px rgba(11, 42, 51, 0.14);
+}
+.nq .marco-celular {
+  overflow: hidden;
+  border: 10px solid #04161b;
+  border-radius: 40px;
+  background: #04161b;
+}
+@media (max-width: 900px) {
+  .nq .videos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
