@@ -35,9 +35,7 @@ test("el panel y superadmin piden acceso sin mostrar datos privados", async ({ p
 
 test("la landing ofrece el sistema y las políticas", async ({ page }) => {
   await page.goto("/")
-  await expect(
-    page.getByRole("heading", { name: /Menos esfuerzo, más reservas confirmadas/ }),
-  ).toBeVisible()
+  await expect(page.getByRole("heading", { name: /sistema de reservas simple/ })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
     true,
   )

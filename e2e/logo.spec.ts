@@ -8,7 +8,10 @@ test("la portada muestra la marca y Next sirve los dos favicons", async ({
   for (const region of ["header", "footer"]) {
     const logo = page.locator(region + ' svg[viewBox="4 8 92 86"]')
     await expect(logo).toBeVisible()
-    await expect(logo.locator("path").first()).toHaveAttribute("stroke", "#0B2A33")
+    await expect(logo.locator("path").first()).toHaveAttribute(
+      "stroke",
+      region === "header" ? "#0B2A33" : "#FFFFFF",
+    )
     await expect(logo.locator("..")).toHaveText("Nos Quedamos")
     await expect(logo.locator("..")).toHaveCSS("white-space", "nowrap")
   }

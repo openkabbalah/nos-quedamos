@@ -135,7 +135,7 @@ export default function GuiaPage() {
       <SiteHeader
         cta={contact(trialText)}
         nav={[
-          ["/#demo", "Miralo"],
+          ["/#como", "Cómo funciona"],
           ["/#planes", "Planes"],
           ["/#preguntas", "Preguntas"],
         ]}

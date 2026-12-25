@@ -1,0 +1,718 @@
+{
+  "es": {
+    "navProd": "Producto",
+    "navPor": "¿Por qué nosotros?",
+    "navRec": "Recursos",
+    "navPrecios": "Precios",
+    "ingresa": "Ingresá",
+    "demo": "Agendar demo",
+    "menu": "Menú",
+    "h1a": "El sistema de reservas simple que convierte consultas en",
+    "h1b": "reservas directas",
+    "heroP": "Tu huésped ve las fechas libres y el precio final, deja la seña y la reserva te llega. A cualquier hora y sin comisión.",
+    "probar": "Probalo 15 días gratis",
+    "como": "Ver cómo funciona",
+    "desde": "Desde $49.000 por mes",
+    "sinperm": "Sin permanencia",
+    "sininst": "Sin instalación",
+    "ejemplo": "Ejemplo",
+    "nueva": "Nueva reserva confirmada",
+    "nuevaD": "Bungalow Superior · 5 noches · seña cobrada",
+    "yaEstan": "Lanzamos en diciembre de 2026. Ya se están sumando:",
+    "datosK": "LOS NÚMEROS",
+    "datosA": "Tu huésped ya está",
+    "datosB": "en el celular.",
+    "fuente": "Fuente",
+    "probK": "EL PROBLEMA",
+    "probA": "Estás perdiendo reservas",
+    "probB": "sin darte cuenta.",
+    "probP": "Cada consulta que espera puede terminar en otro alojamiento.",
+    "c1": "Hola! ¿Tenés lugar este finde?",
+    "c2": "¿Cuánto sale para 4?",
+    "c3": "¿Hay alguien?",
+    "sinresp": "Sin respuesta · 44 min",
+    "c4": "Bueno, reservo en otro lado.",
+    "solT": "Con tu link, reserva solo.",
+    "solP": "Mandás un enlace y el huésped elige fechas, ve el precio y deja la seña. Vos te enterás con la reserva hecha, aunque estés durmiendo.",
+    "funK": "FUNCIONES",
+    "funA": "Todo lo que necesitás,",
+    "funB": "en un solo lugar.",
+    "ejNums": "Pantalla de ejemplo",
+    "lineaK": "EL RECORRIDO",
+    "lineaA": "De la consulta",
+    "lineaB": "al huésped en tu puerta.",
+    "canK": "TODO CONECTADO",
+    "canA": "Tu link en todos lados,",
+    "canB": "tus reservas en un solo lugar.",
+    "qr": "Código QR",
+    "cif1": "tu link toma reservas",
+    "cif2": "de comisión por reserva",
+    "cif3n": "1 calendario",
+    "cif3": "para todas tus unidades",
+    "chatNombre": "Cabañas (tu número)",
+    "chatVisto": "últ. vez hoy 21:30",
+    "chatEscribir": "Mensaje",
+    "canP": "Compartís tu link donde quieras. Con Pro sumás Mercado Pago y la sincronización con Airbnb y Booking.",
+    "prox": "Próximamente: responder WhatsApp, Instagram y Facebook desde una sola bandeja.",
+    "pasA": "En 3 pasos,",
+    "pasB": "empezás a reservar.",
+    "pasP": "La carga la hacemos nosotros.",
+    "p1t": "Cargamos todo",
+    "p1d": "Fotos, unidades, tarifas y políticas. Vos solo revisás.",
+    "p2t": "Compartís tu link",
+    "p2d": "En Instagram, WhatsApp, TikTok y Google.",
+    "p3t": "Reservan solos",
+    "p3d": "Te llega el aviso y el calendario se actualiza.",
+    "verA": "Mirá cómo quedaría",
+    "verB": "tu alojamiento.",
+    "verP": "Escribí el nombre y elegí un color.",
+    "nombre": "Nombre de tu alojamiento",
+    "color": "Tu color",
+    "elegir": "Elegí tus fechas",
+    "reservar": "Reservar",
+    "quiero": "Quiero este para mi alojamiento",
+    "calA": "¿Cuánto se va en",
+    "calB": "comisiones?",
+    "resMes": "Reservas por mes",
+    "valRes": "Valor promedio de cada reserva",
+    "dejarias": "En plataformas dejarías cerca de",
+    "porMes": "por mes, calculando 15% de comisión.",
+    "estim": "Es una estimación: cuenta como si todas esas reservas entraran por plataforma.",
+    "preT": "Precios claros, sin comisiones.",
+    "preS": "15 días gratis con todo incluido. Después, mes a mes.",
+    "baseT": "Para empezar a recibir reservas directas.",
+    "proT": "Para los que también venden en Airbnb y Booking.",
+    "recom": "Recomendado",
+    "mes": "/ mes",
+    "off": "30% off de por vida ·",
+    "empBase": "Empezar con Base",
+    "empPro": "Empezar con Pro",
+    "anual": "Pagando el año, te regalamos 2 meses",
+    "tarjeta": "El abono se paga con tarjeta por Mercado Pago, en débito automático.",
+    "funT": "Los primeros 10 alojamientos construyen Nos Quedamos con nosotros.",
+    "quieroF": "Quiero mi lugar de fundador",
+    "faqT": "Preguntas frecuentes",
+    "demoA": "Agendá una demo",
+    "demoB": "de 20 minutos.",
+    "demoP": "Gratis y sin compromiso. Te mostramos el sistema con tu alojamiento.",
+    "s1": "1 · Tus datos",
+    "s2": "2 · El horario",
+    "s3": "3 · Confirmar",
+    "tuNombre": "Tu nombre",
+    "unid": "Cantidad de unidades",
+    "siguiente": "Siguiente",
+    "volver": "Volver",
+    "dia": "Elegí el día",
+    "hora": "Elegí el horario",
+    "resumen": "Tu pedido de demo",
+    "enviar": "Confirmar por WhatsApp",
+    "coord": "Te respondemos para confirmar el horario.",
+    "cierre": "Tu próxima reserva puede llegar sola.",
+    "fExp": "Explorar",
+    "fRec": "Recursos",
+    "fLeg": "Legal",
+    "fCon": "Contacto",
+    "fTag": "Reservas directas para cabañas y alojamientos. Hecho en Córdoba.",
+    "hecho": "© 2026 Nos Quedamos · Argentina",
+    "frases": [
+      "Reservan mientras dormís.",
+      "Sin comisiones por reserva.",
+      "Tu link en Instagram, WhatsApp y TikTok.",
+      "La seña entra a tu cuenta."
+    ],
+    "stats": [
+      {
+        "n": "93,5%",
+        "t": "de los usuarios de internet argentinos usó WhatsApp en el último mes.",
+        "f": "DataReportal, Digital 2027 Argentina",
+        "u": "https://datareportal.com/reports/digital-2027-argentina"
+      },
+      {
+        "n": "37",
+        "t": "veces por día abre WhatsApp un usuario argentino en el celular.",
+        "f": "DataReportal 2027, vía NoticiasNQN",
+        "u": "https://www.noticiasnqn.com.ar/amp/noticias/2026/10/29/358767-los-argentinos-abren-whatsapp-37-veces-por-dia-casi-el-doble-que-el-promedio-mundial"
+      },
+      {
+        "n": "15,5%",
+        "t": "es la tarifa que Airbnb le descuenta al anfitrión.",
+        "f": "Airbnb, Centro de recursos",
+        "u": "https://www.airbnb.com.ar/resources/hosting-homes/a/how-much-does-airbnb-charge-hosts-288"
+      },
+      {
+        "n": "18%",
+        "t": "de quienes empiezan a buscar en una plataforma terminan reservando directo (dato mundial).",
+        "f": "SiteMinder, Changing Traveller Report 2026",
+        "u": "https://www.siteminder.com/news/changing-traveller-report-2026/"
+      }
+    ],
+    "linea": [
+      {
+        "t": "Te encuentra",
+        "d": "Entra desde tu link en Instagram, WhatsApp o Google."
+      },
+      {
+        "t": "Elige fechas",
+        "d": "Ve lo que está libre y el precio final, sin preguntarte."
+      },
+      {
+        "t": "Deja la seña",
+        "d": "Por transferencia, o con tarjeta por Mercado Pago en Pro."
+      },
+      {
+        "t": "Se bloquea la fecha",
+        "d": "El calendario se actualiza. En Pro, también con Airbnb y Booking."
+      },
+      {
+        "t": "Llegan los avisos",
+        "d": "Mail de confirmación, recordatorio y llegada."
+      },
+      {
+        "t": "Deja su reseña",
+        "d": "Después de la estadía le pedimos la opinión."
+      }
+    ],
+    "funs": [
+      {
+        "t": "Reservas online",
+        "d": "Fechas libres, precio final y seña, con tu marca.",
+        "big": "24/7",
+        "sub": "toma reservas tu link",
+        "r": [
+          {
+            "a": "Consulta",
+            "v": "vie 9 → dom 11"
+          },
+          {
+            "a": "Precio final",
+            "v": "$ 180.000"
+          },
+          {
+            "a": "Seña",
+            "v": "$ 54.000"
+          }
+        ]
+      },
+      {
+        "t": "Calendario y panel",
+        "d": "Todas tus unidades en una sola vista.",
+        "big": "1",
+        "sub": "calendario para todo",
+        "r": [
+          {
+            "a": "Cabaña 1",
+            "v": "Ocupada"
+          },
+          {
+            "a": "Cabaña 2",
+            "v": "Libre"
+          },
+          {
+            "a": "Cabaña 3",
+            "v": "Llega hoy"
+          }
+        ]
+      },
+      {
+        "t": "Cobros",
+        "d": "La seña va directo a tu cuenta. Con Pro, tarjeta y confirmación automática.",
+        "big": "0%",
+        "sub": "de comisión nuestra",
+        "r": [
+          {
+            "a": "Transferencia",
+            "v": "Base y Pro"
+          },
+          {
+            "a": "Mercado Pago",
+            "v": "Pro"
+          },
+          {
+            "a": "Confirmación",
+            "v": "Automática en Pro"
+          }
+        ]
+      },
+      {
+        "t": "Airbnb y Booking",
+        "d": "Calendarios sincronizados para no vender dos veces. Plan Pro.",
+        "big": "Pro",
+        "sub": "calendarios conectados",
+        "r": [
+          {
+            "a": "Airbnb",
+            "v": "Conectado"
+          },
+          {
+            "a": "Booking",
+            "v": "Conectado"
+          },
+          {
+            "a": "Tu link",
+            "v": "Conectado"
+          }
+        ]
+      },
+      {
+        "t": "Avisos por mail",
+        "d": "A vos y al huésped, en cada paso.",
+        "big": "5",
+        "sub": "momentos con aviso",
+        "r": [
+          {
+            "a": "Reserva y confirmación",
+            "v": "✓"
+          },
+          {
+            "a": "Recordatorio y llegada",
+            "v": "✓"
+          },
+          {
+            "a": "Pedido de reseña",
+            "v": "✓"
+          }
+        ]
+      },
+      {
+        "t": "Informes y equipo",
+        "d": "Fichas de clientes y permisos para recepción y limpieza.",
+        "big": "3",
+        "sub": "roles: dueño, recepción, limpieza",
+        "r": [
+          {
+            "a": "Dueño",
+            "v": "Todo"
+          },
+          {
+            "a": "Recepción",
+            "v": "Reservas"
+          },
+          {
+            "a": "Limpieza",
+            "v": "Salidas del día"
+          }
+        ]
+      }
+    ],
+    "base": [
+      "Motor de reservas con tu marca",
+      "Calendario y panel de gestión",
+      "Señas por transferencia y WhatsApp",
+      "Tarifas por temporada, promociones y cupones",
+      "Equipo con permisos (recepción, limpieza)",
+      "Informes y fichas de clientes",
+      "Avisos por mail a huéspedes y a vos: reserva, confirmación, recordatorio, llegada y reseña"
+    ],
+    "pro": [
+      "Todo lo de Base",
+      "4 diseños a elección",
+      "Sincronización con Airbnb y Booking",
+      "Cobro con tarjeta por Mercado Pago y confirmación automática",
+      "Tu dominio .com.ar incluido: lo registramos y lo dejamos funcionando",
+      "20% de descuento si querés una web a medida",
+      "Reseñas verificadas y de Google en tu página",
+      "Mensajes automáticos por WhatsApp (en desarrollo)"
+    ],
+    "fund": [
+      {
+        "t": "30% de descuento de por vida",
+        "d": "Base a $34.300 en vez de $49.000, o Pro a $55.300 en vez de $79.000."
+      },
+      {
+        "t": "Te lo dejamos funcionando",
+        "d": "Cargamos tus fotos, unidades, tarifas y políticas. Vos solo revisás."
+      },
+      {
+        "t": "Línea directa con quien lo construye",
+        "d": "Nada de tickets: hablás por WhatsApp con el equipo fundador."
+      },
+      {
+        "t": "Tu voz decide qué sigue",
+        "d": "Las próximas funciones salen de lo que necesitan los fundadores."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "¿Tengo que dejar Airbnb o Booking?",
+        "a": "No. Con el plan Pro sincronizamos los calendarios para que una reserva en cualquier lado bloquee las fechas en todos. La idea es que cada vez más reservas te lleguen directo."
+      },
+      {
+        "q": "¿Cobran comisión por reserva?",
+        "a": "No. Pagás el abono mensual y nada más. La seña la cobrás vos, directo en tu cuenta."
+      },
+      {
+        "q": "¿Hay permanencia o costo de instalación?",
+        "a": "No. Es mes a mes, sin costo de instalación. Si no te sirve, lo das de baja. Si pagás el año por adelantado, te regalamos 2 meses."
+      },
+      {
+        "q": "¿Qué pasa después de los 15 días gratis?",
+        "a": "Durante la prueba usás todo el plan Pro. Al terminar elegís Base o Pro. Si sos de los primeros 10, tenés 30% de descuento de por vida."
+      },
+      {
+        "q": "¿Necesito tener página web?",
+        "a": "No. Tu motor de reservas ya funciona como tu web. Con Pro te incluimos un dominio .com.ar (tunombre.com.ar) configurado. Si querés una web a medida con diseño propio, como almacalma.com.ar, tenés 20% de descuento."
+      }
+    ],
+    "dias": ["Lun", "Mar", "Mié", "Jue", "Vie"],
+    "horas": ["10:00", "12:00", "16:00", "18:00"],
+    "unidades": ["1", "2 a 4", "5 a 9", "10 o más"]
+  },
+  "en": {
+    "navProd": "Product",
+    "navPor": "Why us?",
+    "navRec": "Resources",
+    "navPrecios": "Pricing",
+    "ingresa": "Log in",
+    "demo": "Book a demo",
+    "menu": "Menu",
+    "h1a": "The simple booking system that turns enquiries into",
+    "h1b": "direct bookings",
+    "heroP": "Your guest sees open dates and the final price, pays the deposit and the booking reaches you. Any time of day, with no commission.",
+    "probar": "Try it free for 15 days",
+    "como": "See how it works",
+    "desde": "From ARS 49,000 a month",
+    "sinperm": "No lock-in",
+    "sininst": "No setup fee",
+    "ejemplo": "Example",
+    "nueva": "New booking confirmed",
+    "nuevaD": "Superior bungalow · 5 nights · deposit paid",
+    "yaEstan": "We launched in December 2026. Already on board:",
+    "datosK": "THE NUMBERS",
+    "datosA": "Your guest is already",
+    "datosB": "on their phone.",
+    "fuente": "Source",
+    "probK": "THE PROBLEM",
+    "probA": "You are losing bookings",
+    "probB": "without noticing.",
+    "probP": "Every enquiry left waiting can end up somewhere else.",
+    "c1": "Hi! Any room this weekend?",
+    "c2": "How much for 4 people?",
+    "c3": "Anyone there?",
+    "sinresp": "No reply · 44 min",
+    "c4": "OK, I will book elsewhere.",
+    "solT": "With your link, guests book themselves.",
+    "solP": "You send a link: the guest picks dates, sees the price and pays the deposit. You find out once it is booked, even while you sleep.",
+    "funK": "FEATURES",
+    "funA": "Everything you need,",
+    "funB": "in one place.",
+    "ejNums": "Sample screen",
+    "lineaK": "THE JOURNEY",
+    "lineaA": "From enquiry",
+    "lineaB": "to the guest at your door.",
+    "canK": "ALL CONNECTED",
+    "canA": "Your link everywhere,",
+    "canB": "your bookings in one place.",
+    "qr": "QR code",
+    "cif1": "your link takes bookings",
+    "cif2": "commission per booking",
+    "cif3n": "1 calendar",
+    "cif3": "for all your units",
+    "chatNombre": "Cabins (your number)",
+    "chatVisto": "last seen today 21:30",
+    "chatEscribir": "Message",
+    "canP": "Share your link anywhere. Pro adds Mercado Pago and Airbnb and Booking sync.",
+    "prox": "Coming soon: answer WhatsApp, Instagram and Facebook from a single inbox.",
+    "pasA": "3 steps and",
+    "pasB": "you are taking bookings.",
+    "pasP": "We do the setup.",
+    "p1t": "We load everything",
+    "p1d": "Photos, units, rates and policies. You just review.",
+    "p2t": "You share your link",
+    "p2d": "On Instagram, WhatsApp, TikTok and Google.",
+    "p3t": "Guests book on their own",
+    "p3d": "You get notified and the calendar updates.",
+    "verA": "See how yours",
+    "verB": "would look.",
+    "verP": "Type your name and pick a colour.",
+    "nombre": "Name of your place",
+    "color": "Your colour",
+    "elegir": "Pick your dates",
+    "reservar": "Book now",
+    "quiero": "I want this for my place",
+    "calA": "How much goes to",
+    "calB": "commissions?",
+    "resMes": "Bookings per month",
+    "valRes": "Average booking value",
+    "dejarias": "On platforms you would give up about",
+    "porMes": "per month, assuming a 15% commission.",
+    "estim": "An estimate: it assumes all those bookings came through a platform.",
+    "preT": "Clear pricing, no commissions.",
+    "preS": "15 days free with everything included. Then month to month.",
+    "baseT": "To start taking direct bookings.",
+    "proT": "For those who also sell on Airbnb and Booking.",
+    "recom": "Recommended",
+    "mes": "/ month",
+    "off": "30% off for life ·",
+    "empBase": "Start with Base",
+    "empPro": "Start with Pro",
+    "anual": "Pay yearly and get 2 months free",
+    "tarjeta": "The fee is charged to your card through Mercado Pago, automatically.",
+    "funT": "The first 10 places build Nos Quedamos with us.",
+    "quieroF": "I want my founder spot",
+    "faqT": "Frequently asked questions",
+    "demoA": "Book a demo",
+    "demoB": "in 20 minutes.",
+    "demoP": "Free, no strings. We show you the system with your own place.",
+    "s1": "1 · Your details",
+    "s2": "2 · Time",
+    "s3": "3 · Confirm",
+    "tuNombre": "Your name",
+    "unid": "Number of units",
+    "siguiente": "Next",
+    "volver": "Back",
+    "dia": "Pick a day",
+    "hora": "Pick a time",
+    "resumen": "Your demo request",
+    "enviar": "Confirm on WhatsApp",
+    "coord": "We reply to confirm the time.",
+    "cierre": "Your next booking can arrive on its own.",
+    "fExp": "Explore",
+    "fRec": "Resources",
+    "fLeg": "Legal",
+    "fCon": "Contact",
+    "fTag": "Direct bookings for cabins and lodgings. Made in Córdoba.",
+    "hecho": "© 2026 Nos Quedamos · Argentina",
+    "frases": [
+      "Guests book while you sleep.",
+      "No commission per booking.",
+      "Your link on Instagram, WhatsApp and TikTok.",
+      "The deposit goes to your account."
+    ],
+    "stats": [
+      {
+        "n": "93.5%",
+        "t": "of Argentine internet users used WhatsApp in the past month.",
+        "f": "DataReportal, Digital 2027 Argentina",
+        "u": "https://datareportal.com/reports/digital-2027-argentina"
+      },
+      {
+        "n": "37",
+        "t": "times a day an Argentine user opens WhatsApp on their phone.",
+        "f": "DataReportal 2027, via NoticiasNQN",
+        "u": "https://www.noticiasnqn.com.ar/amp/noticias/2026/10/29/358767-los-argentinos-abren-whatsapp-37-veces-por-dia-casi-el-doble-que-el-promedio-mundial"
+      },
+      {
+        "n": "15.5%",
+        "t": "is the fee Airbnb takes from the host payout.",
+        "f": "Airbnb Resource Centre",
+        "u": "https://www.airbnb.com.ar/resources/hosting-homes/a/how-much-does-airbnb-charge-hosts-288"
+      },
+      {
+        "n": "18%",
+        "t": "of travellers who start on a booking platform end up booking direct (global).",
+        "f": "SiteMinder, Changing Traveller Report 2026",
+        "u": "https://www.siteminder.com/news/changing-traveller-report-2026/"
+      }
+    ],
+    "linea": [
+      {
+        "t": "They find you",
+        "d": "They come from your link on Instagram, WhatsApp or Google."
+      },
+      {
+        "t": "They pick dates",
+        "d": "They see what is free and the final price without asking."
+      },
+      {
+        "t": "They pay the deposit",
+        "d": "By bank transfer, or by card through Mercado Pago on Pro."
+      },
+      {
+        "t": "Dates are blocked",
+        "d": "The calendar updates. On Pro, Airbnb and Booking too."
+      },
+      {
+        "t": "Emails go out",
+        "d": "Confirmation, reminder and arrival."
+      },
+      {
+        "t": "They leave a review",
+        "d": "After the stay we ask for their opinion."
+      }
+    ],
+    "funs": [
+      {
+        "t": "Online bookings",
+        "d": "Open dates, final price and deposit, under your brand.",
+        "big": "24/7",
+        "sub": "your link takes bookings",
+        "r": [
+          {
+            "a": "Enquiry",
+            "v": "Fri 9 → Sun 11"
+          },
+          {
+            "a": "Final price",
+            "v": "ARS 180,000"
+          },
+          {
+            "a": "Deposit",
+            "v": "ARS 54,000"
+          }
+        ]
+      },
+      {
+        "t": "Calendar and panel",
+        "d": "All your units in a single view.",
+        "big": "1",
+        "sub": "calendar for everything",
+        "r": [
+          {
+            "a": "Cabin 1",
+            "v": "Booked"
+          },
+          {
+            "a": "Cabin 2",
+            "v": "Free"
+          },
+          {
+            "a": "Cabin 3",
+            "v": "Arrives today"
+          }
+        ]
+      },
+      {
+        "t": "Payments",
+        "d": "The deposit goes straight to you. On Pro, cards and automatic confirmation.",
+        "big": "0%",
+        "sub": "commission from us",
+        "r": [
+          {
+            "a": "Bank transfer",
+            "v": "Base and Pro"
+          },
+          {
+            "a": "Mercado Pago",
+            "v": "Pro"
+          },
+          {
+            "a": "Confirmation",
+            "v": "Automatic on Pro"
+          }
+        ]
+      },
+      {
+        "t": "Airbnb and Booking",
+        "d": "Synced calendars so you never sell twice. Pro plan.",
+        "big": "Pro",
+        "sub": "calendars connected",
+        "r": [
+          {
+            "a": "Airbnb",
+            "v": "Connected"
+          },
+          {
+            "a": "Booking",
+            "v": "Connected"
+          },
+          {
+            "a": "Your link",
+            "v": "Connected"
+          }
+        ]
+      },
+      {
+        "t": "Email notices",
+        "d": "To you and the guest at every step.",
+        "big": "5",
+        "sub": "moments with a notice",
+        "r": [
+          {
+            "a": "Booking and confirmation",
+            "v": "✓"
+          },
+          {
+            "a": "Reminder and arrival",
+            "v": "✓"
+          },
+          {
+            "a": "Review request",
+            "v": "✓"
+          }
+        ]
+      },
+      {
+        "t": "Reports and team",
+        "d": "Guest records and permissions for front desk and cleaning.",
+        "big": "3",
+        "sub": "roles: owner, desk, cleaning",
+        "r": [
+          {
+            "a": "Owner",
+            "v": "Everything"
+          },
+          {
+            "a": "Front desk",
+            "v": "Bookings"
+          },
+          {
+            "a": "Cleaning",
+            "v": "Today’s check-outs"
+          }
+        ]
+      }
+    ],
+    "base": [
+      "Booking engine with your brand",
+      "Calendar and management panel",
+      "Deposits by bank transfer and WhatsApp",
+      "Seasonal rates, promotions and coupons",
+      "Team permissions (front desk, cleaning)",
+      "Reports and guest records",
+      "Email notices to guests and to you: booking, confirmation, reminder, arrival and review"
+    ],
+    "pro": [
+      "Everything in Base",
+      "4 designs to choose from",
+      "Airbnb and Booking sync",
+      "Card payments through Mercado Pago with automatic confirmation",
+      "Your .com.ar domain included: we register and set it up",
+      "20% off if you want a custom website",
+      "Verified and Google reviews on your page",
+      "Automatic WhatsApp messages (in development)"
+    ],
+    "fund": [
+      {
+        "t": "30% off for life",
+        "d": "Base at ARS 34,300 instead of 49,000, or Pro at ARS 55,300 instead of 79,000."
+      },
+      {
+        "t": "We leave it running",
+        "d": "We load your photos, units, rates and policies. You just review."
+      },
+      {
+        "t": "A direct line to the builders",
+        "d": "No tickets: you chat on WhatsApp with the founding team."
+      },
+      {
+        "t": "Your voice decides what is next",
+        "d": "New features come from what founders need."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Do I have to leave Airbnb or Booking?",
+        "a": "No. On Pro we sync calendars so a booking anywhere blocks the dates everywhere. The goal is for more bookings to reach you directly."
+      },
+      {
+        "q": "Do you charge commission per booking?",
+        "a": "No. You pay the monthly fee and nothing else. You collect the deposit straight into your account."
+      },
+      {
+        "q": "Is there a lock-in or setup fee?",
+        "a": "No. Month to month with no setup fee. Cancel if it is not for you. Pay a year upfront and get 2 months free."
+      },
+      {
+        "q": "What happens after the 15 free days?",
+        "a": "During the trial you use the whole Pro plan. Then you choose Base or Pro. The first 10 get 30% off for life."
+      },
+      {
+        "q": "Do I need a website?",
+        "a": "No. Your booking engine already works as your website. Pro includes a .com.ar domain set up for you. For a custom website, like almacalma.com.ar, you get 20% off."
+      }
+    ],
+    "dias": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+    "horas": ["10:00", "12:00", "16:00", "18:00"],
+    "unidades": ["1", "2 to 4", "5 to 9", "10 or more"]
+  }
+}

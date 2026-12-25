@@ -135,6 +135,16 @@ const server = createServer(async (req, res) => {
     if (req.url === "/") return send(true)
     if (req.url.startsWith("/rest/v1/properties?") && req.method === "GET") {
       const params = new URL(req.url, "http://localhost").searchParams
+      // Franja de logos de la portada.
+      if (params.get("select") === "name,logo_url")
+        return send(
+          (
+            await db.query(
+              "select name,case when slug='alma-calma' then '/alma-calma/logo.png' end as logo_url from properties where status=$1 order by created_at",
+              [params.get("status")?.slice(3)],
+            )
+          ).rows,
+        )
       const { rows } = await db.query("select id from properties where id=$1 and status=$2", [
         params.get("id")?.slice(3),
         params.get("status")?.slice(3),
