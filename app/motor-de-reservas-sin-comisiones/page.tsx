@@ -74,7 +74,7 @@ const faqs = [
 export default function SinComisiones() {
   const link = contact(trialText)
   return (
-    <div className="overflow-x-clip bg-white text-[#222]" style={landingTheme}>
+    <div className="nq-pagina overflow-x-clip bg-white" style={landingTheme}>
       <JsonLd data={organizationJsonLd()} />
       <JsonLd data={softwareJsonLd()} />
       <JsonLd data={webPageJsonLd(path, title, description)} />
@@ -93,7 +93,7 @@ export default function SinComisiones() {
 
       <main>
         <section className="mx-auto max-w-4xl px-5 pt-10 pb-16 lg:pt-16">
-          <nav aria-label="Ruta" className="text-sm text-[#717171]">
+          <nav aria-label="Ruta" className="text-sm text-[#5B7078]">
             <Link href="/">Nos Quedamos</Link> <span aria-hidden>›</span> Motor de reservas sin
             comisiones
           </nav>
@@ -112,12 +112,12 @@ export default function SinComisiones() {
           <div className="mt-8">
             <Cta link={link} />
           </div>
-          <p className="mt-5 text-sm text-[#717171]">
+          <p className="mt-5 text-sm text-[#5B7078]">
             Desde $49.000 por mes · Sin costo de instalación · Sin permanencia
           </p>
         </section>
 
-        <section id="comisiones" className="scroll-mt-20 bg-[#F7F7F7]">
+        <section id="comisiones" className="scroll-mt-20 bg-[#F5F8F9]">
           <div className="mx-auto max-w-4xl px-5 py-20">
             <h2 className={h2} style={display}>
               ¿Cuánto estás pagando en comisiones por tus reservas?
@@ -169,25 +169,25 @@ export default function SinComisiones() {
                 ¿Cuánto cobran Booking y Airbnb por reserva?
               </h2>
             </div>
-            <article className="rounded-3xl bg-[#F7F7F7] p-7">
+            <article className="rounded-3xl bg-[#F5F8F9] p-7">
               <h3 className="text-xl">Booking</h3>
-              <p className="mt-3 text-[#484848]">
+              <p className="mt-3 text-[#47606A]">
                 Cobra una comisión sobre cada reserva que genera, que suele rondar el 15%. Con
                 ese porcentaje, una reserva de $400.000 te cuesta $60.000. El valor exacto
                 figura en las condiciones de tu cuenta, y los programas de visibilidad pueden
                 aumentarlo.
               </p>
             </article>
-            <article className="rounded-3xl bg-[#F7F7F7] p-7">
+            <article className="rounded-3xl bg-[#F5F8F9] p-7">
               <h3 className="text-xl">Airbnb</h3>
-              <p className="mt-3 text-[#484848]">
+              <p className="mt-3 text-[#47606A]">
                 Desde fines de 2025 pasó a una tarifa única que se descuenta de lo que cobra el
                 anfitrión: un 15,5% del precio en la mayoría de los países, y en 2026 la
                 extendió a casi todos los anfitriones fuera de Europa. Una reserva de $400.000
                 representa $62.000.
               </p>
             </article>
-            <article className="rounded-3xl bg-[#222] p-7 text-white">
+            <article className="rounded-3xl bg-[#0B2A33] p-7 text-white">
               <h3 className="text-xl">Nos Quedamos</h3>
               <p className="mt-3 text-white/80">
                 0% de comisión por reserva directa. Por una reserva de $400.000 no nos pagás
@@ -195,7 +195,7 @@ export default function SinComisiones() {
                 usás Mercado Pago, se aplican sus costos de procesamiento.
               </p>
             </article>
-            <p className="text-[#484848] md:col-span-3">
+            <p className="text-[#47606A] md:col-span-3">
               Si querés aceptar pagos con tarjeta y que las reservas se confirmen solas, mirá
               cómo{" "}
               <Link
@@ -262,7 +262,7 @@ export default function SinComisiones() {
           </p>
         </section>
 
-        <section className="bg-[#F7F7F7]">
+        <section className="bg-[#F5F8F9]">
           <div className="mx-auto max-w-4xl px-5 py-20">
             <h2 className={h2} style={display}>
               ¿Cuántas reservas directas necesitás para cubrir el abono?
@@ -320,7 +320,7 @@ export default function SinComisiones() {
           />
           <p className={body}>
             Con cinco reservas directas por mes durante el verano, la diferencia llega a{" "}
-            <strong className="text-[#222]">$663.000 a tu favor</strong> después de pagar el
+            <strong className="text-[#0B2A33]">$663.000 a tu favor</strong> después de pagar el
             abono Pro: plata para renovar equipamiento, mejorar las instalaciones o invertir en
             publicidad.
           </p>
@@ -334,7 +334,7 @@ export default function SinComisiones() {
           </div>
         </section>
 
-        <section id="canales" className="scroll-mt-20 bg-[#222] text-white">
+        <section id="canales" className="scroll-mt-20 bg-[#0B2A33] text-white">
           <div className="mx-auto max-w-4xl px-5 py-20">
             <h2 className={h2} style={display}>
               ¿Cómo conseguir más reservas directas sin dejar Booking ni Airbnb?
@@ -403,7 +403,7 @@ export default function SinComisiones() {
             <h2 className="text-2xl leading-tight" style={display}>
               Reservas directas desde Instagram
             </h2>
-            <p className="mt-3 text-[#484848]">
+            <p className="mt-3 text-[#47606A]">
               Mucha gente elige sus vacaciones mirando fotos y videos. El problema es cuando
               encuentra un lugar que le gusta y tiene que esperar una respuesta para saber el
               precio. Poné el enlace a tu motor de reservas en la biografía:
@@ -413,7 +413,7 @@ export default function SinComisiones() {
                 "🌿 Cabañas en las Sierras de Córdoba\n🏡 Unidades para 2 a 6 personas\n📅 Consultá disponibilidad y precios\n👇 Reservá directo con nosotros"
               }
             </Quote>
-            <p className="mt-4 text-[#484848]">
+            <p className="mt-4 text-[#47606A]">
               Sumá el enlace en las historias («Mirá qué cabañas están libres», «Consultá
               disponibilidad para el finde largo») y una historia destacada que muestre cómo
               reservar y pagar la seña.
@@ -423,7 +423,7 @@ export default function SinComisiones() {
             <h2 className="text-2xl leading-tight" style={display}>
               Reservas directas desde WhatsApp
             </h2>
-            <p className="mt-3 text-[#484848]">
+            <p className="mt-3 text-[#47606A]">
               WhatsApp puede seguir siendo tu canal de atención principal. La diferencia es que
               ya no calculás cada presupuesto ni mandás las mismas fotos una y otra vez. Guardá
               una respuesta rápida:
@@ -433,7 +433,7 @@ export default function SinComisiones() {
                 "¡Hola! 😊 Gracias por escribirnos.\nEn este enlace ves las fechas libres, las fotos de cada unidad y el precio final de tu estadía. También podés reservar y pagar la seña.\n👉 [enlace a tu motor de reservas]\nSi tenés alguna duda, escribime y te ayudo."
               }
             </Quote>
-            <p className="mt-4 text-[#484848]">
+            <p className="mt-4 text-[#47606A]">
               Ponelo también en tu perfil de WhatsApp Business, en el mensaje de bienvenida y
               en tus estados.
             </p>
@@ -442,12 +442,12 @@ export default function SinComisiones() {
             <h2 className="text-2xl leading-tight" style={display}>
               Reservas directas desde Google Maps
             </h2>
-            <p className="mt-3 text-[#484848]">
+            <p className="mt-3 text-[#47606A]">
               Cuando alguien busca alojamiento en una localidad, muchas veces empieza por
               Google Maps. Si tu alojamiento cumple los requisitos del Perfil de Empresa de
               Google:
             </p>
-            <ol className="mt-4 space-y-2 text-[#484848]">
+            <ol className="mt-4 space-y-2 text-[#47606A]">
               {[
                 "Tené al día el nombre, la ubicación, el teléfono, las fotos y los servicios.",
                 "Poné el enlace a tu motor de reservas en el campo de sitio web.",
@@ -462,7 +462,7 @@ export default function SinComisiones() {
           </div>
         </section>
 
-        <section className="bg-[#F7F7F7]">
+        <section className="bg-[#F5F8F9]">
           <div className="mx-auto max-w-4xl px-5 py-20">
             <h2 className={h2} style={display}>
               Que tus huéspedes vuelvan, con cupones de descuento
@@ -528,7 +528,9 @@ export default function SinComisiones() {
           </h2>
           <p className={body}>
             Medí qué porcentaje de tus reservas llega directo:{" "}
-            <strong className="text-[#222]">reservas directas ÷ reservas totales × 100</strong>
+            <strong className="text-[#0B2A33]">
+              reservas directas ÷ reservas totales × 100
+            </strong>
             . Si en un mes recibís 20 reservas y 5 son directas, tu porcentaje es del 25%. Con
             20 reservas de $300.000 y 15% de comisión en las que pasan por plataformas:
           </p>
@@ -546,7 +548,7 @@ export default function SinComisiones() {
           </p>
         </section>
 
-        <section id="precios" className="scroll-mt-20 bg-[#F7F7F7]">
+        <section id="precios" className="scroll-mt-20 bg-[#F5F8F9]">
           <div className="mx-auto max-w-4xl px-5 py-20">
             <h2 className={h2} style={display}>
               ¿Cuánto cuesta un motor de reservas sin comisiones?
@@ -555,7 +557,7 @@ export default function SinComisiones() {
             <div className="mt-8 grid gap-5 md:grid-cols-2">
               <article className="rounded-3xl bg-white p-7 ring-1 ring-black/10">
                 <h3 className="text-xl">Plan Base · {ars(plans.base.price)} por mes</h3>
-                <p className="mt-2 text-[#484848]">
+                <p className="mt-2 text-[#47606A]">
                   Para empezar a recibir reservas directas desde tus canales y cobrar señas por
                   transferencia.
                 </p>
@@ -574,7 +576,7 @@ export default function SinComisiones() {
                   ))}
                 </ul>
               </article>
-              <article className="rounded-3xl bg-[#222] p-7 text-white">
+              <article className="rounded-3xl bg-[#0B2A33] p-7 text-white">
                 <h3 className="text-xl">Plan Pro · {ars(plans.pro.price)} por mes</h3>
                 <p className="mt-2 text-white/80">
                   Para combinar reservas directas con Booking y Airbnb y cobrar con tarjeta.
@@ -595,10 +597,10 @@ export default function SinComisiones() {
                 </ul>
               </article>
             </div>
-            <p className="mt-6 text-[#484848]">
+            <p className="mt-6 text-[#47606A]">
               En los dos planes hacemos la configuración inicial sin costo. Pagando el año, te
               regalamos dos meses.{" "}
-              <strong className="text-[#222]">Programa Fundadores:</strong> los primeros 10
+              <strong className="text-[#0B2A33]">Programa Fundadores:</strong> los primeros 10
               alojamientos pagan {ars(plans.base.founder)} (Base) o {ars(plans.pro.founder)}{" "}
               (Pro) por mes, con 30% de descuento de por vida, sujeto a cupos.
             </p>
@@ -640,13 +642,13 @@ export default function SinComisiones() {
             {faqs.map(([q, a]) => (
               <div key={q} className="py-6">
                 <h3 className="text-lg">{q}</h3>
-                <p className="mt-2 leading-relaxed text-[#484848]">{a}</p>
+                <p className="mt-2 leading-relaxed text-[#47606A]">{a}</p>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="bg-[#222] text-white">
+        <section className="bg-[#0B2A33] text-white">
           <div className="mx-auto max-w-4xl px-5 py-20 text-center">
             <h2 className="text-4xl leading-tight sm:text-5xl" style={display}>
               Más reservas directas. Menos plata en comisiones.

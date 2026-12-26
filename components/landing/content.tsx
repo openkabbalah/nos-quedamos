@@ -2,8 +2,8 @@ import { ArrowRight } from "lucide-react"
 
 // Piezas de las páginas de contenido (GEO).
 export const h2 = "text-3xl leading-tight sm:text-4xl"
-export const body = "mt-4 text-lg leading-relaxed text-[#484848]"
-export const note = "mt-3 text-sm leading-relaxed text-[#717171]"
+export const body = "mt-4 text-lg leading-relaxed text-[#47606A]"
+export const note = "mt-3 text-sm leading-relaxed text-[#5B7078]"
 
 export function Table({
   head,
@@ -18,7 +18,7 @@ export function Table({
     <div className="mt-8 overflow-x-auto rounded-3xl ring-1 ring-black/10">
       <table className="w-full min-w-[520px]">
         <thead>
-          <tr className="bg-[#F7F7F7] text-sm">
+          <tr className="bg-[#F5F8F9] text-sm">
             {head.map((h, i) => (
               <th
                 key={h}

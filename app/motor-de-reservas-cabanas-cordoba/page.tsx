@@ -104,7 +104,7 @@ const faqs = [
 export default function Cordoba() {
   const cta = contact(trialText)
   return (
-    <div className="overflow-x-clip bg-white text-[#222]" style={landingTheme}>
+    <div className="nq-pagina overflow-x-clip bg-white" style={landingTheme}>
       <JsonLd data={organizationJsonLd()} />
       <JsonLd data={softwareJsonLd()} />
       <JsonLd
@@ -143,7 +143,7 @@ export default function Cordoba() {
       <main>
         <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pt-10 pb-16 lg:grid-cols-[1.1fr_1fr] lg:pt-16">
           <div>
-            <nav aria-label="Ruta" className="text-sm text-[#717171]">
+            <nav aria-label="Ruta" className="text-sm text-[#5B7078]">
               <Link href="/">Nos Quedamos</Link> <span aria-hidden>›</span> Cabañas en Córdoba
             </nav>
             <h1 className="mt-5 text-[2.5rem] leading-[1.05] sm:text-6xl" style={display}>
@@ -154,12 +154,12 @@ export default function Cordoba() {
               directas las 24 horas, sin comisión por reserva. Pensado para complejos chicos y
               medianos atendidos por sus dueños, en Sierras Chicas, Punilla, Traslasierra o
               Calamuchita.{" "}
-              <strong className="text-[#222]">Nosotros te lo dejamos funcionando.</strong>
+              <strong className="text-[#0B2A33]">Nosotros te lo dejamos funcionando.</strong>
             </p>
             <div className="mt-8">
               <Cta link={cta} />
             </div>
-            <p className="mt-5 text-sm text-[#717171]">
+            <p className="mt-5 text-sm text-[#5B7078]">
               Desde $49.000 por mes · Sin comisión por reserva · Sin instalación ni permanencia
             </p>
           </div>
@@ -175,7 +175,7 @@ export default function Cordoba() {
           </div>
         </section>
 
-        <section className="bg-[#F7F7F7]">
+        <section className="bg-[#F5F8F9]">
           <div className="mx-auto max-w-4xl px-5 py-20">
             <h2 className={h2} style={display}>
               Un complejo en las sierras es mucho más que recibir huéspedes
@@ -204,18 +204,18 @@ export default function Cordoba() {
           </p>
           <div className="mt-10 grid gap-5 md:grid-cols-2">
             {regiones.map(([r, lugares, d]) => (
-              <article key={r} className="rounded-3xl bg-[#F7F7F7] p-7">
+              <article key={r} className="rounded-3xl bg-[#F5F8F9] p-7">
                 <h3 className="flex items-center gap-2 text-xl">
                   <MapPin size={20} className="text-[#0095B3]" /> {r}
                 </h3>
-                <p className="mt-2 text-sm text-[#717171]">{lugares}</p>
-                <p className="mt-3 text-[#484848]">{d}</p>
+                <p className="mt-2 text-sm text-[#5B7078]">{lugares}</p>
+                <p className="mt-3 text-[#47606A]">{d}</p>
               </article>
             ))}
           </div>
         </section>
 
-        <section id="alma-calma" className="scroll-mt-20 bg-[#222] text-white">
+        <section id="alma-calma" className="scroll-mt-20 bg-[#0B2A33] text-white">
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-20 md:grid-cols-2">
             <div className="grid grid-cols-2 gap-2">
               {["p170", "p125", "p169", "p121"].map((f) => (
@@ -307,7 +307,7 @@ export default function Cordoba() {
           </p>
         </section>
 
-        <section className="bg-[#F7F7F7]">
+        <section className="bg-[#F5F8F9]">
           <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 lg:grid-cols-2">
             <div>
               <h2 className={h2} style={display}>
@@ -328,7 +328,7 @@ export default function Cordoba() {
                   "Volvé a disfrutar de las sierras: con el código VOLVE10 tenés un 10% en tu próxima estadía."
                 }
               </Quote>
-              <p className="mt-4 text-[#484848]">
+              <p className="mt-4 text-[#47606A]">
                 ¿Se acerca el finde y te quedan unidades? Una historia en Instagram con la
                 promoción y el enlace a tu motor, y se reserva en el momento.
               </p>
@@ -352,7 +352,7 @@ export default function Cordoba() {
                   ["Cabaña 6", "6", "Libre"],
                 ]}
               />
-              <p className="mt-4 text-[#484848]">
+              <p className="mt-4 text-[#47606A]">
                 Una familia de cinco consulta esas fechas y el motor le muestra la unidad libre
                 que le sirve, con su precio. Vos ves todo en el calendario, y las reservas por
                 teléfono o WhatsApp las cargás en el panel. Más en nuestro{" "}
@@ -372,16 +372,16 @@ export default function Cordoba() {
             Tu motor de reservas, con tus fotos, logo y colores, le da esa confianza.
           </p>
           <div className="mt-8 grid gap-5 md:grid-cols-2">
-            <article className="rounded-3xl bg-[#F7F7F7] p-7">
+            <article className="rounded-3xl bg-[#F5F8F9] p-7">
               <h3 className="text-xl">Transferencia · Base y Pro</h3>
-              <p className="mt-2 text-[#484848]">
+              <p className="mt-2 text-[#47606A]">
                 El huésped transfiere y sube el comprobante. Verificás la acreditación y
                 confirmás.
               </p>
             </article>
-            <article className="rounded-3xl bg-[#F7F7F7] p-7">
+            <article className="rounded-3xl bg-[#F5F8F9] p-7">
               <h3 className="text-xl">Mercado Pago · Pro</h3>
-              <p className="mt-2 text-[#484848]">
+              <p className="mt-2 text-[#47606A]">
                 Paga con tarjeta y la reserva se confirma sola cuando se aprueba. Cada
                 alojamiento conecta su cuenta y define su porcentaje de seña. Más en{" "}
                 {a("/motor-de-reservas-mercado-pago", "motor de reservas con Mercado Pago")}.
@@ -400,7 +400,7 @@ export default function Cordoba() {
           </p>
         </section>
 
-        <section className="bg-[#222] text-white">
+        <section className="bg-[#0B2A33] text-white">
           <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 lg:grid-cols-2">
             <div>
               <h2 className={h2} style={display}>
@@ -466,9 +466,10 @@ export default function Cordoba() {
           />
           <p className={body}>
             Configuración inicial sin costo y sin permanencia. Pagando el año, dos meses de
-            regalo. <strong className="text-[#222]">Programa Fundadores:</strong> los primeros
-            10 alojamientos pagan {ars(plans.base.founder)} (Base) o {ars(plans.pro.founder)}{" "}
-            (Pro) por mes, con 30% de descuento de por vida, sujeto a cupos.
+            regalo. <strong className="text-[#0B2A33]">Programa Fundadores:</strong> los
+            primeros 10 alojamientos pagan {ars(plans.base.founder)} (Base) o{" "}
+            {ars(plans.pro.founder)} (Pro) por mes, con 30% de descuento de por vida, sujeto a
+            cupos.
           </p>
           <div className="mt-8">
             <Cta link={cta} />
@@ -483,7 +484,7 @@ export default function Cordoba() {
             {faqs.map(([q, ans]) => (
               <div key={q} className="py-6">
                 <h3 className="text-lg">{q}</h3>
-                <p className="mt-2 leading-relaxed text-[#484848]">{ans}</p>
+                <p className="mt-2 leading-relaxed text-[#47606A]">{ans}</p>
               </div>
             ))}
           </div>

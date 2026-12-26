@@ -1,3 +1,4 @@
+import { casoDeReservas, rutaCaso } from "@/content/casos/lista"
 import { ReferralBanner } from "@/components/referrals/public"
 import type { Metadata } from "next"
 import "@fontsource-variable/outfit/index.css"
@@ -54,14 +55,19 @@ async function logosPublicados() {
   try {
     const { data } = await backend()
       .from("properties")
-      .select("name, logo_url")
+      .select("name, slug, logo_url")
       .eq("status", "active")
       .order("created_at")
-    return (data ?? []).map((p) => ({
-      // "Alma Calma | Alojamiento & Bienestar" se muestra como "Alma Calma".
-      nombre: String(p.name).split("|")[0].trim(),
-      logo: (p.logo_url as string | null) || null,
-    }))
+    return (data ?? []).map((p) => {
+      const caso = casoDeReservas(String(p.slug))
+      return {
+        // Con página de caso va ahí; si no, a su motor de reservas.
+        href: caso ? rutaCaso(caso.clave) : "/" + p.slug,
+        // "Alma Calma | Alojamiento & Bienestar" se muestra como "Alma Calma".
+        nombre: String(p.name).split("|")[0].trim(),
+        logo: (p.logo_url as string | null) || null,
+      }
+    })
   } catch {
     return []
   }

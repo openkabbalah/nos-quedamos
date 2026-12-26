@@ -79,7 +79,7 @@ function Pasos({ guia: g }: { guia: Guia }) {
           {g.tiempo}
         </span>
       </div>
-      <p className="mt-3 text-lg text-[#484848]">{g.resumen}</p>
+      <p className="mt-3 text-lg text-[#47606A]">{g.resumen}</p>
       {g.requisito && (
         <aside className="mt-5 flex items-start gap-3 rounded-xl border-l-4 border-primary bg-[#E6FBFE] p-4 text-[#0B2A33]">
           <Info className="shrink-0" size={21} />
@@ -118,7 +118,7 @@ function Pasos({ guia: g }: { guia: Guia }) {
           </li>
         ))}
       </ol>
-      <p className="mt-8 flex items-start gap-2 text-[#484848]">
+      <p className="mt-8 flex items-start gap-2 text-[#47606A]">
         <Lightbulb size={20} className="shrink-0 text-[#087489]" />
         {g.nota}
       </p>
@@ -129,7 +129,7 @@ function Pasos({ guia: g }: { guia: Guia }) {
 export default function GuiaPage() {
   const icons = [Camera, MessageCircle, MessageSquareText, Smartphone]
   return (
-    <div style={landingTheme} className="bg-white text-[#222]">
+    <div style={landingTheme} className="nq-pagina bg-white text-[#0B2A33]">
       <JsonLd data={webPageJsonLd(path, title, description)} />
       <JsonLd data={breadcrumbJsonLd(path, "Guía")} />
       <SiteHeader
@@ -148,7 +148,7 @@ export default function GuiaPage() {
           >
             {title}
           </h1>
-          <p className="mt-6 flex flex-wrap items-center justify-center gap-2 text-sm text-[#484848]">
+          <p className="mt-6 flex flex-wrap items-center justify-center gap-2 text-sm text-[#47606A]">
             <Link2 size={18} className="text-[#087489]" />
             Ejemplo de link <strong>{linkEjemplo}</strong>
           </p>

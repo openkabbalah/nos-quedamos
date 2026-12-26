@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 
-export type LogoCliente = { nombre: string; logo: string | null }
+export type LogoCliente = { nombre: string; logo: string | null; href: string }
 
 // Todos los logos salen en un solo tono, sin fondo y con el mismo tamaño.
 const TONO = [74, 96, 104] as const
@@ -79,7 +79,7 @@ function marcaDeAgua(img: HTMLImageElement) {
   return salida.toDataURL("image/png")
 }
 
-function Marca({ nombre, logo }: LogoCliente) {
+function Marca({ nombre, logo, href, copia }: LogoCliente & { copia?: boolean }) {
   const [listo, setListo] = useState<string | null>(null)
   useEffect(() => {
     if (!logo) return
@@ -101,23 +101,37 @@ function Marca({ nombre, logo }: LogoCliente) {
   }, [logo])
 
   return (
-    <li className="logo">
-      {listo ? (
-        // eslint-disable-next-line @next/next/no-img-element -- imagen generada en el navegador
-        <img src={listo} alt={nombre} />
-      ) : (
-        <span>{nombre}</span>
-      )}
+    <li className={copia ? "logo copia" : "logo"} aria-hidden={copia || undefined}>
+      <a href={href} tabIndex={copia ? -1 : undefined} title={"Ver " + nombre}>
+        {listo ? (
+          // eslint-disable-next-line @next/next/no-img-element -- imagen generada en el navegador
+          <img src={listo} alt={nombre} />
+        ) : (
+          <span>{nombre}</span>
+        )}
+      </a>
     </li>
   )
 }
 
+// Cinta sin fin: dos tandas iguales, y cada una llena el ancho aunque haya pocos logos.
 export function Logos({ items }: { items: LogoCliente[] }) {
-  return (
-    <ul className="marq">
-      {items.map((i) => (
-        <Marca key={i.nombre} {...i} />
-      ))}
+  const vueltas = Math.max(1, Math.ceil(8 / Math.max(1, items.length)))
+  const tanda = (espejo: boolean) => (
+    <ul className="tanda" aria-hidden={espejo || undefined}>
+      {Array.from({ length: vueltas }, (_, vuelta) =>
+        items.map((i) => (
+          <Marca key={vuelta + i.nombre} {...i} copia={espejo || vuelta > 0} />
+        )),
+      )}
     </ul>
+  )
+  return (
+    <div className="carrusel">
+      <div className="pista">
+        {tanda(false)}
+        {tanda(true)}
+      </div>
+    </div>
   )
 }

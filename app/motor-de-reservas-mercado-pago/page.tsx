@@ -98,7 +98,7 @@ const faqs = [
 export default function MercadoPago() {
   const cta = contact(trialText)
   return (
-    <div className="overflow-x-clip bg-white text-[#222]" style={landingTheme}>
+    <div className="nq-pagina overflow-x-clip bg-white" style={landingTheme}>
       <JsonLd data={organizationJsonLd()} />
       <JsonLd data={softwareJsonLd()} />
       <JsonLd data={webPageJsonLd(path, title, description)} />
@@ -116,7 +116,7 @@ export default function MercadoPago() {
 
       <main>
         <section className="mx-auto max-w-4xl px-5 pt-10 pb-16 lg:pt-16">
-          <nav aria-label="Ruta" className="text-sm text-[#717171]">
+          <nav aria-label="Ruta" className="text-sm text-[#5B7078]">
             <Link href="/">Nos Quedamos</Link> <span aria-hidden>›</span> Motor de reservas con
             Mercado Pago
           </nav>
@@ -133,13 +133,13 @@ export default function MercadoPago() {
           <div className="mt-8">
             <Cta link={cta} />
           </div>
-          <p className="mt-5 text-sm text-[#717171]">
+          <p className="mt-5 text-sm text-[#5B7078]">
             Mercado Pago incluido en el plan Pro · Sin comisión por reserva de Nos Quedamos ·
             Sin costo de instalación
           </p>
         </section>
 
-        <section className="bg-[#F7F7F7]">
+        <section className="bg-[#F5F8F9]">
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 lg:grid-cols-2">
             <div>
               <h2 className={h2} style={display}>
@@ -187,7 +187,7 @@ export default function MercadoPago() {
           </p>
           <ol className="mt-10 grid gap-5 md:grid-cols-4">
             {pasos.map(([Icon, t, d], i) => (
-              <li key={t} className="rounded-3xl bg-[#F7F7F7] p-6">
+              <li key={t} className="rounded-3xl bg-[#F5F8F9] p-6">
                 <span className="flex items-center justify-between">
                   <span className="text-4xl text-[#0095B3]" style={display}>
                     {i + 1}
@@ -195,7 +195,7 @@ export default function MercadoPago() {
                   <Icon className="text-[#0095B3]" />
                 </span>
                 <h3 className="mt-3 text-lg">{t}</h3>
-                <p className="mt-2 text-[#484848]">{d}</p>
+                <p className="mt-2 text-[#47606A]">{d}</p>
               </li>
             ))}
           </ol>
@@ -209,7 +209,7 @@ export default function MercadoPago() {
           </div>
         </section>
 
-        <section className="bg-[#222] text-white">
+        <section className="bg-[#0B2A33] text-white">
           <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 lg:grid-cols-2">
             <div>
               <h2 className={h2} style={display}>
@@ -286,9 +286,9 @@ export default function MercadoPago() {
             ]}
           />
           <div className="mt-10 grid gap-5 md:grid-cols-2">
-            <article className="rounded-3xl bg-[#F7F7F7] p-7">
+            <article className="rounded-3xl bg-[#F5F8F9] p-7">
               <h3 className="text-xl">Conviene la transferencia si…</h3>
-              <ul className="mt-4 space-y-2 text-[#484848]">
+              <ul className="mt-4 space-y-2 text-[#47606A]">
                 {[
                   "Tus huéspedes ya están acostumbrados a pagar así.",
                   "Preferís recibir la plata en tu banco.",
@@ -301,12 +301,12 @@ export default function MercadoPago() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-4 text-sm text-[#717171]">
+              <p className="mt-4 text-sm text-[#5B7078]">
                 El huésped sube el comprobante en el motor de reservas, así no lo buscás entre
                 chats. Antes de confirmar, verificá que la plata haya entrado.
               </p>
             </article>
-            <article className="rounded-3xl bg-[#222] p-7 text-white">
+            <article className="rounded-3xl bg-[#0B2A33] p-7 text-white">
               <h3 className="text-xl">Conviene Mercado Pago si…</h3>
               <ul className="mt-4 space-y-2 text-white/85">
                 {[
@@ -329,7 +329,7 @@ export default function MercadoPago() {
           </div>
         </section>
 
-        <section className="bg-[#F7F7F7]">
+        <section className="bg-[#F5F8F9]">
           <div className="mx-auto max-w-4xl px-5 py-20">
             <h2 className={h2} style={display}>
               ¿Por qué conviene ofrecer las dos opciones?
@@ -355,11 +355,11 @@ export default function MercadoPago() {
               ].map(([t, d]) => (
                 <article key={t} className="rounded-3xl bg-white p-6">
                   <h3 className="text-lg">{t}</h3>
-                  <p className="mt-2 text-[#484848]">{d}</p>
+                  <p className="mt-2 text-[#47606A]">{d}</p>
                 </article>
               ))}
             </div>
-            <p className="mt-6 text-[#484848]">
+            <p className="mt-6 text-[#47606A]">
               Con el plan Pro ofrecés las dos opciones en el mismo motor de reservas.
             </p>
           </div>
@@ -376,7 +376,7 @@ export default function MercadoPago() {
             Antes de empezar, revisá los costos vigentes en tu cuenta de Mercado Pago.
           </p>
           <h3 className="mt-10 text-xl">¿Sobre qué importe se calcula?</h3>
-          <p className="mt-3 text-[#484848]">
+          <p className="mt-3 text-[#47606A]">
             Si por Mercado Pago cobrás solo la seña, el costo se calcula sobre la seña. El
             saldo que se paga después por otro medio no forma parte de esa operación.
           </p>
@@ -390,7 +390,7 @@ export default function MercadoPago() {
             ]}
           />
           <h3 className="mt-10 text-xl">¿Nos Quedamos cobra una comisión extra?</h3>
-          <p className="mt-3 text-[#484848]">
+          <p className="mt-3 text-[#47606A]">
             No. Nos Quedamos cobra un abono mensual fijo y 0% de comisión por reserva. Los
             costos de Mercado Pago son aparte del abono. Para comparar una comisión por estadía
             contra un abono fijo, usá la calculadora de nuestra guía de{" "}
@@ -398,7 +398,7 @@ export default function MercadoPago() {
           </p>
         </section>
 
-        <section className="bg-[#F7F7F7]">
+        <section className="bg-[#F5F8F9]">
           <div className="mx-auto max-w-4xl px-5 py-20">
             <h2 className={h2} style={display}>
               ¿Cuándo recibís la plata de una reserva pagada con Mercado Pago?
@@ -453,7 +453,7 @@ export default function MercadoPago() {
           <h3 className="mt-10 text-xl">
             ¿Cómo se devuelve una seña cobrada con Mercado Pago?
           </h3>
-          <ol className="mt-4 space-y-2 text-[#484848]">
+          <ol className="mt-4 space-y-2 text-[#47606A]">
             {[
               "Identificá la reserva que se cancela.",
               "Revisá las condiciones de cancelación que aceptó el huésped.",
@@ -466,9 +466,9 @@ export default function MercadoPago() {
               </li>
             ))}
           </ol>
-          <p className="mt-4 text-[#484848]">
+          <p className="mt-4 text-[#47606A]">
             Cuánto tarda el reintegro depende del medio de pago, del banco y de Mercado Pago.{" "}
-            <strong className="text-[#222]">
+            <strong className="text-[#0B2A33]">
               Cancelar la reserva y devolver la plata son dos pasos distintos:
             </strong>{" "}
             verificá que se hayan hecho los dos. Si la seña fue por transferencia, devolvela
@@ -476,7 +476,7 @@ export default function MercadoPago() {
           </p>
         </section>
 
-        <section className="bg-[#F7F7F7]">
+        <section className="bg-[#F5F8F9]">
           <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 lg:grid-cols-2">
             <div>
               <h2 className={h2} style={display}>
@@ -498,7 +498,7 @@ export default function MercadoPago() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-6 text-[#484848]">
+              <p className="mt-6 text-[#47606A]">
                 Cuanto más claras las condiciones desde el principio, menos dudas después.
                 Cuando configuramos tu motor de reservas, te ayudamos a cargar tarifas y
                 políticas.
@@ -521,7 +521,7 @@ export default function MercadoPago() {
                   ars(400000 - 4000 * p),
                 ])}
               />
-              <p className="mt-4 text-[#484848]">
+              <p className="mt-4 text-[#47606A]">
                 Una seña baja facilita que el huésped reserve. Una alta asegura más compromiso
                 y deja menos saldo para el final. Pensá en tu demanda, en qué tan fácil es
                 volver a ocupar las fechas si cancelan y en tus condiciones de devolución.
@@ -543,7 +543,7 @@ export default function MercadoPago() {
           </div>
         </section>
 
-        <section className="bg-[#F7F7F7]">
+        <section className="bg-[#F5F8F9]">
           <div className="mx-auto max-w-4xl px-5 py-20">
             <h2 className={h2} style={display}>
               ¿Se puede cobrar con Mercado Pago sin tener sitio web?
@@ -600,13 +600,13 @@ export default function MercadoPago() {
             {faqs.map(([q, a]) => (
               <div key={q} className="py-6">
                 <h3 className="text-lg">{q}</h3>
-                <p className="mt-2 leading-relaxed text-[#484848]">{a}</p>
+                <p className="mt-2 leading-relaxed text-[#47606A]">{a}</p>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="bg-[#222] text-white">
+        <section className="bg-[#0B2A33] text-white">
           <div className="mx-auto max-w-4xl px-5 py-20 text-center">
             <h2 className="text-4xl leading-tight sm:text-5xl" style={display}>
               Cobrá señas online y recibí reservas confirmadas a cualquier hora

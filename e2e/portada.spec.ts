@@ -5,8 +5,12 @@ test("la portada muestra los alojamientos publicados y arma el pedido de demo", 
 }) => {
   await page.goto("/")
   // Con logo se procesa en el navegador; sin logo queda el nombre.
-  await expect(page.locator(".logo img")).toHaveAttribute("src", /^data:image\/png/)
+  await expect(page.locator(".logo img").first()).toHaveAttribute("src", /^data:image\/png/)
   await expect(page.locator(".logo span").first()).toContainText("Zeta")
+
+  await expect(
+    page.locator('.logo a[href="/casos-de-exito/alma-calma"]').first(),
+  ).toBeAttached()
 
   const demo = page.locator("#demo")
   await demo.getByPlaceholder("Nombre de tu alojamiento").fill("Cabañas del Lago")

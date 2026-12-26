@@ -167,7 +167,7 @@ export default async function Ambassadors({
   return (
     <div
       style={{ ...landingTheme, "--nq-cyan": "#00758C" } as React.CSSProperties}
-      className="bg-white text-[var(--nq-ink)] [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-4"
+      className="nq-pagina bg-white text-[var(--nq-ink)] [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-4"
     >
       <JsonLd data={organizationJsonLd()} />
       <JsonLd data={webPageJsonLd(path, title, description)} />

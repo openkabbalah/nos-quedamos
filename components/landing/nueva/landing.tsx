@@ -10,26 +10,16 @@ import {
   Wallet,
 } from "lucide-react"
 import { Fragment, useEffect, useState } from "react"
-import { Logo } from "@/components/logo"
 import { LoopVideo } from "@/components/landing/loop-video"
-import { MarketingExitLink, recursos, ResourceLink } from "@/components/landing/site"
 import { Hero } from "./hero"
 import { Tipeo } from "./tipeo"
 import { Logos, type LogoCliente } from "./logos"
-import { Menu, type MenuKind } from "./menu"
+import { Encabezado } from "./encabezado"
+import { Pie } from "./pie"
 import textos from "./textos.json"
 import "./landing.css"
 
 type Lang = "es" | "en"
-// Las páginas de contenido navegan sin recargar; panel y anclas, con documento normal.
-function EnlacePie(props: React.ComponentPropsWithoutRef<"a"> & { href: string }) {
-  return props.href.startsWith("#") || props.href === "/panel" ? (
-    <MarketingExitLink {...props} />
-  ) : (
-    <ResourceLink {...props} />
-  )
-}
-
 const ICONOS = [Moon, MessageCircleOff, Wallet, CalendarSync, HeartHandshake, Leaf]
 const COLORES = ["#2f6f80", "#2d3a2e", "#8a4b2a", "#7a2e4a", "#1f3a8a"]
 
@@ -50,9 +40,6 @@ export function Landing({
 }) {
   const [s, setState] = useState({
     lang: "es" as Lang,
-    menu: null as MenuKind | null,
-    movil: false,
-    grupo: null as string | null,
     fun: 0,
     linea: 0,
     faq: null as number | null,
@@ -93,49 +80,6 @@ export function Landing({
       cls: s[campo] === i ? "pill on" : "pill",
       elegir: () => patch({ [campo]: i }),
     }))
-  const abrirMenu = (k: MenuKind) => () => patch({ menu: s.menu === k ? null : k })
-  const fondo = (k: MenuKind) => (s.menu === k ? "#E6FBFE" : "transparent")
-  const explorar: [string, string][] = [
-    ["#como", es ? "Cómo funciona" : "How it works"],
-    ["#funciones", es ? "Funciones" : "Features"],
-    ["#planes", es ? "Precios" : "Pricing"],
-    ["#fundadores", es ? "Fundadores" : "Founders"],
-    ["/embajadores", es ? "Embajadores" : "Ambassadors"],
-    ["/alojamientos", es ? "Alojamientos" : "Places"],
-    ["/panel", es ? "Ingresá a tu panel" : "Log in to your panel"],
-  ]
-  const legal: [string, string][] = [
-    ["/privacidad", es ? "Privacidad" : "Privacy"],
-    ["/terminos", es ? "Términos" : "Terms"],
-    ["/eliminar-datos", es ? "Eliminar datos" : "Delete data"],
-    ["/estado", es ? "Estado del sistema" : "System status"],
-  ]
-  const grupos = [
-    {
-      k: "p",
-      t: t.navProd,
-      items: t.funs.slice(0, 4).map((f) => ({ t: f.t, h: "#funciones" })),
-    },
-    {
-      k: "q",
-      t: t.navPor,
-      items: [
-        { t: t.datosA + " " + t.datosB, h: "#linea" },
-        { t: t.calA + " " + t.calB, h: "#calculadora" },
-        { t: explorar[3][1], h: "#fundadores" },
-      ],
-    },
-    {
-      k: "r",
-      t: t.navRec,
-      items: recursos.filter((r) => r.enFooter).map((r) => ({ t: r.label, h: r.href })),
-    },
-  ].map((g) => ({
-    ...g,
-    abierto: s.grupo === g.k,
-    icono: s.grupo === g.k ? "−" : "+",
-    abrir: () => patch({ grupo: s.grupo === g.k ? null : g.k }),
-  }))
   const lugarVisto = s.lugar.trim() || "Cabañas del Lago"
   const slug = lugarVisto
     .toLowerCase()
@@ -162,18 +106,6 @@ export function Landing({
     esES: es,
     esEN: !es,
     cambiaIdioma: () => patch({ lang: es ? "en" : "es" }),
-    menu: s.menu ?? "producto",
-    abierto: !!s.menu,
-    tProducto: abrirMenu("producto"),
-    tPorque: abrirMenu("porque"),
-    tRecursos: abrirMenu("recursos"),
-    bgProducto: fondo("producto"),
-    bgPorque: fondo("porque"),
-    bgRecursos: fondo("recursos"),
-    movil: s.movil,
-    iconoMenu: s.movil ? "✕" : "☰",
-    tMovil: () => patch({ movil: !s.movil }),
-    gruposMovil: grupos,
     acordeon: t.funs.map((f, i) => ({
       t: f.t,
       d: f.d,
@@ -258,19 +190,10 @@ export function Landing({
       "?text=" +
       encodeURIComponent("Hola, quiero hacer una reserva de prueba con: " + s.lugar.trim()),
     wa: whatsapp + "?text=" + encodeURIComponent(saludo + resumenTxt),
-    explorar,
-    legal,
-    ejemploReal: es ? "Ejemplo real: Alma Calma" : "Live example: Alma Calma",
-  }
-
-  // Cualquier ancla del menú lo cierra.
-  const cerrar = (e: React.MouseEvent) => {
-    if (e.target instanceof Element && e.target.closest("a"))
-      patch({ menu: null, movil: false })
   }
 
   return (
-    <div className="nq" lang={es ? "es-AR" : "en"} onClick={cerrar}>
+    <div className="nq" lang={es ? "es-AR" : "en"}>
       <div
         style={{
           fontFamily: "var(--nq-font)",
@@ -279,230 +202,13 @@ export function Landing({
           overflow: "hidden",
         }}
       >
-        <header
-          style={{ position: "relative", zIndex: 20, borderBottom: "1px solid #E6ECEE" }}
-        >
-          <div
-            className="w"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "12px",
-              paddingTop: "14px",
-              paddingBottom: "14px",
-            }}
-          >
-            <div
-              className="marca"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "8px",
-                fontSize: "21px",
-                fontWeight: "800",
-                color: "#05708A",
-                whiteSpace: "nowrap",
-              }}
-            >
-              <Logo size={30} variant="oscuro" />
-              Nos Quedamos
-            </div>
-            <nav className="desk" style={{ gap: "2px", alignItems: "center" }}>
-              <button
-                onClick={v.tProducto}
-                className="pill"
-                style={{ border: "0", background: v.bgProducto }}
-              >
-                {v.t.navProd}
-                {" ▾"}
-              </button>
-              <button
-                onClick={v.tPorque}
-                className="pill"
-                style={{ border: "0", background: v.bgPorque }}
-              >
-                {v.t.navPor}
-                {" ▾"}
-              </button>
-              <button
-                onClick={v.tRecursos}
-                className="pill"
-                style={{ border: "0", background: v.bgRecursos }}
-              >
-                {v.t.navRec}
-                {" ▾"}
-              </button>
-              <a
-                href="#planes"
-                style={{ padding: "12px 14px", fontWeight: "500", fontSize: "15px" }}
-              >
-                {v.t.navPrecios}
-              </a>
-            </nav>
-            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-              <button
-                onClick={v.cambiaIdioma}
-                aria-label="Español / English"
-                className="pill"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "8px",
-                  padding: "9px 14px",
-                }}
-              >
-                {v.esES ? (
-                  <>
-                    <svg width="24" height="16" viewBox="0 0 24 16" aria-hidden="true">
-                      <rect width="24" height="16" fill="#74ACDF" />
-                      <rect y="5.3" width="24" height="5.4" fill="#fff" />
-                      <circle cx="12" cy="8" r="2" fill="#F6B40E" />
-                    </svg>
-                    <span>{"ES"}</span>
-                  </>
-                ) : null}
-                {v.esEN ? (
-                  <>
-                    <svg width="24" height="16" viewBox="0 0 60 40" aria-hidden="true">
-                      <rect width="60" height="40" fill="#012169" />
-                      <path d="M0,0 60,40M60,0 0,40" stroke="#fff" strokeWidth="8" />
-                      <path d="M0,0 60,40M60,0 0,40" stroke="#C8102E" strokeWidth="3" />
-                      <path d="M30,0V40M0,20H60" stroke="#fff" strokeWidth="13" />
-                      <path d="M30,0V40M0,20H60" stroke="#C8102E" strokeWidth="8" />
-                    </svg>
-                    <span>{"EN"}</span>
-                  </>
-                ) : null}
-              </button>
-              <MarketingExitLink
-                className="desk"
-                href="/panel"
-                style={{ fontWeight: "500", fontSize: "15px" }}
-              >
-                {v.t.ingresa}
-              </MarketingExitLink>
-              <a
-                className="desk btn"
-                href="#demo"
-                style={{
-                  background: "#22D3EE",
-                  color: "#05333D",
-                  padding: "13px 22px",
-                  fontSize: "15px",
-                }}
-              >
-                {v.t.demo}
-                {" →"}
-              </a>
-              <button
-                className="mob pill"
-                onClick={v.tMovil}
-                aria-label={v.t.menu}
-                style={{ padding: "9px 14px", fontSize: "20px" }}
-              >
-                {v.iconoMenu}
-              </button>
-            </div>
-          </div>
-          {v.movil ? (
-            <>
-              <div
-                className="mob"
-                style={{
-                  flexDirection: "column",
-                  gap: "6px",
-                  padding: "8px 18px 22px",
-                  borderTop: "1px solid #E6ECEE",
-                }}
-              >
-                {v.gruposMovil.map((g, gIdx) => (
-                  <Fragment key={gIdx}>
-                    <button
-                      onClick={g.abrir}
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        background: "none",
-                        border: "0",
-                        borderBottom: "1px solid #EEF3F4",
-                        padding: "16px 0",
-                        font: "600 18px var(--nq-font)",
-                        color: "#0B2A33",
-                        cursor: "pointer",
-                      }}
-                    >
-                      <span>{g.t}</span>
-                      <span>{g.icono}</span>
-                    </button>
-                    {g.abierto ? (
-                      <>
-                        <div
-                          style={{
-                            display: "flex",
-                            flexDirection: "column",
-                            gap: "2px",
-                            paddingLeft: "12px",
-                          }}
-                        >
-                          {g.items.map((i, iIdx) => (
-                            <Fragment key={iIdx}>
-                              <a href={i.h} style={{ padding: "11px 0", fontSize: "16px" }}>
-                                {i.t}
-                              </a>
-                            </Fragment>
-                          ))}
-                        </div>
-                      </>
-                    ) : null}
-                  </Fragment>
-                ))}
-                <a
-                  href="#planes"
-                  onClick={v.tMovil}
-                  style={{ padding: "16px 0", fontWeight: "600", fontSize: "18px" }}
-                >
-                  {v.t.navPrecios}
-                </a>
-                <MarketingExitLink
-                  href="/panel"
-                  style={{ padding: "8px 0 16px", fontWeight: "600", fontSize: "18px" }}
-                >
-                  {v.t.ingresa}
-                </MarketingExitLink>
-                <a
-                  href="#demo"
-                  onClick={v.tMovil}
-                  className="btn"
-                  style={{ background: "#22D3EE", color: "#05333D" }}
-                >
-                  {v.t.demo}
-                  {" →"}
-                </a>
-              </div>
-            </>
-          ) : null}
-          {v.abierto ? (
-            <>
-              <div
-                className="desk"
-                style={{
-                  position: "absolute",
-                  top: "74px",
-                  left: "0",
-                  right: "0",
-                  zIndex: "5",
-                  padding: "0 24px",
-                  justifyContent: "center",
-                }}
-              >
-                <div style={{ width: "100%", maxWidth: "1200px" }}>
-                  <Menu kind={v.menu} lang={v.lang} whatsapp={founderLink} />
-                </div>
-              </div>
-            </>
-          ) : null}
-        </header>
+        <Encabezado
+          lang={s.lang}
+          alCambiarIdioma={v.cambiaIdioma}
+          inicio
+          whatsapp={founderLink}
+          cta={{ href: "#demo", label: v.t.demo + " →" }}
+        />
         {banner}
         <main>
           <section className="w g2" style={{ paddingTop: "64px", paddingBottom: "56px" }}>
@@ -2087,131 +1793,7 @@ export function Landing({
             </a>
           </section>
         </main>
-        <footer style={{ background: "#061C23", color: "#fff", padding: "64px 0 32px" }}>
-          <div className="w">
-            <div
-              className="g4"
-              style={{
-                gap: "32px",
-                gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))",
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "14px",
-                  alignItems: "flex-start",
-                }}
-              >
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "8px",
-                    fontSize: "21px",
-                    fontWeight: "800",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  <Logo size={30} variant="claro" />
-                  Nos Quedamos
-                </div>
-                <div style={{ fontSize: "14px", lineHeight: "1.6", color: "#A9C0C7" }}>
-                  {v.t.fTag}
-                </div>
-                <a
-                  href="#demo"
-                  className="btn"
-                  style={{
-                    border: "1px solid #47606A",
-                    color: "#fff",
-                    padding: "11px 20px",
-                    fontSize: "15px",
-                  }}
-                >
-                  {v.t.demo}
-                  {" →"}
-                </a>
-              </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-                <div className="k" style={{ color: "#22D3EE" }}>
-                  {v.t.fExp}
-                </div>
-                {v.explorar.map(([href, label]) => (
-                  <EnlacePie
-                    key={href}
-                    href={href}
-                    style={{ color: "#E3EEF1", fontSize: "15px" }}
-                  >
-                    {label}
-                  </EnlacePie>
-                ))}
-              </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-                <div className="k" style={{ color: "#22D3EE" }}>
-                  {v.t.fRec}
-                </div>
-                {recursos
-                  .filter((r) => r.enFooter)
-                  .map((r) => (
-                    <ResourceLink
-                      key={r.href}
-                      href={r.href}
-                      style={{ color: "#E3EEF1", fontSize: "15px" }}
-                    >
-                      {r.label}
-                    </ResourceLink>
-                  ))}
-                <MarketingExitLink
-                  href="/alma-calma"
-                  style={{ color: "#E3EEF1", fontSize: "15px" }}
-                >
-                  {v.ejemploReal}
-                </MarketingExitLink>
-              </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-                <div className="k" style={{ color: "#22D3EE" }}>
-                  {v.t.fLeg}
-                </div>
-                {v.legal.map(([href, label]) => (
-                  <a key={href} href={href} style={{ color: "#E3EEF1", fontSize: "15px" }}>
-                    {label}
-                  </a>
-                ))}
-              </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-                <div className="k" style={{ color: "#22D3EE" }}>
-                  {v.t.fCon}
-                </div>
-                <a
-                  href="https://wa.me/5493534139487"
-                  style={{ color: "#E3EEF1", fontSize: "15px" }}
-                >
-                  {"WhatsApp +54 9 353 413-9487"}
-                </a>
-                <a
-                  href="https://www.instagram.com/nosquedamos.app"
-                  style={{ color: "#E3EEF1", fontSize: "15px" }}
-                >
-                  {"Instagram @nosquedamos.app"}
-                </a>
-              </div>
-            </div>
-            <div
-              style={{
-                borderTop: "1px solid #1B3A43",
-                marginTop: "44px",
-                paddingTop: "22px",
-                fontSize: "13px",
-                color: "#8FA9B1",
-                textAlign: "center",
-              }}
-            >
-              {v.t.hecho}
-            </div>
-          </div>
-        </footer>
+        <Pie lang={s.lang} inicio />
       </div>
     </div>
   )

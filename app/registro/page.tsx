@@ -6,7 +6,7 @@ export default async function Registration({
   searchParams: Promise<{ solicitud?: string }>
 }) {
   return (
-    <div style={landingTheme}>
+    <div style={landingTheme} className="nq-pagina">
       <SiteHeader nav={[]} cta="#solicitud" ctaLabel="Registrarme" />
       <main className="mx-auto max-w-3xl px-4 py-12">
         <h1 className="mb-6 text-center text-4xl font-bold">Registrá tu alojamiento</h1>

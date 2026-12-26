@@ -50,9 +50,9 @@ const a = (href: string, text: string) => (
 
 function Steps({ title, steps }: { title: string; steps: readonly string[] }) {
   return (
-    <article className="rounded-3xl bg-[#F7F7F7] p-7">
+    <article className="rounded-3xl bg-[#F5F8F9] p-7">
       <h3 className="text-xl">{title}</h3>
-      <ol className="mt-4 space-y-3 text-[#484848]">
+      <ol className="mt-4 space-y-3 text-[#47606A]">
         {steps.map((t, i) => (
           <li key={t} className="flex gap-3">
             <span className="font-bold text-[#0095B3]">{i + 1}.</span> {t}
@@ -93,7 +93,7 @@ const faqs = [
 export default function Sincronizar() {
   const cta = contact(trialText)
   return (
-    <div className="overflow-x-clip bg-white text-[#222]" style={landingTheme}>
+    <div className="nq-pagina overflow-x-clip bg-white" style={landingTheme}>
       <JsonLd data={organizationJsonLd()} />
       <JsonLd data={softwareJsonLd()} />
       <JsonLd data={webPageJsonLd(path, title, description)} />
@@ -110,7 +110,7 @@ export default function Sincronizar() {
       />
       <main>
         <section className="mx-auto max-w-4xl px-5 pt-10 pb-16 lg:pt-16">
-          <nav aria-label="Ruta" className="text-sm text-[#717171]">
+          <nav aria-label="Ruta" className="text-sm text-[#5B7078]">
             <Link href="/">Nos Quedamos</Link> <span aria-hidden>›</span> Sincronizar Airbnb y
             Booking
           </nav>
@@ -129,12 +129,12 @@ export default function Sincronizar() {
           <div className="mt-8">
             <Cta link={cta} />
           </div>
-          <p className="mt-5 text-sm text-[#717171]">
+          <p className="mt-5 text-sm text-[#5B7078]">
             Sincronización incluida en el plan Pro · Sin costo de instalación · Sin permanencia
           </p>
         </section>
 
-        <section className="bg-[#F7F7F7]">
+        <section className="bg-[#F5F8F9]">
           <div className="mx-auto max-w-4xl px-5 py-20">
             <h2 className={h2} style={display}>
               ¿Qué es una reserva doble y por qué pasa?
@@ -144,7 +144,7 @@ export default function Sincronizar() {
               Pasa cuando el alojamiento está en varios canales y la disponibilidad se maneja
               por separado:
             </p>
-            <ul className="mt-5 space-y-2 text-[#484848]">
+            <ul className="mt-5 space-y-2 text-[#47606A]">
               {[
                 "10:00 · Entra una reserva por Airbnb para una cabaña, del 10 al 15 de enero.",
                 "Estás atendiendo huéspedes y todavía no bloqueaste Booking.",
@@ -235,7 +235,7 @@ export default function Sincronizar() {
           </div>
         </section>
 
-        <section className="bg-[#222] text-white">
+        <section className="bg-[#0B2A33] text-white">
           <div className="mx-auto grid max-w-6xl gap-6 px-5 py-20 md:grid-cols-3">
             <h2 className={h2 + " md:col-span-3"} style={display}>
               ¿Qué pasa cuando entra una reserva?
@@ -308,7 +308,7 @@ export default function Sincronizar() {
           </p>
         </section>
 
-        <section className="bg-[#F7F7F7]">
+        <section className="bg-[#F5F8F9]">
           <div className="mx-auto max-w-4xl px-5 py-20">
             <h2 className={h2} style={display}>
               Varias cabañas en un mismo complejo
@@ -367,18 +367,18 @@ export default function Sincronizar() {
                 "Compartí tus enlaces iCal solo con tus plataformas, nunca en público.",
               ],
             ].map(([t, d]) => (
-              <li key={t} className="flex gap-3 rounded-2xl bg-[#F7F7F7] p-5">
+              <li key={t} className="flex gap-3 rounded-2xl bg-[#F5F8F9] p-5">
                 <Check size={20} className="mt-0.5 shrink-0 text-[#0095B3]" />
                 <span>
                   <strong className="block">{t}</strong>
-                  <span className="text-[#484848]">{d}</span>
+                  <span className="text-[#47606A]">{d}</span>
                 </span>
               </li>
             ))}
           </ul>
         </section>
 
-        <section className="bg-[#F7F7F7]">
+        <section className="bg-[#F5F8F9]">
           <div className="mx-auto max-w-4xl px-5 py-20">
             <h2 className={h2} style={display}>
               ¿iCal o channel manager?
@@ -440,13 +440,13 @@ export default function Sincronizar() {
             {faqs.map(([q, ans]) => (
               <div key={q} className="py-6">
                 <h3 className="text-lg">{q}</h3>
-                <p className="mt-2 leading-relaxed text-[#484848]">{ans}</p>
+                <p className="mt-2 leading-relaxed text-[#47606A]">{ans}</p>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="bg-[#222] text-white">
+        <section className="bg-[#0B2A33] text-white">
           <div className="mx-auto max-w-4xl px-5 py-20 text-center">
             <h2 className="text-4xl leading-tight sm:text-5xl" style={display}>
               Todos tus canales, con la disponibilidad conectada

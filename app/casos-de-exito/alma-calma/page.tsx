@@ -125,7 +125,7 @@ export default function CasoAlmaCalma() {
     cita,
   } = almaCalma
   return (
-    <div className="overflow-x-clip bg-white text-[#222]" style={landingTheme}>
+    <div className="nq-pagina overflow-x-clip bg-white" style={landingTheme}>
       {publicado && <DatosEstructurados />}
       <SiteHeader
         cta={cta}
@@ -138,7 +138,7 @@ export default function CasoAlmaCalma() {
       <main>
         <article>
           <header className={section}>
-            <nav aria-label="Ruta" className="text-sm text-[#717171]">
+            <nav aria-label="Ruta" className="text-sm text-[#5B7078]">
               <Link href="/">Nos Quedamos</Link> <span aria-hidden>›</span> Alma Calma
             </nav>
             <h1 className="mt-5 text-[2.5rem] leading-[1.05] sm:text-6xl" style={display}>
@@ -154,7 +154,7 @@ export default function CasoAlmaCalma() {
               className="mt-8 aspect-video w-full rounded-3xl object-cover"
             />
           </header>
-          <section id="alojamiento" className="scroll-mt-20 bg-[#F7F7F7]">
+          <section id="alojamiento" className="scroll-mt-20 bg-[#F5F8F9]">
             <div className={section}>
               <h2 className={h2} style={display}>
                 Bungalows en las Sierras Chicas de Córdoba
@@ -193,7 +193,7 @@ export default function CasoAlmaCalma() {
               y mantener la disponibilidad de cada bungalow al día en los distintos canales.
             </p>
           </section>
-          <section id="solucion" className="scroll-mt-20 bg-[#F7F7F7]">
+          <section id="solucion" className="scroll-mt-20 bg-[#F5F8F9]">
             <div className={section}>
               <h2 className={h2} style={display}>
                 Cómo usa Roly el plan Pro
@@ -260,13 +260,13 @@ export default function CasoAlmaCalma() {
               {faqs.map(([q, a]) => (
                 <div key={q} className="py-6">
                   <h3 className="text-lg">{q}</h3>
-                  <p className="mt-2 leading-relaxed text-[#484848]">{a}</p>
+                  <p className="mt-2 leading-relaxed text-[#47606A]">{a}</p>
                 </div>
               ))}
             </div>
           </section>
         </article>
-        <section className="bg-[#222] text-center text-white">
+        <section className="bg-[#0B2A33] text-center text-white">
           <div className={section}>
             <h2 className={h2} style={display}>
               ¿Querés recibir reservas directas en tu alojamiento?

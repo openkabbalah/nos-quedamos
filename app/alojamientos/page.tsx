@@ -58,7 +58,7 @@ async function listings(filters: Filters): Promise<Directory | null> {
 
 function FilterBar({ filters: f }: { filters: Filters }) {
   const input =
-    "mt-1 block w-full min-w-0 rounded-xl border border-[#CDDCE0] bg-white px-3 py-2 text-base font-normal text-[#222]"
+    "mt-1 block w-full min-w-0 rounded-xl border border-[#CDDCE0] bg-white px-3 py-2 text-base font-normal text-[#0B2A33]"
   const options = [["mascotas", "Acepta mascotas"], ...Object.entries(services)]
   return (
     <form
@@ -267,7 +267,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Par
   const offset = (page - 1) * pageSize
   const cta = contact(trialText)
   return (
-    <div style={landingTheme} className="bg-white text-[#222]">
+    <div style={landingTheme} className="nq-pagina bg-white text-[#0B2A33]">
       <SiteHeader
         cta={cta}
         nav={[
@@ -315,7 +315,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Par
           <h1 style={display} className="text-4xl text-balance sm:text-6xl">
             Alojamientos con reserva directa
           </h1>
-          <p className="mt-4 text-lg text-[#484848]">
+          <p className="mt-4 text-lg text-[#47606A]">
             Elegí dónde quedarte y reservá directo con el alojamiento.
           </p>
         </div>

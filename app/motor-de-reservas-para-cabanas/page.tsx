@@ -192,12 +192,12 @@ function Cell({ v }: { v: boolean | string }) {
 }
 
 const h2 = "text-3xl leading-tight sm:text-4xl"
-const body = "mt-4 text-lg leading-relaxed text-[#484848]"
+const body = "mt-4 text-lg leading-relaxed text-[#47606A]"
 
 export default function MotorParaCabanas() {
   const link = contact(trialText)
   return (
-    <div className="overflow-x-clip bg-white text-[#222]" style={landingTheme}>
+    <div className="nq-pagina overflow-x-clip bg-white" style={landingTheme}>
       <JsonLd data={softwareJsonLd()} />
       <JsonLd data={faqJsonLd(faqs)} />
       <JsonLd data={organizationJsonLd()} />
@@ -216,7 +216,7 @@ export default function MotorParaCabanas() {
       <main>
         <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pt-10 pb-16 lg:grid-cols-[1.1fr_1fr] lg:pt-16">
           <div>
-            <nav aria-label="Ruta" className="text-sm text-[#717171]">
+            <nav aria-label="Ruta" className="text-sm text-[#5B7078]">
               <Link href="/">Nos Quedamos</Link> <span aria-hidden>›</span> Motor de reservas
               para cabañas
             </nav>
@@ -232,12 +232,12 @@ export default function MotorParaCabanas() {
               de Argentina que quieren simplificar su trabajo y depender menos de las
               plataformas intermediarias. Tus huéspedes eligen las fechas, ven qué unidades
               están libres, el precio final y pagan la seña desde el celular.{" "}
-              <strong className="text-[#222]">Nosotros te lo dejamos funcionando.</strong>
+              <strong className="text-[#0B2A33]">Nosotros te lo dejamos funcionando.</strong>
             </p>
             <div className="mt-8">
               <Cta link={link} />
             </div>
-            <p className="mt-5 text-sm text-[#717171]">
+            <p className="mt-5 text-sm text-[#5B7078]">
               Desde $49.000 por mes · Sin comisión por reserva · Sin costo de instalación ni
               permanencia
             </p>
@@ -254,7 +254,7 @@ export default function MotorParaCabanas() {
           </div>
         </section>
 
-        <section className="bg-[#F7F7F7]">
+        <section className="bg-[#F5F8F9]">
           <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 lg:grid-cols-2">
             <div>
               <h2 className={h2} style={display}>
@@ -279,7 +279,7 @@ export default function MotorParaCabanas() {
                 {consultas.map((c) => (
                   <li
                     key={c}
-                    className="w-fit rounded-2xl rounded-bl-sm bg-white px-4 py-2.5 text-[#222] shadow-sm"
+                    className="w-fit rounded-2xl rounded-bl-sm bg-white px-4 py-2.5 text-[#0B2A33] shadow-sm"
                   >
                     {c}
                   </li>
@@ -305,16 +305,16 @@ export default function MotorParaCabanas() {
           </h2>
           <ol className="mt-10 grid gap-5 md:grid-cols-5">
             {pasos.map(([t, d], i) => (
-              <li key={t} className="rounded-3xl bg-[#F7F7F7] p-6">
+              <li key={t} className="rounded-3xl bg-[#F5F8F9] p-6">
                 <span className="text-4xl text-[#0095B3]" style={display}>
                   {i + 1}
                 </span>
                 <h3 className="mt-3 text-lg">{t}</h3>
-                <p className="mt-2 text-[#484848]">{d}</p>
+                <p className="mt-2 text-[#47606A]">{d}</p>
               </li>
             ))}
           </ol>
-          <p className="mt-8 text-lg text-[#484848]">
+          <p className="mt-8 text-lg text-[#47606A]">
             Conocé cómo funciona nuestro{" "}
             <Link
               href="/motor-de-reservas-mercado-pago"
@@ -337,7 +337,7 @@ export default function MotorParaCabanas() {
             <div className="mt-8 overflow-x-auto">
               <table className="w-full min-w-[560px] text-left">
                 <thead>
-                  <tr className="border-b border-black/10 text-sm text-[#717171]">
+                  <tr className="border-b border-black/10 text-sm text-[#5B7078]">
                     <th className="py-3 pr-4 font-semibold">Función</th>
                     <th className="py-3 font-semibold">¿Para qué te sirve?</th>
                   </tr>
@@ -353,19 +353,19 @@ export default function MotorParaCabanas() {
                           </span>
                         )}
                       </td>
-                      <td className="py-3.5 text-[#484848]">{d}</td>
+                      <td className="py-3.5 text-[#47606A]">{d}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <p className="mt-4 text-sm text-[#717171]">
+            <p className="mt-4 text-sm text-[#5B7078]">
               Mercado Pago y la sincronización con Airbnb y Booking están en el plan Pro.
             </p>
           </div>
         </section>
 
-        <section id="ahorro" className="scroll-mt-20 bg-[#222] text-white">
+        <section id="ahorro" className="scroll-mt-20 bg-[#0B2A33] text-white">
           <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 lg:grid-cols-2">
             <div>
               <h2 className={h2} style={display}>
@@ -454,7 +454,7 @@ export default function MotorParaCabanas() {
                 </li>
               ))}
             </ul>
-            <p className="mt-4 text-sm text-[#717171]">
+            <p className="mt-4 text-sm text-[#5B7078]">
               La actualización por iCal es periódica y puede tener demoras según cada
               plataforma. Mirá paso a paso cómo{" "}
               <Link
@@ -476,7 +476,7 @@ export default function MotorParaCabanas() {
             </p>
             <ul className="mt-5 grid grid-cols-2 gap-2">
               {tipos.map((t) => (
-                <li key={t} className="rounded-2xl bg-[#F7F7F7] px-4 py-3 text-[#222]">
+                <li key={t} className="rounded-2xl bg-[#F5F8F9] px-4 py-3 text-[#0B2A33]">
                   {t}
                 </li>
               ))}
@@ -497,7 +497,7 @@ export default function MotorParaCabanas() {
           </div>
         </section>
 
-        <section className="bg-[#F7F7F7]">
+        <section className="bg-[#F5F8F9]">
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-20 md:grid-cols-2">
             <div className="grid grid-cols-2 gap-2">
               {["p170", "p125", "p169", "p121"].map((f) => (
@@ -526,7 +526,7 @@ export default function MotorParaCabanas() {
               </p>
               <MarketingExitLink
                 href="/alma-calma"
-                className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#222] px-6 py-3 font-semibold text-white"
+                className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#0B2A33] px-6 py-3 font-semibold text-white"
               >
                 Ver el motor de reservas de Alma Calma <ArrowRight size={17} />
               </MarketingExitLink>
@@ -538,14 +538,14 @@ export default function MotorParaCabanas() {
           <h2 className={"text-center " + h2} style={display}>
             ¿Cuánto cuesta un motor de reservas para cabañas?
           </h2>
-          <p className="mt-3 text-center text-lg text-[#484848]">
+          <p className="mt-3 text-center text-lg text-[#47606A]">
             Dos planes con abono mensual fijo en pesos. En los dos, la comisión por reserva es
             0%.
           </p>
           <div className="mt-10 overflow-x-auto rounded-3xl ring-1 ring-black/10">
             <table className="w-full min-w-[480px] text-left">
               <thead>
-                <tr className="bg-[#F7F7F7]">
+                <tr className="bg-[#F5F8F9]">
                   <th className="px-5 py-4 font-semibold">Característica</th>
                   <th className="px-5 py-4 text-center font-semibold">Base</th>
                   <th className="px-5 py-4 text-center font-semibold">Pro</th>
@@ -567,15 +567,15 @@ export default function MotorParaCabanas() {
             </table>
           </div>
           <div className="mt-10 grid gap-5 md:grid-cols-2">
-            <article className="rounded-3xl bg-[#F7F7F7] p-7">
+            <article className="rounded-3xl bg-[#F5F8F9] p-7">
               <h3 className="text-xl">Plan Base · {ars(plans.base.price)} por mes</h3>
-              <p className="mt-2 text-[#484848]">
+              <p className="mt-2 text-[#47606A]">
                 Ideal si recibís la mayoría de las consultas por WhatsApp e Instagram, cobrás
                 señas por transferencia y querés dejar de anotar las reservas en un cuaderno o
                 una planilla.
               </p>
             </article>
-            <article className="rounded-3xl bg-[#222] p-7 text-white">
+            <article className="rounded-3xl bg-[#0B2A33] p-7 text-white">
               <h3 className="text-xl">Plan Pro · {ars(plans.pro.price)} por mes</h3>
               <p className="mt-2 text-white/80">
                 Ideal si también trabajás con Airbnb o Booking, querés cobrar con tarjeta,
@@ -583,7 +583,7 @@ export default function MotorParaCabanas() {
               </p>
             </article>
           </div>
-          <p className="mt-6 text-center text-[#484848]">
+          <p className="mt-6 text-center text-[#47606A]">
             Pagando el año de cualquiera de los dos planes, te regalamos dos meses.
           </p>
           <div className="mt-10 rounded-3xl bg-[#0B2A33] p-8 text-white">
@@ -614,7 +614,7 @@ export default function MotorParaCabanas() {
           </div>
         </section>
 
-        <section className="bg-[#F7F7F7]">
+        <section className="bg-[#F5F8F9]">
           <div className="mx-auto max-w-6xl px-5 py-20">
             <h2 className={h2} style={display}>
               Te lo dejamos funcionando
@@ -630,7 +630,7 @@ export default function MotorParaCabanas() {
                 </li>
               ))}
             </ul>
-            <p className="mt-6 text-[#484848]">
+            <p className="mt-6 text-[#47606A]">
               Cuando está listo, recibís tu enlace para compartirlo con tus huéspedes. Sin
               costo de instalación y con atención directa por WhatsApp.
             </p>
@@ -645,13 +645,13 @@ export default function MotorParaCabanas() {
             {faqs.map(([q, a]) => (
               <div key={q} className="py-6">
                 <h3 className="text-lg">{q}</h3>
-                <p className="mt-2 leading-relaxed text-[#484848]">{a}</p>
+                <p className="mt-2 leading-relaxed text-[#47606A]">{a}</p>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="bg-[#222] text-white">
+        <section className="bg-[#0B2A33] text-white">
           <div className="mx-auto max-w-4xl px-5 py-20 text-center">
             <h2 className="text-4xl leading-tight sm:text-5xl" style={display}>
               Empezá a recibir reservas directas para tus cabañas

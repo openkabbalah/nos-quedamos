@@ -1,8 +1,6 @@
-import Link from "next/link"
 import type { Metadata } from "next"
 import type { ReactNode } from "react"
-import { Logo } from "@/components/logo"
-import { display, landingTheme, site, SiteFooter } from "@/components/landing/site"
+import { display, landingTheme, site, SiteFooter, SiteHeader } from "@/components/landing/site"
 import { contactoEmail, contactoWhatsApp } from "@/lib/contacto"
 
 export function legalMeta(path: string, title: string, description: string): Metadata {
@@ -45,20 +43,13 @@ export function Contacto({ baja = false }: { baja?: boolean }) {
 
 export function Legal({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div style={landingTheme} className="bg-white text-[var(--nq-ink)]">
-      <header className="border-b">
-        <div className="mx-auto max-w-6xl px-5 py-5">
-          <Link
-            prefetch={false}
-            href="/"
-            style={display}
-            className="inline-flex items-center gap-2 text-xl"
-          >
-            <Logo size={30} className="text-[var(--nq-cyan)]" />
-            Nos Quedamos
-          </Link>
-        </div>
-      </header>
+    <div style={landingTheme} className="nq-pagina bg-white text-[var(--nq-ink)]">
+      <SiteHeader
+        medir={false}
+        nav={[]}
+        cta={"https://wa.me/" + contactoWhatsApp}
+        ctaLabel="WhatsApp"
+      />
       <main className="mx-auto max-w-3xl px-5 py-10 [overflow-wrap:anywhere] sm:py-16">
         <span className="mb-5 block h-1.5 w-12 rounded-full bg-primary" />
         <h1 className="text-4xl text-balance sm:text-5xl" style={display}>

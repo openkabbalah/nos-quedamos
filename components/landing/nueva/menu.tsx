@@ -153,11 +153,14 @@ export function Menu({
   kind,
   lang,
   whatsapp,
+  inicio = false,
 }: {
   kind: MenuKind
   lang: "es" | "en"
   whatsapp: string
+  inicio?: boolean
 }) {
+  const a = (h: string) => (!inicio && h.startsWith("#") ? "/" + h : h)
   const base = lang === "en" ? EN[kind] : M[kind]
   const v = {
     ...base,
@@ -236,7 +239,7 @@ export function Menu({
                   {c.n}
                 </div>
                 <a
-                  href={HREF[kind].tarjetas[cIdx]}
+                  href={a(HREF[kind].tarjetas[cIdx])}
                   style={{ fontSize: "14px", fontWeight: "600" }}
                 >
                   {v.mas}
@@ -257,7 +260,7 @@ export function Menu({
                 {v.lista.map((l, lIdx) => (
                   <Fragment key={lIdx}>
                     <a
-                      href={HREF[kind].lista[lIdx]}
+                      href={a(HREF[kind].lista[lIdx])}
                       style={{ display: "block", color: "#0B2A33" }}
                     >
                       <div style={{ fontSize: "15px", fontWeight: "600" }}>{l.t}</div>
@@ -283,7 +286,10 @@ export function Menu({
         }}
       >
         <span>{v.pie}</span>
-        <a href={HREF[kind].pie || whatsapp} style={{ color: "#22D3EE", fontWeight: "600" }}>
+        <a
+          href={a(HREF[kind].pie || whatsapp)}
+          style={{ color: "#22D3EE", fontWeight: "600" }}
+        >
           {v.pieLink}
           {" →"}
         </a>

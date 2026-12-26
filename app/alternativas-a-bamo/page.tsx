@@ -100,7 +100,7 @@ const migration = [
 export default function AlternativasABamo() {
   const link = contact(trialText)
   return (
-    <div className="overflow-x-clip bg-white text-[#222]" style={landingTheme}>
+    <div className="nq-pagina overflow-x-clip bg-white" style={landingTheme}>
       <JsonLd data={organizationJsonLd()} />
       <JsonLd data={softwareJsonLd()} />
       <JsonLd data={webPageJsonLd(path, title, description)} />
@@ -118,7 +118,7 @@ export default function AlternativasABamo() {
       />
       <main>
         <section className="mx-auto max-w-4xl px-5 pt-10 pb-16 lg:pt-16">
-          <nav aria-label="Ruta" className="text-sm text-[#717171]">
+          <nav aria-label="Ruta" className="text-sm text-[#5B7078]">
             <Link href="/">Nos Quedamos</Link> <span aria-hidden>›</span> Alternativas a BAMO
           </nav>
           <h1 className="mt-5 text-[2.5rem] leading-[1.05] sm:text-6xl" style={display}>
@@ -145,7 +145,7 @@ export default function AlternativasABamo() {
             instalación · Sin permanencia
           </p>
         </section>
-        <section className="bg-[#F7F7F7]">
+        <section className="bg-[#F5F8F9]">
           <div className={section}>
             <h2 className={h2} style={display}>
               ¿Qué alternativa a BAMO existe en Argentina?
@@ -305,7 +305,7 @@ export default function AlternativasABamo() {
             .
           </p>
         </section>
-        <section id="calculadora" className="scroll-mt-20 bg-[#F7F7F7]">
+        <section id="calculadora" className="scroll-mt-20 bg-[#F5F8F9]">
           <div className="mx-auto max-w-6xl px-5 py-16">
             <h2 className={h2} style={display}>
               ¿Cuánto te cuesta tu motor de reservas actual?
@@ -346,7 +346,7 @@ export default function AlternativasABamo() {
             Quedamos comparte fechas ocupadas de manera periódica.
           </p>
         </section>
-        <section className="bg-[#F7F7F7]">
+        <section className="bg-[#F5F8F9]">
           <div className={section}>
             <h2 className={h2} style={display}>
               Alma Calma · Agua de Oro, Córdoba
@@ -395,7 +395,7 @@ export default function AlternativasABamo() {
             <Cta link={link} />
           </div>
         </section>
-        <section className="bg-[#F7F7F7]">
+        <section className="bg-[#F5F8F9]">
           <div className={section}>
             <h2 className={h2} style={display}>
               ¿Qué plan de Nos Quedamos te conviene?
@@ -430,13 +430,13 @@ export default function AlternativasABamo() {
             {faqs.map(([q, a]) => (
               <div key={q} className="py-6">
                 <h3 className="text-lg">{q}</h3>
-                <p className="mt-2 leading-relaxed text-[#484848]">{a}</p>
+                <p className="mt-2 leading-relaxed text-[#47606A]">{a}</p>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="bg-[#222] text-white">
+        <section className="bg-[#0B2A33] text-white">
           <div className="mx-auto max-w-4xl px-5 py-20 text-center">
             <h2 className="text-4xl leading-tight sm:text-5xl" style={display}>
               Probá Nos Quedamos con tu propio alojamiento.
