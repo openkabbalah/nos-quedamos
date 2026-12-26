@@ -91,7 +91,8 @@ export default async function Caso({ params }: Props) {
             <img
               src={c.portada}
               alt={c.nombre + ", " + c.lugar}
-              className={`mt-8 aspect-video w-full rounded-3xl object-cover ${c.recorte ? "object-top" : ""}`}
+              className="mt-8 aspect-video w-full rounded-3xl object-cover"
+              style={c.recorte && { objectPosition: c.recorte.foco }}
             />
           </header>
           <section className="bg-[#F5F8F9]">

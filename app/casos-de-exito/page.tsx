@@ -55,7 +55,8 @@ export default function Casos() {
                   src={c.portada}
                   alt={c.nombre}
                   loading="lazy"
-                  className={`aspect-[4/3] w-full rounded-3xl object-cover transition group-hover:brightness-90 ${c.recorte ? "object-top" : ""}`}
+                  className="aspect-[4/3] w-full rounded-3xl object-cover transition group-hover:brightness-90"
+                  style={c.recorte && { objectPosition: c.recorte.foco }}
                 />
                 <p className="mt-4 text-sm font-semibold text-[#05708A]">{c.lugar}</p>
                 <h2 className="text-2xl" style={display}>

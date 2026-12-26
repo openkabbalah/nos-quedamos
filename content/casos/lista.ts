@@ -8,9 +8,10 @@ export type Caso = {
   lugar: string
   bajada: string
   portada: string
-  // Para dejar fuera algo del primer plano: la placa toma un cuadrado más chico,
-  // arriba a la derecha (fracción del lado).
-  recorte?: number
+  // Para dejar fuera algo del primer plano. La placa toma un cuadrado más chico,
+  // pegado a la derecha (lado y arriba son fracciones de la foto), y la web
+  // corre la foto a "foco" (object-position).
+  recorte?: { lado: number; arriba: number; foco: string }
   // Solo para los que recién se suman: datos tomados de su página de reservas.
   unidades?: string[]
   datos?: [string, string][]
@@ -91,7 +92,7 @@ export const casos: Caso[] = [
     bajada: "Habitaciones con baño propio y desayuno en Castro Barros.",
     portada:
       "https://fzuyiuxzjpfhpbluzndu.supabase.co/storage/v1/object/public/property-photos/2c3a3c23-38f3-4a24-8cc5-b7c728fa0f18/1161883543222654.jpg",
-    recorte: 0.68,
+    recorte: { lado: 0.72, arriba: 0.155, foco: "50% 12%" },
     unidades: [
       "Habitación doble",
       "Dos habitaciones triples",

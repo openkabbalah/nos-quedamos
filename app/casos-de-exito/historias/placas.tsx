@@ -13,11 +13,11 @@ function dibujar(c: Caso, foto: HTMLImageElement) {
   x.fillRect(0, 0, 1080, 1920)
   // La foto cubre el cuadrado de arriba sin deformarse.
   const entero = Math.min(foto.naturalWidth, foto.naturalHeight)
-  const lado = entero * (c.recorte ?? 1)
+  const lado = entero * (c.recorte?.lado ?? 1)
   x.drawImage(
     foto,
     c.recorte ? foto.naturalWidth - lado : (foto.naturalWidth - lado) / 2,
-    c.recorte ? 0 : (foto.naturalHeight - lado) / 2,
+    c.recorte ? foto.naturalHeight * c.recorte.arriba : (foto.naturalHeight - lado) / 2,
     lado,
     lado,
     0,
