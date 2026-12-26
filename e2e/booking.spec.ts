@@ -295,3 +295,13 @@ test("las tres portadas Pro conservan la cabaña en el calendario", async ({
     await page.keyboard.press("Escape")
   }
 })
+
+test("recargar en el pago conserva los datos de la seña", async ({ page, request }, info) => {
+  const date = arrival(info.project.name === "desktop" ? 21 : 23)
+  await checkout(page, date)
+  await page.reload()
+  await expect(page.getByText("Tu lugar está reservado.", { exact: false })).toBeVisible()
+  await expect(page.getByText("alma.calma.demo")).toBeVisible()
+  // Libera la unidad para no pisar los demás casos.
+  await request.post(fixture + "expire", { data: { date } })
+})

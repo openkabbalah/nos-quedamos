@@ -219,7 +219,7 @@ export function DateRangeModal({
           />
         ) : (
           <>
-            <div className="mb-3 flex justify-between items-center capitalize text-sm">
+            <div className="mb-3 flex justify-between items-center text-sm">
               <button
                 aria-label="Mes anterior"
                 className="disabled:opacity-25 p-2"
@@ -228,11 +228,13 @@ export function DateRangeModal({
               >
                 <ChevronLeft />
               </button>
-              {date.toLocaleString("es-AR", {
-                month: "long",
-                year: "numeric",
-                timeZone: "UTC",
-              })}
+              <span className="first-letter:uppercase">
+                {date.toLocaleString("es-AR", {
+                  month: "long",
+                  year: "numeric",
+                  timeZone: "UTC",
+                })}
+              </span>
               <button
                 className="p-2"
                 aria-label="Mes siguiente"

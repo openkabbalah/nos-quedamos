@@ -90,7 +90,7 @@ function BrandForm({ p, row }: { p: string; row: Row }) {
               <input
                 aria-label="Elegí un color"
                 type="color"
-                className="h-11 w-14 shrink-0"
+                className="h-11 !w-14 shrink-0"
                 value={paint}
                 onChange={(e) => setColor(e.target.value)}
               />

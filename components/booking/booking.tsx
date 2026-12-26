@@ -97,6 +97,33 @@ export function Booking({
   const [error, setError] = useState("")
   const [dirty, setDirty] = useState(false)
   const [look, setLook] = useState<Template>(p.template ?? "clasica")
+  // En el celular, al volver de la app del banco el navegador puede recargar la
+  // pestaña: sin esto el huésped pierde los datos de la seña con la unidad bloqueada.
+  const saved = "checkout:" + p.slug
+  function forget() {
+    try {
+      sessionStorage.removeItem(saved)
+    } catch {
+      // El navegador puede bloquear el almacenamiento de sesión.
+    }
+  }
+  useEffect(() => {
+    if (demo || retry) return
+    // Después de hidratar, para que el servidor y el cliente pinten lo mismo.
+    const timer = setTimeout(() => {
+      try {
+        const last = JSON.parse(sessionStorage.getItem(saved) ?? "null")
+        if (!last || !(Date.parse(last.hold.expiresAt) > Date.now())) return
+        setRequest(last.r)
+        select(last.selected)
+        setHold(last.hold)
+        setStep(4)
+      } catch {
+        // Sin almacenamiento o con datos viejos se empieza de cero.
+      }
+    })
+    return () => clearTimeout(timer)
+  }, [demo, retry, saved])
   function go(n: number) {
     setError("")
     setStep(n)
@@ -177,6 +204,11 @@ export function Booking({
         )
       setQr(undefined)
       setHold(result)
+      try {
+        sessionStorage.setItem(saved, JSON.stringify({ hold: result, selected, r }))
+      } catch {
+        // El navegador puede bloquear el almacenamiento de sesión.
+      }
       go(4)
     }, "Cambió la disponibilidad o no se pudo bloquear la unidad. Volvé a consultar.")
   }
@@ -211,6 +243,7 @@ export function Booking({
       try {
         if (m === "voucher") {
           setRemaining(await redeem(hold.token, form))
+          forget()
           setMethod(m)
           go(5)
           return
@@ -240,6 +273,7 @@ export function Booking({
             "No pudimos subir el comprobante. Verificá el formato y tamaño o continuá sin archivo.",
           )
         }
+        forget()
         setMethod(m)
         go(5)
         if (win) win.location.href = url

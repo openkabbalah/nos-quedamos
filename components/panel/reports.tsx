@@ -240,7 +240,7 @@ function Customers({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-3">
-        <label className="flex-1">
+        <label className="min-w-56 flex-1">
           Buscar cliente
           <input
             type="search"
