@@ -139,6 +139,13 @@ export default async function Page({
         <Link
           prefetch={false}
           className="font-semibold text-link underline"
+          href="/admin/whatsapp"
+        >
+          WhatsApp
+        </Link>
+        <Link
+          prefetch={false}
+          className="font-semibold text-link underline"
           href="/admin/auditoria"
         >
           Auditoría{errorAuditoria ? " · Sin datos" : problemas ? " · " + problemas : ""}
