@@ -181,7 +181,7 @@ export const sections: Record<string, [string, Field[], string?]> = {
       ["whatsapp", "WhatsApp con código de país", "tel"],
       ["mp_account", "Mercado Pago · correo de referencia", "email"],
     ],
-    "La conexión por OAuth de Mercado Pago corresponde a la fase 6. Nunca ingreses contraseñas ni tokens.",
+    "Para cobrar con Mercado Pago, conectá tu cuenta desde «Mercado Pago y plantillas». Nunca escribas contraseñas ni claves acá.",
   ],
   message_templates: [
     "Mensajes",
