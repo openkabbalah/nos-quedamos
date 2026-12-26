@@ -8,6 +8,9 @@ export type Caso = {
   lugar: string
   bajada: string
   portada: string
+  // Para dejar fuera algo del primer plano: la placa toma un cuadrado más chico,
+  // arriba a la derecha (fracción del lado).
+  recorte?: number
   // Solo para los que recién se suman: datos tomados de su página de reservas.
   unidades?: string[]
   datos?: [string, string][]
@@ -30,7 +33,7 @@ export const casos: Caso[] = [
     nombre: "Cabañas Mi Sueño",
     lugar: "Villa Carlos Paz, Córdoba",
     bajada: "Una cabaña para hasta cuatro personas en un barrio tranquilo.",
-    portada: "/mi-sueno/p02.jpg",
+    portada: "/mi-sueno/p09.jpg",
     unidades: ["Cabaña para hasta 4 personas"],
     datos: [
       ["Entrada", "13:00"],
@@ -46,7 +49,7 @@ export const casos: Caso[] = [
       "/mi-sueno/p05.jpg",
       "/mi-sueno/p03.jpg",
       "/mi-sueno/p06.jpg",
-      "/mi-sueno/p07.jpg",
+      "/mi-sueno/p02.jpg",
     ],
   },
   {
@@ -87,7 +90,8 @@ export const casos: Caso[] = [
     lugar: "Chuquis, La Rioja",
     bajada: "Habitaciones con baño propio y desayuno en Castro Barros.",
     portada:
-      "https://fzuyiuxzjpfhpbluzndu.supabase.co/storage/v1/object/public/property-photos/2c3a3c23-38f3-4a24-8cc5-b7c728fa0f18/1059128453253694.jpg",
+      "https://fzuyiuxzjpfhpbluzndu.supabase.co/storage/v1/object/public/property-photos/2c3a3c23-38f3-4a24-8cc5-b7c728fa0f18/1161883543222654.jpg",
+    recorte: 0.68,
     unidades: [
       "Habitación doble",
       "Dos habitaciones triples",
@@ -103,7 +107,7 @@ export const casos: Caso[] = [
     cobro:
       "El huésped transfiere la seña y carga el comprobante. El alojamiento la revisa y confirma la reserva.",
     fotos: [
-      "https://fzuyiuxzjpfhpbluzndu.supabase.co/storage/v1/object/public/property-photos/2c3a3c23-38f3-4a24-8cc5-b7c728fa0f18/1161883543222654.jpg",
+      "https://fzuyiuxzjpfhpbluzndu.supabase.co/storage/v1/object/public/property-photos/2c3a3c23-38f3-4a24-8cc5-b7c728fa0f18/1059128453253694.jpg",
       "https://fzuyiuxzjpfhpbluzndu.supabase.co/storage/v1/object/public/property-photos/2c3a3c23-38f3-4a24-8cc5-b7c728fa0f18/1662687468182858.jpg",
       "https://fzuyiuxzjpfhpbluzndu.supabase.co/storage/v1/object/public/property-photos/2c3a3c23-38f3-4a24-8cc5-b7c728fa0f18/1202431318883366.jpg",
       "https://fzuyiuxzjpfhpbluzndu.supabase.co/storage/v1/object/public/property-photos/2c3a3c23-38f3-4a24-8cc5-b7c728fa0f18/1756575829428950.jpg",
