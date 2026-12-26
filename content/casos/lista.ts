@@ -22,7 +22,7 @@ export const casos: Caso[] = [
     nombre: "Alma Calma",
     lugar: "Agua de Oro, Córdoba",
     bajada: "Bungalows en las Sierras Chicas, con pileta, restaurante y desayuno.",
-    portada: "/alma-calma/p153.jpg",
+    portada: "/alma-calma/p98.jpg",
   },
   {
     clave: "cabanas-mi-sueno",
@@ -87,7 +87,7 @@ export const casos: Caso[] = [
     lugar: "Chuquis, La Rioja",
     bajada: "Habitaciones con baño propio y desayuno en Castro Barros.",
     portada:
-      "https://fzuyiuxzjpfhpbluzndu.supabase.co/storage/v1/object/public/property-photos/2c3a3c23-38f3-4a24-8cc5-b7c728fa0f18/1202431318883366.jpg",
+      "https://fzuyiuxzjpfhpbluzndu.supabase.co/storage/v1/object/public/property-photos/2c3a3c23-38f3-4a24-8cc5-b7c728fa0f18/1059128453253694.jpg",
     unidades: [
       "Habitación doble",
       "Dos habitaciones triples",
@@ -105,7 +105,7 @@ export const casos: Caso[] = [
     fotos: [
       "https://fzuyiuxzjpfhpbluzndu.supabase.co/storage/v1/object/public/property-photos/2c3a3c23-38f3-4a24-8cc5-b7c728fa0f18/1161883543222654.jpg",
       "https://fzuyiuxzjpfhpbluzndu.supabase.co/storage/v1/object/public/property-photos/2c3a3c23-38f3-4a24-8cc5-b7c728fa0f18/1662687468182858.jpg",
-      "https://fzuyiuxzjpfhpbluzndu.supabase.co/storage/v1/object/public/property-photos/2c3a3c23-38f3-4a24-8cc5-b7c728fa0f18/1059128453253694.jpg",
+      "https://fzuyiuxzjpfhpbluzndu.supabase.co/storage/v1/object/public/property-photos/2c3a3c23-38f3-4a24-8cc5-b7c728fa0f18/1202431318883366.jpg",
       "https://fzuyiuxzjpfhpbluzndu.supabase.co/storage/v1/object/public/property-photos/2c3a3c23-38f3-4a24-8cc5-b7c728fa0f18/1756575829428950.jpg",
       "https://fzuyiuxzjpfhpbluzndu.supabase.co/storage/v1/object/public/property-photos/2c3a3c23-38f3-4a24-8cc5-b7c728fa0f18/4786594291626316.jpg",
       "https://fzuyiuxzjpfhpbluzndu.supabase.co/storage/v1/object/public/property-photos/2c3a3c23-38f3-4a24-8cc5-b7c728fa0f18/1699574018314561.jpg",
