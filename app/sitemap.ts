@@ -1,3 +1,5 @@
+import { publishedTowns } from "./alojamientos/listings"
+import { townPath } from "@/lib/towns"
 import { enabled } from "./alojamientos/server"
 import { rpc } from "@/lib/booking-server"
 import { rutaCasoAlmaCalma } from "@/content/casos/alma-calma"
@@ -8,6 +10,7 @@ export const dynamic = "force-dynamic"
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const slugs = await rpc<string[]>("directory_slugs", {}).catch(() => [])
   const free = enabled ? await rpc<string[]>("free_slugs", {}).catch(() => []) : []
+  const localities = await publishedTowns().catch(() => [])
   const actualizado = new Date("2026-12-13")
   return [
     { url: site + "/", lastModified: actualizado, changeFrequency: "weekly", priority: 1 },
@@ -29,6 +32,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           ...free.map((slug) => ({ url: site + "/alojamientos/aviso/" + slug })),
         ]
       : []),
+    ...localities.map((town) => ({ url: site + townPath(town) })),
     ...slugs.map((slug) => ({
       url: site + "/" + slug,
       changeFrequency: "weekly" as const,
