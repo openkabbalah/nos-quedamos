@@ -453,7 +453,7 @@ export async function recordar(env: Env, rpc: Rpc) {
   return true
 }
 export async function drain(env: Env, rpc: Rpc, ticket = false) {
-  if (!ticket) await wait(8100)
+  if (!ticket) await wait(4100)
   const start = Date.now()
   while (Date.now() - start < 45000) {
     const j = (await rpc("wa_lote", {})) as Job | null
