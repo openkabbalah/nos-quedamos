@@ -1,3 +1,5 @@
+import { Trial } from "./trial"
+import { trialAnswers } from "@/lib/intake"
 import { phoneKey } from "@/lib/guests"
 import { contactoWhatsApp } from "@/lib/contacto"
 import { scheduleMetaEvent } from "@/lib/meta-capi"
@@ -44,11 +46,13 @@ async function submit(lead: boolean, form: FormData) {
     ["name", "email", "phone", "occupation"].map((k) => [k, String(form.get(k) ?? "").trim()]),
   )
   if (!lead && code) payload.phone = phoneKey(payload.phone)
+  const answers = lead ? undefined : trialAnswers(form)
+  if (!lead && !answers) return
   const ok =
     !form.get("website") &&
     (await rpc<boolean>("referral_public", {
       op: lead ? "lead" : "register",
-      payload: { ...payload, code },
+      payload: { ...payload, code, answers },
     }).catch(() => false))
   if (ok && !lead) {
     const jar = await cookies()
@@ -68,6 +72,7 @@ async function submit(lead: boolean, form: FormData) {
       secure: process.env.NODE_ENV === "production",
     })
   }
+  if (!ok && !lead) return
   redirect(path + "?solicitud=" + (ok ? "lista" : "error") + "#solicitud")
 }
 
@@ -82,10 +87,15 @@ export function RequestForm({ lead = false, status }: { lead?: boolean; status?:
       </h2>
       {status === "lista" ? (
         <p className="mt-4" role="status">
-          Recibimos tu solicitud. Te vamos a contactar para continuar.
+          Recibimos tu solicitud.{" "}
+          {lead
+            ? "Te vamos a contactar para continuar."
+            : "Revisamos los datos y te la activamos en el día."}
         </p>
+      ) : !lead ? (
+        <Trial send={submit.bind(null, false)} initialError={status === "error"} />
       ) : (
-        <form action={submit.bind(null, lead)} className="mt-6 grid gap-4">
+        <form action={submit.bind(null, true)} className="mt-6 grid gap-4">
           {status === "error" && (
             <p role="alert">
               No pudimos guardar la solicitud. Revisá los datos y el código o escribinos por
@@ -94,10 +104,10 @@ export function RequestForm({ lead = false, status }: { lead?: boolean; status?:
           )}
           <input hidden name="website" autoComplete="off" />
           {[
-            [lead ? "Nombre" : "Nombre del alojamiento", "name", "text"],
-            [lead ? "Email" : "Email del titular", "email", "email"],
+            ["Nombre", "name", "text"],
+            ["Email", "email", "email"],
             ["WhatsApp", "phone", "tel"],
-            ...(lead ? [["¿A qué te dedicás?", "occupation", "text"]] : []),
+            ["¿A qué te dedicás?", "occupation", "text"],
           ].map(([label, key, type]) => (
             <label key={key} className="grid gap-1 text-sm font-semibold">
               {label}

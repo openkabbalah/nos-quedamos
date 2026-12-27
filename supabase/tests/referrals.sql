@@ -60,10 +60,11 @@ begin
    perform referral_public('register',jsonb_build_object('code',code1,'email','foto@test.ar','name','Foto','phone','5491100000002'));
    raise exception 'Autorreferencia por email';
  exception when invalid_parameter_value then null; end;
- perform referral_public('register',jsonb_build_object('code',code1,'email','contacto@test.ar','name','Hotel Norte','phone','5491100000002'));
+ perform referral_public('register',jsonb_build_object('answers',jsonb_build_object('units','3'),'code',code1,'email','contacto@test.ar','name','Hotel Norte','phone','5491100000002'));
  perform referral_public('register','{"code":"LOSREARTES","email":"contacto@test.ar","name":"Hotel Norte","phone":"+54 9 11 0000 0002"}');
  update leads set codigo_referido='LOSREARTES' where whatsapp='+5491100000002';
  assert (select codigo_referido=code1 from leads where whatsapp='+5491100000002');
+ assert (select count(*) filter(where answers is null)=1 and count(*) filter(where answers->>'units'='3')=1 from private.referral_requests where email='contacto@test.ar');
  assert (select count(distinct code_id)=1 from private.referral_requests where email='contacto@test.ar');
  select id into request_id from private.referral_requests where email='contacto@test.ar' limit 1;
  client_id:=(platform_admin('create',null,jsonb_build_object('plan','Base','name','Hotel Norte','email','contacto@test.ar','slug','hotel-norte','request',request_id,'ref','LOSREARTES'))#>>'{}')::uuid;

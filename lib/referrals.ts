@@ -1,3 +1,4 @@
+import type { Answers } from "./intake"
 import { pesos } from "./money"
 export type Code = {
   id: string
@@ -57,7 +58,7 @@ export type AdminData = Dashboard & {
   }
   ambassadors: (Contact & { active: boolean; user_id: string | null; cuit: string | null })[]
   properties: { id: string; name: string; net: string; manual: boolean }[]
-  requests: (Contact & { code: string | null })[]
+  requests: (Contact & { code: string | null; answers?: Answers | null })[]
   leads: (Contact & { occupation: string })[]
 }
 export const money = (v: string | null) => (v == null ? "Sin abono" : pesos(BigInt(v)))

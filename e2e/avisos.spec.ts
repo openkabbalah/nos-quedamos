@@ -1,32 +1,42 @@
+import { begin, nextStep } from "./intake"
 import { test, expect } from "@playwright/test"
 test("publicar, moderar, consultar y retirar un aviso con su enlace privado", async ({
   page,
 }, info) => {
   const name = "Refugio " + info.project.name
   await page.goto("/alojamientos/publicar")
-  for (const [k, v] of Object.entries({
-    name,
-    locality: "Cosquín",
-    province: "Córdoba",
-    description: "Casa con jardín",
-    whatsapp: "5493511234567",
-    email: "privado@example.test",
-    arrival: "15:00",
-    departure: "10:00",
-    capacity: "3",
-    price: "10000",
-  }))
-    await page
-      .locator('form [name="' + k + '"]')
-      .first()
-      .fill(v)
+  await begin(page)
+  await page.getByRole("radio", { name: "Cosquín" }).check()
   await expect(page.getByLabel(/Latitud|Longitud/)).toHaveCount(0)
   await page.getByLabel("Google Maps").fill("https://maps.app.goo.gl/ejemplo")
+  await nextStep(page)
+  await page.getByRole("button", { name: "3", exact: true }).click()
+  await nextStep(page)
+  await page.getByLabel("Pileta").check()
+  await page.getByLabel("Acepto mascotas").check()
+  await nextStep(page)
+  await expect(page.getByLabel("Entrada")).toHaveValue("14:00")
+  await expect(page.getByLabel("Salida")).toHaveValue("10:00")
+  await nextStep(page)
+  await page.getByLabel("Desde $").fill("10000")
+  await nextStep(page)
   await page.locator("input[type=file]").setInputFiles({
     name: "prueba.png",
     mimeType: "image/png",
     buffer: await page.screenshot(),
   })
+  await nextStep(page)
+  await expect(page.getByLabel("Descripción")).toHaveValue(
+    /Cabaña en Cosquín.*Pileta.*mascotas/,
+  )
+  await page.getByLabel("Descripción").fill("Casa con jardín")
+  await page.getByLabel("Nombre del alojamiento").fill(name)
+  await page.getByLabel("WhatsApp con código").fill("5493511234567")
+  await page.getByLabel("Email privado").fill("privado@example.test")
+  await page.getByRole("button", { name: "Atrás" }).click()
+  await expect(page.locator("input[type=file]")).toHaveValue(/prueba.png/)
+  await nextStep(page)
+  await expect(page.getByLabel("Descripción")).toHaveValue("Casa con jardín")
   await page.getByLabel(/Autorizo publicar/).check()
   await page.getByText("Ver vista previa").click()
   await expect(page.getByText(name, { exact: true })).toBeVisible()
@@ -94,6 +104,7 @@ test("el pin del navegador es opcional y el borrador de WhatsApp es de solo lect
   await context.grantPermissions(["geolocation"])
   await context.setGeolocation({ latitude: -31.4, longitude: -64.2 })
   await page.goto("/alojamientos/publicar")
+  await begin(page)
   await page.getByRole("button", { name: "Usar mi ubicación" }).click()
   await expect(page.getByLabel("Google Maps")).toHaveValue(
     "https://maps.google.com/?q=-31.400000,-64.200000",

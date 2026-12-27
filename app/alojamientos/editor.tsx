@@ -1,4 +1,6 @@
 "use client"
+import { Wizard, Choices, Place, Amount, fieldStyle } from "@/components/intake"
+import { descriptionFor } from "@/lib/intake"
 import Link from "next/link"
 import { useEffect, useState } from "react"
 import { listingInput, type Notice, type Profile } from "@/lib/free-listings"
@@ -25,6 +27,8 @@ async function compress(file: File) {
   throw Error()
 }
 export default function Editor({ privateLink = false }: { privateLink?: boolean }) {
+  const [generated, generate] = useState("")
+  const [custom, editDescription] = useState<string>()
   const [draft, setDraft] = useState<Profile>()
   const [record, setRecord] = useState<Notice>(),
     [key, setKey] = useState(""),
@@ -148,7 +152,46 @@ export default function Editor({ privateLink = false }: { privateLink?: boolean 
         </a>
       </div>
     )
-  const input = "block w-full rounded-xl border border-neutral-300 p-3 font-normal"
+  const input = fieldStyle
+  function field(
+    name:
+      | "name"
+      | "locality"
+      | "province"
+      | "capacity"
+      | "price"
+      | "arrival"
+      | "departure"
+      | "whatsapp"
+      | "email",
+    label: string,
+    type = "text",
+  ) {
+    const value =
+      name === "email"
+        ? record?.email
+        : name === "price"
+          ? p?.price
+            ? Number(p.price) / 100
+            : ""
+          : (p?.[name] ?? (name === "arrival" ? "14:00" : name === "departure" ? "10:00" : ""))
+    return (
+      <label>
+        {label}
+        <input
+          className={input}
+          name={name}
+          type={type}
+          required={name !== "price"}
+          maxLength={100}
+          step={name === "price" ? 0.01 : undefined}
+          min={name === "capacity" ? 1 : name === "price" ? 0.01 : undefined}
+          max={name === "capacity" ? 100 : undefined}
+          defaultValue={value}
+        />
+      </label>
+    )
+  }
   return (
     <>
       {record && (
@@ -161,7 +204,7 @@ export default function Editor({ privateLink = false }: { privateLink?: boolean 
           </strong>
           <small>Estimación por navegador.</small>
           <Link className={button} href="/registro">
-            Probá el sistema 15 días gratis
+            Probá el sistema de reservas simple 15 días gratis
           </Link>
           <button
             disabled={busy}
@@ -174,144 +217,193 @@ export default function Editor({ privateLink = false }: { privateLink?: boolean 
           </button>
         </aside>
       )}
-      <form
+      <Wizard
+        edit={!!p}
         hidden={!!preview}
-        onSubmit={(e) => {
-          e.preventDefault()
-          void prepare(e.currentTarget)
+        busy={busy}
+        finish="Ver vista previa"
+        onFinish={prepare}
+        onNext={(step, data) => {
+          setError("")
+          if (step === 7) generate(descriptionFor(data))
         }}
-      >
-        <fieldset disabled={busy} className="grid min-w-0 gap-4 sm:grid-cols-2">
-          <input name="website" hidden tabIndex={-1} autoComplete="off" />
-          {(
-            [
-              ["name", "Nombre del alojamiento"],
-              ["locality", "Localidad"],
-              ["province", "Provincia"],
-              ["capacity", "Capacidad máxima", "number"],
-              ["price", "Desde $ por noche (opcional)", "number"],
-              ["arrival", "Entrada", "time"],
-              ["departure", "Salida", "time"],
-              ["whatsapp", "WhatsApp con código de país", "tel"],
-              ["email", "Email privado", "email"],
-            ] as const
-          ).map(([name, label, type]) => (
-            <label key={name}>
-              {label}
-              <input
-                className={input}
-                name={name}
-                type={type || "text"}
-                maxLength={100}
-                required={!label.includes("opcional")}
-                step={name === "price" ? 0.01 : undefined}
-                min={name === "capacity" ? 1 : name === "price" ? 0.01 : undefined}
-                max={name === "capacity" ? 100 : undefined}
-                defaultValue={
-                  name === "email"
-                    ? record?.email
-                    : name === "price"
-                      ? p?.price
-                        ? Number(p.price) / 100
-                        : ""
-                      : p?.[name]
-                }
+        steps={[
+          ["¿Qué tipo de alojamiento tenés?", p ? null : <Choices name="kind" />],
+          [
+            "¿Dónde está?",
+            <>
+              {p ? (
+                <>
+                  {field("locality", "Localidad")}
+                  {field("province", "Provincia")}
+                </>
+              ) : (
+                <Place />
+              )}
+              <label>
+                Google Maps (opcional)
+                <input
+                  className={input}
+                  name="map"
+                  type="url"
+                  maxLength={2048}
+                  placeholder="Pegá el enlace del mapa"
+                  defaultValue={
+                    p?.map ||
+                    (p?.lat ? "https://maps.google.com/?q=" + p.lat + "," + p.lng : "")
+                  }
+                />
+              </label>
+              <button
+                type="button"
+                className="underline"
+                onClick={(e) => {
+                  const field = e.currentTarget.form?.elements.namedItem("map")
+                  const failed = () =>
+                    setError(
+                      "No pudimos acceder a tu ubicación. Pegá el enlace de Google Maps.",
+                    )
+                  if (!navigator.geolocation) return failed()
+                  navigator.geolocation.getCurrentPosition(
+                    ({ coords }) => {
+                      if (field instanceof HTMLInputElement)
+                        field.value =
+                          "https://maps.google.com/?q=" +
+                          coords.latitude.toFixed(6) +
+                          "," +
+                          coords.longitude.toFixed(6)
+                      setError("")
+                    },
+                    failed,
+                    { timeout: 10000 },
+                  )
+                }}
+              >
+                Usar mi ubicación
+              </button>
+            </>,
+          ],
+          [
+            "¿Para cuántas personas es?",
+            p ? (
+              field("capacity", "Capacidad máxima", "number")
+            ) : (
+              <Amount
+                name="capacity"
+                label="Capacidad máxima"
+                values={[2, 3, 4, 5, 6, 8, 10, 12]}
+                max={100}
               />
-            </label>
-          ))}
-          <label className="sm:col-span-2">
-            Google Maps (opcional)
-            <input
-              className={input}
-              name="map"
-              type="url"
-              maxLength={2048}
-              placeholder="Pegá el enlace del mapa"
-              defaultValue={
-                p?.map || (p?.lat ? "https://maps.google.com/?q=" + p.lat + "," + p.lng : "")
-              }
-            />
-          </label>
-          <button
-            type="button"
-            className="underline"
-            onClick={(e) => {
-              const field = e.currentTarget.form?.elements.namedItem("map")
-              const failed = () =>
-                setError("No pudimos acceder a tu ubicación. Pegá el enlace de Google Maps.")
-              if (!navigator.geolocation) return failed()
-              navigator.geolocation.getCurrentPosition(
-                ({ coords }) => {
-                  if (field instanceof HTMLInputElement)
-                    field.value =
-                      "https://maps.google.com/?q=" +
-                      coords.latitude.toFixed(6) +
-                      "," +
-                      coords.longitude.toFixed(6)
-                  setError("")
-                },
-                failed,
-                { timeout: 10000 },
-              )
-            }}
-          >
-            Usar mi ubicación
-          </button>
-          <label className="sm:col-span-2">
-            Descripción
-            <textarea
-              name="description"
-              className={input}
-              defaultValue={p?.description}
-              required
-              maxLength={1200}
-            />
-          </label>
-          {Object.entries(services).map(([k, label]) => (
-            <label key={k}>
-              <input
-                type="checkbox"
-                name={k}
-                defaultChecked={p?.amenities.some((v) => v === k)}
-              />{" "}
-              {label}
-            </label>
-          ))}
-          <label>
-            <input type="checkbox" name="pets" defaultChecked={p?.pets} /> Acepto mascotas
-          </label>
-          {p?.photos.map((url, i) => (
-            <label key={url}>
-              <input name={"keep" + i} type="checkbox" defaultChecked /> Conservar{" "}
-              <a className="underline" href={url} target="_blank" rel="noreferrer">
-                foto {i + 1}
-              </a>
-            </label>
-          ))}
-          <label className="min-w-0 sm:col-span-2">
-            Hasta 10 fotos propias (opcional)
-            <input
-              className={input}
-              type="file"
-              multiple
-              accept="image/jpeg,image/png,image/webp"
-            />
-          </label>
-          <label className="sm:col-span-2">
-            <input type="checkbox" name="contact" required /> Autorizo publicar mi aviso,
-            ubicación y WhatsApp. Las fotos tendrán enlaces públicos. Leí la{" "}
-            <a className="underline" href="/privacidad" target="_blank">
-              política de privacidad
-            </a>
-            .
-          </label>
-          <label className="sm:col-span-2">
-            <input type="checkbox" name="news" defaultChecked={!!record?.news_at} /> Quiero
-            recibir novedades (opcional).
-          </label>
-          <button className={button}>Ver vista previa</button>
-        </fieldset>
-      </form>
+            ),
+          ],
+          [
+            "¿Qué incluye?",
+            <>
+              {Object.entries(services).map(([k, label]) => (
+                <label
+                  className="flex min-h-12 items-center gap-3 rounded-xl border p-3 has-checked:bg-cyan-50"
+                  key={k}
+                >
+                  <input
+                    type="checkbox"
+                    name={k}
+                    defaultChecked={p?.amenities.some((v) => v === k)}
+                  />{" "}
+                  {label}
+                </label>
+              ))}
+              <label className="flex min-h-12 items-center gap-3 rounded-xl border p-3 has-checked:bg-cyan-50">
+                <input type="checkbox" name="pets" defaultChecked={p?.pets} /> Acepto mascotas
+              </label>
+            </>,
+          ],
+          [
+            "¿Cuáles son los horarios?",
+            <div key="hours" className="grid grid-cols-2 gap-3">
+              {field("arrival", "Entrada", "time")}
+              {field("departure", "Salida", "time")}
+            </div>,
+          ],
+          [
+            "¿Desde qué precio por noche?",
+            p ? (
+              field("price", "Desde $ por noche (opcional)", "number")
+            ) : (
+              <Amount
+                name="price"
+                label="Desde $ por noche (opcional)"
+                optional
+                min={0.01}
+                max={999999999.99}
+                values={[50000, 80000, 100000, 150000]}
+              />
+            ),
+          ],
+          [
+            "¿Querés sumar fotos?",
+            <>
+              {p?.photos.map((url, i) => (
+                <label key={url}>
+                  <input name={"keep" + i} type="checkbox" defaultChecked /> Conservar{" "}
+                  <a className="underline" href={url} target="_blank" rel="noreferrer">
+                    foto {i + 1}
+                  </a>
+                </label>
+              ))}
+              <label className="min-w-0">
+                Hasta 10 fotos propias (opcional)
+                <input
+                  className={input}
+                  type="file"
+                  multiple
+                  accept="image/jpeg,image/png,image/webp"
+                />
+              </label>
+            </>,
+          ],
+          [
+            "¿Cómo se llama y cómo te contactamos?",
+            <>
+              {field("name", "Nombre del alojamiento")}
+              {field("whatsapp", "WhatsApp con código de país", "tel")}
+              {field("email", "Email privado", "email")}
+              <label>
+                Descripción
+                <textarea
+                  name="description"
+                  className={input}
+                  rows={4}
+                  required
+                  maxLength={1200}
+                  value={custom ?? p?.description ?? generated}
+                  onChange={(e) => editDescription(e.target.value)}
+                />
+              </label>
+              {!p && custom !== undefined && (
+                <button
+                  type="button"
+                  className="underline"
+                  onClick={() => editDescription(undefined)}
+                >
+                  Usar descripción generada
+                </button>
+              )}
+              <label>
+                <input type="checkbox" name="contact" required /> Autorizo publicar mi aviso,
+                ubicación y WhatsApp. Las fotos tendrán enlaces públicos. Leí la{" "}
+                <a className="underline" href="/privacidad" target="_blank">
+                  política de privacidad
+                </a>
+                .
+              </label>
+              <label>
+                <input type="checkbox" name="news" defaultChecked={!!record?.news_at} /> Quiero
+                recibir novedades (opcional).
+              </label>
+            </>,
+          ],
+        ]}
+      />
       {preview && (
         <div className="grid gap-5">
           <strong>Vista previa</strong>

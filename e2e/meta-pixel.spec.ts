@@ -1,3 +1,4 @@
+import { trial } from "./intake"
 import { expect, test, type Page } from "@playwright/test"
 
 const script = 'script[src*="connect.facebook.net/en_US/fbevents.js"]'
@@ -54,6 +55,7 @@ test("solo cuenta una solicitud exitosa, sin duplicarla al recargar", async ({ p
   await page.goto("/registro?solicitud=lista")
   await expect.poll(() => events(page)).toEqual([["track", "PageView"]])
   await page.goto("/registro")
+  await trial(page)
   await page.getByLabel("Nombre del alojamiento").fill("Prueba Pixel")
   await page.getByLabel("Email del titular").fill("pixel@example.test")
   await page.getByLabel("WhatsApp").fill("5491111111111")

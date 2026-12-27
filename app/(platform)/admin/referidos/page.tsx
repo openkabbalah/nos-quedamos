@@ -1,3 +1,4 @@
+import { questions, type Answers } from "@/lib/intake"
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { serverClient } from "@/lib/supabase/server"
@@ -142,12 +143,27 @@ export default async function Page({
       <section>
         <h2>Solicitudes de alojamiento</h2>
         <Grid
-          head={["Alojamiento", "Email", "WhatsApp", "Código", "Alta"]}
+          head={["Alojamiento", "Email", "WhatsApp", "Código", "Respuestas", "Alta"]}
           rows={d.requests.map((r) => [
             r.name,
             r.email,
             r.phone,
             r.code ?? "Sin código",
+            r.answers ? (
+              <details key="answers" className="min-w-40">
+                <summary className="cursor-pointer underline">Ver respuestas</summary>
+                <dl>
+                  {(Object.keys(questions) as (keyof Answers)[]).map((k) => (
+                    <div key={k}>
+                      <dt className="font-semibold">{questions[k]}</dt>
+                      <dd>{r.answers?.[k]}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </details>
+            ) : (
+              "—"
+            ),
             <a key={r.id} href={"/admin?request=" + r.id}>
               Revisar alta
             </a>,
