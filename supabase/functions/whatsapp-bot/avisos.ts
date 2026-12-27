@@ -61,6 +61,21 @@ export const esPublicar = (t: string) =>
     t,
   )
 
+// Opciones del saludo del anuncio. Los textos tienen que coincidir con los cargados en Meta.
+const empezar = "Cuando quieras, escribime el nombre de tu alojamiento y arrancamos. 🏡"
+const dudas: [RegExp, string][] = [
+  [
+    /^¿?\s*por que es gratis(?: publicar| el aviso)?\s*\??$/,
+    "Porque primero quiero darte algo que te sirva. Mi intención es que recibas consultas.\n\nSi algún día son muchas y querés gestionarlas de forma automática, tengo un sistema de reservas simple, que es pago y opcional. Si no lo querés, tu aviso sigue gratis.\n\n" +
+      empezar,
+  ],
+  [
+    /^¿?\s*como funciona el aviso(?: gratis)?\s*\??$/,
+    "Me pasás fotos, lugar, capacidad y precio. Lo revisamos, lo publicamos, y los viajeros te escriben a tu WhatsApp. Arreglan entre ustedes.\n\n" +
+      empezar,
+  ],
+]
+
 const questions = {
   name: "🏡 ¿Cómo se llama el alojamiento?",
   locality: "📍 ¿En qué localidad y provincia está?",
@@ -143,6 +158,14 @@ export async function listingTurn(
   if (opcional(env, "WA_AVISOS") !== "1") return null
   const text = clean(j.text),
     current = j.state.gratuito
+  const duda = dudas.find(([pregunta]) => pregunta.test(text))?.[1]
+  if (duda)
+    return {
+      reply: duda,
+      state: {
+        gratuito: current ?? { previous: j.state, fields: {}, photos: [], media: [] },
+      },
+    }
   if (!current && !wantsListing(text)) return null
   const decline = current?.askingNews && /^no[.! ]*$/.test(text)
   if (derivar(text) || (!decline && text.split("\n").some(baja))) return null
@@ -201,7 +224,9 @@ export async function listingTurn(
   else if (
     info &&
     !esPublicar(text) &&
-    !/^(?:hola[ ,!¡]*)?quiero publicar(?: gratis)?[.!]*$/.test(text)
+    !/^(?:hola[ ,!¡]*)?quiero publicar(?: mi (?:aviso|alojamiento))?(?: gratis)?[.!]*$/.test(
+      text,
+    )
   ) {
     const asked = current ? missing(fields, draft.services) : undefined
     const data = await extract(info, fields, draft.services, env)
