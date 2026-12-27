@@ -195,3 +195,25 @@ it("acepta listo y publicar escritos de otra forma, sin confundir negaciones", a
   for (const t of ["no publicar", "publicar no", "como publicar"])
     expect(esPublicar(t), t).toBe(false)
 })
+
+it("responde las opciones del saludo del anuncio y queda listo para cargar", async () => {
+  const rpc = vi.fn()
+  for (const [text, parte] of [
+    ["¿Por qué es gratis publicar?", "pago y opcional"],
+    ["¿Cómo funciona el aviso gratis?", "Arreglan entre ustedes"],
+  ]) {
+    const a = await listingTurn({ ...job, text }, env, rpc, vi.fn())
+    if (!a || "human" in a) throw Error()
+    expect(a.reply).toContain(parte)
+    const b = await listingTurn(
+      { ...job, state: a.state!, text: "Quiero publicar mi aviso gratis" },
+      env,
+      rpc,
+      vi.fn(),
+    )
+    if (!b || "human" in b) throw Error()
+    expect(b.reply).toContain("¿Cómo se llama")
+  }
+  expect(await listingTurn({ ...job, text: "¿Cómo funciona?" }, env, rpc, vi.fn())).toBeNull()
+  expect(wantsListing("Quiero publicar mi aviso gratis")).toBe(true)
+})
