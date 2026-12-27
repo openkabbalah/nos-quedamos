@@ -584,7 +584,7 @@ it("espera la ventana y contesta una vez al lote con nombre y localidad", async 
     .mockResolvedValueOnce(true)
     .mockResolvedValueOnce(null)
   const task = drain(env, rpc)
-  await vi.advanceTimersByTimeAsync(8000)
+  await vi.advanceTimersByTimeAsync(4000)
   expect(fetcher).not.toHaveBeenCalled()
   await vi.advanceTimersByTimeAsync(200)
   await task

@@ -118,6 +118,7 @@ it("agrupa datos y fotos, consulta novedades aparte, guarda solo hash y avisa al
     departure: "10:00",
     description: "Casa con jardín",
     email: "mail@example.test",
+    amenities: ["pileta"],
     news: true,
   }
   const fetcher = vi
