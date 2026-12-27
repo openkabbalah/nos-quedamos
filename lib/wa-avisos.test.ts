@@ -182,3 +182,15 @@ it.each([
     ),
   ).toBe(false)
 })
+
+it("acepta listo y publicar escritos de otra forma, sin confundir negaciones", async () => {
+  const { esListo } = await import("../supabase/functions/whatsapp-bot/flow")
+  const { esPublicar } = await import("../supabase/functions/whatsapp-bot/avisos")
+  for (const t of ["listo", "listooo", "listo!!", "ya esta", "dale listo 👍"])
+    expect(esListo(t), t).toBe(true)
+  for (const t of ["no esta listo", "listo para que?"]) expect(esListo(t), t).toBe(false)
+  for (const t of ["publicar", "publicalo", "si, publicar", "publicar!! 👍"])
+    expect(esPublicar(t), t).toBe(true)
+  for (const t of ["no publicar", "publicar no", "como publicar"])
+    expect(esPublicar(t), t).toBe(false)
+})
