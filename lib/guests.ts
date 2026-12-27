@@ -1,3 +1,5 @@
+import { phoneKey } from "../supabase/functions/_shared/phone"
+export { phoneKey }
 import type { Guest } from "./reports"
 export type Contact = Omit<Guest, "guest">
 export const fields = ["name", "phone", "email", "dni", "notes", "preferences"] as const
@@ -11,15 +13,6 @@ export const labels: Record<Field, string> = {
   preferences: "Preferencias",
 }
 
-export function phoneKey(value: string) {
-  const raw = value.trim()
-  let n = raw.replace(/\D/g, "").replace(/^00/, "")
-  if (/^(\+|00)/.test(raw) && !n.startsWith("54")) return n
-  if (n.startsWith("54") && n.length >= 12) n = n.slice(2)
-  n = n.replace(/^0/, "").replace(/^9(?=\d{10}$)/, "")
-  if (n.length === 12) n = n.replace(/^(\d{2,4})15(\d+)$/, "$1$2")
-  return n.length === 10 ? "549" + n : raw.replace(/\D/g, "")
-}
 export function normalizeGuest(input: unknown): Contact {
   if (!input || typeof input !== "object") throw Error("Fila inválida.")
   if (["guest", "guest_id", "id", "property_id"].some((key) => key in input))

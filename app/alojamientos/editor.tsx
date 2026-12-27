@@ -177,8 +177,6 @@ export default function Editor({ privateLink = false }: { privateLink?: boolean 
               ["price", "Desde $ por noche (opcional)", "number"],
               ["arrival", "Entrada", "time"],
               ["departure", "Salida", "time"],
-              ["lat", "Latitud (opcional)"],
-              ["lng", "Longitud (opcional)"],
               ["whatsapp", "WhatsApp con código de país", "tel"],
               ["email", "Email privado", "email"],
             ] as const
@@ -206,6 +204,44 @@ export default function Editor({ privateLink = false }: { privateLink?: boolean 
               />
             </label>
           ))}
+          <label className="sm:col-span-2">
+            Google Maps (opcional)
+            <input
+              className={input}
+              name="map"
+              type="url"
+              maxLength={2048}
+              placeholder="Pegá el enlace del mapa"
+              defaultValue={
+                p?.map || (p?.lat ? "https://maps.google.com/?q=" + p.lat + "," + p.lng : "")
+              }
+            />
+          </label>
+          <button
+            type="button"
+            className="underline"
+            onClick={(e) => {
+              const field = e.currentTarget.form?.elements.namedItem("map")
+              const failed = () =>
+                setError("No pudimos acceder a tu ubicación. Pegá el enlace de Google Maps.")
+              if (!navigator.geolocation) return failed()
+              navigator.geolocation.getCurrentPosition(
+                ({ coords }) => {
+                  if (field instanceof HTMLInputElement)
+                    field.value =
+                      "https://maps.google.com/?q=" +
+                      coords.latitude.toFixed(6) +
+                      "," +
+                      coords.longitude.toFixed(6)
+                  setError("")
+                },
+                failed,
+                { timeout: 10000 },
+              )
+            }}
+          >
+            Usar mi ubicación
+          </button>
           <label className="sm:col-span-2">
             Descripción
             <textarea
