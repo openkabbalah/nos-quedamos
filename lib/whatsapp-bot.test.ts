@@ -1204,10 +1204,7 @@ it("muestra el ejemplo y el valor antes de pedir datos al llegar del anuncio", a
     env,
   )
   if (a.op !== "estado") throw Error("Faltó saludo")
-  expect(a.reply).toContain(
-    demo +
-      "\nEs tu propio link de reservas directas, sin comisión. ¿Cómo se llama tu alojamiento y dónde está?",
-  )
+  expect(a.reply).toContain(demo + "\n\n¿Cómo se llama tu alojamiento y dónde está?")
   expect(a.reply.split(demo)).toHaveLength(2)
   expect(a.reply).not.toMatch(/aceptás|autorizás|uso estos datos/i)
 })

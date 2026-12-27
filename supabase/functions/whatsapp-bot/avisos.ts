@@ -8,7 +8,7 @@ import {
 } from "../_shared/listing.ts"
 import { reviewMail } from "../_shared/review-mail.ts"
 import { opcional } from "./fer.ts"
-import { baja, derivar, type Env, type Job, type Estado } from "./flow.ts"
+import { baja, derivar, esListo, type Env, type Job, type Estado } from "./flow.ts"
 import type { Rpc } from "./webhook.ts"
 import { BotError } from "./errors.ts"
 
@@ -54,6 +54,11 @@ export function wantsListing(text: string) {
     )
   )
 }
+
+export const esPublicar = (t: string) =>
+  /^(?:(?:si|dale|ok),? )?(?:publicar+|publicalo|publicala|publica)(?: (?:el aviso|gratis|por favor|porfa))?[^\p{L}\p{N}]*$/u.test(
+    t,
+  )
 
 const questions = {
   name: "¿Cómo se llama el alojamiento?",
@@ -137,7 +142,7 @@ export async function listingTurn(
     )
   )
     return null
-  if (current?.payload && text === "publicar" && !j.medias?.length && !j.media) {
+  if (current?.payload && esPublicar(text) && !j.medias?.length && !j.media) {
     if (!(await rpc("wa_publicar_aviso", { mid: j.id })))
       return { reply: "No se pudo confirmar el aviso. Revisá la vista previa o pedime ayuda." }
     await reviewMail((k) => opcional(env, k))
@@ -157,16 +162,30 @@ export async function listingTurn(
   }
   const incoming = j.medias ?? (j.media ? [j.media] : [])
   draft.media.push(...incoming.slice(0, 10 - draft.photos.length - draft.media.length))
-  const info = j.text.replace(/\[pin [^\]]+\]|\[foto\]/gi, "").trim()
+  const info = j.text.replace(/\[pin [^\]]+\]|\[foto\]|\[sin texto\]/gi, "").trim()
   delete draft.askingNews
-  if (clean(info) === "sin precio") fields.price = ""
-  else if (current?.askingNews && (text === "novedades" || text === "si")) draft.news = true
-  else if (current?.askingNews && (decline || text === "seguir" || text === "sin novedades"))
+  if (
+    /^(?:sin precio|a consultar|no (?:quiero )?(?:mostrar|poner) (?:el )?precio)[^\p{L}]*$/u.test(
+      clean(info),
+    )
+  )
+    fields.price = ""
+  else if (
+    current?.askingNews &&
+    /^(?:si[, ]+)?(?:si|novedades|quiero novedades|acepto)[^\p{L}]*$/u.test(text)
+  )
+    draft.news = true
+  else if (
+    current?.askingNews &&
+    (decline ||
+      /^(?:seguir|segui|sigamos|continuar|sin novedades|no,? gracias)[^\p{L}]*$/u.test(text))
+  )
     draft.news = false
-  else if (/^(listo|sin fotos)$/.test(clean(info))) draft.finished = true
+  else if (clean(info).split("\n").some(esListo) || /^sin fotos[^\p{L}]*$/u.test(clean(info)))
+    draft.finished = true
   else if (
     info &&
-    text !== "publicar" &&
+    !esPublicar(text) &&
     !/^(?:hola[ ,!¡]*)?quiero publicar(?: gratis)?[.!]*$/.test(text)
   ) {
     const data = await extract(info, fields, env)
@@ -182,10 +201,16 @@ export async function listingTurn(
         ? "¡Armemos tu aviso gratis! Podés pasarme todo junto y mandar un pin o escribir la ubicación. "
         : "") + questions[need],
     )
-  if (!draft.finished)
+  if (!draft.finished) {
+    const total = draft.photos.length + draft.media.length
     return ask(
-      "Mandame hasta 10 fotos propias. Tendrán enlaces públicos. Escribí LISTO para ver el aviso, incluso si preferís no subir fotos.",
+      total >= 10
+        ? "Ya tengo las 10 fotos ✅ Escribí LISTO para ver el aviso."
+        : total
+          ? `Recibí ${total} de 10 fotos. Mandá más o escribí LISTO.`
+          : "Mandame hasta 10 fotos propias (serán públicas). Cuando termines, o si no querés subir, escribí LISTO.",
     )
+  }
   if (draft.news === undefined) {
     draft.askingNews = true
     return ask(
