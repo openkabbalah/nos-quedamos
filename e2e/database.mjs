@@ -17,6 +17,9 @@ for (const file of [
 ]) {
   await db.exec(readFileSync("supabase/" + file, "utf8"))
 }
+await db.exec(
+  `insert into public.blocks(property_id,unit_id,check_in,check_out,reason) select property_id,id,'2099-10-12','2099-10-15','Avisos E2E' from public.units where property_id=(select id from properties where slug='alma-calma')`,
+)
 const user = {
   id: "20000000-0000-4000-8000-000000000001",
   email: "panel@example.test",
@@ -122,6 +125,9 @@ const procedures = {
   cleaning_board: ["p"],
   set_cleaning: ["p", "unit", "status", "notes"],
   booking_page: ["p_slug"],
+  watch_create: ["payload", "digest"],
+  watch_cancel: ["digest"],
+  watch_counts: ["p", "page_no"],
   booking_options: ["p_request"],
   booking_dates: ["p_property", "p_month", "p_start"],
   booking_calendar: ["p_property", "p_month", "p_start"],
@@ -159,6 +165,14 @@ const server = createServer(async (req, res) => {
       ])
       return send(rows)
     }
+    if (req.url === "/watch-count")
+      return send(
+        (
+          await db.query(
+            "select count(*)::int n from availability_watches where cancelled_at is null",
+          )
+        ).rows[0],
+      )
     if (req.url === "/draft-avisos") {
       const token = crypto.randomUUID().replaceAll("-", "").repeat(2)
       const digest = createHash("sha256").update(token).digest("hex")
