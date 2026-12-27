@@ -295,6 +295,15 @@ function completar(d: Datos) {
   })
 }
 
+// El primer mensaje ya lleva la presentación: se quita el saludo repetido de la respuesta.
+export function sinSaludo(reply: string) {
+  const resto = reply.replace(
+    /^\s*¡?\s*(?:hola|buenas(?: (?:tardes|noches))?|buenos d[ií]as|buen d[ií]a)\s*[!.,]+\s*/i,
+    "",
+  )
+  return resto.charAt(0).toUpperCase() + resto.slice(1)
+}
+
 function pregunta(p: Paso, d: Datos, fotos = 0) {
   if (p === "nombre" && d.localidad) return "¿Cómo se llama tu alojamiento?"
   if (p === "email" && !d.tipos?.length)
@@ -442,7 +451,7 @@ export async function decidir(j: Job, env: Env): Promise<Decision> {
     return {
       op: "estado",
       state: { paso, perfil: d, fotos, avisoFotos, resumen, fallos },
-      reply: saludo + valor + reply,
+      reply: saludo + valor + (inicio ? sinSaludo(reply) : reply),
     }
   }
   function retry(duda = ""): Decision {
