@@ -39,6 +39,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   return {
     title,
     description,
+    metadataBase: new URL(site),
     alternates: { canonical },
     robots: { index: result.total > 0, follow: true },
     openGraph: { title, description, url: canonical, locale: "es_AR", type: "website" },
