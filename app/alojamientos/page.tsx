@@ -31,6 +31,9 @@ import { localDate } from "@/lib/dates"
 import { pesos } from "@/lib/money"
 import { supabaseUrl, publishableKey } from "@/lib/supabase/config"
 
+import { rpc } from "@/lib/booking-server"
+import { enabled } from "./server"
+const itemUrl = (p: Listing) => (p.free ? "/alojamientos/aviso/" + p.slug : "/" + p.slug)
 const path = "/alojamientos"
 const title = "Alojamientos con reserva directa | Nos Quedamos"
 const description =
@@ -53,7 +56,15 @@ async function listings(filters: Filters): Promise<Directory | null> {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   })
   const { data, error } = await db.rpc("property_directory", { filters })
-  return error ? null : data
+  if (error || !data || !enabled) return error ? null : data
+  const free = await rpc<Directory>("free_directory", {
+    filters,
+    skip_rows: Math.max(0, (filters.pagina - 1) * pageSize - data.total),
+    take_rows: pageSize - data.items.length,
+  }).catch(() => null)
+  return free
+    ? { total: data.total + free.total, items: [...data.items, ...free.items] }
+    : data
 }
 
 function FilterBar({ filters: f }: { filters: Filters }) {
@@ -203,7 +214,7 @@ function Card({ item: p, filters }: { item: Listing; filters: Filters }) {
   ).slice(0, 3)
   return (
     <MarketingExitLink
-      href={bookingLink(p.slug, filters)}
+      href={p.free ? itemUrl(p) : bookingLink(p.slug, filters)}
       className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-black/10 bg-white shadow-sm hover:shadow-lg"
     >
       <div className="relative aspect-[1.55] overflow-hidden bg-[#E6FBFE]">
@@ -217,6 +228,9 @@ function Card({ item: p, filters }: { item: Listing; filters: Filters }) {
         />
       </div>
       <div className="flex flex-1 flex-col gap-3 p-5 wrap-anywhere">
+        <strong className="self-start rounded-full bg-cyan-50 px-3 py-1 text-sm">
+          {p.free ? "Consultá al dueño" : "Destacado"}
+        </strong>
         <h2 style={display} className="text-2xl text-[#0B2A33]">
           {p.name}
         </h2>
@@ -236,10 +250,10 @@ function Card({ item: p, filters }: { item: Listing; filters: Filters }) {
           <ul className="flex flex-wrap gap-1.5">
             {chips.map((chip) => (
               <li
-                key={chip}
+                key={p.free ? (services[chip as keyof typeof services] ?? chip) : chip}
                 className="rounded-full bg-[#E6FBFE] px-3 py-1 text-xs font-medium text-[#075E6E]"
               >
-                {chip}
+                {p.free ? (services[chip as keyof typeof services] ?? chip) : chip}
               </li>
             ))}
           </ul>
@@ -289,12 +303,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<Par
               item: {
                 "@type": "LodgingBusiness",
                 name: p.name,
-                "@id": site + "/" + p.slug + "#alojamiento",
+                "@id": site + itemUrl(p) + "#alojamiento",
                 priceRange:
                   p.price !== null
                     ? "Desde ARS " + pesos(BigInt(p.price)) + " por noche"
                     : undefined,
-                url: site + "/" + p.slug,
+                url: site + itemUrl(p),
                 image: photoUrl(p.photo, true),
                 address:
                   p.locality || p.province
@@ -319,6 +333,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<Par
             Elegí dónde quedarte y reservá directo con el alojamiento.
           </p>
         </div>
+        {enabled && (
+          <Link
+            className="mb-4 inline-block font-semibold underline"
+            href="/alojamientos/publicar"
+          >
+            Publicá gratis tu alojamiento
+          </Link>
+        )}
         <FilterBar key={directoryLink(filters, page)} filters={filters} />
         {issue ? (
           <p role="alert" className="my-6 rounded-xl border p-4">
@@ -333,16 +355,32 @@ export default async function Page({ searchParams }: { searchParams: Promise<Par
               <p className="mb-5 text-sm text-neutral-600">
                 Capacidad por unidad.{" "}
                 {filters.desde
-                  ? "Mostramos el promedio por noche para las fechas y las personas elegidas."
+                  ? "En los destacados mostramos el promedio por noche para las fechas y las personas elegidas."
                   : "Elegí fechas para ver disponibilidad y el precio de tu estadía."}
               </p>
             )}
             {result.items.length ? (
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {result.items.map((p) => (
-                  <Card filters={filters} item={p} key={p.slug} />
-                ))}
-              </div>
+              [false, true].map((free) => {
+                const items = result.items.filter((p) => !!p.free === free)
+                return (
+                  items.length > 0 && (
+                    <div className="mb-8" key={String(free)}>
+                      {free && (
+                        <h2 className="mb-4 text-xl font-semibold">
+                          {filters.desde
+                            ? "Sin disponibilidad confirmada"
+                            : "Avisos gratuitos"}
+                        </h2>
+                      )}
+                      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                        {items.map((p) => (
+                          <Card filters={filters} item={p} key={p.slug} />
+                        ))}
+                      </div>
+                    </div>
+                  )
+                )
+              })
             ) : (
               <div className="rounded-2xl bg-[#F4FAFB] px-4 py-14 text-center">
                 <h2 className="text-2xl font-bold">

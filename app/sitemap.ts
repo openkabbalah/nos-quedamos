@@ -1,3 +1,4 @@
+import { enabled } from "./alojamientos/server"
 import { rpc } from "@/lib/booking-server"
 import { rutaCasoAlmaCalma } from "@/content/casos/alma-calma"
 import type { MetadataRoute } from "next"
@@ -6,6 +7,7 @@ import { recursos, site } from "@/components/landing/site"
 export const dynamic = "force-dynamic"
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const slugs = await rpc<string[]>("directory_slugs", {}).catch(() => [])
+  const free = enabled ? await rpc<string[]>("free_slugs", {}).catch(() => []) : []
   const actualizado = new Date("2026-12-13")
   return [
     { url: site + "/", lastModified: actualizado, changeFrequency: "weekly", priority: 1 },
@@ -21,6 +23,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as const,
       priority: 0.9,
     })),
+    ...(enabled
+      ? [
+          { url: site + "/alojamientos/publicar" },
+          ...free.map((slug) => ({ url: site + "/alojamientos/aviso/" + slug })),
+        ]
+      : []),
     ...slugs.map((slug) => ({
       url: site + "/" + slug,
       changeFrequency: "weekly" as const,
