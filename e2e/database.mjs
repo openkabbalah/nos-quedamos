@@ -93,6 +93,12 @@ const procedures = {
   visit_link: ["t", "answer"],
   stay_summary: ["link", "completed"],
   mp_result: ["external_reference", "p_slug"],
+  free_directory: ["filters", "skip_rows", "take_rows"],
+  free_slugs: [],
+  free_owner: ["op", "digest", "payload"],
+  free_limit: ["ip", "phone"],
+  free_public: ["target", "visitor"],
+  free_moderate: ["action", "target", "page_no", "reviewed"],
   property_directory: ["filters"],
   directory_slugs: [],
   demo_page: ["token"],
@@ -154,6 +160,12 @@ const server = createServer(async (req, res) => {
     if (req.url === "/demo") return send(demo)
     let body = ""
     for await (const chunk of req) body += chunk
+    if (
+      req.url.startsWith("/storage/v1/object/property-photos/avisos/") &&
+      req.method === "POST" &&
+      body.includes("image/jpeg")
+    )
+      return send({ Key: req.url })
     if (
       req.url.startsWith("/storage/v1/object/booking-receipts/") &&
       req.method === "POST" &&
