@@ -27,7 +27,10 @@ export function Fotos() {
     })
   return (
     <div className="space-y-2">
-      <div ref={tira} className="flex snap-x gap-2 overflow-x-auto pb-2">
+      <div
+        ref={tira}
+        className="flex snap-x gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         {fotos.map((foto) => (
           <button
             type="button"
