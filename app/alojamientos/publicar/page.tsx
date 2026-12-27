@@ -1,8 +1,11 @@
 import Link from "next/link"
 import type { ReactNode } from "react"
 import { landingTheme } from "@/components/landing/site"
+import { directoryFilters } from "@/lib/directory"
 import Editor from "../editor"
+import { listings } from "../listings"
 import { enabled } from "../server"
+import { Clientes } from "./clientes"
 import { Fotos } from "./fotos"
 
 export const dynamic = "force-dynamic"
@@ -26,7 +29,7 @@ const ofrecemos = [
   ["Que te encuentren", "Tu alojamiento a la vista de más viajeros."],
   ["Tu propio link", "Una página de tu alojamiento para compartir."],
   ["Sin comisión", "El viajero te contacta directo a vos."],
-  ["Gratis para siempre", "No te pedimos tarjeta ni ningún dato raro."],
+  ["Tu aviso, gratis para siempre", "Publicarlo en el directorio no tiene costo."],
 ]
 
 function Botones() {
@@ -99,7 +102,17 @@ function Ejemplo() {
   )
 }
 
-export default function Page() {
+export default async function Page() {
+  // Sólo los que usan el sistema de reservas: los avisos gratis no van en este carrusel.
+  const directorio = await listings(directoryFilters({})).catch(() => null)
+  const clientes = (directorio?.items ?? [])
+    .filter((p) => !p.free)
+    .map((p) => ({
+      slug: p.slug,
+      name: p.name,
+      photo: p.photo || "/sierras.svg",
+      place: [p.locality, p.province].filter(Boolean).join(", "),
+    }))
   return (
     <main
       style={landingTheme}
@@ -161,9 +174,19 @@ export default function Page() {
       <section className="space-y-2.5 rounded-[20px] bg-cyan-50 p-6 text-center md:p-8">
         <h2 className="text-[22px] font-bold">¿Y después?</h2>
         <p className="mx-auto max-w-2xl text-[17px] leading-relaxed">
-          Si empezás a recibir muchas consultas y querés automatizarlas, ahí te ofrezco mi
-          sistema de reservas simple. Si no, seguís gratis en el directorio.
+          <b>Tu aviso en el directorio es gratis para siempre.</b>
         </p>
+        <p className="mx-auto max-w-2xl text-[17px] leading-relaxed">
+          Aparte tengo un sistema de reservas simple, que es <b>pago y opcional</b>, para
+          cuando quieras automatizar tus consultas. Lo probás 15 días gratis y después sale
+          desde $49.000 por mes. Si no lo querés, tu aviso sigue igual.
+        </p>
+        {clientes.length > 0 && (
+          <div className="space-y-3 pt-4">
+            <h3 className="text-lg font-bold">Ya usan el sistema de reservas simple</h3>
+            <Clientes items={clientes} />
+          </div>
+        )}
       </section>
 
       <div className="grid gap-10 md:grid-cols-2">
