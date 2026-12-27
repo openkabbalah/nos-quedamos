@@ -150,6 +150,9 @@ export default async function Page({
         >
           Auditoría{errorAuditoria ? " · Sin datos" : problemas ? " · " + problemas : ""}
         </Link>
+        <Link className="font-semibold text-link underline" href="/admin/avisos">
+          Avisos gratuitos
+        </Link>
         <Link className="font-semibold text-link underline" href="/admin/leads">
           Leads
         </Link>

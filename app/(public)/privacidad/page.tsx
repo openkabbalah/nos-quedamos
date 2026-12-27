@@ -20,6 +20,20 @@ export default function Page() {
         directamente o escribirnos para que canalicemos tu pedido.
       </p>
       <Contacto />
+      <h2>Avisos gratuitos</h2>
+      <p>
+        Si enviás un aviso, guardamos tu email en privado y registramos la fecha y versión de
+        tus permisos. Con tu autorización publicamos los datos del alojamiento, ubicación,
+        fotos y WhatsApp después de revisarlos. Las fotos tienen enlaces públicos desde la
+        carga. Recibir novedades es opcional. Podés corregir el aviso, retirar ese permiso o
+        darlo de baja desde tu enlace privado. Para pedir la eliminación de los datos,
+        contactanos.
+      </p>
+      <p>
+        Para limitar envíos abusivos usamos huellas de IP y teléfono. Para estimar consultas
+        usamos una cookie aleatoria de 31 días. Contamos un clic por navegador, aviso y mes,
+        sin guardar los datos de contacto del visitante ni leer sus mensajes.
+      </p>
       <h2>Qué datos usamos y para qué</h2>
       <ul>
         <li>

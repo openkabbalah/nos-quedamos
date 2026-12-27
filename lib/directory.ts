@@ -8,6 +8,7 @@ export const services = {
 }
 
 export type Listing = {
+  free?: boolean
   name: string
   slug: string
   locality: string | null
