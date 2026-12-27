@@ -1448,3 +1448,10 @@ it("limpia el nombre de la prueba y calcula el próximo fin de semana", () => {
     "Del vie 1/1 al dom 3/1",
   )
 })
+
+it("no repite el saludo después de la presentación", async () => {
+  const { sinSaludo } = await import("../supabase/functions/whatsapp-bot/flow")
+  expect(sinSaludo("¡Hola! Base sale $49.000.")).toBe("Base sale $49.000.")
+  expect(sinSaludo("Buenas tardes, el abono es mensual.")).toBe("El abono es mensual.")
+  expect(sinSaludo("Holanda también vale.")).toBe("Holanda también vale.")
+})
