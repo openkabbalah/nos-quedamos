@@ -133,3 +133,7 @@ La opción queda apagada si falta `WA_AVISOS` o su valor es distinto de `1`. Apl
 Probá con el número de prueba. Pedí «quiero publicar gratis». Podés enviar datos en cualquier orden y ubicación por pin o texto. La localidad y provincia se necesitan para los filtros del directorio. Mandá hasta diez fotos propias y escribí LISTO. Respondé NOVEDADES o SEGUIR a la pregunta opcional. Un «no» aislado en esa pregunta rechaza las novedades. Las bajas generales se siguen respetando.
 
 El resumen da un enlace privado con una credencial en el fragmento. El historial del bot registra una etiqueta sin la credencial. Al corregir el resumen se reemplaza el enlace. Solo PUBLICAR en un turno posterior envía el aviso a moderación. Desde entonces, el último enlace sirve para editar o dar de baja. Los límites de envío, las pausas humanas y la ventana de 24 horas se mantienen.
+
+## Despliegue manual desde GitHub
+
+Guardá `SUPABASE_ACCESS_TOKEN` como secreto de Actions y en **Actions → Desplegar whatsapp-bot → Run workflow** elegí `main`. El flujo verifica el bot con Deno y despliega solo `whatsapp-bot` desde la raíz, con sus módulos de `_shared` y `verify_jwt = false` según `supabase/config.toml`. El webhook valida el token del GET y la firma de Meta del POST. Para volver atrás, revertí por PR los cambios del bot y de sus módulos compartidos a la última versión estable y, una vez integrado en `main`, ejecutá el flujo de nuevo.
