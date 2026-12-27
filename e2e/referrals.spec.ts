@@ -1,3 +1,4 @@
+import { trial } from "./intake"
 import { test, expect, type Page } from "@playwright/test"
 async function login(page: Page, path: string, email: string) {
   await page.goto(path)
@@ -48,6 +49,7 @@ test("atribución por link, liquidación y paneles separados", async ({
   await guest.goto("/?ref=LOSREARTES")
   await guest.getByText("Registrar mi alojamiento").click()
   await expect(guest.getByText("Código " + code)).toBeVisible()
+  await trial(guest)
   await guest.getByLabel("Nombre del alojamiento").fill(name)
   await guest.getByLabel("Email del titular").fill(device + "@staff.test")
   await guest
@@ -57,7 +59,11 @@ test("atribución por link, liquidación y paneles separados", async ({
   await expect(guest.getByRole("status")).toContainText("Recibimos")
   await guest.close()
   await page.reload()
-  await page.getByRole("row").filter({ hasText: name }).getByText("Revisar alta").click()
+  const requestRow = page.getByRole("row").filter({ hasText: name })
+  await requestRow.getByText("Ver respuestas").click()
+  await expect(requestRow).toContainText("Agua de Oro")
+  await expect(requestRow).toContainText("123000")
+  await requestRow.getByText("Revisar alta").click()
   const create = page.locator("main > details form").first()
   await expect(create.locator("[name=ref]")).toHaveValue(code)
   await create.locator("[name=slug]").fill("estancia-" + device)
