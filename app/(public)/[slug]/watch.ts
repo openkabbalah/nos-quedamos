@@ -1,5 +1,7 @@
 "use server"
 import { rpc } from "@/lib/booking-server"
+import { headers } from "next/headers"
+import { watchIpHash } from "@/lib/watch-ip"
 import type { StayRequest } from "@/lib/booking"
 import { watchPayload } from "@/lib/availability-watch"
 
@@ -15,7 +17,10 @@ export async function watch(r: StayRequest, form: FormData) {
   if (!payload)
     return { error: "Revisá los datos y el permiso. La llegada debe ser posterior a hoy." }
   const token = (crypto.randomUUID() + crypto.randomUUID()).replaceAll("-", "")
-  const status = await rpc<string>("watch_create", { payload, digest: await digest(token) })
+  const status = await rpc<string>("watch_create", {
+    payload: { ...payload, ipHash: watchIpHash(await headers()) },
+    digest: await digest(token),
+  })
   switch (status) {
     case "created":
       return { token }

@@ -12,6 +12,10 @@ begin
  assert not has_function_privilege('authenticated','public.watch_create(jsonb,text)','execute');
  req:=jsonb_build_object('propertyId',p,'checkIn',d,'checkOut',d+4,'adults',2,'children',1,'babies',1,'pets',0,
    'name','Sol','email','sol@example.test','consent',true);
+ assert not has_function_privilege('anon','public.watch_create(jsonb,text)','execute');
+ assert has_function_privilege('service_role','public.watch_create(jsonb,text)','execute');
+ assert watch_create(req,k)='invalid';
+ req:=req||jsonb_build_object('ipHash',repeat('1',64));
  assert watch_create(req,k)='available';
  begin
    perform watch_create(req-'consent',k);
@@ -59,5 +63,24 @@ begin
  assert not exists(select from claim_mail_for_delivery() where event='Se liberaron tus fechas');
  assert watch_counts(p,1)='[]';
  assert (select count(*) from holds)=h and (select count(*) from bookings)=n;
+ insert into blocks(property_id,unit_id,check_in,check_out,reason)
+   select p,id,d,d+1,'alerta' from units where property_id=p;
+ req:=req||jsonb_build_object('ipHash',repeat('2',64));
+ for i in 1..10 loop
+   req:=req||jsonb_build_object('email','ip'||i||'@example.test');
+   assert watch_create(req,lpad(i::text,64,'0'))='created';
+   if i<10 then assert watch_create(req,lpad((100+i)::text,64,'0'))='duplicate'; end if;
+ end loop;
+ req:=req||'{"email":"otro@example.test"}';
+ assert watch_create(req,repeat('e',64))='limited';
+ assert watch_create(req||jsonb_build_object('ipHash',repeat('3',64)),repeat('e',64))='created';
+ update availability_watches set consent_at=now()-interval '1 hour' where email='ip1@example.test';
+ assert watch_create(req,repeat('f',64))='duplicate';
+ assert watch_create(req||'{"email":"nuevo@example.test"}',repeat('f',64))='created';
+ -- Cambiar de IP no permite superar el límite independiente por correo.
+ for i in 1..9 loop
+   assert watch_create(req||jsonb_build_object('ipHash',repeat('4',64),'checkOut',d+4+i),lpad((200+i)::text,64,'0'))='created';
+ end loop;
+ assert watch_create(req||jsonb_build_object('ipHash',repeat('5',64),'checkOut',d+14),repeat('9',64))='limited';
 end $$;
 rollback;
