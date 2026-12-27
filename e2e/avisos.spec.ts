@@ -20,6 +20,8 @@ test("publicar, moderar, consultar y retirar un aviso con su enlace privado", as
       .locator('form [name="' + k + '"]')
       .first()
       .fill(v)
+  await expect(page.getByLabel(/Latitud|Longitud/)).toHaveCount(0)
+  await page.getByLabel("Google Maps").fill("https://maps.app.goo.gl/ejemplo")
   await page.locator("input[type=file]").setInputFiles({
     name: "prueba.png",
     mimeType: "image/png",
@@ -43,6 +45,10 @@ test("publicar, moderar, consultar y retirar un aviso con su enlace privado", as
   await page.goto("/alojamientos?zona=cosquin&desde=2099-02-01&hasta=2099-02-04")
   await expect(page.getByText("Sin disponibilidad confirmada")).toBeVisible()
   await page.getByRole("link", { name: new RegExp(name) }).click()
+  await expect(page.getByText("Ver ubicación")).toHaveAttribute(
+    "href",
+    "https://maps.app.goo.gl/ejemplo",
+  )
   await expect(page.getByText("Consultar por WhatsApp")).toBeVisible()
   await expect(page.locator("body")).not.toContainText("privado@example.test")
   for (let i = 0; i < 2; i++) {
@@ -64,4 +70,24 @@ test("publicar, moderar, consultar y retirar un aviso con su enlace privado", as
   page.once("dialog", (dialog) => dialog.accept())
   await page.getByText("Dar de baja").click()
   await expect(page.getByText("Tu aviso está dado de baja.")).toBeVisible()
+})
+
+test("el pin del navegador es opcional y el borrador de WhatsApp es de solo lectura", async ({
+  page,
+  request,
+  context,
+}) => {
+  await context.grantPermissions(["geolocation"])
+  await context.setGeolocation({ latitude: -31.4, longitude: -64.2 })
+  await page.goto("/alojamientos/publicar")
+  await page.getByRole("button", { name: "Usar mi ubicación" }).click()
+  await expect(page.getByLabel("Google Maps")).toHaveValue(
+    "https://maps.google.com/?q=-31.400000,-64.200000",
+  )
+  const { token } = await (await request.get("http://127.0.0.1:3102/draft-avisos")).json()
+  await page.goto("/alojamientos/gestionar#" + token)
+  await expect(page.getByText("Cabaña del cerro")).toBeVisible()
+  await expect(page.getByText(/respondé PUBLICAR/)).toBeVisible()
+  await expect(page.locator("form")).toHaveCount(0)
+  await expect(page.locator("meta[name=robots]")).toHaveAttribute("content", /noindex/)
 })

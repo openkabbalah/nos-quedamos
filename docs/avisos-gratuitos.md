@@ -7,3 +7,11 @@ Antes de desplegar, aplicar `20270117100000_avisos_gratuitos.sql`. No requiere s
 - Las autorizaciones se registran por separado con fecha y versión 1. Para retirar novedades, desmarcá la casilla y reenviá el aviso.
 - Por hora se admiten 20 envíos por IP de Cloudflare y 6 por WhatsApp normalizado. Fuera de Cloudflare se comparte un cupo de IP. Cada clic en WhatsApp cuenta una vez por navegador, aviso y mes de Córdoba. Otro navegador o el borrado de cookies puede cambiar la estimación.
 - Para ocultar los avisos y pausar el alta, la gestión privada y las consultas, configurá `FREE_LISTINGS=0` en el Worker y redesplegá. La moderación sigue disponible. Para volver a activar, quitá esa variable y redesplegá.
+
+## Fase 2 · Ubicación y avisos de moderación
+
+El formulario permite pegar un enlace HTTPS de Google Maps o completar el campo con la ubicación del dispositivo, previa autorización. Los enlaces cortos se muestran sin descargarlos ni seguir sus redirecciones. Las coordenadas de los avisos anteriores siguen funcionando.
+
+Configurá `FER_EMAIL` como secreto tanto en el Worker de Cloudflare (formulario y correcciones) como en Supabase (alta por WhatsApp). Los dos usan el envío transaccional existente con `EMAIL_PROVIDER` y sus credenciales en cada entorno. Por cada envío a revisión se intenta un correo a Fer con el enlace de moderación, sin datos del dueño. Si falla, el aviso sigue pendiente y se registra una advertencia sin datos privados. No hay reintento automático de correo.
+
+Para apagar también el alta por WhatsApp, quitá `WA_AVISOS` en Supabase. El interruptor del Worker es independiente. Consultá [la configuración del bot](bot.md).

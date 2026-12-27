@@ -35,10 +35,12 @@ export function Details({ p }: { p: Profile }) {
           ...p.amenities.map((k) => services[k]),
         ].join(" · ")}
       </p>
-      {p.lat && (
+      {(p.map || p.lat) && (
         <a
           className="underline"
-          href={"https://maps.google.com/?q=" + encodeURIComponent(p.lat + "," + p.lng)}
+          href={
+            p.map || "https://maps.google.com/?q=" + encodeURIComponent(p.lat + "," + p.lng)
+          }
         >
           Ver ubicación
         </a>

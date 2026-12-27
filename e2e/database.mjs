@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto"
 import { WebSocketServer } from "ws"
 import { createServer } from "node:http"
 import { readFileSync, readdirSync } from "node:fs"
@@ -95,6 +96,7 @@ const procedures = {
   mp_result: ["external_reference", "p_slug"],
   free_directory: ["filters", "skip_rows", "take_rows"],
   free_slugs: [],
+  wa_aviso_previo: ["digest"],
   free_owner: ["op", "digest", "payload"],
   free_limit: ["ip", "phone"],
   free_public: ["target", "visitor"],
@@ -156,6 +158,27 @@ const server = createServer(async (req, res) => {
         params.get("status")?.slice(3),
       ])
       return send(rows)
+    }
+    if (req.url === "/draft-avisos") {
+      const token = crypto.randomUUID().replaceAll("-", "").repeat(2)
+      const digest = createHash("sha256").update(token).digest("hex")
+      const profile = {
+        name: "Cabaña del cerro",
+        capacity: 3,
+        locality: "Cosquín",
+        province: "Córdoba",
+        price: "990000",
+        photos: [],
+        amenities: [],
+        description: "Jardín",
+        arrival: "14:00",
+        departure: "11:00",
+      }
+      await db.query(
+        "insert into leads(whatsapp,bot_activo,bot_estado) values('+5493510000111',true,$1) on conflict(whatsapp) do update set bot_estado=excluded.bot_estado",
+        [JSON.stringify({ gratuito: { digest, payload: { profile } } })],
+      )
+      return send({ token })
     }
     if (req.url === "/demo") return send(demo)
     let body = ""

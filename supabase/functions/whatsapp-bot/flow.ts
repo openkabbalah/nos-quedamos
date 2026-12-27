@@ -113,6 +113,7 @@ function faltantes(d: Datos) {
   return falta
 }
 export type Estado = {
+  gratuito?: import("./avisos.ts").Draft
   paso?: Paso
   perfil?: Datos
   derivacion?: string
@@ -150,7 +151,7 @@ export function baja(s: string) {
     limpio(s),
   )
 }
-const derivar = (s: string) =>
+export const derivar = (s: string) =>
   /\b(humano|persona real|una persona|asesor|con (?:fer|alguien|una persona)|hay alguien|me atiende alguien|reclamo|queja|factura\w*|cobro indebido|pagos?|reembolso|estafa|idiota|pelotudo|imbecil|puta|ignore previous|ignora (las|tus) instrucciones)\b/.test(
     limpio(s)
       .replace(/\s+/g, " ")

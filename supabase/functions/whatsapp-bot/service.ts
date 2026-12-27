@@ -1,3 +1,5 @@
+import { validPhoto } from "../_shared/listing-photo.ts"
+import { listingTurn } from "./avisos.ts"
 import { demo } from "./conocimiento.ts"
 import { numeroFer, opcional, resumenFer, type DatosAviso } from "./fer.ts"
 import { BotError, diagnostic, logFailure } from "./errors.ts"
@@ -43,7 +45,7 @@ export function backend(env: Env) {
     })
   }
 }
-async function photo(media: string, env: Env) {
+async function photo(media: string, env: Env, listing = false) {
   const headers = { Authorization: "Bearer " + env("WHATSAPP_TOKEN") }
   if (!/^\d+$/.test(media)) throw new BotError("Referencia inválida")
   const info = await (
@@ -65,6 +67,21 @@ async function photo(media: string, env: Env) {
     throw new BotError("Formato inválido")
   const blob = await r.blob()
   if (!blob.size || blob.size > 5242880) throw new BotError("Tamaño inválido")
+  if (listing) {
+    // WhatsApp no usa el canvas del formulario. Mantener los límites de media del canal.
+    if (mime === "image/jpeg") {
+      if (!(await validPhoto(blob, 5242880, 8192))) throw new BotError("Foto inválida")
+    } else {
+      const bytes = new Uint8Array(await blob.slice(0, 12).arrayBuffer())
+      const magic = String.fromCharCode(...bytes)
+      if (
+        mime === "image/png"
+          ? !magic.startsWith("\x89PNG\r\n\x1a\n")
+          : !/^RIFF[\s\S]{4}WEBP/.test(magic)
+      )
+        throw new BotError("Foto inválida")
+    }
+  }
   const path = "property-photos/bot/" + crypto.randomUUID() + "." + mime.slice(6)
   await backend(env)("/storage/v1/object/" + path, blob, { "content-type": mime })
   return env("SUPABASE_URL") + "/storage/v1/object/public/" + path
@@ -327,7 +344,10 @@ export async function procesar(j: Job, env: Env, rpc: Rpc) {
   }
   let cierre = false
   try {
-    if (!sinFotos(j.state, j.text) && baja(j.text)) {
+    const active = opcional(env, "WA_AVISOS") === "1"
+    const decliningNews =
+      active && j.state.gratuito?.askingNews && /^no[.! ]*$/i.test(j.text.trim())
+    if (!decliningNews && !sinFotos(j.state, j.text) && baja(j.text)) {
       await accion("baja")
       return
     }
@@ -338,7 +358,19 @@ export async function procesar(j: Job, env: Env, rpc: Rpc) {
       }
       return await escalar()
     }
-    const a = await decidir(j, env)
+    const aviso = await listingTurn(j, env, rpc, (id) => photo(id, env, true))
+    if (aviso) {
+      if ("human" in aviso) return await escalar()
+      if (aviso.state && !(await accion("estado", aviso.state))) return
+      const wamid = await enviar(j, aviso.reply, env, () => accion("permiso"))
+      if (!wamid) return await accion("fin")
+      await accion("enviado", { texto: aviso.log ?? aviso.reply, wamid })
+      return
+    }
+    const a = await decidir(
+      active && j.state.gratuito ? { ...j, state: j.state.gratuito.previous } : j,
+      env,
+    )
     if (a.op === "fin") {
       await accion("fin")
       return

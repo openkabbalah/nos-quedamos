@@ -44,3 +44,15 @@ it("rechaza archivos con tipo falso o demasiado grandes", async () => {
   for (const bytes of ["<svg/>".repeat(80), new Uint8Array(500001)])
     expect(await validPhoto(new File([bytes], "foto.jpg", { type: "image/jpeg" }))).toBe(false)
 })
+
+it.each([
+  "http://maps.google.com/?q=a",
+  "https://google.com.example.org/maps",
+  "javascript:alert(1)",
+  "https://evil.test@google.com/maps",
+  "https://google.com/url?q=otro",
+])("descarta enlaces ajenos al mapa %s", (map) => {
+  const f = input()
+  f.set("map", map)
+  expect(() => listingInput(f)).toThrow(/Google Maps/)
+})

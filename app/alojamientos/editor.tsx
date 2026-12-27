@@ -25,6 +25,7 @@ async function compress(file: File) {
   throw Error()
 }
 export default function Editor({ privateLink = false }: { privateLink?: boolean }) {
+  const [draft, setDraft] = useState<Profile>()
   const [record, setRecord] = useState<Notice>(),
     [key, setKey] = useState(""),
     [busy, setBusy] = useState(privateLink),
@@ -36,6 +37,10 @@ export default function Editor({ privateLink = false }: { privateLink?: boolean 
     const token = location.hash.slice(1)
     manage(token)
       .then((row) => {
+        if (row && !("slug" in row)) {
+          setDraft(row.profile)
+          return
+        }
         if (row) {
           setRecord(row)
           setKey(token)
@@ -93,7 +98,7 @@ export default function Editor({ privateLink = false }: { privateLink?: boolean 
     try {
       if (remove) {
         const row = await manage(key, true)
-        if (!row) throw Error()
+        if (!row || !("slug" in row)) throw Error()
         setRecord(row)
       } else if (preview) {
         const result = await submitNotice(preview.data, key)
@@ -110,6 +115,16 @@ export default function Editor({ privateLink = false }: { privateLink?: boolean 
       setBusy(false)
     }
   }
+  if (draft)
+    return (
+      <>
+        <p className="mb-4 font-semibold">
+          Vista previa privada. Para enviar el aviso a revisión, respondé PUBLICAR por
+          WhatsApp.
+        </p>
+        <Details p={draft} />
+      </>
+    )
   if (privateLink && !record) return <p role="status">{error || "Buscando tu aviso…"}</p>
   if (record?.status === "baja") return <p>Tu aviso está dado de baja.</p>
   if (saved)
@@ -177,8 +192,6 @@ export default function Editor({ privateLink = false }: { privateLink?: boolean 
               ["price", "Desde $ por noche (opcional)", "number"],
               ["arrival", "Entrada", "time"],
               ["departure", "Salida", "time"],
-              ["lat", "Latitud (opcional)"],
-              ["lng", "Longitud (opcional)"],
               ["whatsapp", "WhatsApp con código de país", "tel"],
               ["email", "Email privado", "email"],
             ] as const
@@ -206,6 +219,44 @@ export default function Editor({ privateLink = false }: { privateLink?: boolean 
               />
             </label>
           ))}
+          <label className="sm:col-span-2">
+            Google Maps (opcional)
+            <input
+              className={input}
+              name="map"
+              type="url"
+              maxLength={2048}
+              placeholder="Pegá el enlace del mapa"
+              defaultValue={
+                p?.map || (p?.lat ? "https://maps.google.com/?q=" + p.lat + "," + p.lng : "")
+              }
+            />
+          </label>
+          <button
+            type="button"
+            className="underline"
+            onClick={(e) => {
+              const field = e.currentTarget.form?.elements.namedItem("map")
+              const failed = () =>
+                setError("No pudimos acceder a tu ubicación. Pegá el enlace de Google Maps.")
+              if (!navigator.geolocation) return failed()
+              navigator.geolocation.getCurrentPosition(
+                ({ coords }) => {
+                  if (field instanceof HTMLInputElement)
+                    field.value =
+                      "https://maps.google.com/?q=" +
+                      coords.latitude.toFixed(6) +
+                      "," +
+                      coords.longitude.toFixed(6)
+                  setError("")
+                },
+                failed,
+                { timeout: 10000 },
+              )
+            }}
+          >
+            Usar mi ubicación
+          </button>
           <label className="sm:col-span-2">
             Descripción
             <textarea

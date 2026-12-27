@@ -1,12 +1,6 @@
 import { nights, localDate } from "./dates"
-export const services = {
-  pileta: "Pileta",
-  wifi: "Wi-Fi",
-  aire: "Aire acondicionado",
-  parrilla: "Parrilla",
-  cochera: "Estacionamiento",
-}
-
+import { services } from "../supabase/functions/_shared/listing"
+export { services }
 export type Listing = {
   free?: boolean
   name: string

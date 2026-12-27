@@ -1,4 +1,6 @@
 "use server"
+import { listingSlug, listingKey } from "../../supabase/functions/_shared/listing"
+import { reviewMail } from "../../supabase/functions/_shared/review-mail"
 import { headers } from "next/headers"
 import { rpc, backend } from "@/lib/booking-server"
 import { listingInput, validPhoto, type Notice } from "@/lib/free-listings"
@@ -9,7 +11,11 @@ async function owner(op: string, token: string, payload: object = {}) {
   return rpc<Notice | null>("free_owner", { op, digest: await hash(token), payload })
 }
 export async function manage(token: string, remove = false) {
-  return owner(remove ? "remove" : "read", token)
+  const record = await owner(remove ? "remove" : "read", token)
+  if (record || remove || !enabled || !/^[a-f0-9]{64}$/.test(token)) return record
+  return rpc<{ status: "borrador"; profile: Notice["profile"] } | null>("wa_aviso_previo", {
+    digest: await hash(token),
+  })
 }
 export async function submitNotice(form: FormData, token: string) {
   if (!enabled) return { error: "Los avisos están en pausa." }
@@ -45,24 +51,17 @@ export async function submitNotice(form: FormData, token: string) {
       if (error) throw Error()
       photos.push(bucket.getPublicUrl(path).data.publicUrl)
     }
-    const slug =
-      fields.profile.name
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .slice(0, 55) +
-      "-" +
-      crypto.randomUUID().slice(0, 12)
-    const key =
-      token ||
-      crypto.randomUUID().replaceAll("-", "") + crypto.randomUUID().replaceAll("-", "")
+    const slug = listingSlug(fields.profile.name)
+    const key = token || listingKey()
     const record = await owner(token ? "edit" : "create", key, {
       ...fields,
       slug,
       profile: { ...fields.profile, photos },
     })
-    if (record) return { token: key, record }
+    if (record) {
+      await reviewMail((name) => process.env[name])
+      return { token: key, record }
+    }
   } catch {}
   return { error: "No se pudo guardar. Volvé a intentar en unos minutos." }
 }

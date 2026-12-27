@@ -8,7 +8,7 @@ export function mailProvider(value?: string) {
 
 type Notice = {
   id: string
-  purpose: "baja" | "lead"
+  purpose: "baja" | "lead" | "aviso"
   to: string
   subject: string
   text: string
