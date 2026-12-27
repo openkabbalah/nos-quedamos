@@ -25,6 +25,7 @@ async function compress(file: File) {
   throw Error()
 }
 export default function Editor({ privateLink = false }: { privateLink?: boolean }) {
+  const [draft, setDraft] = useState<Profile>()
   const [record, setRecord] = useState<Notice>(),
     [key, setKey] = useState(""),
     [busy, setBusy] = useState(privateLink),
@@ -36,6 +37,10 @@ export default function Editor({ privateLink = false }: { privateLink?: boolean 
     const token = location.hash.slice(1)
     manage(token)
       .then((row) => {
+        if (row && !("slug" in row)) {
+          setDraft(row.profile)
+          return
+        }
         if (row) {
           setRecord(row)
           setKey(token)
@@ -93,7 +98,7 @@ export default function Editor({ privateLink = false }: { privateLink?: boolean 
     try {
       if (remove) {
         const row = await manage(key, true)
-        if (!row) throw Error()
+        if (!row || !("slug" in row)) throw Error()
         setRecord(row)
       } else if (preview) {
         const result = await submitNotice(preview.data, key)
@@ -110,6 +115,16 @@ export default function Editor({ privateLink = false }: { privateLink?: boolean 
       setBusy(false)
     }
   }
+  if (draft)
+    return (
+      <>
+        <p className="mb-4 font-semibold">
+          Vista previa privada. Para enviar el aviso a revisión, respondé PUBLICAR por
+          WhatsApp.
+        </p>
+        <Details p={draft} />
+      </>
+    )
   if (privateLink && !record) return <p role="status">{error || "Buscando tu aviso…"}</p>
   if (record?.status === "baja") return <p>Tu aviso está dado de baja.</p>
   if (saved)

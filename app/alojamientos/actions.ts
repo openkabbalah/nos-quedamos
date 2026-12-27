@@ -11,7 +11,11 @@ async function owner(op: string, token: string, payload: object = {}) {
   return rpc<Notice | null>("free_owner", { op, digest: await hash(token), payload })
 }
 export async function manage(token: string, remove = false) {
-  return owner(remove ? "remove" : "read", token)
+  const record = await owner(remove ? "remove" : "read", token)
+  if (record || remove || !enabled || !/^[a-f0-9]{64}$/.test(token)) return record
+  return rpc<{ status: "borrador"; profile: Notice["profile"] } | null>("wa_aviso_previo", {
+    digest: await hash(token),
+  })
 }
 export async function submitNotice(form: FormData, token: string) {
   if (!enabled) return { error: "Los avisos están en pausa." }
