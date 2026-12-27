@@ -227,3 +227,11 @@ export async function tourProgress(marca: string) {
 export async function loadSetup(p: string) {
   return read<import("@/lib/tour").Setup>("panel_arranque", { p })
 }
+
+export async function watchCounts(p: string, page: number) {
+  if (!Number.isSafeInteger(page) || page < 1 || page > 1000000) throw Error("Página inválida")
+  return read<import("@/lib/availability-watch").WatchCount[]>("watch_counts", {
+    p,
+    page_no: String(page),
+  })
+}

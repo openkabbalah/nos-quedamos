@@ -1,4 +1,5 @@
 "use client"
+import { WatchCounts } from "./watch-counts"
 import { Guia } from "./guia"
 import { SetupList, Tour } from "./tour"
 import { firstStep, type Step } from "@/lib/tour"
@@ -426,7 +427,10 @@ function Workspace({
         )}
         {step && <Tour key={step} step={step} owner={owner} move={move} />}
         {owner && !src.demo && page === "Inicio" && (
-          <SetupList p={p.id} slug={p.slug} epoch={epoch} open={setup} />
+          <>
+            <WatchCounts key={p.id} property={p.id} epoch={epoch} />
+            <SetupList p={p.id} slug={p.slug} epoch={epoch} open={setup} />
+          </>
         )}
         {error && !editor && !selected && (
           <div

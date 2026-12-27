@@ -1,4 +1,5 @@
 "use client"
+import { noAvailability } from "@/lib/availability-watch"
 import dynamic from "next/dynamic"
 import { paymentResult, type Result } from "@/app/(public)/[slug]/result"
 import type { checkoutQr } from "@/lib/checkout-qr"
@@ -40,11 +41,13 @@ function sameUnits(a: Option, b: Option) {
 
 export function Booking({
   property: p,
+  watches = false,
   demo = false,
   panel,
   initial,
   retry,
 }: {
+  watches?: boolean
   property: Property
   demo?: boolean
   panel?: string
@@ -170,8 +173,10 @@ export function Booking({
     const input = { ...value, extras: [], coupon: "" }
     void run(async () => {
       const found = await search(input)
-      if (!found.length)
-        return setError("No hay lugar para esa estadía. Probá otras fechas o cantidades.")
+      if (!found.length) {
+        if (watches && !demo && !modal) setModal({ tab: "Huéspedes", explore: false })
+        return setError(noAvailability)
+      }
       setRequest(input)
       setModal(undefined)
       setOptions(
@@ -342,6 +347,7 @@ export function Booking({
         {step === 0 && <Offers p={p} open={() => open("Llegada")} />}
         {modal && (
           <DateRangeModal
+            watches={watches && !demo}
             initial={modal.tab}
             property={p}
             request={r}
