@@ -53,3 +53,16 @@ test("fechas y precio compartibles, ficha y sitemap con autorización", async ({
   expect(sitemap).toContain("/alma-calma</loc>")
   expect(sitemap).not.toContain("/zeta-")
 })
+
+test("localidad vacía con publicación gratuita y sin indexar", async ({ page, request }) => {
+  await page.goto("/alojamientos")
+  const links = page.getByRole("navigation", { name: "Localidades de Córdoba" })
+  await expect(links.getByRole("link")).toHaveCount(9)
+  await links.getByRole("link", { name: "La Falda" }).click()
+  await expect(page.getByRole("heading", { name: "Alojamientos en La Falda" })).toBeVisible()
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/)
+  await expect(
+    page.getByRole("link", { name: "Publicá gratis tu alojamiento" }),
+  ).toHaveAttribute("href", "/alojamientos/publicar")
+  expect((await request.get("/alojamientos/en/inexistente")).status()).toBe(404)
+})

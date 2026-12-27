@@ -58,6 +58,19 @@ test("publicar, moderar, consultar y retirar un aviso con su enlace privado", as
   const path = new URL(page.url()).pathname
   const sitemap = async () => (await page.request.get("/sitemap.xml")).text()
   expect(await sitemap()).toContain(path)
+  const town = "/alojamientos/en/cosquin"
+  expect(await sitemap()).toContain(town + "</loc>")
+  await page.goto(town)
+  await expect(page.getByText("Ya hay 1 alojamiento publicado en Cosquín.")).toBeVisible()
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://nosquedamos.com.ar" + town,
+  )
+  await expect(page.getByRole("link", { name: new RegExp(name) })).toHaveAttribute(
+    "href",
+    path,
+  )
+  expect(await page.content()).toContain('"@type":"ItemList"')
   await page.goto(href!)
   await expect(page.getByText("Te consultó 1 persona este mes")).toBeVisible()
   await page.getByLabel("Descripción").fill("Casa con patio")
@@ -67,6 +80,7 @@ test("publicar, moderar, consultar y retirar un aviso con su enlace privado", as
   await page.getByText("Volver a mi aviso").click()
   await expect(page.getByText("Estado · pendiente")).toBeVisible()
   expect(await sitemap()).not.toContain(path)
+  expect(await sitemap()).not.toContain(town + "</loc>")
   page.once("dialog", (dialog) => dialog.accept())
   await page.getByText("Dar de baja").click()
   await expect(page.getByText("Tu aviso está dado de baja.")).toBeVisible()
