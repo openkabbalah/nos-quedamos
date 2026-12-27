@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 import { getProperty } from "@/lib/booking-server"
 import { googleReviews } from "@/lib/google"
 import { appUrl } from "@/lib/supabase/config"
+import { watchGroup } from "@/lib/availability-watch"
 import { Booking } from "@/components/booking/booking"
 import { ModulePage } from "@/components/booking/module-page"
 import { PaymentResult } from "@/components/booking/payment-result"
@@ -82,9 +83,17 @@ export default async function Page({ params, searchParams }: Props) {
       ? {
           checkIn: q.desde,
           checkOut: q.hasta,
+          ...watchGroup(q, property.maxPets),
           adults: Math.max(1, Math.min(100, parseInt(q.personas) || 2)),
         }
       : undefined
   const google = await googleReviews(property.googlePlace)
-  return <Booking initial={initial} key={property.id} property={{ ...property, google }} />
+  return (
+    <Booking
+      watches={process.env.AVAILABILITY_WATCHES !== "0" && !!property.waitlist}
+      initial={initial}
+      key={property.id}
+      property={{ ...property, google }}
+    />
+  )
 }

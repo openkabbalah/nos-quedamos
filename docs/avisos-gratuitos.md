@@ -15,3 +15,15 @@ El formulario permite pegar un enlace HTTPS de Google Maps o completar el campo 
 Configurá `FER_EMAIL` como secreto tanto en el Worker de Cloudflare (formulario y correcciones) como en Supabase (alta por WhatsApp). Los dos usan el envío transaccional existente con `EMAIL_PROVIDER` y sus credenciales en cada entorno. Por cada envío a revisión se intenta un correo a Fer con el enlace de moderación, sin datos del dueño. Si falla, el aviso sigue pendiente y se registra una advertencia sin datos privados. No hay reintento automático de correo.
 
 Para apagar también el alta por WhatsApp, quitá `WA_AVISOS` en Supabase. El interruptor del Worker es independiente. Consultá [la configuración del bot](bot.md).
+
+## Fase 3 · Avisame si se libera
+
+Aplicar primero `20270119100000_avisos_disponibilidad.sql`. Requiere pg_cron y la cola de correo que ya procesa payments. No agrega secretos ni requiere redesplegar funciones.
+
+Con la lista de espera habilitada en el alojamiento, buscá fechas ocupadas desde «¿Tus fechas están en gris?» y elegí el grupo. Si no hay lugar, completá nombre y correo y aceptá el aviso único. Guardá el enlace privado que aparece al confirmar para cancelar con un clic. Solo se conserva su hash. El aviso vence al empezar el día de llegada en Córdoba.
+
+El trabajo `availability-watches` revisa hasta 50 solicitudes por minuto y vuelve a evaluar cada una a partir de los cinco minutos. La cola comprueba de nuevo la disponibilidad antes de entregar. Si se ocupó, espera otra oportunidad. Se permite un solo intento de envío para evitar duplicados incluso si el proveedor no confirma la entrega. El enlace recupera fechas y grupo, sin asegurar ni bloquear lugar.
+
+En Inicio, solo el dueño ve el número de correos distintos por fechas. El historial del alojamiento no guarda el destinatario del aviso.
+
+Para pausar altas globalmente, configurar `AVAILABILITY_WATCHES=0` en el Worker. Para frenar también el encolado, desactivar el trabajo con `select cron.alter_job(jobid, active := false) from cron.job where jobname='availability-watches';` (usar true para reanudar). Los avisos ya en cola siguen sujetos a las comprobaciones de entrega. Desactivar la lista de espera del alojamiento impide también su entrega mientras esté apagada. La baja sigue disponible.

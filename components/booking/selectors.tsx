@@ -1,10 +1,12 @@
+import { WatchForm } from "./watch"
+import { noAvailability } from "@/lib/availability-watch"
 import { shortDate } from "@/lib/booking"
 import { Count } from "./feedback"
 import { useEffect, useRef, useState } from "react"
 import { ChevronLeft, ChevronRight, Minus, Plus, X } from "lucide-react"
 import { calendar } from "@/app/(public)/[slug]/actions"
 import { Button } from "@/components/ui/button"
-import { nights } from "@/lib/dates"
+import { localDate, nights } from "@/lib/dates"
 import type { StayRequest, Property } from "@/lib/booking"
 import { pesos } from "@/lib/money"
 
@@ -101,6 +103,7 @@ export function GuestCounter({
 
 export type Tab = "Llegada" | "Salida" | "Huéspedes"
 export function DateRangeModal({
+  watches,
   initial,
   property,
   request,
@@ -112,6 +115,7 @@ export function DateRangeModal({
   clear,
   explore,
 }: {
+  watches?: boolean
   busy: boolean
   error: string
   unit?: string
@@ -168,6 +172,7 @@ export function DateRangeModal({
       .slice(0, 10)
   const count = nights(month, move(1))
   const stay = draft.checkOut ? nights(draft.checkIn, draft.checkOut) : 0
+  const [dateError, invalid] = useState(false)
   const tabClass = "py-3 border-b-2 text-sm"
   return (
     <Modal title="Elegí tu estadía" onClose={onClose}>
@@ -323,10 +328,66 @@ export function DateRangeModal({
             </p>
           </>
         )}
+        {watches && tab !== "Huéspedes" && (
+          <details className="my-3 text-sm">
+            <summary className="cursor-pointer underline">¿Tus fechas están en gris?</summary>
+            <p className="my-2">
+              Ingresalas para consultar por tu grupo y pedir un aviso si no hay lugar.
+            </p>
+            <form
+              className="grid grid-cols-2 gap-2"
+              onSubmit={(e) => {
+                e.preventDefault()
+                const f = new FormData(e.currentTarget)
+                const checkIn = String(f.get("arrival")),
+                  checkOut = String(f.get("departure"))
+                if (checkOut <= checkIn || nights(checkIn, checkOut) > 366)
+                  return invalid(true)
+                invalid(false)
+                clear()
+                update({ ...draft, checkIn, checkOut })
+                setTab("Huéspedes")
+              }}
+            >
+              <label className="min-w-0">
+                Desde
+                <input
+                  className="block w-full min-w-0 rounded-lg border p-1"
+                  name="arrival"
+                  type="date"
+                  required
+                  min={property.earliest}
+                  defaultValue={draft.checkIn}
+                />
+              </label>
+              <label className="min-w-0">
+                Hasta
+                <input
+                  className="block w-full min-w-0 rounded-lg border p-1"
+                  name="departure"
+                  type="date"
+                  required
+                  min={property.earliest}
+                />
+              </label>
+              {dateError && (
+                <p className="col-span-2" role="alert">
+                  Elegí una salida posterior a la llegada, hasta 366 noches.
+                </p>
+              )}
+              <Button className="col-span-2" type="submit">
+                Elegir huéspedes
+              </Button>
+            </form>
+          </details>
+        )}
         {error && (
           <p role="alert" className="mt-3 text-sm text-destructive">
             {error}
           </p>
+        )}
+        {watches && error === noAvailability && draft.checkIn > localDate(new Date()) && (
+          <WatchForm stay={draft} />
         )}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t pt-4 text-sm">
           <button

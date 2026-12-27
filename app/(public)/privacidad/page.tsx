@@ -20,6 +20,13 @@ export default function Page() {
         directamente o escribirnos para que canalicemos tu pedido.
       </p>
       <Contacto />
+      <h2>Avisos de disponibilidad</h2>
+      <p>
+        Si pedís que te avisemos cuando haya lugar, usamos tu nombre, email, fechas y grupo
+        solo para ese pedido. El dueño ve cantidades por fecha, sin tus datos. Te enviamos como
+        máximo un correo. El aviso vence el día de llegada y podés cancelarlo antes con el
+        enlace de baja que te damos al activarlo.
+      </p>
       <h2>Avisos gratuitos</h2>
       <p>
         Si enviás un aviso, guardamos tu email en privado y registramos la fecha y versión de
