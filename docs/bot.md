@@ -125,3 +125,11 @@ Fin del aviso.
 ```
 
 Ejemplos ficticios en orden: “Posada Sol, Córdoba”, “Consulta: ¿Cómo sincronizo?”, “Paso: unidades”, “Necesita atención personal”, “+5493510000000”. Solo después de la aprobación Fer puede configurar WA_AVISO_FER_APROBADA=1. También debe estar activa WA_PLANTILLAS=1. Sin ambos permisos queda el mail fuera de ventana.
+
+## Avisos gratuitos por WhatsApp · Fase 2
+
+La opción queda apagada si falta `WA_AVISOS` o su valor es distinto de `1`. Aplicá primero `20270118100000_avisos_whatsapp.sql`, publicá la web con la vista previa privada y redesplegá `whatsapp-bot` con los módulos compartidos. Verificá `APP_URL` y el correo de moderación. Para habilitar, configurá el secreto `WA_AVISOS=1` en Supabase. Para apagar, quitá el secreto o usá `0`. No hay plantillas nuevas ni tareas programadas de avisos.
+
+Probá con el número de prueba. Pedí «quiero publicar gratis». Podés enviar datos en cualquier orden y ubicación por pin o texto. La localidad y provincia se necesitan para los filtros del directorio. Mandá hasta diez fotos propias y escribí LISTO. Respondé NOVEDADES o SEGUIR a la pregunta opcional. Un «no» aislado en esa pregunta rechaza las novedades. Las bajas generales se siguen respetando.
+
+El resumen da un enlace privado con una credencial en el fragmento. El historial del bot registra una etiqueta sin la credencial. Al corregir el resumen se reemplaza el enlace. Solo PUBLICAR en un turno posterior envía el aviso a moderación. Desde entonces, el último enlace sirve para editar o dar de baja. Los límites de envío, las pausas humanas y la ventana de 24 horas se mantienen.
