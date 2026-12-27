@@ -26,6 +26,12 @@ async function compress(file: File) {
   }
   throw Error()
 }
+// En /publicar el formulario está al final de la página; en "gestionar", arriba.
+function toStart() {
+  const section = document.getElementById("cargar")
+  if (section) section.scrollIntoView()
+  else window.scrollTo(0, 0)
+}
 export default function Editor({ privateLink = false }: { privateLink?: boolean }) {
   const [generated, generate] = useState("")
   const [custom, editDescription] = useState<string>()
@@ -89,7 +95,7 @@ export default function Editor({ privateLink = false }: { privateLink?: boolean 
         },
         data,
       })
-      window.scrollTo(0, 0)
+      toStart()
     } catch (e) {
       setError(e instanceof Error ? e.message : "Revisá los datos.")
     } finally {
@@ -112,7 +118,7 @@ export default function Editor({ privateLink = false }: { privateLink?: boolean 
         setSaved(true)
         setPreview(undefined)
       }
-      window.scrollTo(0, 0)
+      toStart()
     } catch {
       setError("No pudimos guardar. Probá de nuevo.")
     } finally {
