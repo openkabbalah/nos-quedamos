@@ -21,7 +21,7 @@ async function available(candidate: string) {
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request })
   const path = request.nextUrl.pathname
-  if (["/", "/registro", "/alojamientos", "/embajadores"].includes(path)) {
+  if (["/", "/registro", "/alojamientos", "/alojamientos/publicar", "/embajadores"].includes(path)) {
     const ref = request.nextUrl.searchParams.get("ref")?.trim().toUpperCase()
     if (
       !request.cookies.has("nq_ref") &&

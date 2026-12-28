@@ -36,6 +36,34 @@ export function Grid({ head, rows }: { head: string[]; rows: React.ReactNode[][]
     <p className="text-muted-foreground">Todavía no hay movimientos.</p>
   )
 }
+type Notice = {
+  slug: string
+  name: string
+  locality: string
+  status: string
+  code: string
+  plan: string | null
+}
+const noticeStatus: Record<string, string> = {
+  pendiente: "En revisión",
+  publicado: "Publicado",
+  rechazado: "No aprobado",
+  baja: "Dado de baja",
+}
+function Publish({ code }: { code: string }) {
+  const url = appUrl + "/alojamientos/publicar?ref=" + code
+  const text = "Publicá gratis tu alojamiento en el directorio de Nos Quedamos: " + url
+  return (
+    <div className="space-y-2 rounded-xl bg-secondary p-3">
+      <p className="font-semibold">Link para publicar gratis en el directorio</p>
+      <p className="break-all">{url}</p>
+      <div className="flex flex-wrap items-center gap-3">
+        <Copy url={url} />
+        <a href={"https://wa.me/?text=" + encodeURIComponent(text)}>Compartir por WhatsApp</a>
+      </div>
+    </div>
+  )
+}
 export function Receipts({ data }: { data: Dashboard }) {
   return (
     <section>
@@ -120,6 +148,8 @@ export async function ReferralDashboard({
   })
   if (error || !data) return <Access path={path} />
   const d: Dashboard = data
+  // Se consulta después: el panel vincula la cuenta del embajador en la primera visita.
+  const notices: Notice[] = owner ? [] : ((await client.rpc("referral_listings")).data ?? [])
   const month = total(d.ledger.filter((l) => l.period === d.month))
   const own = BigInt(d.own ?? 0)
   const covered = own ? Number((month * 10000n) / own) / 100 : 0
@@ -180,6 +210,7 @@ export async function ReferralDashboard({
                       Compartir por WhatsApp
                     </a>
                   </div>
+                  {!owner && <Publish code={c.code} />}
                 </>
               )}
             </div>
@@ -232,6 +263,30 @@ export async function ReferralDashboard({
               ]
             })}
           />
+        </section>
+      )}
+      {!owner && (
+        <section>
+          <h2>Avisos en el directorio gratuito · {notices.length}</h2>
+          {notices.length ? (
+            <Grid
+              head={["Alojamiento", "Localidad", "Aviso", "Sistema de reservas"]}
+              rows={notices.map((n) => [
+                n.status === "publicado" ? (
+                  <Link key={n.slug} href={"/alojamientos/aviso/" + n.slug}>
+                    {n.name}
+                  </Link>
+                ) : (
+                  n.name
+                ),
+                n.locality,
+                noticeStatus[n.status] ?? n.status,
+                n.plan ?? "—",
+              ])}
+            />
+          ) : (
+            <p>Todavía no se publicó ningún alojamiento con tu link.</p>
+          )}
         </section>
       )}
       <section>

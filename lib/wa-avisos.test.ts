@@ -231,3 +231,13 @@ it("en medio de la carga contesta el precio y retoma la pregunta", async () => {
   expect(r && "reply" in r && r.reply).toMatch(/aviso es gratis[\s\S]*¿Cómo se llama/)
   expect(fetch).not.toHaveBeenCalled()
 })
+
+it("el link de un embajador arranca la carga igual, con su código en el mensaje", async () => {
+  const r = await listingTurn(
+    { ...job, text: "Quiero publicar mi alojamiento gratis. Código de recomendación: ELI" },
+    env,
+    vi.fn(),
+    vi.fn(),
+  )
+  expect(r && "reply" in r ? r.reply : "").toContain("¡Armemos tu aviso gratis!")
+})

@@ -1,7 +1,7 @@
 "use server"
 import { listingSlug, listingKey } from "../../supabase/functions/_shared/listing"
 import { reviewMail } from "../../supabase/functions/_shared/review-mail"
-import { headers } from "next/headers"
+import { cookies, headers } from "next/headers"
 import { rpc, backend } from "@/lib/booking-server"
 import { listingInput, validPhoto, type Notice } from "@/lib/free-listings"
 import { enabled, hash } from "./server"
@@ -57,6 +57,8 @@ export async function submitNotice(form: FormData, token: string) {
       ...fields,
       slug,
       profile: { ...fields.profile, photos },
+      // La base valida el código y respeta la primera recomendación.
+      ref: (await cookies()).get("nq_ref")?.value,
     })
     if (record) {
       await reviewMail((name) => process.env[name])
