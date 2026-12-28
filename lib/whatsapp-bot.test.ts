@@ -1452,3 +1452,19 @@ it("no repite el saludo después de la presentación", async () => {
   expect(sinSaludo("Buenas tardes, el abono es mensual.")).toBe("El abono es mensual.")
   expect(sinSaludo("Holanda también vale.")).toBe("Holanda también vale.")
 })
+
+it("responde fijo a quien quiere ver cómo funciona", async () => {
+  for (const text of [
+    "Quiero ver cómo funciona",
+    "¿Cómo funciona?",
+    "Hola, quiero saber cómo funciona el sistema",
+  ]) {
+    const a = await decidir({ ...job, state: {}, history: [], text }, env)
+    expect(a).toMatchObject({ op: "estado", state: { paso: "nombre" } })
+    const { reply } = a as { reply: string }
+    expect(reply).toContain("sistema de reservas simple")
+    expect(reply).toContain(demo + "\n")
+    expect(reply.split(demo)).toHaveLength(2)
+    expect(reply.match(/¡Hola!/g)).toHaveLength(1)
+  }
+})
