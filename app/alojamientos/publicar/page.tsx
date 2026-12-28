@@ -1,7 +1,9 @@
 import Image from "next/image"
 import Link from "next/link"
+import { cookies } from "next/headers"
 import type { ReactNode } from "react"
 import { landingTheme } from "@/components/landing/site"
+import { rpc } from "@/lib/booking-server"
 import { directoryFilters } from "@/lib/directory"
 import Editor from "../editor"
 import { listings } from "../listings"
@@ -12,9 +14,12 @@ import { Fotos } from "./fotos"
 export const dynamic = "force-dynamic"
 export const metadata = { title: "Publicá gratis tu alojamiento | Nos Quedamos" }
 
-const asistente =
+const asistente = (code: string) =>
   "https://wa.me/5493534139487?text=" +
-  encodeURIComponent("Quiero publicar mi alojamiento gratis")
+  encodeURIComponent(
+    "Quiero publicar mi alojamiento gratis" +
+      (code ? ". Código de recomendación: " + code : ""),
+  )
 const fer =
   "https://wa.me/5493534117558?text=" + encodeURIComponent("Hola Fer, vi lo del directorio")
 const redes = [
@@ -156,7 +161,22 @@ function Ejemplo() {
   )
 }
 
-export default async function Page() {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ ref?: string }>
+}) {
+  // En la primera visita el código todavía no está en la cookie.
+  const jar = await cookies()
+  const candidate = (jar.get("nq_ref")?.value ?? (await searchParams).ref ?? "")
+    .trim()
+    .toUpperCase()
+  const code =
+    /^[A-Z0-9_-]{3,40}$/.test(candidate) &&
+    (await rpc<boolean>("referral_available", { candidate }).catch(() => false))
+      ? candidate
+      : ""
+  const whatsapp = asistente(code)
   // Sólo los que usan el sistema de reservas: los avisos gratis no van en este carrusel.
   const directorio = await listings(directoryFilters({})).catch(() => null)
   const clientes = (directorio?.items ?? [])
@@ -174,6 +194,11 @@ export default async function Page() {
     >
       <div className="space-y-6">
         <Link href="/alojamientos">← Alojamientos</Link>
+        {code && (
+          <p className="rounded-xl bg-cyan-50 px-4 py-3 text-center text-sm font-medium text-cyan-950">
+            Llegaste recomendado · código <b>{code}</b>
+          </p>
+        )}
         <div className="grid items-center gap-10 md:grid-cols-[1.35fr_1fr]">
           <div className="space-y-5">
             <p className="text-[15px] font-bold">Nos Quedamos · Directorio de alojamientos</p>
@@ -226,7 +251,7 @@ export default async function Page() {
               <p className="px-2 text-center text-sm text-neutral-500">
                 8 preguntas · Solo 2 minutos
               </p>
-              <a href={asistente} className={borde}>
+              <a href={whatsapp} className={borde}>
                 Prefiero hacerlo por WhatsApp
               </a>
             </div>
@@ -436,7 +461,7 @@ export default async function Page() {
         </div>
         <p className="pt-3 font-bold">¿Preferís que te ayudemos?</p>
         <div className="flex justify-center">
-          <a href={asistente} className={borde + " bg-white"}>
+          <a href={whatsapp} className={borde + " bg-white"}>
             Escribinos por WhatsApp
           </a>
         </div>

@@ -156,7 +156,11 @@ export async function listingTurn(
   upload: (id: string) => Promise<string>,
 ): Promise<Answer | null> {
   if (opcional(env, "WA_AVISOS") !== "1") return null
-  const text = clean(j.text),
+  // El link de un embajador agrega su código; no cambia lo que la persona quiso decir.
+  const text = clean(j.text).replace(
+      /[\s.,;-]*codigo de recomendacion:?\s*[a-z0-9_-]{3,40}[\s.!]*$/,
+      "",
+    ),
     current = j.state.gratuito
   const duda = dudas.find(([pregunta]) => pregunta.test(text))?.[1]
   if (duda)

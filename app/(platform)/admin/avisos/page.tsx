@@ -44,6 +44,7 @@ export default async function Page({
         >
           <p>
             {r.status} · {r.clicks} consultas este mes
+            {r.referral_code ? " · Recomendado por " + r.referral_code : ""}
           </p>
           <Details p={r.profile} />
           <p>
