@@ -209,7 +209,7 @@ it.each(["90.000", "$90 mil", "90000"])(
     })
   },
 )
-it("responde sobre precios a mitad del flujo sin avanzar y envía solo ocho mensajes", async () => {
+it("responde sobre precios a mitad del flujo sin avanzar y envía solo dieciséis mensajes", async () => {
   const respuesta = "Base cuesta $49.000 por mes. Cuando quieras, ¿me pasás tu correo?"
   const mock = vi
     .fn()
@@ -217,7 +217,7 @@ it("responde sobre precios a mitad del flujo sin avanzar y envía solo ocho mens
       response({ ...tool, intencion: "pregunta_venta", respuesta, datos_extraidos: {} }),
     )
   vi.stubGlobal("fetch", mock)
-  const history = Array.from({ length: 10 }, (_, i) => ({
+  const history = Array.from({ length: 20 }, (_, i) => ({
     direccion: "in" as const,
     texto: String(i),
   }))
@@ -232,7 +232,7 @@ it("responde sobre precios a mitad del flujo sin avanzar y envía solo ocho mens
   expect(JSON.parse(body.messages[0].content)).toMatchObject({
     perfil: state.perfil,
     faltantes: ["email", "tipos"],
-    historial: history.slice(-8),
+    historial: history.slice(-16),
   })
   expect(body.system).toContain("$79.000")
 })
@@ -256,7 +256,7 @@ it("consulta a Fer fuera de la base y responde ventas antes del perfil", async (
   })
   expect(await decidir({ ...job, text: "¿Puedo integrar mi ERP?" }, env)).toMatchObject({
     op: "escalar",
-    reply: "No tengo ese dato confirmado. Lo consulto con Fer.",
+    reply: "¡Buena pregunta! Lo consulto con Fer.",
   })
 })
 it("aclara una ambigüedad y deriva al segundo fallo", async () => {
@@ -519,7 +519,7 @@ it("conserva el motivo de la consulta y deriva aun si falla Graph", async () => 
     .mockImplementation((_name, args) => (args.op === "permiso" ? true : null))
   await procesar({ ...job, text: "¿Funciona con mi ERP?", at: Date.now() }, env, rpc)
   expect(JSON.parse(mock.mock.calls[1][1].body).text.body).toMatch(
-    /^No tengo ese dato confirmado\. Lo consulto con Fer\./,
+    /^¡Buena pregunta! Lo consulto con Fer\./,
   )
   expect(rpc).toHaveBeenCalledWith("wa_accion", expect.objectContaining({ op: "escalar" }))
 })
@@ -753,7 +753,7 @@ it("guarda el perfil de Brasil 22 minutos después del saludo y sigue sin deriva
   expect(rpc).not.toHaveBeenCalledWith("wa_accion", expect.objectContaining({ op: "escalar" }))
   expect(fetcher).toHaveBeenCalledTimes(1)
   expect(JSON.parse(fetcher.mock.calls[0][1].body).text.body).not.toContain(
-    "No tengo ese dato",
+    "¡Buena pregunta!",
   )
 })
 
