@@ -1260,10 +1260,10 @@ it.each(["nombre", "localidad", "consentir"])(
     })
     await recordar(env, rpc)
     const texto = JSON.parse(fetch.mock.calls[0][1].body).text.body
-    expect(texto).toContain(demo)
+    if (paso !== "nombre") expect(texto).toContain(demo)
     expect(texto).toContain(
       paso === "nombre"
-        ? "sin costo ni tarjeta"
+        ? "sin costo ni compromiso"
         : paso === "localidad"
           ? "precio final"
           : "duda sobre la prueba",
@@ -1483,4 +1483,51 @@ it("pasa a Fer los precios por tramo", async () => {
     env,
   )
   expect(a.op).toBe("escalar")
+})
+
+it("el primer mensaje del anuncio tiene dos versiones y ninguna pide datos", async () => {
+  const { primerMensaje, presentacionCorta } =
+    await import("../supabase/functions/whatsapp-bot/flow.ts")
+  const a = primerMensaje("+5493510000002")
+  const b = primerMensaje("+5493510000001")
+  expect(b).toBe(presentacionCorta)
+  expect(a).not.toBe(b)
+  for (const m of [a, b]) {
+    expect(m).toMatch(/¿Qué te gustaría saber\?/)
+    expect(m).not.toMatch(/¿Cómo se llama/)
+  }
+})
+
+it("charla sin pedir datos y pide el nombre recién cuando acepta la demo", async () => {
+  const modelo = vi.fn().mockResolvedValue(
+    Response.json({
+      content: [
+        {
+          type: "tool_use",
+          name: "clasificar",
+          input: {
+            acepta: false,
+            datos_extraidos: {},
+            respuesta: "¡Claro! Por WhatsApp se juntan muchos mensajes.",
+            intencion: "datos",
+            escalar_a_humano: false,
+          },
+        },
+      ],
+    }),
+  )
+  vi.stubGlobal("fetch", modelo)
+  const base = {
+    ...job,
+    state: { paso: "nombre" as const },
+    history: [{ direccion: "out" as const, texto: "¿Qué te gustaría saber?" }],
+  }
+  expect(await decidir({ ...base, text: "Las anoto en un cuaderno" }, env)).toMatchObject({
+    op: "estado",
+    reply: "¡Claro! Por WhatsApp se juntan muchos mensajes.",
+    state: { paso: "nombre", fallos: 0 },
+  })
+  const acepta = await decidir({ ...base, text: "Si dale" }, env)
+  expect(acepta).toMatchObject({ op: "estado" })
+  expect(acepta.op === "estado" && acepta.reply).toContain("¿Cómo se llama tu alojamiento")
 })
