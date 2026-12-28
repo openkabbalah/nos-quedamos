@@ -89,7 +89,10 @@ function Fields({ section, row, data }: { section: string; row: Row; data: Setti
           )
         const numeric = ["money", "number", "percent", "positive"].includes(input)
         return (
-          <label key={key} className={["area", "list"].includes(input) ? "col-span-full" : ""}>
+          <label
+            key={key}
+            className={["area", "list", "tiers"].includes(input) ? "col-span-full" : ""}
+          >
             {label}
             {choices ? (
               <select
@@ -105,7 +108,7 @@ function Fields({ section, row, data }: { section: string; row: Row; data: Setti
                   </option>
                 ))}
               </select>
-            ) : ["area", "list"].includes(input) ? (
+            ) : ["area", "list", "tiers"].includes(input) ? (
               <textarea {...props} rows={3} />
             ) : (
               <input
