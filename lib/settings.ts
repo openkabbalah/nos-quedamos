@@ -71,6 +71,11 @@ export const sections: Record<string, [string, Field[], string?]> = {
       ["weekend_price", "Viernes y sábados ($)", "money"],
       ["included_guests", "Personas incluidas", "positive"],
       ["extra_guest_price", "Por persona adicional ($)", "money!", "0"],
+      [
+        "price_tiers",
+        "Precios por tramo (opcional) · una línea por tramo, por ejemplo 2: 65000 (hasta 2 personas)",
+        "tiers",
+      ],
     ],
   ],
   units: ["Unidades", [name, type, ["sort_order", "Orden", "number!", "0"]]],
@@ -216,7 +221,32 @@ export function initial(row: Row, key: string, kind: string, fallback = "") {
   if (kind === "money") return decimal(String(raw))
   if (kind === "datetime-local")
     return new Date(Date.parse(String(raw)) - 10800000).toISOString().slice(0, 16)
+  if (kind === "tiers")
+    return (raw as { hasta: number; precio: number }[])
+      .map((t) => t.hasta + ": " + decimal(String(t.precio)))
+      .join("\n")
   return Array.isArray(raw) ? raw.join("\n") : String(raw)
+}
+function cents(v: string) {
+  if (!/^\d+(?:\.\d{1,2})?$/.test(v)) throw Error("Usá importes con hasta dos decimales.")
+  const [pesos, c = ""] = v.split(".")
+  return BigInt(pesos) * 100n + BigInt(c.padEnd(2, "0"))
+}
+function tiers(v: string) {
+  const out = v
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const found = /^(\d+)\s*[:=]\s*\$?\s*([\d.]+)$/.exec(line)
+      if (!found) throw Error("Escribí cada tramo así: 2: 65000")
+      // "65.000" es sesenta y cinco mil, no sesenta y cinco.
+      const amount = found[2].replace(/\.(?=\d{3}(\D|$))/g, "")
+      return { hasta: Number(found[1]), precio: Number(cents(amount)) }
+    })
+  if (out.some((t, i) => i && (t.hasta <= out[i - 1].hasta || t.precio < out[i - 1].precio)))
+    throw Error("Ordená los tramos de menos a más personas, sin bajar el precio.")
+  return out
 }
 export function parseSettings(section: string, form: FormData) {
   const out: Record<string, unknown> = {}
@@ -230,11 +260,9 @@ export function parseSettings(section: string, form: FormData) {
         .map((s) => s.trim())
         .filter(Boolean)
     else if (!v) out[key] = null
-    else if (kind === "money") {
-      if (!/^\d+(?:\.\d{1,2})?$/.test(v)) throw Error("Usá importes con hasta dos decimales.")
-      const [pesos, cents = ""] = v.split(".")
-      out[key] = String(BigInt(pesos) * 100n + BigInt(cents.padEnd(2, "0")))
-    } else if (kind === "days") out[key] = form.getAll(key).map(Number)
+    else if (kind === "money") out[key] = String(cents(v))
+    else if (kind === "tiers") out[key] = tiers(v)
+    else if (kind === "days") out[key] = form.getAll(key).map(Number)
     else if (kind === "types") out[key] = form.getAll(key)
     else if (kind === "datetime-local") out[key] = v + ":00-03:00"
     else out[key] = v
