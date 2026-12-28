@@ -1,3 +1,4 @@
+import Image from "next/image"
 import Link from "next/link"
 import type { ReactNode } from "react"
 import { landingTheme } from "@/components/landing/site"
@@ -16,34 +17,87 @@ const asistente =
   encodeURIComponent("Quiero publicar mi alojamiento gratis")
 const fer =
   "https://wa.me/5493534117558?text=" + encodeURIComponent("Hola Fer, vi lo del directorio")
+const redes = [
+  ["Mi Instagram", "https://www.instagram.com/fernandoraspo/"],
+  ["Instagram de Nos Quedamos", "https://www.instagram.com/nosquedamos.app/"],
+  ["fernandoraspo.com", "https://fernandoraspo.com"],
+]
 const borde = "rounded-[14px] border border-neutral-900 px-6 py-4 text-center font-bold"
 const lleno = borde + " bg-neutral-900 text-white"
-const titulo = "text-center text-[28px] leading-snug font-bold tracking-tight"
+const titulo =
+  "text-center text-[28px] leading-snug font-bold tracking-tight text-balance md:text-[34px]"
+const parrafo = "mx-auto max-w-2xl text-center text-lg leading-relaxed text-neutral-700"
 
 const pasos = [
-  ["Cargás tu aviso", "Fotos, lugar, capacidad y precio. Son 8 preguntas.", "📝"],
-  ["El viajero te encuentra", "Busca dónde quedarse y ve tu alojamiento.", "🔎"],
-  ["Te escribe a tu WhatsApp", "Arreglan entre ustedes. Sin intermediarios.", "💬"],
+  [
+    "01",
+    "Publicás tu alojamiento",
+    "Cargás tus fotos, ubicación, servicios, capacidad y precios. Revisamos tu aviso y lo incorporamos al directorio.",
+    "📝",
+  ],
+  [
+    "02",
+    "Los viajeros te descubren",
+    "Cuando alguien busca dónde hospedarse en tu zona, puede encontrar tu publicación, conocer tu propuesta y ver tus fotos.",
+    "🔎",
+  ],
+  [
+    "03",
+    "Recibís consultas en tu WhatsApp",
+    "Los interesados se comunican directamente con vos. Coordinás la estadía, acordás el precio y gestionás la reserva a tu manera.",
+    "💬",
+  ],
 ]
-const ofrecemos = [
-  ["Que te encuentren", "Tu alojamiento a la vista de más viajeros."],
-  ["Tu propio link", "Una página de tu alojamiento para compartir."],
-  ["Sin comisión", "El viajero te contacta directo a vos."],
-  ["Tu aviso, gratis para siempre", "Publicarlo en el directorio no tiene costo."],
+const recibis = [
+  [
+    "Mayor visibilidad",
+    "Una nueva oportunidad para que viajeros interesados en tu destino descubran tu alojamiento.",
+  ],
+  [
+    "Tu propia página",
+    "Un espacio con tus fotos, información y datos de contacto que podés compartir en Instagram, Facebook y WhatsApp.",
+  ],
+  ["Consultas directas", "Los viajeros interesados te escriben directamente a tu WhatsApp."],
 ]
-
-function Botones() {
-  return (
-    <>
-      <a href="#cargar" className={lleno}>
-        Sumar mi alojamiento gratis
-      </a>
-      <a href={asistente} className={borde}>
-        Prefiero por WhatsApp
-      </a>
-    </>
-  )
-}
+const sistema = [
+  "Recibir reservas online las 24 horas.",
+  "Mostrar disponibilidad y precios automáticamente.",
+  "Gestionar tu calendario desde un solo lugar.",
+  "Recibir señas online.",
+  "Reducir tareas repetitivas.",
+  "Potenciar tus reservas directas.",
+  "Tener más tiempo libre y tranquilidad.",
+]
+const dudas = [
+  [
+    "¿Realmente es gratis?",
+    "Sí. Publicar tu alojamiento en el directorio es completamente gratuito y seguirá siéndolo.",
+  ],
+  [
+    "¿Me cobran alguna comisión por las reservas?",
+    "No. Los viajeros se comunican directamente con vos y Nos Quedamos no cobra comisiones por esas reservas.",
+  ],
+  [
+    "¿Tengo que contratar el sistema de reservas simple?",
+    "No. Es una herramienta adicional y completamente opcional. Podés utilizar únicamente el directorio gratuito.",
+  ],
+  [
+    "¿Puedo publicar si ya estoy en Booking o Airbnb?",
+    "¡Por supuesto! Podés seguir utilizando todas tus plataformas actuales y sumar Nos Quedamos como un nuevo canal de contacto directo.",
+  ],
+  [
+    "¿Cuánto tiempo me lleva publicar?",
+    "Aproximadamente dos minutos. Solo tenés que responder ocho preguntas y cargar la información de tu alojamiento.",
+  ],
+  [
+    "¿Me garantizan reservas?",
+    "Lo que te damos es un nuevo espacio para que más viajeros te descubran y te contacten.",
+  ],
+  [
+    "¿Y si necesito ayuda para publicar?",
+    "Escribinos por WhatsApp. Te acompañamos durante el proceso.",
+  ],
+]
 
 function Plegable({
   pregunta,
@@ -116,38 +170,100 @@ export default async function Page() {
   return (
     <main
       style={landingTheme}
-      className="mx-auto max-w-6xl space-y-14 px-6 py-8 md:space-y-20"
+      className="mx-auto max-w-6xl space-y-16 px-6 py-8 md:space-y-24"
     >
       <div className="space-y-6">
         <Link href="/alojamientos">← Alojamientos</Link>
         <div className="grid items-center gap-10 md:grid-cols-[1.35fr_1fr]">
           <div className="space-y-5">
             <p className="text-[15px] font-bold">Nos Quedamos · Directorio de alojamientos</p>
-            <h1 className="text-[33px] leading-[1.1] font-bold tracking-tight md:text-[52px]">
-              Que los viajeros encuentren tu alojamiento y te escriban directo
+            <div className="flex items-center gap-3">
+              <Image
+                unoptimized
+                src="/equipo/fer-cara.jpg"
+                alt="Fernando Raspo"
+                width={64}
+                height={64}
+                className="size-16 shrink-0 rounded-full object-cover"
+              />
+              <div className="min-w-0">
+                <p className="leading-snug">
+                  <b>Ing. Fernando Raspo</b>
+                  <span className="block text-sm text-neutral-600">
+                    Creador de Nos Quedamos · Villa María, Córdoba
+                  </span>
+                </p>
+              </div>
+            </div>
+            <ul className="flex flex-wrap gap-x-3 text-sm">
+              {redes.map(([nombre, url]) => (
+                <li key={url}>
+                  <a
+                    href={url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-block py-1 underline"
+                  >
+                    {nombre}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <h1 className="text-[33px] leading-[1.1] font-bold tracking-tight md:text-[50px]">
+              Publicá tu alojamiento gratis y recibí consultas directas por WhatsApp.
             </h1>
             <p className="text-lg text-neutral-600 md:text-xl">
-              Sumá tu aviso gratis a nuestro directorio de alojamientos.
+              Queremos que más viajeros descubran tu alojamiento, conozcan lo que ofrecés y
+              puedan reservar directamente con vos.
             </p>
-            <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
-              <Botones />
+            <p className="text-lg font-bold">
+              Sin intermediarios. Sin comisiones. Gratis para siempre.
+            </p>
+            <div className="flex flex-col gap-2 sm:items-start">
+              <a href="#cargar" className={lleno}>
+                Publicar mi alojamiento gratis
+              </a>
+              <p className="px-2 text-center text-sm text-neutral-500">
+                8 preguntas · Solo 2 minutos
+              </p>
+              <a href={asistente} className={borde}>
+                Prefiero hacerlo por WhatsApp
+              </a>
             </div>
           </div>
           <Ejemplo />
         </div>
       </div>
 
-      <section className="space-y-5">
-        <h2 className={titulo}>¿Qué es un directorio?</h2>
-        <p className="mx-auto max-w-2xl text-center text-lg">
-          Es una página con avisos de alojamientos. El viajero entra, mira las opciones por
-          zona y le escribe al dueño.
+      <section className="space-y-4">
+        <h2 className={titulo}>
+          Hay personas buscando un lugar como el tuyo. Ayudalas a encontrarte.
+        </h2>
+        <p className={parrafo}>
+          Quizás tenés una hermosa cabaña en las sierras, un departamento frente al mar o un
+          pequeño complejo al que le dedicás gran parte de tu vida.
         </p>
+        <p className={parrafo}>
+          Sabemos cuánto trabajo hay detrás de cada alojamiento. Y también sabemos lo
+          importante que es que más personas puedan conocerlo.
+        </p>
+        <p className={parrafo}>Por eso creamos el directorio de Nos Quedamos.</p>
+        <p className={parrafo}>
+          Un espacio donde los viajeros pueden descubrir alojamientos de toda la Argentina y
+          comunicarse directamente con sus propietarios.
+        </p>
+        <p className="pt-2 text-center text-[22px] font-bold">
+          Vos ponés el lugar. Nosotros te ayudamos a mostrarlo.
+        </p>
+      </section>
+
+      <section className="space-y-6">
+        <h2 className={titulo}>Así de simple funciona</h2>
         <ol className="grid gap-4 md:grid-cols-3">
-          {pasos.map(([nombre, texto, dibujo], i) => (
-            <li key={nombre} className="flex flex-col gap-2.5 rounded-2xl bg-neutral-100 p-5">
-              <b className="flex size-9 items-center justify-center rounded-full bg-neutral-900 text-white">
-                {i + 1}
+          {pasos.map(([numero, nombre, texto, dibujo]) => (
+            <li key={numero} className="flex flex-col gap-2.5 rounded-2xl bg-neutral-100 p-5">
+              <b className="flex size-10 items-center justify-center rounded-full bg-neutral-900 text-white">
+                {numero}
               </b>
               <h3 className="text-[19px] font-bold">{nombre}</h3>
               <p className="text-[15px] text-neutral-600">{texto}</p>
@@ -157,13 +273,24 @@ export default async function Page() {
             </li>
           ))}
         </ol>
+        <p className="text-center text-lg font-bold">
+          La relación con tus huéspedes es tuya. El ingreso por la reserva también.
+        </p>
+        <div className="flex justify-center">
+          <a href="#cargar" className={lleno}>
+            Quiero publicar mi alojamiento
+          </a>
+        </div>
       </section>
 
-      <section className="space-y-5">
-        <h2 className={titulo}>¿Qué te ofrecemos?</h2>
-        <ul className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-          {ofrecemos.map(([nombre, texto]) => (
-            <li key={nombre} className="rounded-2xl border border-neutral-200 p-4.5">
+      <section className="space-y-6">
+        <h2 className={titulo}>¿Qué recibís al sumarte?</h2>
+        <ul className="flex flex-wrap justify-center gap-3.5">
+          {recibis.map(([nombre, texto]) => (
+            <li
+              key={nombre}
+              className="w-full rounded-2xl border border-neutral-200 p-5 sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.6rem)]"
+            >
               <h3 className="mb-1.5 text-lg font-bold">{nombre}</h3>
               <p className="text-[15px] text-neutral-600">{texto}</p>
             </li>
@@ -171,96 +298,162 @@ export default async function Page() {
         </ul>
       </section>
 
-      <section className="space-y-2.5 rounded-[20px] bg-cyan-50 p-6 text-center md:p-8">
-        <h2 className="text-[22px] font-bold">¿Y después?</h2>
-        <p className="mx-auto max-w-2xl text-[17px] leading-relaxed">
-          <b>Tu aviso en el directorio es gratis para siempre.</b>
+      <section className="space-y-5 rounded-[24px] bg-cyan-50 px-6 py-8 md:px-12 md:py-12">
+        <h2 className={titulo}>Seguramente te estés preguntando… ¿dónde está el negocio?</h2>
+        <p className={parrafo}>
+          <b>Y me parece una excelente pregunta.</b> Quiero ser completamente transparente con
+          vos.
         </p>
-        <p className="mx-auto max-w-2xl text-[17px] leading-relaxed">
-          Aparte tengo un sistema de reservas simple, que es <b>pago y opcional</b>, para
-          cuando quieras automatizar tus consultas. Lo probás 15 días gratis y después sale
-          desde $49.000 por mes. Si no lo querés, tu aviso sigue igual.
+        <p className={parrafo}>
+          Además del directorio gratuito, desarrollé un sistema de reservas simple, online,
+          pensado especialmente para propietarios de alojamientos.
         </p>
-        {clientes.length > 0 && (
-          <div className="space-y-3 pt-4">
-            <h3 className="text-lg font-bold">Ya usan el sistema de reservas simple</h3>
-            <Clientes items={clientes} />
-          </div>
-        )}
+        <p className={parrafo}>
+          Mi intención es que primero puedas conocer lo que hacemos, aprovechar una herramienta
+          gratuita y comprobar por vos mismo si te resulta útil.
+        </p>
+        <p className={parrafo}>
+          Si en algún momento empezás a recibir tantas consultas que responderlas, organizar
+          las fechas y gestionar las reservas te consume demasiado tiempo, tengo una solución
+          para ofrecerte.
+        </p>
+        <div className="mx-auto max-w-xl rounded-2xl bg-white p-6">
+          <p className="mb-3 font-bold">Un sistema que te permite:</p>
+          <ul className="space-y-2">
+            {sistema.map((t) => (
+              <li key={t} className="flex gap-2.5">
+                <span aria-hidden="true">✓</span>
+                {t}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p className={parrafo}>
+          Podés probarlo durante <b>15 días gratis</b> y, si te resulta útil, contratarlo{" "}
+          <b>desde $49.000 mensuales</b>.
+        </p>
+        <div className="space-y-2 pt-2">
+          <h3 className="text-center text-xl font-bold">¿Y si nunca necesitás el sistema?</h3>
+          <p className={parrafo}>
+            Perfecto. Tu alojamiento seguirá publicado gratuitamente en nuestro directorio.
+          </p>
+          <p className={parrafo}>Queremos que nos elijas por lo que te aportamos.</p>
+        </div>
+        <div className="flex justify-center">
+          <Link href="/" className={borde + " bg-white"}>
+            Conocer el sistema de reservas simple
+          </Link>
+        </div>
       </section>
 
-      <div className="grid gap-10 md:grid-cols-2">
-        <section className="min-w-0 space-y-3.5">
-          <h2 className="text-[22px] font-bold">¿Quién está detrás?</h2>
-          <p>
-            Soy Fernando, ingeniero electrónico de Villa María.{" "}
-            <b>Mi intención es hacer que prosperes.</b>
+      {clientes.length > 0 && (
+        <section className="space-y-4">
+          <h2 className={titulo}>Alojamientos que ya confían en Nos Quedamos</h2>
+          <p className={parrafo}>
+            Conocé algunos de los emprendimientos que ya utilizan nuestro sistema de reservas
+            simple, online.
           </p>
-          <Fotos />
-          <Plegable pregunta="Mi historia" abierto>
-            <p>
-              Soy Fernando, soy ingeniero y vivo en Villa María. Armé Nos Quedamos, un sistema
-              de reservas simple para alojamientos.
-            </p>
-            <p>
-              No hay trampa.{" "}
-              <b>Hoy no te quiero vender nada. Primero quiero darte algo que te sirva.</b> Si
-              te empiezan a llegar más consultas, en algún momento contestarlas una por una te
-              va a comer el día. Si ves que de verdad te di valor, sé que ahí vas a querer mis
-              servicios. Yo creé un sistema de reservas simple, de gestión completa, para que
-              puedas automatizar tu negocio, incrementar las reservas automáticas, tener paz
-              mental y <b>no pagarle comisiones a las grandes plataformas</b>. De esta manera{" "}
-              <b>ganás más con reservas directas</b> y tenés más tranquilidad, estabilidad y
-              previsibilidad para tu negocio. Y si no, seguís en el <b>directorio gratuito</b>{" "}
-              igual. Como verás, <b>no hay nada que perder</b>.
-            </p>
-            <p>
-              Soy ingeniero electrónico, me recibí en la UTN de Villa María, Córdoba. Tengo 39
-              años y me apasiona la tecnología. <b>Mi intención es hacer que prosperes</b>,
-              porque creo firmemente que haciendo prosperar a otros es el camino del
-              crecimiento propio. Si pensás parecido, esto va a ser beneficioso para los dos y
-              para todos los que se sumen.
-            </p>
-          </Plegable>
+          <Clientes items={clientes} />
         </section>
-        <section>
-          <h2 className="text-[22px] font-bold">Dudas</h2>
-          <Plegable pregunta="¿Me sacan comisión?">
-            <p>
-              <b>No.</b> El viajero te escribe a vos y arreglan entre ustedes.
-            </p>
-          </Plegable>
-          <Plegable pregunta="Ya estoy en Booking o en Airbnb.">
-            <p>Buenísimo, seguí ahí. Esto es para sumar.</p>
-          </Plegable>
-          <Plegable pregunta="No tengo tiempo.">
-            <p>Te entiendo. Son unos minutos, desde acá o por WhatsApp.</p>
-          </Plegable>
-          <Plegable pregunta="¿Y ya funciona?">
-            <p>
-              Recién arrancamos, así que no te voy a prometer un montón de reservas mañana.
-              Cuantos más seamos, más viajeros vamos a poder atraer.
-            </p>
-          </Plegable>
-        </section>
-      </div>
+      )}
 
-      <section id="cargar" className="mx-auto max-w-xl scroll-mt-6 space-y-5 border-t pt-10">
-        <h2 className={titulo}>Sumá tu alojamiento</h2>
-        <p className="text-center">
-          Los huéspedes te consultan por WhatsApp. Revisamos cada aviso antes de publicarlo y
-          después de cada cambio.
+      <section className="mx-auto max-w-2xl space-y-4 text-lg leading-relaxed">
+        <h2 className={titulo}>Hola, soy Fer 👋</h2>
+        <Fotos />
+        <p>
+          Soy Fernando Raspo, ingeniero electrónico, emprendedor y creador de Nos Quedamos.
+          Vivo en Villa María, Córdoba.
         </p>
-        {enabled ? <Editor /> : <p>Avisos en pausa.</p>}
-        <div className="flex flex-col gap-2.5 text-center">
-          <a href={asistente} className={borde}>
-            Prefiero por WhatsApp
-          </a>
-          <a href={fer} className="text-[15px] underline">
-            ¿Preferís hablar conmigo? Escribime
+        <p>Me apasiona crear tecnología que le haga la vida más fácil a las personas.</p>
+        <p>
+          Detrás de cada alojamiento veo mucho más que un negocio. Veo familias, sueños, años
+          de trabajo, inversiones y personas que desean prosperar haciendo lo que aman.
+        </p>
+        <p>
+          Y también veo viajeros que están buscando ese lugar especial donde descansar,
+          compartir y crear recuerdos inolvidables.
+        </p>
+        <p>
+          De ahí nace Nos Quedamos. <b>Quiero construir un puente entre ambos.</b>
+        </p>
+        <p>
+          Quiero que puedas recibir más huéspedes, mejorar tus ingresos, organizar tu negocio
+          con mayor tranquilidad y disponer de más tiempo para disfrutar de tu vida.
+        </p>
+        <p>Y quiero que quienes viajan puedan encontrar el lugar ideal para sus vacaciones.</p>
+        <blockquote className="my-8 rounded-[24px] bg-neutral-900 px-7 py-10 text-center text-white">
+          <span
+            aria-hidden="true"
+            className="block font-serif text-6xl leading-none text-cyan-200"
+          >
+            “
+          </span>
+          <p className="font-serif text-[27px] leading-snug italic text-balance md:text-[36px]">
+            Creo profundamente que una de las maneras más hermosas de prosperar es ayudando a
+            otros a prosperar.
+          </p>
+        </blockquote>
+        <p>
+          Si a vos te va bien y mi trabajo contribuye a que eso suceda, entonces este proyecto
+          está cumpliendo su propósito.
+        </p>
+        <p>Gracias por permitirme ser parte de tu crecimiento.</p>
+        <p>
+          <b>Fer.</b>
+          <br />
+          <span className="text-base text-neutral-600">Fundador de Nos Quedamos.</span>
+        </p>
+        <div className="flex justify-center">
+          <a href={fer} className={borde}>
+            Quiero hablar con Fer
           </a>
         </div>
       </section>
+
+      <section className="mx-auto max-w-2xl">
+        <h2 className={titulo + " mb-3"}>Preguntas frecuentes</h2>
+        {dudas.map(([pregunta, respuesta]) => (
+          <Plegable key={pregunta} pregunta={pregunta}>
+            <p>{respuesta}</p>
+          </Plegable>
+        ))}
+      </section>
+
+      <section className="space-y-4 rounded-[24px] bg-cyan-50 px-6 py-10 text-center">
+        <h2 className={titulo}>
+          Tu próximo huésped podría estar buscando un lugar como el tuyo.
+        </h2>
+        <p className={parrafo}>Dale la oportunidad de encontrarte.</p>
+        <p className={parrafo}>
+          Sumate a una comunidad de alojamientos que busca crecer, conectar con más viajeros y
+          potenciar las reservas directas.
+        </p>
+        <p className="text-xl font-bold">Publicá hoy. Gratis para siempre.</p>
+        <div className="flex justify-center">
+          <a href="#cargar" className={lleno}>
+            Publicar mi alojamiento
+          </a>
+        </div>
+        <p className="pt-3 font-bold">¿Preferís que te ayudemos?</p>
+        <div className="flex justify-center">
+          <a href={asistente} className={borde + " bg-white"}>
+            Escribinos por WhatsApp
+          </a>
+        </div>
+      </section>
+
+      <section id="cargar" className="mx-auto max-w-xl scroll-mt-6 space-y-5">
+        <h2 className={titulo}>Sumá tu alojamiento</h2>
+        {enabled ? <Editor /> : <p>Avisos en pausa.</p>}
+      </section>
+
+      <footer className="space-y-1 border-t pt-8 pb-4 text-center">
+        <p className="text-xl font-bold">Nos Quedamos</p>
+        <p className="font-bold">Que lleguen las consultas, no el caos.</p>
+        <p className="text-neutral-600">
+          Más reservas directas. Más tranquilidad. Más tiempo para vos.
+        </p>
+      </footer>
     </main>
   )
 }
