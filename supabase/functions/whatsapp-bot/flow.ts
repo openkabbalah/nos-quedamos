@@ -179,6 +179,18 @@ function ubicacion(valor: string) {
   return { localidad: valor, pais: undefined }
 }
 
+const comoFunciona = `Es un sistema de reservas simple para tu alojamiento:
+
+• Tenés tu propio link para compartir
+• El huésped ve fotos, precios y fechas libres, y paga la seña
+• Vos manejás todo desde un panel
+• No te cobramos comisión por reserva
+
+👀 Mirá un ejemplo:
+${demo}
+
+Lo podés probar 15 días gratis. ¿Cómo se llama tu alojamiento y en qué localidad está? 🏡`
+
 function presentacion(text: string) {
   const partes =
     /^([^,!?¿¡\n]{1,100}?)\s+y\s+est[aá]\s+en\s+([\p{L}\p{M} ,’'-]{1,100})\.?$/iu.exec(text)
@@ -455,7 +467,8 @@ export async function decidir(j: Job, env: Env): Promise<Decision> {
     return {
       op: "estado",
       state: { paso, perfil: d, fotos, avisoFotos, resumen, fallos },
-      reply: saludo + valor + (inicio ? sinSaludo(reply) : reply),
+      // El modelo a veces escribe "\\n" como texto y se pega al enlace.
+      reply: saludo + valor + (inicio ? sinSaludo(reply) : reply).replace(/\\n/g, "\n"),
     }
   }
   function retry(duda = ""): Decision {
@@ -503,6 +516,15 @@ export async function decidir(j: Job, env: Env): Promise<Decision> {
   )
     return next("nombre")
   const identificando = p === "nombre" || p === "localidad"
+  // Texto fijo del anuncio: que no lo improvise el modelo.
+  if (
+    identificando &&
+    !d.nombre &&
+    /^(?:¡?hola[!, .]*)?¿?(?:quiero (?:ver|saber) )?como funciona(?: (?:esto|el sistema(?: de reservas(?: simple)?)?))?[!.? ]*$/.test(
+      frase,
+    )
+  )
+    return next("nombre", comoFunciona)
   const datos = identificando && !j.media && !j.medias?.length && presentacion(text)
   if (datos) {
     Object.assign(d, datos)
