@@ -217,3 +217,17 @@ it("responde las opciones del saludo del anuncio y queda listo para cargar", asy
   expect(await listingTurn({ ...job, text: "¿Cómo funciona?" }, env, rpc, vi.fn())).toBeNull()
   expect(wantsListing("Quiero publicar mi aviso gratis")).toBe(true)
 })
+
+it("en medio de la carga contesta el precio y retoma la pregunta", async () => {
+  const fetch = vi.fn()
+  vi.stubGlobal("fetch", fetch)
+  const gratuito = { previous: {}, fields: {}, photos: [], media: [] }
+  const r = await listingTurn(
+    { ...job, text: "Y cuánto valen tus servicios?", state: { gratuito } },
+    env,
+    vi.fn(),
+    vi.fn(),
+  )
+  expect(r && "reply" in r && r.reply).toMatch(/aviso es gratis[\s\S]*¿Cómo se llama/)
+  expect(fetch).not.toHaveBeenCalled()
+})

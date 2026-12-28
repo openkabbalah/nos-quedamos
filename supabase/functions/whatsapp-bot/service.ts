@@ -425,9 +425,7 @@ export async function recordar(env: Env, rpc: Rpc) {
   if ("manual" in j) return true
   const mensaje =
     j.paso === "nombre"
-      ? "¿Querés ver cómo queda? " +
-        demo +
-        "\nSi te sirve, pasame el nombre y la localidad de tu alojamiento y te armo el borrador sin costo ni tarjeta."
+      ? "Si querés, te armo una demo con tu alojamiento para que veas cómo funciona, sin costo ni compromiso. La carga la hacemos nosotros: te hago un par de preguntas por acá y listo, en unos 5 minutos. Muy simple 🙌\n\n¿Te la preparo?"
       : j.paso === "localidad"
         ? "Mirá cómo se ven las fechas libres y el precio final: " +
           demo +

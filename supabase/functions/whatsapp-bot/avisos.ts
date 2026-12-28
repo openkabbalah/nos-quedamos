@@ -167,6 +167,30 @@ export async function listingTurn(
       },
     }
   if (!current && !wantsListing(text)) return null
+  // Preguntas en medio de la carga: se contestan antes de volver al paso que sigue.
+  if (current) {
+    const falta = missing(current.fields, current.services)
+    const sigue = falta ? "\n\n" + questions[falta] : ""
+    const costo =
+      /\bcuanto (?:sale|cuesta|vale|valen|salen|cuestan|cobran)\b|\b(?:valor|precio)e?s? de (?:tus|sus|los) servicios\b|^(?:y )?(?:el )?(?:valor|precio)\s*\?+$/.test(
+        text,
+      )
+    if (costo)
+      return {
+        reply:
+          "Publicar tu aviso es gratis. Aparte tenés el sistema de reservas simple, que es opcional: desde $49.000 por mes, con 15 días de prueba." +
+          sigue,
+        state: { gratuito: current },
+      }
+    if (
+      falta === "name" &&
+      /^(?:todavia )?(?:no (?:lo )?se|no tiene(?: nombre)?|aun no(?: tiene)?)\b/.test(text)
+    )
+      return {
+        reply: "¡No hay problema! Poné el que más te guste, después lo podés cambiar." + sigue,
+        state: { gratuito: current },
+      }
+  }
   const decline = current?.askingNews && /^no[.! ]*$/.test(text)
   if (derivar(text) || (!decline && text.split("\n").some(baja))) return null
   if (text.length > 2500) return { human: true }
