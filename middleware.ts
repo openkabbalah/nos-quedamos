@@ -27,11 +27,14 @@ export async function middleware(request: NextRequest) {
     )
   ) {
     const ref = request.nextUrl.searchParams.get("ref")?.trim().toUpperCase()
+    const saved = request.cookies.get("nq_ref")?.value
+    // Gana la primera recomendación, salvo que ese código ya no sirva.
     if (
-      !request.cookies.has("nq_ref") &&
       ref &&
+      ref !== saved &&
       /^[A-Z0-9_-]{3,40}$/.test(ref) &&
-      (await available(ref))
+      (await available(ref)) &&
+      !(saved && (await available(saved)))
     ) {
       response.cookies.set("nq_ref", ref, {
         maxAge: 60 * 86400,
@@ -66,6 +69,7 @@ export const config = {
     "/registro",
     "/embajadores",
     "/alojamientos",
+    "/alojamientos/publicar",
     "/embajador",
     // /panel es una página estática: la sesión la resuelve el navegador.
     "/panel/:path+",

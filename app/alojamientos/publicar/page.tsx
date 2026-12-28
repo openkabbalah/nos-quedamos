@@ -167,15 +167,22 @@ export default async function Page({
   searchParams: Promise<{ ref?: string }>
 }) {
   // En la primera visita el código todavía no está en la cookie.
-  const jar = await cookies()
-  const candidate = (jar.get("nq_ref")?.value ?? (await searchParams).ref ?? "")
-    .trim()
-    .toUpperCase()
-  const code =
-    /^[A-Z0-9_-]{3,40}$/.test(candidate) &&
-    (await rpc<boolean>("referral_available", { candidate }).catch(() => false))
-      ? candidate
-      : ""
+  const candidates = [
+    (await cookies()).get("nq_ref")?.value,
+    String((await searchParams).ref ?? "")
+      .trim()
+      .toUpperCase(),
+  ]
+  let code = ""
+  for (const candidate of candidates) {
+    if (
+      !code &&
+      candidate &&
+      /^[A-Z0-9_-]{3,40}$/.test(candidate) &&
+      (await rpc<boolean>("referral_available", { candidate }).catch(() => false))
+    )
+      code = candidate
+  }
   const whatsapp = asistente(code)
   // Sólo los que usan el sistema de reservas: los avisos gratis no van en este carrusel.
   const directorio = await listings(directoryFilters({})).catch(() => null)
