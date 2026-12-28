@@ -1466,3 +1466,21 @@ it("responde fijo a quien quiere ver cómo funciona", async () => {
     expect(reply.match(/¡Hola!/g)).toHaveLength(1)
   }
 })
+
+it.each([
+  "Te agradezco, disculpá la molestia",
+  "mañana le comento a mi socia y decido",
+  "bueno, lo pienso y te aviso",
+])("cierra con calidez sin derivar: %s", async (text) => {
+  const a = await decidir({ ...job, state: { paso: "nombre" }, text }, env)
+  expect(a.op).toBe("estado")
+  expect("reply" in a && a.reply).toContain("Cuando quieras retomar")
+})
+
+it("pasa a Fer los precios por tramo", async () => {
+  const a = await decidir(
+    { ...job, state: { paso: "tipos" }, text: "de 1 a 2 $65000, de 3 a 4 $75000" },
+    env,
+  )
+  expect(a.op).toBe("escalar")
+})

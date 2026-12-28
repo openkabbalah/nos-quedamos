@@ -433,6 +433,24 @@ export async function decidir(j: Job, env: Env): Promise<Decision> {
       : { op: "fin" }
   }
   if (text.length > 2500) return { op: "escalar" }
+  // Despedidas y "lo pienso": se cierran con calidez, sin derivar ni volver a preguntar.
+  if (
+    !esPregunta(text) &&
+    /^(?:(?:te |muchas )?(?:agradezco|gracias)[,. ]*(?:y )?(?:disculp[ae]\w*(?: la)? molestia)|(?:(?:ok|dale|bueno)[,. ]*)?(?:manana|despues|luego)?[,. ]*(?:le comento|lo consulto|lo charlo|lo hablo|lo pienso|lo veo)(?: (?:a|con) (?:mi )?\w+)?(?: y (?:decido|te aviso|te digo|vemos))?)[.! ]*$/.test(
+      limpio(text),
+    )
+  )
+    return {
+      op: "estado",
+      state: { ...s, fallos: 0 },
+      reply: "¡Dale, con gusto! 😊 Cuando quieras retomar, escribime por acá.",
+    }
+  // El bot todavía no carga precios por tramo: los toma Fer para no perder ninguno.
+  if ((text.match(/\bde \d+ (?:a|hasta) \d+\b[^$\n]{0,30}\$ ?\d/gi)?.length ?? 0) > 1)
+    return {
+      op: "escalar",
+      reply: "¡Genial! Los precios según cantidad de personas los cargamos nosotros.",
+    }
   const fotos = [...(s.fotos ?? [])]
   const d: Datos = { ...s.perfil }
   const p =
