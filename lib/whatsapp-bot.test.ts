@@ -752,9 +752,7 @@ it("guarda el perfil de Brasil 22 minutos después del saludo y sigue sin deriva
   )
   expect(rpc).not.toHaveBeenCalledWith("wa_accion", expect.objectContaining({ op: "escalar" }))
   expect(fetcher).toHaveBeenCalledTimes(1)
-  expect(JSON.parse(fetcher.mock.calls[0][1].body).text.body).not.toContain(
-    "¡Buena pregunta!",
-  )
+  expect(JSON.parse(fetcher.mock.calls[0][1].body).text.body).not.toContain("¡Buena pregunta!")
 })
 
 it("una falla del modelo deriva con contacto sin atribuirle una pregunta al lead", async () => {
