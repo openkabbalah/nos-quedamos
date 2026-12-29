@@ -49,7 +49,9 @@ async function photo(source: string, p: string) {
   if (!ext) throw Error("Formato inválido")
   const storage = backend().storage.from(bucket)
   const path = p + "/" + crypto.randomUUID() + "." + ext
-  const { error } = await storage.upload(path, blob, { contentType: "image/" + ext })
+  // Con un Blob, storage toma el tipo del propio archivo e ignora contentType.
+  const file = new Blob([blob], { type: "image/" + ext })
+  const { error } = await storage.upload(path, file, { contentType: "image/" + ext })
   if (error) throw error
   return storage.getPublicUrl(path).data.publicUrl
 }
