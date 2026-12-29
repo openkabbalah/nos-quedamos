@@ -1,4 +1,5 @@
 import { IcalDetails } from "./ical-detail"
+import { phoneKey } from "@/lib/guests"
 import { arrivalSheet, printSheet } from "@/lib/arrival-sheet"
 import { GuestData } from "./guest-data"
 import { loadGuests } from "@/app/(panel)/panel/actions"
@@ -551,7 +552,7 @@ export function BookingModal({
                   rel="noopener noreferrer"
                   href={
                     "https://wa.me/" +
-                    b.whatsapp.replace(/\D/g, "") +
+                    phoneKey(b.whatsapp) +
                     "?text=" +
                     encodeURIComponent(body)
                   }

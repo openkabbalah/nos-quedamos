@@ -1,4 +1,5 @@
 "use server"
+import { whatsappNumber } from "../../../lib/phone"
 import { backend, rpc } from "@/lib/booking-server"
 import type { Hold, Option, StayRequest } from "@/lib/booking"
 import { nights } from "@/lib/dates"
@@ -47,14 +48,14 @@ export async function begin(input: StayRequest, ref: string, form: FormData) {
   validate(input)
   const text = (key: string) => String(form.get(key) ?? "").trim()
   const email = text("email").toLowerCase()
-  const phone = text("prefix") + text("phone").replace(/\D/g, "")
+  const phone = whatsappNumber(text("prefix"), text("phone"))
   if (
     !text("name") ||
     !text("surname") ||
     !email ||
     email !== text("emailAgain").toLowerCase() ||
-    phone !== text("prefixAgain") + text("phoneAgain").replace(/\D/g, "") ||
-    !/^\+\d{7,15}$/.test(phone)
+    !phone ||
+    phone !== whatsappNumber(text("prefixAgain"), text("phoneAgain"))
   )
     return null
   // El identificador llega del navegador. Una vista previa no puede tomar stock.
