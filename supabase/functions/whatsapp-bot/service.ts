@@ -292,6 +292,22 @@ function contactoFer(env: Env, seguimiento: boolean) {
     : ` Podés escribirle directo a Fer al ${telefono}.`
 }
 
+// Si no se puede leer el link, el alta ya está hecha: se avisa sin él.
+async function pagina(env: Env, id: unknown) {
+  try {
+    const key = env("SUPABASE_SERVICE_ROLE_KEY")
+    const res = await request(
+      env("SUPABASE_URL") + "/rest/v1/properties?select=slug,status&id=eq." + String(id),
+      { headers: { apikey: key, Authorization: "Bearer " + key } },
+    )
+    const [fila] = (await res.json()) as { slug: string; status: string }[]
+    return fila?.status === "active" ? env("APP_URL") + "/" + fila.slug : ""
+  } catch (e) {
+    console.error("Link publicado:", diagnostic(e))
+    return ""
+  }
+}
+
 export async function procesar(j: Job, env: Env, rpc: Rpc) {
   const accion = (op: string, data: unknown = {}) => rpc("wa_accion", { mid: j.id, op, data })
   // El número se agrega al enviar. No queda en el historial que recibe el modelo.
@@ -384,19 +400,30 @@ export async function procesar(j: Job, env: Env, rpc: Rpc) {
     if (a.op === "alta") {
       const galeria = []
       for (const id of a.fotos) galeria.push(await photo(id, env))
-      const p = await accion("alta", { acepta: true, perfil: { ...a.perfil, galeria } })
+      const p = await accion("alta", {
+        acepta: true,
+        perfil: { ...a.perfil, galeria, publicar: a.publicar },
+      })
       if (!p) return
       const url = env("APP_URL")
       const invite = await backend(env)(
         "/auth/v1/invite?redirect_to=" + encodeURIComponent(url + "/auth/invitacion"),
         JSON.stringify({ email: a.perfil.email }),
       )
-      reply =
-        "¡Tu borrador está listo! " +
-        (invite.ok
-          ? "Te mandamos la invitación por mail. Revisá también spam y promociones. "
-          : "Ya tenés cuenta. Ingresá con tu correo. ") +
-        "Al confirmar el borrador empezó tu prueba Pro de 15 días. Publicá cuando quieras en https://nosquedamos.com.ar/panel/publicar"
+      const acceso = invite.ok
+        ? "Te mandamos la invitación por mail. Revisá también spam y promociones. "
+        : "Ya tenés cuenta. Ingresá con tu correo. "
+      const link = a.publicar ? await pagina(env, p) : ""
+      reply = link
+        ? "¡Listo, ya está publicada! 🎉\n" +
+          link +
+          "\n\n" +
+          acceso +
+          "Desde el panel podés cambiar horarios y seña, cargar tu alias para cobrar y marcar las fechas ocupadas.\n" +
+          "Ya empezó tu prueba Pro de 15 días."
+        : "¡Tu cuenta está lista! " +
+          acceso +
+          "Ya empezó tu prueba Pro de 15 días. Publicá cuando quieras en https://nosquedamos.com.ar/panel/publicar"
     } else if (a.op === "estado") {
       cierre = a.state.cierre === true
       if (!(await accion("estado", a.state))) return
