@@ -15,7 +15,8 @@ async function photo(source: string, p: string) {
   )
     throw Error("Origen de imagen no autorizado")
   const response = await fetch(url, {
-    redirect: "error",
+    // Cloudflare Workers no admite "error"; con "manual" un 3xx queda como !ok.
+    redirect: "manual",
     signal: AbortSignal.timeout(12000),
     cache: "no-store",
   })
