@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="es-AR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nos Quedamos · Piloto · 15 s</title>
+<style>
+body{margin:0;background:#0b2a33;display:grid;place-items:center;height:100vh}
+canvas{width:min(100vw,56.25vh);height:auto}
+</style>
+<canvas width="1080" height="1920"></canvas>
+<script>
+const c=document.querySelector('canvas').getContext('2d')
+const ink='#0b2a33', aqua='#22d3ee', white='#fff', fog='#f2f6f7'
+const assets=['logo.svg',...['98','121','99','170','97'].map(n=>'alma-calma/p'+n+'.jpg')]
+const images=assets.map(path=>{
+  const img=new Image()
+  img.src='/public/'+path
+  return img
+})
+const ready=Promise.all(images.map(img=>img.decode()))
+const clamp=x=>Math.max(0,Math.min(1,x))
+let t
+const enter=(start,d=.36)=>1-(1-clamp((t-start)/d))**4
+function group(x,y,scale,angle,draw){
+  c.save()
+  c.translate(x,y)
+  c.scale(scale,scale)
+  c.rotate(angle)
+  draw()
+  c.restore()
+}
+function box(x,y,w,h,r,color){
+  c.beginPath()
+  c.roundRect(x,y,w,h,r)
+  c.fillStyle=color
+  c.fill()
+}
+function label(s,x,y,size,color=ink,max=940,weight=800,align='center'){
+  c.font=weight+' '+size+'px Arial,sans-serif'
+  c.letterSpacing=-size*.047+'px'
+  c.textAlign=align
+  c.textBaseline='middle'
+  c.fillStyle=color
+  c.fillText(s,x,y,max)
+}
+function photo(i,x,y,w,h,r,zoom=1){
+  const im=images[i], k=Math.max(w/im.width,h/im.height)*zoom
+  c.save()
+  c.beginPath()
+  c.roundRect(x,y,w,h,r)
+  c.clip()
+  c.drawImage(im,x+(w-im.width*k)/2,y+(h-im.height*k)/2,im.width*k,im.height*k)
+  c.restore()
+}
+function words(lines,y,size,step,start,color,accent){
+  lines.forEach((s,i)=>{
+    const p=enter(start+i*.09)
+    c.save()
+    c.globalAlpha=p
+    label(s,540,y+i*step+95*(1-p),size,i===lines.length-1?accent:color)
+    c.restore()
+  })
+}
+function flood(start,color){
+  const r=enter(start,.41)*1320
+  box(540-r,960-r,r*2,r*2,r,color)
+}
+function chats(){
+  photo(1,0,0,1080,1920,0,1.12-t*.035)
+  const shade=c.createLinearGradient(0,0,0,1920)
+  shade.addColorStop(0,'#0b2a33fa')
+  shade.addColorStop(.43,'#0b2a33dc')
+  shade.addColorStop(1,'#0b2a3344')
+  box(0,0,1080,1920,0,shade)
+  words(['¿Seguís','contestando','disponibilidad','por WhatsApp?'],250,155,152,-.18,white,aqua)
+  const messages=['¿Tenés lugar?','¿Para el finde?','Hola, ¿hay lugar?','¿Qué fechas tenés?','¿Tenés lugar?','¿Para el finde?']
+  messages.forEach((s,i)=>{
+    const p=enter(.61+i*.39)
+    if(!p)return
+    const w=160+s.length*34
+    group(540+(i%2?100:-100),950+i*137+170*(1-p),p,(i%2?1:-1)*(.035+i*.009),()=>{
+      c.shadowColor='#00182055'
+      c.shadowBlur=34
+      c.shadowOffsetY=16
+      box(-w/2,-80,w,160,[52,52,52,5],white)
+      c.shadowColor='transparent'
+      label(s,0,0,66,ink,w-82,600)
+    })
+  })
+  flood(3.07,aqua)
+}
+function link(){
+  words(['Mandá','un link'],480,320,278,3.34,ink,ink)
+  for(let i=0;i<3;i++){
+    const p=enter(3.43+i*.1,.56)
+    group(540+(i-1)*304*p,1270+800*(1-p)+Math.abs(i-1)*62,p,(i-1)*.19,()=>{
+      box(-242,-312,484,624,46,white)
+      photo([2,4,1][i],-228,-298,456,596,36,1+.06*(t-3))
+    })
+  }
+  const z=enter(4.78,.46)
+  group(540,1310-350*z,enter(3.86)*(1+14*z),-.045*(1-z),()=>{
+    box(-495,-82,990,164,82,ink)
+    c.globalAlpha=(1-z)**4
+    label('nosquedamos.com.ar/alma-calma',0,0,56,white,906)
+  })
+  flood(4.88,ink)
+}
+// Adaptación de components/landing/nueva/hero.tsx y textos-celular.json
+function booking(){
+  const amount=t>=7.42
+  const start=amount?7.42:5.12
+  words(amount?['Precio','y seña']:['Fechas','libres'],284,202,180,start,white,aqua)
+  const p=enter(5.12,.48), zoom=amount?1+.065*enter(7.42):.95+.05*p
+  group(540,1150+1200*(1-p),zoom,0,()=>{
+    box(-450,-530,900,1060,68,white)
+    photo(amount?2:3,-420,-500,840,387,44,1.16-.06*(t-start))
+    box(-390,-470,211,74,37,white)
+    label('Ejemplo',-285,-432,42)
+    const a=enter(start,.3)
+    c.save()
+    c.globalAlpha=a
+    c.translate(0,70*(1-a))
+    label(amount?'Tu estadía':'Elegí tus fechas',-380,-37,68,ink,760,800,'left')
+    if(!amount){
+      for(let i=0;i<14;i++){
+        const x=(i%7-3)*112,y=95+Math.floor(i/7)*113
+        const sel=i>=4&&i<=6&&t>=6.1+(i-4)*.22
+        group(x,y,enter(5.44+i*.023,.3),0,()=>{
+          box(-49,-49,98,98,24,sel?aqua:fog)
+          label(String(i+5),0,2,46,ink,85,sel?800:500)
+        })
+      }
+    }else{
+      label('2 noches · 2 personas',-380,47,46,'#47606a',760,500,'left')
+      ;[['Total','$ 180.000'],['Seña 30%','$ 54.000']].forEach(([key,value],i)=>{
+        const b=enter(7.65+i*.46)
+        group((1-b)*920,151+i*129,1,0,()=>{
+          box(-390,-57,780,114,32,i?'#cff7fc':'#f5f8f9')
+          label(key,-352,0,51,ink,310,500,'left')
+          label(value,352,0,60,ink,390,800,'right')
+        })
+      })
+    }
+    group(0,amount?416:382,amount?enter(8.42):1-.09*Math.sin(Math.PI*clamp((t-7.1)/.3)),0,()=>{
+      box(-390,-62,780,124,62,aqua)
+      label(amount?'Pagar la seña':'Ver precio',0,0,54)
+    })
+    c.restore()
+  })
+  flood(9.64,aqua)
+}
+function commission(){
+  const u=t-9.9
+  photo(5,0,0,1080,1920,0,1.18-.055*u)
+  box(0,0,1080,1920,0,'#0b2a3388')
+  ;['Sin','comisión','por reserva'].forEach((s,i)=>{
+    const p=enter(9.9+i*.17)
+    group(540+(i%2?1:-1)*1200*(1-p),620+i*302,1+.012*u,(i-1)*.06,()=>{
+      const w=[544,1000,990][i]
+      box(-w/2,-145,w,290,54,i===1?aqua:white)
+      label(s,0,0,248,ink,w-76)
+    })
+  })
+  flood(11.98,fog)
+}
+function closeCard(){
+  const p=enter(12.23,.5)
+  group(540,536,p,0,()=>c.drawImage(images[0],-154,-144,308,288))
+  words(['Nos Quedamos'],828,150,0,12.36,ink,ink)
+  group(540,1136,enter(12.63,.44),0,()=>{
+    box(-480,-108,960,216,108,aqua)
+    label('Probalo gratis 15 días',0,0,94,ink,854)
+  })
+  words(['nosquedamos.com.ar'],1378,77,0,12.84,ink,ink)
+}
+function draw(seconds){
+  t=Math.max(0,Math.min(15,seconds))
+  c.reset()
+  box(0,0,1080,1920,0,t<3.35||t>=5.12&&t<9.9?ink:t<12.23?aqua:fog)
+  if(t<3.35)chats()
+  else if(t<5.12)link()
+  else if(t<9.9)booking()
+  else if(t<12.23)commission()
+  else closeCard()
+}
+let manual=false
+window.renderAt=async seconds=>{
+  manual=true
+  await ready
+  draw(seconds)
+}
+ready.then(()=>{
+  const start=performance.now()
+  function play(now){
+    if(manual)return
+    const seconds=(now-start)/1000
+    draw(seconds)
+    if(seconds<15)requestAnimationFrame(play)
+  }
+  play(start)
+})
+</script>
+</html>
