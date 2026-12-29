@@ -114,6 +114,7 @@ function faltantes(d: Datos) {
 }
 export type Estado = {
   gratuito?: import("./avisos.ts").Draft
+  oferta?: import("./ofertas.ts").OfferDraft
   paso?: Paso
   perfil?: Datos
   derivacion?: string

@@ -1,5 +1,6 @@
 import { validPhoto } from "../_shared/listing-photo.ts"
 import { listingTurn } from "./avisos.ts"
+import { offerTurn } from "./ofertas.ts"
 import { demo } from "./conocimiento.ts"
 import { numeroFer, opcional, resumenFer, type DatosAviso } from "./fer.ts"
 import { BotError, diagnostic, logFailure } from "./errors.ts"
@@ -374,7 +375,9 @@ export async function procesar(j: Job, env: Env, rpc: Rpc) {
       }
       return await escalar()
     }
-    const aviso = await listingTurn(j, env, rpc, (id) => photo(id, env, true))
+    const upload = (id: string) => photo(id, env, true)
+    const aviso =
+      (await offerTurn(j, env, rpc, upload)) ?? (await listingTurn(j, env, rpc, upload))
     if (aviso) {
       if ("human" in aviso) return await escalar()
       if (aviso.state && !(await accion("estado", aviso.state))) return
@@ -384,7 +387,9 @@ export async function procesar(j: Job, env: Env, rpc: Rpc) {
       return
     }
     const a = await decidir(
-      active && j.state.gratuito ? { ...j, state: j.state.gratuito.previous } : j,
+      active && (j.state.oferta ?? j.state.gratuito)
+        ? { ...j, state: (j.state.oferta ?? j.state.gratuito)!.previous }
+        : j,
       env,
     )
     if (a.op === "fin") {
