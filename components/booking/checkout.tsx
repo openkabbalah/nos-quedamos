@@ -1,4 +1,5 @@
 import type { checkoutQr } from "@/lib/checkout-qr"
+import { whatsappNumber } from "@/lib/phone"
 import Image from "next/image"
 import { ChevronDown, LockKeyhole, ShieldCheck, LoaderCircle } from "lucide-react"
 import { Count } from "./feedback"
@@ -408,11 +409,13 @@ export function Contact({
 }) {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [country, setCountry] = useState("Argentina")
+  const [sendTo, setSendTo] = useState<string | null>(null)
   const local = !country.trim() || country.trim().toLowerCase() === "argentina"
   function validate(form: HTMLFormElement, changed?: string) {
     const data = new FormData(form)
     const text = (name: string) => String(data.get(name) ?? "").trim()
-    const tel = (s: string) => text("prefix" + s) + text("phone" + s).replace(/\D/g, "")
+    const tel = (s: string) => whatsappNumber(text("prefix" + s), text("phone" + s))
+    setSendTo(tel(""))
     const next: Record<string, string> = {}
     for (const input of form.querySelectorAll<HTMLInputElement>("input,select")) {
       const n = input.name
@@ -431,8 +434,11 @@ export function Contact({
           : "Revisá el formato del email."
       else if (n === "emailAgain" && text("email").toLowerCase() !== text(n).toLowerCase())
         next[n] = "Los emails no coinciden."
-      else if (n === "phone" && !/^\+\d{7,15}$/.test(tel("")))
-        next[n] = "Revisá el número y el prefijo."
+      else if (n === "phone" && !tel(""))
+        next[n] =
+          text("prefix") === "+54"
+            ? "Revisá el número: característica y número, 10 dígitos en total."
+            : "Revisá el número y el prefijo."
       else if (n === "phoneAgain" && tel("") !== tel("Again"))
         next[n] = "Los números de WhatsApp no coinciden."
       else if (n === "document") {
@@ -491,7 +497,7 @@ export function Contact({
         return (
           <div key={name} className={phone ? "sm:col-span-2" : ""}>
             {name === "phone" && (
-              <p className="mb-3 text-sm">Poné el número tal como aparece en WhatsApp.</p>
+              <p className="mb-3 text-sm">Característica y número. Ejemplo: 351 555 1234.</p>
             )}
             <div className="flex gap-2">
               {phone && <Prefix suffix={suffix} />}
@@ -513,6 +519,11 @@ export function Contact({
             {error && (
               <p id={name + "-error"} role="alert" className="mt-1 text-sm text-destructive">
                 {error}
+              </p>
+            )}
+            {name === "phone" && sendTo && !error && (
+              <p className="mt-1 text-sm" aria-live="polite">
+                Te vamos a escribir al <strong>{sendTo.replace(/^\+549/, "+54 9 ")}</strong>
               </p>
             )}
           </div>
