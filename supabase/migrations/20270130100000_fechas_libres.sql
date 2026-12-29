@@ -16,8 +16,9 @@ create table public.offer_dates (
  id uuid primary key default gen_random_uuid(),
  offer_id uuid not null references public.offers on delete cascade,
  starts date not null, ends date not null,
- normal_price integer not null check (normal_price between 1 and 100000000),
- price integer not null check (price >= 1 and price < normal_price),
+ -- Montos en centavos; las funciones reciben y devuelven pesos.
+ normal_price bigint not null check (normal_price between 100 and 10000000000),
+ price bigint not null check (price >= 100 and price < normal_price),
  approved boolean not null default false,
  removed_at timestamptz,
  clicks integer not null default 0,
@@ -39,7 +40,7 @@ begin
  for d in select * from jsonb_array_elements(dates) loop
    if (d->>'from')::date<today or (d->>'from')::date>today+365 then raise invalid_parameter_value; end if;
    insert into public.offer_dates(offer_id,starts,ends,normal_price,price)
-     values(target,(d->>'from')::date,(d->>'to')::date,(d->>'normal')::int,(d->>'price')::int);
+     values(target,(d->>'from')::date,(d->>'to')::date,(d->>'normal')::bigint*100,(d->>'price')::bigint*100);
  end loop;
  if (select count(*) from public.offer_dates where offer_id=target and removed_at is null and ends>=today)>10
    then raise invalid_parameter_value; end if;
@@ -47,8 +48,8 @@ end $$;
 
 create function private.offer_detail(o public.offers) returns jsonb language sql stable set search_path='' as $$
  select (to_jsonb(o)-'token_hash') || jsonb_build_object('dates',coalesce((
-   select jsonb_agg(jsonb_build_object('id',d.id,'from',d.starts,'to',d.ends,'normal',d.normal_price,
-     'price',d.price,'approved',d.approved,'clicks',d.clicks) order by d.starts)
+   select jsonb_agg(jsonb_build_object('id',d.id,'from',d.starts,'to',d.ends,'normal',d.normal_price/100,
+     'price',d.price/100,'approved',d.approved,'clicks',d.clicks) order by d.starts)
    from public.offer_dates d where d.offer_id=o.id and d.removed_at is null
      and d.ends>=(now() at time zone 'America/Argentina/Cordoba')::date),'[]'))
 $$;
@@ -80,7 +81,7 @@ end $$;
 create function public.offer_public() returns jsonb language sql stable security definer set search_path='' as $$
  select coalesce(jsonb_agg(x.item order by x.starts),'[]') from (
    select d.starts, jsonb_build_object('id',d.id,'name',o.name,'locality',o.locality,'guests',o.guests,
-     'photo',o.photo,'from',d.starts,'to',d.ends,'normal',d.normal_price,'price',d.price) item
+     'photo',o.photo,'from',d.starts,'to',d.ends,'normal',d.normal_price/100,'price',d.price/100) item
    from public.offer_dates d join public.offers o on o.id=d.offer_id
    where o.active and d.approved and d.removed_at is null
      and d.ends>(now() at time zone 'America/Argentina/Cordoba')::date

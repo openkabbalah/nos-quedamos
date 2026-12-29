@@ -9,6 +9,8 @@ begin
  o:=(r->>'id')::uuid; x:=(r#>>'{dates,0,id}')::uuid;
  if r ? 'token_hash' or offer_public()<>'[]'::jsonb or offer_contact(x) is not null
    then raise exception 'Visible antes de aprobar'; end if;
+ if (select normal_price from offer_dates where id=x)<>9000000 or (r#>>'{dates,0,price}')::int<>72000
+   then raise exception 'Montos mal guardados'; end if;
  update offer_dates set approved=true where offer_id=o;
  if jsonb_array_length(offer_public())<>1 or offer_contact(x)->>'whatsapp'<>'+5493515550101'
    then raise exception 'No se publicó'; end if;

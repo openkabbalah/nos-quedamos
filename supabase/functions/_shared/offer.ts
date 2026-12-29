@@ -20,4 +20,4 @@ export function dateError(d: Partial<OfferDate>): string | null {
 export const discount = (d: Pick<OfferDate, "normal" | "price">) =>
   Math.round((1 - d.price / d.normal) * 100)
 export const shortDate = (date: string) => date.slice(8, 10) + "/" + date.slice(5, 7)
-export const money = (n: number) => "$" + n.toLocaleString("es-AR")
+export const money = (n: number) => "$ " + n.toLocaleString("es-AR")
