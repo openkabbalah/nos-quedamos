@@ -122,6 +122,7 @@ const procedures = {
   panel_window: ["p", "d1", "d2"],
   panel_detail: ["p", "booking"],
   panel_apply: ["p", "cmd"],
+  quote_manual: ["p", "d1", "d2", "adults", "kids", "babies", "pets"],
   cleaning_board: ["p"],
   set_cleaning: ["p", "unit", "status", "notes"],
   booking_page: ["p_slug"],

@@ -30,14 +30,14 @@ export async function quoteManual(
 ) {
   const options = await read<
     { units: { typeId: string; quantity: number }[]; total: string; deposit: string }[]
-  >("quote", {
-    p_property: p,
-    p_check_in: s.start,
-    p_check_out: s.end,
-    p_adults: String(s.adults),
-    p_children: String(s.children),
-    p_babies: String(s.babies),
-    p_pets: String(s.pets),
+  >("quote_manual", {
+    p,
+    d1: s.start,
+    d2: s.end,
+    adults: String(s.adults),
+    kids: String(s.children),
+    babies: String(s.babies),
+    pets: String(s.pets),
   })
   // La misma opción que toma panel_apply al crear: una sola unidad de ese tipo.
   const option = options.find(
