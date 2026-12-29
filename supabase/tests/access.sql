@@ -100,7 +100,7 @@ begin
   loop
     -- Referidos y avisos independientes solo admiten acceso por RPC, incluso para titulares.
     if t in ('ambassadors','referral_codes','referrals','referral_ledger','ambassador_leads',
-             'free_listings','free_limits','free_clicks','availability_watches') then
+             'free_listings','free_limits','free_clicks','availability_watches','offers','offer_dates') then
       if has_table_privilege('authenticated', 'public.'||t, 'select,insert,update,delete')
          or has_table_privilege('anon', 'public.'||t, 'select,insert,update,delete')
          or not row_security_active(('public.'||t)::regclass) then

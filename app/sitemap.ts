@@ -29,6 +29,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(enabled
       ? [
           { url: site + "/alojamientos/publicar" },
+          { url: site + "/ofertas" },
+          { url: site + "/ofertas/publicar" },
           ...free.map((slug) => ({ url: site + "/alojamientos/aviso/" + slug })),
         ]
       : []),

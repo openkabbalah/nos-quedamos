@@ -1,7 +1,11 @@
 import { sendNotice } from "./mail.ts"
 
 // Una clave por transición, incluso cuando se vuelve a enviar un aviso corregido.
-export async function reviewMail(env: (name: string) => string | undefined) {
+export async function reviewMail(
+  env: (name: string) => string | undefined,
+  subject = "Aviso gratuito pendiente de revisión",
+  text = "Hay un aviso gratuito para revisar en https://nosquedamos.com.ar/admin/avisos",
+) {
   try {
     const to = env("FER_EMAIL")?.trim()
     if (!to) throw Error()
@@ -11,12 +15,12 @@ export async function reviewMail(env: (name: string) => string | undefined) {
         id: crypto.randomUUID(),
         purpose: "aviso",
         to,
-        subject: "Aviso gratuito pendiente de revisión",
-        text: "Hay un aviso gratuito para revisar en https://nosquedamos.com.ar/admin/avisos",
+        subject,
+        text,
       },
       5000,
     )
   } catch {
-    console.warn("Aviso pendiente guardado. No se pudo notificar a moderación.")
+    console.warn("Publicación pendiente guardada. No se pudo notificar a moderación.")
   }
 }
