@@ -970,7 +970,9 @@ it("solo da de alta después del resumen y manda una única bienvenida con el ac
         ? response({ ...tool, acepta: true, datos_extraidos: {} })
         : url.includes("invite")
           ? new Response()
-          : Response.json({ messages: [{ id: "salida" }] }),
+          : url.includes("/rest/v1/properties")
+            ? Response.json([{ slug: "cabana-sol", status: "active" }])
+            : Response.json({ messages: [{ id: "salida" }] }),
     )
   vi.stubGlobal("fetch", mock)
   const a = await decidir(
@@ -984,7 +986,8 @@ it("solo da de alta después del resumen y manda una única bienvenida con el ac
     "250.000",
     "sol@example.test",
     "enlaces públicos",
-    "sin publicar",
+    "¿La publico?",
+    "seña del 20%",
   ])
     expect(a.reply).toContain(dato)
   const rpc = vi.fn().mockResolvedValue(true)
@@ -994,11 +997,16 @@ it("solo da de alta después del resumen y manda una única bienvenida con el ac
   for (const dato of [
     "invitación por mail",
     "spam y promociones",
-    "https://nosquedamos.com.ar/panel/publicar",
+    "ya está publicada",
+    "/cabana-sol",
     "Pro de 15 días",
-    "cuando quieras",
   ])
     expect(reply).toContain(dato)
+  const borrador = await decidir(
+    { ...job, state: a.state, text: "Todavía no la publiques" },
+    env,
+  )
+  expect(borrador).toMatchObject({ op: "alta", publicar: false })
 })
 it.each(["$250.000", "250 mil", "250000 x noche", "250k"])(
   "interpreta %s como tarifa nocturna solicitada",

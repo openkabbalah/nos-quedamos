@@ -173,3 +173,26 @@ begin
  assert not has_function_privilege('authenticated','wa_aviso_whatsapp(text,uuid,uuid,text)','execute');
 end $$;
 rollback;
+
+-- El alta por WhatsApp arma el link con el nombre y publica sólo tras "¿La publico?".
+begin;
+do $$
+declare l public.leads; a uuid; b uuid; org uuid;
+begin
+ insert into public.leads(whatsapp,origen) values('+5493510000099','bot') returning * into l;
+ for a in select gen_random_uuid() from generate_series(1,2) loop
+   insert into public.organizations(property_id,name) values(a,'Casa Ñandú') returning id into org;
+   insert into public.properties(id,organization_id,status,name,slug,location,check_in,check_out)
+    values(a,org,'draft','Casa Ñandú','alojamiento-'||replace(a::text,'-',''),'Córdoba','14:00','10:00');
+   perform private.bot_publicar(l,a,'{"nombre":"Casa Ñandú","publicar":true}');
+   b:=a;
+ end loop;
+ if not exists(select from public.properties where slug='casa-nandu' and status='draft')
+   or not exists(select from public.properties where id=b and slug='casa-nandu-2')
+ then raise exception 'Link o publicación sin el resumen nuevo'; end if;
+ l.bot_estado:='{"publica":true}';
+ perform private.bot_publicar(l,b,'{"nombre":"Casa Ñandú","publicar":true}');
+ if not exists(select from public.properties where id=b and status='active')
+ then raise exception 'No publicó'; end if;
+end $$;
+rollback;
