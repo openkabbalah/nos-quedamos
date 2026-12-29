@@ -33,7 +33,7 @@ export function ManualQuote({ property, stay }: { property: string; stay: Manual
       {quote === undefined ? (
         "Calculando…"
       ) : !quote ? (
-        "No hay precio para esos datos. Revisá disponibilidad, estadía mínima y capacidad."
+        "No hay precio para esos datos. Revisá disponibilidad, tarifas y capacidad."
       ) : (
         <>
           <p>
