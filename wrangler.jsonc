@@ -17,7 +17,7 @@
     "EMAIL_PROVIDER": "brevo",
     "BREVO_FROM": "hola@nosquedamos.com.ar",
     "PLATFORM_WHATSAPP": "5493534139487",
-    "DEMO_PHOTO_HOSTS": "www.welcomeargentina.com,cf.bstatic.com",
+    "DEMO_PHOTO_HOSTS": "www.welcomeargentina.com,cf.bstatic.com,www.lacasadelpuerto.com.ar",
     // App omnicanal de WhatsApp (número de prueba de Meta). La clave WA_OMNI_TOKEN va como secreto.
     "WA_OMNI_PHONE_ID": "1454570791082946",
     "WA_OMNI_WABA_ID": "1839656280593735",
