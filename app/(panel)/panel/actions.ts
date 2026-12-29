@@ -16,6 +16,37 @@ export async function loadCalendar(p: string, d1: string, d2: string) {
 export async function loadBooking(p: string, booking: string) {
   return read<Detail>("panel_detail", { p, booking })
 }
+export async function quoteManual(
+  p: string,
+  s: {
+    type: string
+    start: string
+    end: string
+    adults: number
+    children: number
+    babies: number
+    pets: number
+  },
+) {
+  const options = await read<
+    { units: { typeId: string; quantity: number }[]; total: string; deposit: string }[]
+  >("quote", {
+    p_property: p,
+    p_check_in: s.start,
+    p_check_out: s.end,
+    p_adults: String(s.adults),
+    p_children: String(s.children),
+    p_babies: String(s.babies),
+    p_pets: String(s.pets),
+  })
+  // La misma opción que toma panel_apply al crear: una sola unidad de ese tipo.
+  const option = options.find(
+    (o) => o.units.length === 1 && o.units[0].typeId === s.type && o.units[0].quantity === 1,
+  )
+  if (!option) return null
+  const nights = (Date.parse(s.end) - Date.parse(s.start)) / 86_400_000
+  return { nights, total: option.total, deposit: option.deposit }
+}
 export async function loadCleaning(p: string) {
   return read<CleaningRow[]>("cleaning_board", { p })
 }

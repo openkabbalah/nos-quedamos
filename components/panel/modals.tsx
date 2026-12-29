@@ -1,4 +1,5 @@
 import { IcalDetails } from "./ical-detail"
+import { ManualQuote, type ManualStay } from "./manual-quote"
 import { phoneKey } from "@/lib/guests"
 import { arrivalSheet, printSheet } from "@/lib/arrival-sheet"
 import { GuestData } from "./guest-data"
@@ -99,6 +100,19 @@ export function EditorModal({
     [failed, fail] = useState(false)
   const found = guests?.filter((g) => guestMatches(g, query)).slice(0, 8)
   const [blocking, toggle] = useState(false)
+  const [stay, setStay] = useState<ManualStay | null>(() =>
+    e.kind === "new"
+      ? {
+          type: data.units.find((u) => u.id === e.unit)?.type ?? "",
+          start: e.date,
+          end: shift(e.date, 1),
+          adults: 2,
+          children: 0,
+          babies: 0,
+          pets: 0,
+        }
+      : null,
+  )
   if (e.kind === "block") {
     const { block } = e
     if (block.ical)
@@ -132,6 +146,24 @@ export function EditorModal({
       error={error}
     >
       <form
+        onChange={(ev) => {
+          if (rate) return
+          const f = values(ev.currentTarget) as Record<string, string>
+          const type = data.units.find((u) => u.id === f.unit)?.type
+          setStay(
+            type && f.start && f.end > f.start && f.adults !== undefined
+              ? {
+                  type,
+                  start: f.start,
+                  end: f.end,
+                  adults: Number(f.adults),
+                  children: Number(f.children),
+                  babies: Number(f.babies),
+                  pets: Number(f.pets),
+                }
+              : null,
+          )
+        }}
         onSubmit={(ev) => {
           ev.preventDefault()
           const fields = values(ev.currentTarget)
@@ -338,6 +370,9 @@ export function EditorModal({
                 <textarea name="notes" />
               </label>
             </>
+          )}
+          {!rate && !blocking && propertyId && stay && (
+            <ManualQuote property={propertyId} stay={stay} />
           )}
           <Button>
             {rate ? "Guardar tarifa" : blocking ? "Crear bloqueo" : "Crear reserva"}
