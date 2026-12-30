@@ -16,6 +16,7 @@
 | WHATSAPP_TOKEN                          | Token de Graph con acceso al número y permiso whatsapp_business_messaging                               |
 | ANTHROPIC_API_KEY                       | Acceso a Messages                                                                                       |
 | ANTHROPIC_MODEL                         | Cualquier modelo de Anthropic con soporte para tool use                                                 |
+| ANTHROPIC_MODEL_CHARLA                  | Opcional. Modelo que redacta las respuestas; por defecto claude-sonnet-5-6                              |
 | APP_URL                                 | URL HTTPS de la aplicación sin barra final                                                              |
 | FER_WHATSAPP                            | Secreto opcional de la función. Número internacional de Fer con 10 a 15 dígitos, sin signo ni espacios. |
 | FER_EMAIL                               | Casilla privada de derivaciones, independiente de PLATFORM_CONTACT y SUPPORT_EMAIL                      |
