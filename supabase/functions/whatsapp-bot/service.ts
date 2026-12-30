@@ -1,11 +1,20 @@
 import { validPhoto } from "../_shared/listing-photo.ts"
 import { listingTurn } from "./avisos.ts"
 import { offerTurn } from "./ofertas.ts"
+import { fechasLibres, redactar } from "./redactar.ts"
 import { demo } from "./conocimiento.ts"
 import { numeroFer, opcional, resumenFer, type DatosAviso } from "./fer.ts"
 import { BotError, diagnostic, logFailure } from "./errors.ts"
 import { sendNotice } from "../_shared/mail.ts"
-import { sinFotos, baja, decidir, sinRespuesta, type Env, type Job } from "./flow.ts"
+import {
+  sinFotos,
+  baja,
+  beneficio,
+  decidir,
+  sinRespuesta,
+  type Env,
+  type Job,
+} from "./flow.ts"
 import {
   contenido,
   parametros,
@@ -378,7 +387,16 @@ export async function procesar(j: Job, env: Env, rpc: Rpc) {
     const upload = (id: string) => photo(id, env, true)
     const aviso = offerTurn(j, env) ?? (await listingTurn(j, env, rpc, upload))
     if (aviso) {
-      if ("human" in aviso) return await escalar()
+      if ("human" in aviso) {
+        // Una duda escrita sobre Fechas Libres la contesta Claude; fotos y archivos, una persona.
+        if (!j.state.oferta || j.media || j.medias?.length) return await escalar()
+        const duda = await redactar(j, "", env, fechasLibres(env("APP_URL")))
+        if (!duda) return await escalar()
+        const enviado = await enviar(j, duda, env, () => accion("permiso"))
+        if (!enviado) return await accion("fin")
+        await accion("enviado", { texto: duda, wamid: enviado })
+        return
+      }
       if (aviso.state && !(await accion("estado", aviso.state))) return
       const wamid = await enviar(j, aviso.reply, env, () => accion("permiso"))
       if (!wamid) return await accion("fin")
@@ -430,8 +448,23 @@ export async function procesar(j: Job, env: Env, rpc: Rpc) {
           "Ya empezó tu prueba Pro de 15 días. Publicá cuando quieras en https://nosquedamos.com.ar/panel/publicar"
     } else if (a.op === "estado") {
       cierre = a.state.cierre === true
-      if (!(await accion("estado", a.state))) return
       reply = a.reply
+      // El primer mensaje, el resumen de alta y las fotos conservan su texto exacto.
+      const charla =
+        j.history?.some((m) => m.direccion === "out") &&
+        !a.state.resumen &&
+        !cierre &&
+        !j.media &&
+        !j.medias?.length
+      if (charla) {
+        const texto = await redactar(j, a.reply, env)
+        if (!texto) return await escalar()
+        reply =
+          /\$\s?(?:49|79)\.000/.test(texto) && !texto.includes("34.300")
+            ? texto + "\n\n" + beneficio
+            : texto
+      }
+      if (!(await accion("estado", a.state))) return
     } else return
     const wamid = await enviar(j, reply, env, () => accion("permiso"))
     if (!wamid && cierre) {

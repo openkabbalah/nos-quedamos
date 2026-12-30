@@ -21,7 +21,7 @@ ${url.replace(/\/$/, "")}/ofertas/publicar
 Vas a necesitar:
 📅 Las fechas que tenés libres
 💲 El precio normal y el precio especial
-📸 Una foto (opcional)
+📸 De 1 a 4 fotos
 
 Se publica al instante. Si se te complica, avisame y te ayudamos.`
 
