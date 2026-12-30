@@ -1,6 +1,7 @@
 import { CalendarDays, MessageCircle, Tag } from "lucide-react"
 import Link from "next/link"
 import { MarketingPixel } from "@/components/analytics/meta-pixel"
+import { Logo } from "@/components/logo"
 import { Form } from "./form"
 
 export const metadata = {
@@ -19,7 +20,9 @@ export default function Page() {
   return (
     <main className="mx-auto grid max-w-md gap-6 px-4 py-8">
       <header className="grid gap-2 text-center">
-        <p className="font-semibold">Fechas Libres · Nos Quedamos</p>
+        <p className="flex items-center justify-center gap-2 font-semibold">
+          <Logo size={28} /> Fechas Libres · Nos Quedamos
+        </p>
         <h1 className="text-3xl font-bold text-balance">
           ¿Te quedaron fechas libres? Publicalas gratis
         </h1>
@@ -38,7 +41,7 @@ export default function Page() {
             <li key={title} className="flex gap-3">
               <span
                 aria-hidden
-                className="flex size-10 shrink-0 items-center justify-center rounded-full bg-neutral-900 text-white"
+                className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#22D3EE] text-[#0B2A33]"
               >
                 <Icon className="size-5" />
               </span>

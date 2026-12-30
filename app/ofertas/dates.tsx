@@ -22,16 +22,17 @@ export function Dates() {
             className="grid grid-cols-2 gap-3 rounded-2xl bg-neutral-100 p-4"
           >
             <label>
-              Entrada
+              Desde
               <input className={input} type="date" name="from" min={today()} required />
             </label>
             <label>
-              Salida
+              Hasta
               <input className={input} type="date" name="to" min={today()} required />
             </label>
+            <p className="col-span-2 -mb-1 font-bold">Precio por noche</p>
             {(["normal", "price"] as const).map((key) => (
               <label key={key}>
-                {key === "normal" ? "Precio normal" : "Precio oferta"}
+                {key === "normal" ? "Normal" : "Con oferta"}
                 <input
                   className={input}
                   type="number"
@@ -39,7 +40,7 @@ export function Dates() {
                   name={key}
                   min={1}
                   required
-                  placeholder="por noche"
+                  placeholder="$"
                   value={r[key]}
                   onChange={(e) => change(r.id, key, e.target.value)}
                 />
@@ -48,7 +49,7 @@ export function Dates() {
             {normal > 0 && price > 0 && (
               <p aria-live="polite" className="col-span-2 text-center font-semibold">
                 {price < normal
-                  ? discount({ normal, price }) + "% menos por noche"
+                  ? "El viajero ve: " + discount({ normal, price }) + "% menos"
                   : "El precio de oferta tiene que ser menor al normal."}
               </p>
             )}
