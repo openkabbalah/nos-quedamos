@@ -27,3 +27,17 @@ test("manda el correo del aviso y lo marca como enviado", async () => {
   expect(JSON.parse(mail.mock.calls[0][1].body).to).toEqual(["dueno@example.test"])
   expect(rpc).toHaveBeenCalledWith("fer_aviso_listo", { aviso: "a" })
 })
+
+test("la notificación de un cliente no manda otro correo", async () => {
+  const mail = vi.fn()
+  vi.stubGlobal("fetch", mail)
+  const aviso = { id: "b", title: "Nueva reserva", body: "x", path: "/panel", attempts: 1 }
+  const rpc = vi.fn(async (name: string) =>
+    name === "fer_avisos_tomar"
+      ? [{ ...aviso, email: "cliente@example.test", mail: false }]
+      : [],
+  )
+  await avisarDueno((k) => config[k] ?? "", rpc)
+  expect(mail).not.toHaveBeenCalled()
+  expect(rpc).toHaveBeenCalledWith("fer_aviso_listo", { aviso: "b" })
+})
