@@ -10,7 +10,7 @@ def adb(*args):
 
 
 def find(label):
-    for _ in range(20):
+    for attempt in range(20):
         adb("shell", "uiautomator", "dump", "/sdcard/ui.xml")
         xml = adb("exec-out", "cat", "/sdcard/ui.xml").decode("utf-8", "ignore")
         for node in re.findall(r"<node [^>]*>", xml):
@@ -18,6 +18,9 @@ def find(label):
             if any(t == label or t.startswith(label + ",") for t in texts):
                 x1, y1, x2, y2 = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', node).groups())
                 return (x1 + x2) // 2, (y1 + y2) // 2
+        # Si no está a la vista, baja un poco por la lista.
+        if attempt >= 2:
+            adb("shell", "input", "swipe", "500", "1600", "500", "900", "300")
         time.sleep(1)
     shot("error-" + re.sub(r"\W+", "-", label))
     raise SystemExit("No se encontró: " + label)
