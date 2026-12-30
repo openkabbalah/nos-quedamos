@@ -12,11 +12,7 @@ export const metadata = {
 const STEPS = [
   [CalendarDays, "Cargás los días libres", "Los que todavía no tenés reservados."],
   [Tag, "Les ponés un precio especial", "Más bajo que el normal, así se ocupan."],
-  [
-    MessageCircle,
-    "Te escriben a tu WhatsApp",
-    "La revisamos, se publica en el día y arreglás directo.",
-  ],
+  [MessageCircle, "Te escriben a tu WhatsApp", "Se publica al instante y arreglás directo."],
 ] as const
 
 export default function Page() {

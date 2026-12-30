@@ -47,8 +47,8 @@ export function Form() {
   if (link)
     return (
       <section role="status" className="grid gap-4 text-center">
-        <h2 className="text-2xl font-bold">¡Listo! Recibimos tu oferta</h2>
-        <p>La revisamos y en el día queda publicada.</p>
+        <h2 className="text-2xl font-bold">¡Listo! Tu oferta ya está publicada</h2>
+        <p>Ya se ve en nosquedamos.com.ar/ofertas.</p>
         <p>
           Guardá tu enlace privado. Con él agregás fechas o avisás que ya las reservaste, sin
           usuario ni contraseña.

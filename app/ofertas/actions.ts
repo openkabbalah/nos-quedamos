@@ -39,8 +39,8 @@ async function limited(whatsapp: string) {
 const notify = () =>
   reviewMail(
     (name) => process.env[name],
-    "Fechas Libres: hay una oferta para revisar",
-    "Revisala en https://nosquedamos.com.ar/admin/ofertas",
+    "Fechas Libres: se publicó una oferta",
+    "Ya está en la web. Si algo no va, dala de baja en https://nosquedamos.com.ar/admin/ofertas",
   )
 
 export async function publish(form: FormData) {
