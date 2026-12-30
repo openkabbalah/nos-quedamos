@@ -11,7 +11,8 @@ import { Body, Card, Choice, Loading, Problem, Row, Screen, Strong, Title } from
 type Range = "month" | "last" | "next" | "year"
 function range(r: Range, today: string): [string, string] {
   const [y, m] = today.split("-").map(Number)
-  const day = (year: number, month: number, d: number) => new Date(Date.UTC(year, month, d)).toISOString().slice(0, 10)
+  const day = (year: number, month: number, d: number) =>
+    new Date(Date.UTC(year, month, d)).toISOString().slice(0, 10)
   if (r === "year") return [y + "-01-01", y + "-12-31"]
   if (r === "next") return [today, shift(today, 89)]
   const offset = r === "last" ? 1 : 0
@@ -23,7 +24,10 @@ export default function Reportes() {
   const today = localDate(new Date())
   const [r, setRange] = useState<Range>("month")
   const load = useLoad(async () => {
-    const [report, calendar] = await Promise.all([api.report(property.id), api.calendar(property.id, today, today)])
+    const [report, calendar] = await Promise.all([
+      api.report(property.id),
+      api.calendar(property.id, today, today),
+    ])
     return { report, units: calendar.units }
   }, "reportes")
   const m = load.data ? metrics(load.data.report, load.data.units, ...range(r, today)) : null
@@ -38,7 +42,16 @@ export default function Reportes() {
   )
   return (
     <Screen refresh={() => void load.reload()} refreshing={load.busy && !!load.data}>
-      <Choice<Range> value={r} onChange={setRange} options={[["month", "Este mes"], ["last", "Mes pasado"], ["next", "Próximos 90 días"], ["year", "Este año"]]} />
+      <Choice<Range>
+        value={r}
+        onChange={setRange}
+        options={[
+          ["month", "Este mes"],
+          ["last", "Mes pasado"],
+          ["next", "Próximos 90 días"],
+          ["year", "Este año"],
+        ]}
+      />
       <Problem text={load.error} retry={() => void load.reload()} />
       {!load.data && !load.error && <Loading />}
       {m && (
@@ -66,7 +79,14 @@ export default function Reportes() {
                   {channels[id] ?? id} · {count}
                 </Body>
                 <View style={{ height: 8, borderRadius: 4, backgroundColor: color.line }}>
-                  <View style={{ height: 8, borderRadius: 4, width: `${(100 * count) / total}%`, backgroundColor: channelColor[id] ?? color.brand }} />
+                  <View
+                    style={{
+                      height: 8,
+                      borderRadius: 4,
+                      width: `${(100 * count) / total}%`,
+                      backgroundColor: channelColor[id] ?? color.brand,
+                    }}
+                  />
                 </View>
               </View>
             ))}

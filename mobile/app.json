@@ -20,7 +20,14 @@
       "expo-router",
       "expo-status-bar",
       "expo-web-browser",
-      ["expo-image-picker", { "photosPermission": "Para subir fotos de tu alojamiento.", "cameraPermission": false, "microphonePermission": false }]
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Para subir fotos de tu alojamiento.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
     ]
   }
 }

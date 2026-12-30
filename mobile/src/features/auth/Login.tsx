@@ -27,9 +27,14 @@ export default function Login() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={{ alignItems: "center", gap: 10 }}>
-          <Image source={require("../../../assets/icon.png")} style={{ width: 84, height: 84, borderRadius: 20 }} />
+          <Image
+            source={require("../../../assets/icon.png")}
+            style={{ width: 84, height: 84, borderRadius: 20 }}
+          />
           <Text style={{ color: "#fff", fontSize: 24, fontWeight: "800" }}>Nos Quedamos</Text>
-          <Text style={{ color: "#B8D4DC", fontSize: 15 }}>Tu alojamiento, desde el celular</Text>
+          <Text style={{ color: "#B8D4DC", fontSize: 15 }}>
+            Tu alojamiento, desde el celular
+          </Text>
         </View>
         <View style={{ backgroundColor: color.card, borderRadius: 20, padding: 18, gap: 12 }}>
           <Field
@@ -48,7 +53,11 @@ export default function Login() {
             autoComplete="current-password"
           />
           <Problem text={error} />
-          <Button label="Entrar" onPress={() => void enter()} disabled={busy || !email || !password} />
+          <Button
+            label="Entrar"
+            onPress={() => void enter()}
+            disabled={busy || !email || !password}
+          />
           <Button
             label="¿No tenés contraseña? Creala en la web"
             kind="secondary"

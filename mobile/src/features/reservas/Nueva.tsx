@@ -8,7 +8,19 @@ import type { Quote } from "@/core/api"
 import { DateField } from "@/core/DateField"
 import { useSession } from "@/core/session"
 import { useLoad } from "@/core/useLoad"
-import { Body, Button, Card, Choice, Field, Loading, Problem, Row, Screen, Stepper, Strong } from "@/core/ui"
+import {
+  Body,
+  Button,
+  Card,
+  Choice,
+  Field,
+  Loading,
+  Problem,
+  Row,
+  Screen,
+  Stepper,
+  Strong,
+} from "@/core/ui"
 
 type Mode = "create" | "block" | "rate"
 
@@ -67,21 +79,51 @@ export default function Nueva() {
   async function save() {
     setBusy(true)
     setError("")
-    const cmd = (
-      mode === "create"
-        ? { action: "create", unit, start, end, name: guest?.name ?? name, phone: guest?.phone ?? phone, email: guest?.email ?? email, notes, channel, ...people, ...(guest && !api.demo ? { guest_id: guest.guest } : {}) }
-        : mode === "block"
-          ? { action: "block", unit, start, end, reason }
-          : { action: "rate", type, start, end, price: price.replace(",", "."), min }) as unknown as Command
-    const message = await api.apply(property.id, cmd).catch(() => "No se guardó. Revisá tu conexión.")
+    const cmd = (mode === "create"
+      ? {
+          action: "create",
+          unit,
+          start,
+          end,
+          name: guest?.name ?? name,
+          phone: guest?.phone ?? phone,
+          email: guest?.email ?? email,
+          notes,
+          channel,
+          ...people,
+          ...(guest && !api.demo ? { guest_id: guest.guest } : {}),
+        }
+      : mode === "block"
+        ? { action: "block", unit, start, end, reason }
+        : {
+            action: "rate",
+            type,
+            start,
+            end,
+            price: price.replace(",", "."),
+            min,
+          }) as unknown as Command
+    const message = await api
+      .apply(property.id, cmd)
+      .catch(() => "No se guardó. Revisá tu conexión.")
     setBusy(false)
     if (message) return setError(message)
     changed()
     router.back()
   }
 
-  const found = data && name.trim().length > 1 && !guest ? data.guests.filter((g) => guestMatches(g, name)).slice(0, 4) : []
-  const ready = valid && !!unit && (mode === "create" ? !!(guest?.name ?? name.trim()) : mode === "rate" ? Number(price.replace(",", ".")) > 0 : true)
+  const found =
+    data && name.trim().length > 1 && !guest
+      ? data.guests.filter((g) => guestMatches(g, name)).slice(0, 4)
+      : []
+  const ready =
+    valid &&
+    !!unit &&
+    (mode === "create"
+      ? !!(guest?.name ?? name.trim())
+      : mode === "rate"
+        ? Number(price.replace(",", ".")) > 0
+        : true)
   const set = (k: keyof typeof people) => (v: number) => setPeople({ ...people, [k]: v })
 
   return (
@@ -89,29 +131,58 @@ export default function Nueva() {
       <Choice<Mode>
         value={mode}
         onChange={setMode}
-        options={[["create", "Reserva"], ["block", "Bloquear fechas"], ...(owner ? ([["rate", "Cambiar precio"]] as [Mode, string][]) : [])]}
+        options={[
+          ["create", "Reserva"],
+          ["block", "Bloquear fechas"],
+          ...(owner ? ([["rate", "Cambiar precio"]] as [Mode, string][]) : []),
+        ]}
       />
       <Problem text={load.error} retry={() => void load.reload()} />
       {!data && !load.error && <Loading />}
       {data && (
         <>
           <Card>
-            <Choice label="Unidad" value={unit} onChange={setUnit} options={data.units.map((u) => [u.id, u.name])} />
-            {mode === "rate" && <Body muted>El precio cambia para todas las unidades de este tipo.</Body>}
+            <Choice
+              label="Unidad"
+              value={unit}
+              onChange={setUnit}
+              options={data.units.map((u) => [u.id, u.name])}
+            />
+            {mode === "rate" && (
+              <Body muted>El precio cambia para todas las unidades de este tipo.</Body>
+            )}
             <Row>
-              <DateField label={mode === "rate" ? "Desde" : "Ingreso"} value={start} onChange={move} />
-              <DateField label={mode === "rate" ? "Hasta (incluido)" : "Salida"} value={end} onChange={setEnd} />
+              <DateField
+                label={mode === "rate" ? "Desde" : "Ingreso"}
+                value={start}
+                onChange={move}
+              />
+              <DateField
+                label={mode === "rate" ? "Hasta (incluido)" : "Salida"}
+                value={end}
+                onChange={setEnd}
+              />
             </Row>
             {!valid && <Problem text="La salida tiene que ser después del ingreso." />}
           </Card>
           {mode === "block" && (
             <Card>
-              <Field label="Motivo" placeholder="Mantenimiento" value={reason} onChangeText={setReason} />
+              <Field
+                label="Motivo"
+                placeholder="Mantenimiento"
+                value={reason}
+                onChangeText={setReason}
+              />
             </Card>
           )}
           {mode === "rate" && (
             <Card>
-              <Field label="Precio por noche ($)" keyboardType="decimal-pad" value={price} onChangeText={setPrice} />
+              <Field
+                label="Precio por noche ($)"
+                keyboardType="decimal-pad"
+                value={price}
+                onChangeText={setPrice}
+              />
               <Stepper label="Estadía mínima (noches)" value={min} min={1} onChange={setMin} />
             </Card>
           )}
@@ -121,43 +192,91 @@ export default function Nueva() {
                 {guest ? (
                   <Row>
                     <Strong>{guest.name}</Strong>
-                    <Button label="Cambiar" kind="secondary" onPress={() => { setGuest(undefined); setName("") }} />
+                    <Button
+                      label="Cambiar"
+                      kind="secondary"
+                      onPress={() => {
+                        setGuest(undefined)
+                        setName("")
+                      }}
+                    />
                   </Row>
                 ) : (
                   <>
                     <Field label="Nombre y apellido" value={name} onChangeText={setName} />
                     {found.map((g) => (
-                      <Button key={g.guest} label={"Ya es cliente: " + g.name} kind="secondary" onPress={() => setGuest(g)} />
+                      <Button
+                        key={g.guest}
+                        label={"Ya es cliente: " + g.name}
+                        kind="secondary"
+                        onPress={() => setGuest(g)}
+                      />
                     ))}
-                    <Field label="WhatsApp" keyboardType="phone-pad" placeholder="+54 9…" value={phone} onChangeText={setPhone} />
-                    <Field label="Email (opcional)" keyboardType="email-address" autoCapitalize="none" value={email} onChangeText={setEmail} />
+                    <Field
+                      label="WhatsApp"
+                      keyboardType="phone-pad"
+                      placeholder="+54 9…"
+                      value={phone}
+                      onChangeText={setPhone}
+                    />
+                    <Field
+                      label="Email (opcional)"
+                      keyboardType="email-address"
+                      autoCapitalize="none"
+                      value={email}
+                      onChangeText={setEmail}
+                    />
                   </>
                 )}
               </Card>
               <Card>
-                <Stepper label="Adultos" value={people.adults} min={1} onChange={set("adults")} />
+                <Stepper
+                  label="Adultos"
+                  value={people.adults}
+                  min={1}
+                  onChange={set("adults")}
+                />
                 <Stepper label="Niños" value={people.children} onChange={set("children")} />
                 <Stepper label="Bebés" value={people.babies} onChange={set("babies")} />
                 <Stepper label="Mascotas" value={people.pets} onChange={set("pets")} />
               </Card>
               <Card>
-                <Choice label="Canal" value={channel} onChange={setChannel} options={Object.entries(channels)} />
-                <Field label="Notas internas" multiline value={notes} onChangeText={setNotes} />
+                <Choice
+                  label="Canal"
+                  value={channel}
+                  onChange={setChannel}
+                  options={Object.entries(channels)}
+                />
+                <Field
+                  label="Notas internas"
+                  multiline
+                  value={notes}
+                  onChangeText={setNotes}
+                />
               </Card>
               {quote && (
                 <Card>
                   <Strong>{money(quote.total)} en total</Strong>
                   <Body muted>
-                    {quote.nights} {quote.nights === 1 ? "noche" : "noches"} · seña sugerida {money(quote.deposit)}
+                    {quote.nights} {quote.nights === 1 ? "noche" : "noches"} · seña sugerida{" "}
+                    {money(quote.deposit)}
                   </Body>
                 </Card>
               )}
-              {quote === null && <Problem text="Sin precio para esa combinación. Revisá disponibilidad y capacidad." />}
+              {quote === null && (
+                <Problem text="Sin precio para esa combinación. Revisá disponibilidad y capacidad." />
+              )}
             </>
           )}
           <Problem text={error} />
           <Button
-            label={mode === "create" ? "Crear reserva" : mode === "block" ? "Bloquear" : "Guardar precio"}
+            label={
+              mode === "create"
+                ? "Crear reserva"
+                : mode === "block"
+                  ? "Bloquear"
+                  : "Guardar precio"
+            }
             disabled={busy || !ready}
             onPress={() => void save()}
           />

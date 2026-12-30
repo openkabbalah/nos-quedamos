@@ -5,7 +5,10 @@ import { useSession } from "./session"
 // Carga datos al mostrar la pantalla y después de cada cambio guardado.
 export function useLoad<T>(load: () => Promise<T>, key: string) {
   const { version, property } = useSession()
-  const [state, setState] = useState<{ key: string; data?: T; error: string }>({ key, error: "" })
+  const [state, setState] = useState<{ key: string; data?: T; error: string }>({
+    key,
+    error: "",
+  })
   const [busy, setBusy] = useState(false)
   const stamp = property.id + ":" + key
   const run = useCallback(async () => {

@@ -39,7 +39,9 @@ export default function Lista() {
               ? b.status !== "cancelled" && b.end < today
               : b.status !== "cancelled" && b.end >= today,
     )
-    .sort((a, b) => (filter === "past" ? b.start.localeCompare(a.start) : a.start.localeCompare(b.start)))
+    .sort((a, b) =>
+      filter === "past" ? b.start.localeCompare(a.start) : a.start.localeCompare(b.start),
+    )
 
   return (
     <FlatList
@@ -52,21 +54,44 @@ export default function Lista() {
       onRefresh={() => void load.reload()}
       ListHeaderComponent={
         <View style={{ gap: 10 }}>
-          <Field label="Buscar" placeholder="Nombre, código o WhatsApp" value={query} onChangeText={setQuery} />
+          <Field
+            label="Buscar"
+            placeholder="Nombre, código o WhatsApp"
+            value={query}
+            onChangeText={setQuery}
+          />
           <Row>
             {filters.map(([id, label]) => (
-              <Chip key={id} label={label} active={!q && filter === id} onPress={() => { setFilter(id); setQuery("") }} />
+              <Chip
+                key={id}
+                label={label}
+                active={!q && filter === id}
+                onPress={() => {
+                  setFilter(id)
+                  setQuery("")
+                }}
+              />
             ))}
           </Row>
           <Problem text={load.error} retry={() => void load.reload()} />
         </View>
       }
-      ListEmptyComponent={load.data ? <Empty text="No hay reservas para mostrar." /> : load.error ? <View /> : <Loading />}
+      ListEmptyComponent={
+        load.data ? (
+          <Empty text="No hay reservas para mostrar." />
+        ) : load.error ? (
+          <View />
+        ) : (
+          <Loading />
+        )
+      }
       renderItem={({ item }) => (
         <Item
           booking={{
             ...item,
-            unit: item.units.map((u) => load.data?.units.find((x) => x.id === u.id)?.name ?? "").join(", "),
+            unit: item.units
+              .map((u) => load.data?.units.find((x) => x.id === u.id)?.name ?? "")
+              .join(", "),
           }}
         />
       )}

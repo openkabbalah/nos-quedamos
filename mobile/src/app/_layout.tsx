@@ -40,7 +40,10 @@ function Gate() {
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="reserva/[id]" options={{ title: "Reserva" }} />
-      <Stack.Screen name="nueva" options={{ title: "Cargar en el calendario", presentation: "modal" }} />
+      <Stack.Screen
+        name="nueva"
+        options={{ title: "Cargar en el calendario", presentation: "modal" }}
+      />
       <Stack.Screen name="clientes" options={{ title: "Clientes" }} />
       <Stack.Screen name="limpieza" options={{ title: "Limpieza" }} />
       <Stack.Screen name="reportes" options={{ title: "Reportes" }} />

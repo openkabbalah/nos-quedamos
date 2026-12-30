@@ -19,7 +19,10 @@ export default function Calendario() {
   const [start, setStart] = useState(shift(today, -1))
   const [error, setError] = useState("")
   const days = Array.from({ length: DAYS }, (_, i) => shift(start, i))
-  const load = useLoad(() => api.calendar(property.id, start, shift(start, DAYS)), "cal:" + start)
+  const load = useLoad(
+    () => api.calendar(property.id, start, shift(start, DAYS)),
+    "cal:" + start,
+  )
   const data = load.data
 
   // La parte visible de una estadía: empieza a mitad del día de ingreso y termina a mitad del de salida.
@@ -32,9 +35,19 @@ export default function Calendario() {
   return (
     <Screen refresh={() => void load.reload()} refreshing={load.busy && !!data}>
       <Row>
-        <Button label="Anterior" kind="secondary" icon="chevron-back" onPress={() => setStart(shift(start, -7))} />
+        <Button
+          label="Anterior"
+          kind="secondary"
+          icon="chevron-back"
+          onPress={() => setStart(shift(start, -7))}
+        />
         <Button label="Hoy" kind="secondary" onPress={() => setStart(shift(today, -1))} />
-        <Button label="Siguiente" kind="secondary" icon="chevron-forward" onPress={() => setStart(shift(start, 7))} />
+        <Button
+          label="Siguiente"
+          kind="secondary"
+          icon="chevron-forward"
+          onPress={() => setStart(shift(start, 7))}
+        />
       </Row>
       <Problem text={load.error || error} retry={() => void load.reload()} />
       {!data && !load.error && <Loading />}
@@ -70,8 +83,14 @@ export default function Calendario() {
                       <Pressable
                         key={d}
                         accessibilityLabel={"Cargar en " + u.name + " el " + d}
-                        onPress={() => router.push({ pathname: "/nueva", params: { unit: u.id, date: d } })}
-                        style={[s.cell, d === today && s.today, rate?.closed && { backgroundColor: color.blocked }]}
+                        onPress={() =>
+                          router.push({ pathname: "/nueva", params: { unit: u.id, date: d } })
+                        }
+                        style={[
+                          s.cell,
+                          d === today && s.today,
+                          rate?.closed && { backgroundColor: color.blocked },
+                        ]}
                       >
                         <Text style={s.price}>
                           {rate?.price ? Math.round(Number(rate.price) / 100000) + "k" : ""}
@@ -90,10 +109,12 @@ export default function Calendario() {
                             onPress={() => {
                               if (b.ical || b.kind !== "blocks") return
                               confirm("¿Quitar el bloqueo «" + b.reason + "»?", () => {
-                                void api.apply(property.id, { action: "unblock", id: b.id }).then((m) => {
-                                  setError(m)
-                                  changed()
-                                })
+                                void api
+                                  .apply(property.id, { action: "unblock", id: b.id })
+                                  .then((m) => {
+                                    setError(m)
+                                    changed()
+                                  })
                               })
                             }}
                             style={[s.bar, at, { backgroundColor: color.blocked }]}
@@ -126,7 +147,10 @@ export default function Calendario() {
                             <Text numberOfLines={1} style={s.barText}>
                               {b.name}
                             </Text>
-                            <Text numberOfLines={1} style={[s.barText, { fontWeight: "400", fontSize: 10 }]}>
+                            <Text
+                              numberOfLines={1}
+                              style={[s.barText, { fontWeight: "400", fontSize: 10 }]}
+                            >
                               {money(b.total)}
                             </Text>
                           </Pressable>
@@ -140,13 +164,24 @@ export default function Calendario() {
         </View>
       )}
       <Text style={{ color: color.muted, fontSize: 13 }}>
-        Tocá un día libre para reservar o bloquear. Tocá una reserva para ver la ficha. Los precios
-        están en miles.
+        Tocá un día libre para reservar o bloquear. Tocá una reserva para ver la ficha. Los
+        precios están en miles.
       </Text>
       <Row>
-        {[["direct", "Directa"], ["booking", "Booking"], ["airbnb", "Airbnb"]].map(([id, label]) => (
+        {[
+          ["direct", "Directa"],
+          ["booking", "Booking"],
+          ["airbnb", "Airbnb"],
+        ].map(([id, label]) => (
           <Row key={id} gap={4}>
-            <View style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: channelColor[id] }} />
+            <View
+              style={{
+                width: 10,
+                height: 10,
+                borderRadius: 3,
+                backgroundColor: channelColor[id],
+              }}
+            />
             <Text style={{ color: color.muted, fontSize: 12 }}>{label}</Text>
           </Row>
         ))}
@@ -156,17 +191,53 @@ export default function Calendario() {
 }
 
 const s = StyleSheet.create({
-  board: { flexDirection: "row", backgroundColor: color.card, borderRadius: 14, borderWidth: 1, borderColor: color.line, overflow: "hidden" },
-  head: { height: 46, alignItems: "center", justifyContent: "center", borderBottomWidth: 1, borderColor: color.line },
+  board: {
+    flexDirection: "row",
+    backgroundColor: color.card,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: color.line,
+    overflow: "hidden",
+  },
+  head: {
+    height: 46,
+    alignItems: "center",
+    justifyContent: "center",
+    borderBottomWidth: 1,
+    borderColor: color.line,
+  },
   month: { fontWeight: "700", textTransform: "capitalize", color: color.ink },
   weekday: { fontSize: 11, color: color.muted, textTransform: "capitalize" },
   day: { fontSize: 15, fontWeight: "700", color: color.ink },
   today: { backgroundColor: "#E2F8FC" },
-  name: { height: H, justifyContent: "center", paddingHorizontal: 8, borderBottomWidth: 1, borderRightWidth: 1, borderColor: color.line },
+  name: {
+    height: H,
+    justifyContent: "center",
+    paddingHorizontal: 8,
+    borderBottomWidth: 1,
+    borderRightWidth: 1,
+    borderColor: color.line,
+  },
   nameText: { fontSize: 12, fontWeight: "600", color: color.ink },
-  cell: { width: W, height: H, borderRightWidth: 1, borderBottomWidth: 1, borderColor: color.line, justifyContent: "flex-end", alignItems: "center" },
+  cell: {
+    width: W,
+    height: H,
+    borderRightWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: color.line,
+    justifyContent: "flex-end",
+    alignItems: "center",
+  },
   price: { fontSize: 10, color: color.muted, marginBottom: 2 },
-  bar: { position: "absolute", top: 4, height: H - 19, borderRadius: 8, paddingHorizontal: 6, justifyContent: "center", overflow: "hidden" },
+  bar: {
+    position: "absolute",
+    top: 4,
+    height: H - 19,
+    borderRadius: 8,
+    paddingHorizontal: 6,
+    justifyContent: "center",
+    overflow: "hidden",
+  },
   pending: { borderWidth: 2, borderStyle: "dashed", borderColor: "#FCD34D" },
   barText: { color: "#fff", fontSize: 11, fontWeight: "700" },
 })

@@ -5,7 +5,19 @@ import { localDate } from "@lib/dates"
 import { useSession } from "@/core/session"
 import { color } from "@/core/theme"
 import { useLoad } from "@/core/useLoad"
-import { Button, Card, Chip, Empty, Loading, Problem, Row, Screen, Section, Strong, Body } from "@/core/ui"
+import {
+  Button,
+  Card,
+  Chip,
+  Empty,
+  Loading,
+  Problem,
+  Row,
+  Screen,
+  Section,
+  Strong,
+  Body,
+} from "@/core/ui"
 import { Item } from "../reservas/Item"
 
 export default function Hoy() {
@@ -34,8 +46,16 @@ export default function Hoy() {
     ? [
         ["Llegan hoy", list(calendar, (b) => b.start === today), "Hoy no llega nadie."],
         ["Se van hoy", list(calendar, (b) => b.end === today), "Hoy no se va nadie."],
-        ["En casa", list(calendar, (b) => b.start < today && b.end > today), "No hay huéspedes alojados."],
-        ["Próximos 7 días", list(calendar, (b) => b.start > today && b.start <= shift(today, 7)), "Sin llegadas en la semana."],
+        [
+          "En casa",
+          list(calendar, (b) => b.start < today && b.end > today),
+          "No hay huéspedes alojados.",
+        ],
+        [
+          "Próximos 7 días",
+          list(calendar, (b) => b.start > today && b.start <= shift(today, 7)),
+          "Sin llegadas en la semana.",
+        ],
       ]
     : []
   const dirty = data?.cleaning.filter((c) => c.status !== "ready") ?? []
@@ -55,7 +75,12 @@ export default function Hoy() {
       {properties.length > 1 && (
         <Row>
           {properties.map((p) => (
-            <Chip key={p.id} label={p.name} active={p.id === property.id} onPress={() => choose(p.id)} />
+            <Chip
+              key={p.id}
+              label={p.name}
+              active={p.id === property.id}
+              onPress={() => choose(p.id)}
+            />
           ))}
         </Row>
       )}
@@ -71,7 +96,9 @@ export default function Hoy() {
               {title} · {bookings.length}
             </Section>
             {!bookings.length && <Empty text={none} />}
-            {bookings.map((b) => card(calendar, b, b.status === "pending" ? "Seña por verificar" : undefined))}
+            {bookings.map((b) =>
+              card(calendar, b, b.status === "pending" ? "Seña por verificar" : undefined),
+            )}
           </View>
         ))}
       {data && (

@@ -11,7 +11,9 @@ export default function Limpieza() {
     <Screen refresh={() => void load.reload()} refreshing={load.busy && !!load.data}>
       <Problem text={load.error} retry={() => void load.reload()} />
       {!load.data && !load.error && <Loading />}
-      {load.data?.map((row) => <Unit key={row.unit_id + row.status + row.notes} row={row} />)}
+      {load.data?.map((row) => (
+        <Unit key={row.unit_id + row.status + row.notes} row={row} />
+      ))}
     </Screen>
   )
 }
@@ -21,7 +23,12 @@ function Unit({ row }: { row: CleaningRow }) {
   const [notes, setNotes] = useState(row.notes ?? "")
   const [error, setError] = useState("")
   async function save(status: string) {
-    const message = await api.apply(property.id, { action: "clean", unit: row.unit_id, status, notes })
+    const message = await api.apply(property.id, {
+      action: "clean",
+      unit: row.unit_id,
+      status,
+      notes,
+    })
     setError(message)
     if (!message) changed()
   }
@@ -29,11 +36,21 @@ function Unit({ row }: { row: CleaningRow }) {
     <Card>
       <Strong>{row.name}</Strong>
       {(row.arrival || row.departure) && (
-        <Body muted>{[row.departure && "Se van hoy", row.arrival && "Llegan hoy"].filter(Boolean).join(" · ")}</Body>
+        <Body muted>
+          {[row.departure && "Se van hoy", row.arrival && "Llegan hoy"]
+            .filter(Boolean)
+            .join(" · ")}
+        </Body>
       )}
-      <Choice value={row.status} onChange={(v) => void save(v)} options={Object.entries(cleaningStates)} />
+      <Choice
+        value={row.status}
+        onChange={(v) => void save(v)}
+        options={Object.entries(cleaningStates)}
+      />
       <Field label="Notas" value={notes} onChangeText={setNotes} />
-      {notes !== (row.notes ?? "") && <Button label="Guardar nota" kind="secondary" onPress={() => void save(row.status)} />}
+      {notes !== (row.notes ?? "") && (
+        <Button label="Guardar nota" kind="secondary" onPress={() => void save(row.status)} />
+      )}
       <Problem text={error} />
     </Card>
   )

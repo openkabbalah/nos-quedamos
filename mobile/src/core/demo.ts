@@ -49,7 +49,8 @@ export function demoApi(): Api {
         b.end > start &&
         !("status" in b && b.status === "cancelled"),
     )
-  const price = (type: string, day: string) => BigInt(data.calendar.rates[type + day]?.price ?? "0")
+  const price = (type: string, day: string) =>
+    BigInt(data.calendar.rates[type + day]?.price ?? "0")
   const prices = (type: string, start: string, end: string) => {
     const out: string[] = []
     for (let d = start; d < end; d = shift(d, 1)) out.push(String(price(type, d) || 9000000n))
@@ -203,7 +204,11 @@ export function demoApi(): Api {
     async quote(_p, s) {
       const list = prices(s.type, s.start, s.end)
       const total = list.reduce((a, v) => a + BigInt(v), 0n)
-      return { nights: list.length, total: String(total), deposit: String((total * 30n) / 100n) }
+      return {
+        nights: list.length,
+        total: String(total),
+        deposit: String((total * 30n) / 100n),
+      }
     },
     apply: async (_p, cmd) => apply(cmd),
     cleaning: async () => copy(data.cleaning),

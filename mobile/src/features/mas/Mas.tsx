@@ -6,7 +6,19 @@ import { useSession } from "@/core/session"
 import { web } from "@/core/supabase"
 import { color } from "@/core/theme"
 import { useLoad } from "@/core/useLoad"
-import { Body, Button, Card, Chip, confirm, Icon, type IconName, Row, Screen, Section, Strong } from "@/core/ui"
+import {
+  Body,
+  Button,
+  Card,
+  Chip,
+  confirm,
+  Icon,
+  type IconName,
+  Row,
+  Screen,
+  Section,
+  Strong,
+} from "@/core/ui"
 
 export default function Mas() {
   const { api, property, properties, choose, owner, signOut } = useSession()
@@ -32,38 +44,71 @@ export default function Mas() {
           <Section>Alojamiento</Section>
           <Row>
             {properties.map((p) => (
-              <Chip key={p.id} label={p.name} active={p.id === property.id} onPress={() => choose(p.id)} />
+              <Chip
+                key={p.id}
+                label={p.name}
+                active={p.id === property.id}
+                onPress={() => choose(p.id)}
+              />
             ))}
           </Row>
         </>
       )}
       <Section>Día a día</Section>
       {link("Limpieza", "Qué unidades están listas", "sparkles-outline", go("/limpieza"))}
-      {!cleaner && link("Clientes", "Tus huéspedes y su historial", "people-outline", go("/clientes"))}
       {!cleaner &&
-        link("Fechas libres", "Publicá gratis con precio especial", "pricetag-outline", () =>
-          void openBrowserAsync(web + "/ofertas/publicar"),
+        link("Clientes", "Tus huéspedes y su historial", "people-outline", go("/clientes"))}
+      {!cleaner &&
+        link(
+          "Fechas libres",
+          "Publicá gratis con precio especial",
+          "pricetag-outline",
+          () => void openBrowserAsync(web + "/ofertas/publicar"),
         )}
       {owner && (
         <>
           <Section>Tu negocio</Section>
-          {link("Reportes", "Ocupación, ingresos y canales", "bar-chart-outline", go("/reportes"))}
+          {link(
+            "Reportes",
+            "Ocupación, ingresos y canales",
+            "bar-chart-outline",
+            go("/reportes"),
+          )}
           {link("Reseñas", "Leé y respondé", "star-outline", go("/resenas"))}
           {link("Airbnb y Booking", "Calendarios conectados", "sync-outline", go("/canales"))}
-          {link("Ajustes", "Alojamiento, precios, fotos, cobros y más", "settings-outline", go("/ajustes"))}
+          {link(
+            "Ajustes",
+            "Alojamiento, precios, fotos, cobros y más",
+            "settings-outline",
+            go("/ajustes"),
+          )}
         </>
       )}
       {plan && (
         <Card>
-          <Strong>Plan {plan.pro ? "Pro" : "Base"}{plan.trial ? " · prueba" : ""}</Strong>
-          {plan.until && <Body muted>Vigente hasta el {dateLabel(plan.until, { day: "numeric", month: "long" })}</Body>}
+          <Strong>
+            Plan {plan.pro ? "Pro" : "Base"}
+            {plan.trial ? " · prueba" : ""}
+          </Strong>
+          {plan.until && (
+            <Body muted>
+              Vigente hasta el {dateLabel(plan.until, { day: "numeric", month: "long" })}
+            </Body>
+          )}
         </Card>
       )}
-      {link("Privacidad", "Cómo cuidamos tus datos", "shield-checkmark-outline", () => void openBrowserAsync(web + "/privacidad"))}
+      {link(
+        "Privacidad",
+        "Cómo cuidamos tus datos",
+        "shield-checkmark-outline",
+        () => void openBrowserAsync(web + "/privacidad"),
+      )}
       <Button
         label={api.demo ? "Salir del modo de prueba" : "Cerrar sesión"}
         kind="secondary"
-        onPress={() => (api.demo ? void signOut() : confirm("¿Cerrar sesión?", () => void signOut()))}
+        onPress={() =>
+          api.demo ? void signOut() : confirm("¿Cerrar sesión?", () => void signOut())
+        }
       />
     </Screen>
   )

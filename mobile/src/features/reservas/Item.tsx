@@ -21,7 +21,14 @@ export function Item({ booking: b, note }: { booking: Summary; note?: string }) 
   return (
     <Card onPress={() => router.push(`/reserva/${b.id}`)}>
       <Row>
-        <View style={{ width: 4, height: 34, borderRadius: 2, backgroundColor: channelColor[b.channel] ?? color.muted }} />
+        <View
+          style={{
+            width: 4,
+            height: 34,
+            borderRadius: 2,
+            backgroundColor: channelColor[b.channel] ?? color.muted,
+          }}
+        />
         <View style={{ flex: 1 }}>
           <Strong>{b.name}</Strong>
           <Text style={{ color: color.muted, fontSize: 13 }}>
@@ -32,10 +39,13 @@ export function Item({ booking: b, note }: { booking: Summary; note?: string }) 
       </Row>
       <Row gap={6}>
         <Body muted>
-          {dateLabel(b.start)} → {dateLabel(b.end)} · {nights} {nights === 1 ? "noche" : "noches"} · {money(b.total)}
+          {dateLabel(b.start)} → {dateLabel(b.end)} · {nights}{" "}
+          {nights === 1 ? "noche" : "noches"} · {money(b.total)}
         </Body>
       </Row>
-      {note && <Text style={{ color: color.warn, fontWeight: "700", fontSize: 13 }}>{note}</Text>}
+      {note && (
+        <Text style={{ color: color.warn, fontWeight: "700", fontSize: 13 }}>{note}</Text>
+      )}
     </Card>
   )
 }

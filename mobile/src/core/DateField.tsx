@@ -38,15 +38,30 @@ export function DateField({
         </Text>
         <Icon name="calendar-outline" size={18} color={color.muted} />
       </Pressable>
-      <Modal transparent visible={!!shown} animationType="fade" onRequestClose={() => setShown(null)}>
+      <Modal
+        transparent
+        visible={!!shown}
+        animationType="fade"
+        onRequestClose={() => setShown(null)}
+      >
         <View style={s.back}>
           <View style={s.sheet}>
             <View style={s.head}>
-              <Pressable accessibilityLabel="Mes anterior" onPress={() => setShown(month(first, -1))} style={s.arrow}>
+              <Pressable
+                accessibilityLabel="Mes anterior"
+                onPress={() => setShown(month(first, -1))}
+                style={s.arrow}
+              >
                 <Icon name="chevron-back" size={22} color={color.brand} />
               </Pressable>
-              <Text style={s.month}>{dateLabel(first, { month: "long", year: "numeric" })}</Text>
-              <Pressable accessibilityLabel="Mes siguiente" onPress={() => setShown(month(first, 1))} style={s.arrow}>
+              <Text style={s.month}>
+                {dateLabel(first, { month: "long", year: "numeric" })}
+              </Text>
+              <Pressable
+                accessibilityLabel="Mes siguiente"
+                onPress={() => setShown(month(first, 1))}
+                style={s.arrow}
+              >
                 <Icon name="chevron-forward" size={22} color={color.brand} />
               </Pressable>
             </View>
@@ -100,12 +115,27 @@ const s = StyleSheet.create({
   },
   value: { fontSize: 15, color: color.ink },
   back: { flex: 1, backgroundColor: "rgba(0,0,0,.45)", justifyContent: "center", padding: 20 },
-  sheet: { backgroundColor: color.card, borderRadius: 20, padding: 16, gap: 12, maxWidth: 380, width: "100%", alignSelf: "center" },
+  sheet: {
+    backgroundColor: color.card,
+    borderRadius: 20,
+    padding: 16,
+    gap: 12,
+    maxWidth: 380,
+    width: "100%",
+    alignSelf: "center",
+  },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   arrow: { padding: 8 },
   month: { fontSize: 16, fontWeight: "700", textTransform: "capitalize", color: color.ink },
   grid: { flexDirection: "row", flexWrap: "wrap" },
-  cell: { width: `${100 / 7}%`, height: 40, alignItems: "center", justifyContent: "center", textAlign: "center", borderRadius: 10 },
+  cell: {
+    width: `${100 / 7}%`,
+    height: 40,
+    alignItems: "center",
+    justifyContent: "center",
+    textAlign: "center",
+    borderRadius: 10,
+  },
   week: { color: color.muted, fontWeight: "700", lineHeight: 40 },
   on: { backgroundColor: color.brand },
 })

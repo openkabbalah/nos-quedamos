@@ -40,7 +40,11 @@ export type Api = {
   ): Promise<string>
   uploadPhoto(p: string, uri: string, mime: string): Promise<string | null>
   plan(p: string): Promise<PlanData>
-  planSet(p: string, op: "feed_add" | "feed_remove", payload: Record<string, string>): Promise<string>
+  planSet(
+    p: string,
+    op: "feed_add" | "feed_remove",
+    payload: Record<string, string>,
+  ): Promise<string>
   reviews(p: string): Promise<ReviewsData>
   reply(p: string, review: string, reply: string): Promise<string>
 }
@@ -115,7 +119,13 @@ export const live: Api = {
   },
   settings: (p) => read("panel_settings", { p }),
   async saveSetting(p, section, item, fields, removing = false) {
-    const { error } = await supabase.rpc("save_setting", { p, section, item, fields, removing })
+    const { error } = await supabase.rpc("save_setting", {
+      p,
+      section,
+      item,
+      fields,
+      removing,
+    })
     return failure(error)
   },
   async uploadPhoto(p, uri, mime) {

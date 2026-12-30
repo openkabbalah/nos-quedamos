@@ -9,7 +9,10 @@ import { Button, Card, Body, Icon, Row, Screen, Section, Strong } from "@/core/u
 
 const groups: [string, string[]][] = [
   ["Tu alojamiento", ["properties", "photos", "location", "unit_types", "units"]],
-  ["Precios", ["rates", "seasons", "holidays", "promotions", "coupons", "extras", "extra_slots"]],
+  [
+    "Precios",
+    ["rates", "seasons", "holidays", "promotions", "coupons", "extras", "extra_slots"],
+  ],
   ["Cobros y mensajes", ["payment", "message_templates"]],
   ["Equipo y más", ["team_invites", "integration"]],
 ]
@@ -37,8 +40,14 @@ export default function Indice() {
         ))}
       {owner && (
         <>
-          <Body muted>El diseño de tu página y la conexión con Mercado Pago se hacen en la web.</Body>
-          <Button label="Abrir el panel web" kind="secondary" onPress={() => void openBrowserAsync(web + "/panel")} />
+          <Body muted>
+            El diseño de tu página y la conexión con Mercado Pago se hacen en la web.
+          </Body>
+          <Button
+            label="Abrir el panel web"
+            kind="secondary"
+            onPress={() => void openBrowserAsync(web + "/panel")}
+          />
         </>
       )}
     </Screen>

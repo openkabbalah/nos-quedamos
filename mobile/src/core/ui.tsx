@@ -212,7 +212,11 @@ export function Stepper({
 }
 
 export const Loading = () => (
-  <ActivityIndicator accessibilityLabel="Cargando" color={color.brand} style={{ margin: 40 }} />
+  <ActivityIndicator
+    accessibilityLabel="Cargando"
+    color={color.brand}
+    style={{ margin: 40 }}
+  />
 )
 export function Problem({ text, retry }: { text: string; retry?: () => void }) {
   if (!text) return null
@@ -277,7 +281,12 @@ const s = StyleSheet.create({
   },
   chipOn: { backgroundColor: color.brand, borderColor: color.brand },
   chipText: { fontSize: 14, color: color.ink },
-  badge: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, alignSelf: "flex-start" },
+  badge: {
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 999,
+    alignSelf: "flex-start",
+  },
   badgeText: { fontSize: 12, fontWeight: "700" },
   field: { gap: 6 },
   label: { fontSize: 13, color: color.muted, fontWeight: "600" },

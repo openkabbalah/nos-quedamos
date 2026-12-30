@@ -27,8 +27,11 @@ export default function TabsLayout() {
           name={name}
           options={{
             title,
-            headerTitle: name === "index" ? property.name + (api.demo ? " · prueba" : "") : title,
-            tabBarIcon: ({ color: tint, size }) => <Icon name={icon} color={tint as string} size={size} />,
+            headerTitle:
+              name === "index" ? property.name + (api.demo ? " · prueba" : "") : title,
+            tabBarIcon: ({ color: tint, size }) => (
+              <Icon name={icon} color={tint as string} size={size} />
+            ),
           }}
         />
       ))}
