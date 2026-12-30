@@ -1,6 +1,7 @@
 "use server"
 import { headers } from "next/headers"
 import { backend, rpc } from "@/lib/booking-server"
+import { parseDetails } from "@/lib/offers"
 import { whatsappNumber } from "../../lib/phone"
 import { validPhoto } from "../../supabase/functions/_shared/listing-photo"
 import { listingKey } from "../../supabase/functions/_shared/listing"
@@ -46,9 +47,11 @@ const notify = () =>
 export async function publish(form: FormData) {
   const text = (key: string) => String(form.get(key) ?? "").trim()
   const name = text("name"),
-    locality = text("locality")
-  if (!name || name.length > 100 || !locality || locality.length > 100)
-    return { error: "Completá el nombre del alojamiento y la localidad." }
+    town = text("locality"),
+    province = text("province"),
+    locality = town + ", " + province
+  if (!name || name.length > 100 || !town || !province || locality.length > 100)
+    return { error: "Completá el nombre, la localidad y la provincia." }
   const whatsapp = whatsappNumber("+54", text("whatsapp"))
   if (!whatsapp) return { error: "Revisá tu WhatsApp: característica y número." }
   const guests = text("guests") ? Number(text("guests")) : null
@@ -60,20 +63,23 @@ export async function publish(form: FormData) {
   if (terms.length > 200) return { error: "Las condiciones pueden tener hasta 200 letras." }
   const parsed = dates(form)
   if (!parsed.list) return { error: parsed.error }
-  const file = form.get("photo")
-  const hasFile = file instanceof File && file.size > 0
-  if (hasFile && !(await validPhoto(file))) return { error: "Revisá la foto." }
+  const files = form.getAll("photo").filter((f): f is File => f instanceof File && f.size > 0)
+  if (!files.length || files.length > 4) return { error: "Subí entre 1 y 4 fotos." }
+  for (const file of files)
+    if (!(await validPhoto(file))) return { error: "Revisá las fotos." }
   try {
     if (await limited(whatsapp))
       return { error: "Alcanzaste el límite de envíos. Probá en una hora." }
-    let photo: string | null = null
-    if (hasFile) {
-      const bucket = backend().storage.from("property-photos")
+    const bucket = backend().storage.from("property-photos")
+    const urls: string[] = []
+    for (const file of files) {
       const path = "avisos/" + crypto.randomUUID() + ".jpg"
       const { error } = await bucket.upload(path, file, { contentType: "image/jpeg" })
       if (error) throw Error()
-      photo = bucket.getPublicUrl(path).data.publicUrl
+      urls.push(bucket.getPublicUrl(path).data.publicUrl)
     }
+    const [photo, ...photos] = urls
+    const details = { ...parseDetails(form), ...(photos.length && { photos }) }
     const key = listingKey()
     const record = await rpc<Offer | null>("offer_owner", {
       op: "create",
@@ -86,6 +92,7 @@ export async function publish(form: FormData) {
         guests,
         terms,
         photo,
+        details,
         channel: "web",
         dates: parsed.list,
       },
