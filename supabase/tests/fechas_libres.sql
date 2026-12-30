@@ -14,6 +14,7 @@ begin
  update offer_dates set approved=true where offer_id=o;
  if jsonb_array_length(offer_public())<>1 or offer_contact(x)->>'whatsapp'<>'+5493515550101'
    then raise exception 'No se publicó'; end if;
+ if offer_public()#>>'{0,perPerson}'<>'false' then raise exception 'Falta por persona'; end if;
  perform offer_owner('remove',key,jsonb_build_object('id',x));
  if offer_public()<>'[]'::jsonb then raise exception 'No se dio de baja'; end if;
  begin
