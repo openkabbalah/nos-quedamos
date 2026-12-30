@@ -195,6 +195,9 @@ Lo podés probar 15 días gratis.
 
 ¿Qué te gustaría saber? Preguntame lo que quieras, o contame cómo manejás hoy las reservas 🙂`
 
+export const beneficio =
+  "🎁 Por hacer esta consulta tenés 30% de descuento de por vida: Base $34.300 y Pro $55.300 por mes."
+
 // Segunda versión del primer mensaje, para comparar cuál responde más. Ya trae su saludo.
 export const presentacionCorta = `¡Hola! 👋 Soy el asistente de Fer, de Nos Quedamos.
 
@@ -504,12 +507,20 @@ export async function decidir(j: Job, env: Env): Promise<Decision> {
     const resumen = paso === "confirmar" && reply === pregunta(paso, d, fotos.length)
     if (reply.length > 4000)
       return { op: "escalar", reply: "Necesito ayuda para revisar tantos tipos de unidad." }
+    // El descuento se comunica al primer contacto y cada vez que se habla de precio.
+    const oferta =
+      (inicio || /\$\s?(?:49|79)\.000/.test(reply)) && !reply.includes("34.300")
+        ? "\n\n" + beneficio
+        : ""
     return {
       op: "estado",
       state: { paso, perfil: d, fotos, avisoFotos, resumen, publica: resumen, fallos },
       // El modelo a veces escribe "\\n" como texto y se pega al enlace.
       reply:
-        saludo + valor + (inicio && !propio ? sinSaludo(reply) : reply).replace(/\\n/g, "\n"),
+        saludo +
+        valor +
+        (inicio && !propio ? sinSaludo(reply) : reply).replace(/\\n/g, "\n") +
+        oferta,
     }
   }
   function retry(duda = ""): Decision {

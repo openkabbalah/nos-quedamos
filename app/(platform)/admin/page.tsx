@@ -182,7 +182,7 @@ export default async function Page({
       <section className="mt-6">
         <h2>Demos · {demos.rows.length}</h2>
         <p>
-          Fundadores · {demos.founders}/10 asignados. Los primeros 10 pagan de por vida
+          Fundadores · {demos.founders}/30 asignados. Los primeros 30 pagan de por vida
           $34.300. Abono regular $49.000 por mes.
         </p>
         <details>

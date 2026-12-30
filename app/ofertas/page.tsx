@@ -1,11 +1,11 @@
 import { Ban, CalendarDays, MessageCircle, Percent, Plus, Tag } from "lucide-react"
-import Image from "next/image"
 import Link from "next/link"
 import { Logo } from "@/components/logo"
 import { rpc } from "@/lib/booking-server"
 import { dateRange, group, matches, pills, sampleNights, saving } from "@/lib/offers"
 import { discount, money, today } from "../../supabase/functions/_shared/offer"
 import { action, Brand, Footer } from "./brand"
+import { Photo } from "./photo"
 import type { PublicOffer } from "./types"
 
 export const dynamic = "force-dynamic"
@@ -114,19 +114,8 @@ export default async function Page({
               key={o.offer}
               className="flex flex-col overflow-hidden rounded-3xl bg-white"
             >
-              <div className="relative flex aspect-3/2 items-center justify-center bg-[#D5E2E6]">
-                {o.photo ? (
-                  <Image
-                    unoptimized
-                    src={o.photo}
-                    alt={o.name}
-                    width={640}
-                    height={420}
-                    className="size-full object-cover"
-                  />
-                ) : (
-                  <Logo size={72} />
-                )}
+              <div className="relative flex aspect-4/3 items-center justify-center overflow-hidden bg-[#D5E2E6]">
+                {o.photo ? <Photo src={o.photo} alt={o.name} /> : <Logo size={72} />}
                 <span className="absolute top-3 left-3 rounded-xl bg-[#22D3EE] px-3 py-1.5 text-2xl font-extrabold text-[#0B2A33]">
                   {discount(o)}% OFF
                 </span>

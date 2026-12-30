@@ -1,12 +1,12 @@
 import { ArrowLeft, CalendarDays, Check, MapPin, ShieldCheck } from "lucide-react"
 import type { Metadata } from "next"
-import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { rpc } from "@/lib/booking-server"
 import { dateRange, sampleNights, saving } from "@/lib/offers"
 import { discount, money } from "../../../supabase/functions/_shared/offer"
 import { action, Brand, Footer } from "../brand"
+import { Photo } from "../photo"
 import type { PublicOffer } from "../types"
 
 export const dynamic = "force-dynamic"
@@ -59,17 +59,14 @@ export default async function Page({ params }: Props) {
         {photos.length > 0 && (
           <div className="flex snap-x snap-mandatory gap-2 overflow-x-auto">
             {photos.map((src, i) => (
-              <Image
+              <div
                 key={src}
-                unoptimized
-                src={src}
-                alt={`${o.name}, foto ${i + 1}`}
-                width={960}
-                height={640}
-                className={`aspect-3/2 shrink-0 snap-start rounded-3xl object-cover ${
+                className={`relative aspect-4/3 shrink-0 snap-start overflow-hidden rounded-3xl bg-[#D5E2E6] ${
                   photos.length > 1 ? "w-[88%]" : "w-full"
                 }`}
-              />
+              >
+                <Photo src={src} alt={`${o.name}, foto ${i + 1}`} />
+              </div>
             ))}
           </div>
         )}

@@ -182,7 +182,7 @@ export async function listingTurn(
     if (costo)
       return {
         reply:
-          "Publicar tu aviso es gratis. Aparte tenés el sistema de reservas simple, que es opcional: desde $49.000 por mes, con 15 días de prueba." +
+          "Publicar tu aviso es gratis. Aparte tenés el sistema de reservas simple, que es opcional: desde $49.000 por mes, con 15 días de prueba. Por hacer esta consulta tenés 30% de descuento de por vida." +
           sigue,
         state: { gratuito: current },
       }

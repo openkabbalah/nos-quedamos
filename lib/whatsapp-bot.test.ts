@@ -1,3 +1,4 @@
+import { beneficio } from "../supabase/functions/whatsapp-bot/flow"
 import { conocimiento, demo } from "../supabase/functions/whatsapp-bot/conocimiento"
 import { prices } from "./plan"
 import { afterEach, expect, it, vi } from "vitest"
@@ -227,7 +228,7 @@ it("responde sobre precios a mitad del flujo sin avanzar y envía solo dieciséi
       { ...job, state, history, text: "¿Cuánto cuesta? ¿Tiene Mercado Pago?" },
       env,
     ),
-  ).toMatchObject({ op: "estado", reply: respuesta, state })
+  ).toMatchObject({ op: "estado", reply: respuesta + "\n\n" + beneficio, state })
   const body = JSON.parse(mock.mock.calls[0][1].body)
   expect(JSON.parse(body.messages[0].content)).toMatchObject({
     perfil: state.perfil,
@@ -557,7 +558,7 @@ it("contesta sin pedir permisos antes del resumen", async () => {
     replies.push(a.reply)
   }
   expect(replies[0]).toContain("email")
-  expect(replies[1]).toBe("Base cuesta $49.000.")
+  expect(replies[1]).toBe("Base cuesta $49.000.\n\n" + beneficio)
   expect(replies[2]).toContain("alma-calma")
   expect(state.paso).toBe("email")
   expect(replies.join(" ")).not.toMatch(/aceptás|autorizás/i)
