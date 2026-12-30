@@ -78,6 +78,7 @@ export default async function Page({
             <p>
               <s className="text-neutral-500">{money(o.normal)}</s>{" "}
               <strong className="text-xl">{money(o.price)}</strong> por noche
+              {o.perPerson && " y por persona"}
             </p>
             <form action={"/ofertas/consultar/" + o.id} method="post" target="_blank">
               <button className="h-12 w-full rounded-xl bg-neutral-900 font-bold text-white">

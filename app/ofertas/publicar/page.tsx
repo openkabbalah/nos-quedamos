@@ -1,3 +1,4 @@
+import { CalendarDays, MessageCircle, Tag } from "lucide-react"
 import Link from "next/link"
 import { MarketingPixel } from "@/components/analytics/meta-pixel"
 import { Form } from "./form"
@@ -9,10 +10,14 @@ export const metadata = {
 }
 
 const STEPS = [
-  ["Cargás tus fechas", "Los días libres y el precio especial. Te lleva 3 minutos."],
-  ["La publicamos", "La revisamos y en el día aparece en Ofertas."],
-  ["Te escriben", "El viajero te consulta por WhatsApp y arreglan entre ustedes."],
-]
+  [CalendarDays, "Cargás los días libres", "Los que todavía no tenés reservados."],
+  [Tag, "Les ponés un precio especial", "Más bajo que el normal, así se ocupan."],
+  [
+    MessageCircle,
+    "Te escriben a tu WhatsApp",
+    "La revisamos, se publica en el día y arreglás directo.",
+  ],
+] as const
 
 export default function Page() {
   return (
@@ -27,15 +32,19 @@ export default function Page() {
         </p>
       </header>
       <section className="grid gap-3 rounded-2xl bg-neutral-100 p-4">
-        <h2 className="font-bold">Cómo funciona</h2>
+        <h2 className="font-bold">¿Qué son las fechas libres?</h2>
+        <p className="text-sm">
+          Son los días que tu alojamiento sigue sin reserva. Publicalos con descuento para que
+          alguien los aproveche.
+        </p>
         <ol className="grid gap-3">
-          {STEPS.map(([title, text], i) => (
+          {STEPS.map(([Icon, title, text]) => (
             <li key={title} className="flex gap-3">
               <span
                 aria-hidden
-                className="flex size-8 shrink-0 items-center justify-center rounded-full bg-neutral-900 font-bold text-white"
+                className="flex size-10 shrink-0 items-center justify-center rounded-full bg-neutral-900 text-white"
               >
-                {i + 1}
+                <Icon className="size-5" />
               </span>
               <p>
                 <strong className="block">{title}</strong>

@@ -23,7 +23,12 @@ function story(offer: Offer, d: Offer["dates"][number]) {
   line(offer.name, 560, 84)
   line(offer.locality, 660, 48)
   line(`Del ${shortDate(d.from)} al ${shortDate(d.to)}`, 880, 80)
-  line(money(d.normal) + " por noche", 1050, 48, "#9fb3ba")
+  line(
+    money(d.normal) + (offer.per_person ? " por persona" : " por noche"),
+    1050,
+    48,
+    "#9fb3ba",
+  )
   c.fillStyle = "#9fb3ba"
   c.fillRect(340, 1032, 400, 5)
   line(money(d.price), 1220, 150, "#22D3EE")
@@ -61,6 +66,7 @@ export function Manage() {
         <article key={d.id} className="grid gap-2 rounded-2xl border p-4">
           <p className="font-semibold">
             {shortDate(d.from)} al {shortDate(d.to)} · {money(d.price)} por noche
+            {offer.per_person && " y por persona"}
           </p>
           <p className="text-sm text-neutral-600">
             {d.approved ? `Publicada · ${d.clicks} consultas` : "En revisión"}

@@ -6,6 +6,7 @@ export type Offer = {
   guests: number | null
   photo: string | null
   channel: "web" | "whatsapp"
+  per_person?: boolean
   dates: {
     id: string
     from: string
@@ -17,6 +18,7 @@ export type Offer = {
   }[]
 }
 export type PublicOffer = {
+  perPerson?: boolean
   id: string
   name: string
   locality: string
