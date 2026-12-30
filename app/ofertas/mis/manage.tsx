@@ -106,7 +106,7 @@ export function Manage() {
               if (result.record) {
                 setOffer(result.record)
                 setRound((n) => n + 1)
-                setMessage("¡Listo! Las revisamos y quedan publicadas.")
+                setMessage("¡Listo! Ya están publicadas.")
               } else setMessage(result.error ?? "")
             })
             .catch(() => setMessage("No se pudo enviar. Probá de nuevo."))

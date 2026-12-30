@@ -23,7 +23,7 @@ Vas a necesitar:
 💲 El precio normal y el precio especial
 📸 Una foto (opcional)
 
-La revisamos y se publica en el día. Si se te complica, avisame y te ayudamos.`
+Se publica al instante. Si se te complica, avisame y te ayudamos.`
 
 type Answer = { reply: string; state?: Estado; log?: string } | { human: true }
 export function offerTurn(j: Job, env: Env): Answer | null {
