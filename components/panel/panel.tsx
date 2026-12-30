@@ -28,6 +28,7 @@ import {
   Images,
   MapPin,
   Star,
+  Tag,
 } from "lucide-react"
 import { Operations } from "./operations"
 import { Button } from "@/components/ui/button"
@@ -53,6 +54,7 @@ import { Settings } from "./settings"
 import { Plan } from "./plan"
 import { ReviewsPanel } from "./reviews-panel"
 import { Reports } from "./reports"
+import { Offers } from "./offers"
 import "./panel.css"
 
 const navigation = [
@@ -65,6 +67,7 @@ const navigation = [
   ["Experiencias", Compass],
   ["Grupos", UsersRound],
   ["Reseñas", Star],
+  ["Ofertas", Tag],
   ["Fotos", Images],
   ["Ubicación", MapPin],
   ["Diseño", Palette],
@@ -286,12 +289,21 @@ function Workspace({
     }
   }
   const nav = navigation.filter(([name]) =>
-    cleaner
-      ? name === "Limpieza"
-      : owner ||
-        !["Fotos", "Ubicación", "Ajustes", "Métricas", "Plan", "Diseño", "Reseñas"].includes(
-          name,
-        ),
+    src.demo && name === "Ofertas"
+      ? false
+      : cleaner
+        ? name === "Limpieza"
+        : owner ||
+          ![
+            "Fotos",
+            "Ubicación",
+            "Ajustes",
+            "Métricas",
+            "Plan",
+            "Diseño",
+            "Reseñas",
+            "Ofertas",
+          ].includes(name),
   )
   const menu = (
     <>
@@ -555,6 +567,7 @@ function Workspace({
         {page === "Diseño" && owner && <Plan key={p.id} p={p.id} design />}
         {page === "Plan" && owner && <Plan p={p.id} />}
         {page === "Reseñas" && owner && <ReviewsPanel p={p.id} />}
+        {page === "Ofertas" && owner && !src.demo && <Offers key={p.id} p={p.id} />}
         {page === "Ajustes" && owner && (
           <>
             <a className="mb-4 block underline" href={"/panel/comunicaciones?p=" + p.id}>
