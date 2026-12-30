@@ -14,6 +14,12 @@ type Aviso = {
 }
 type Device = { endpoint: string; p256dh: string; auth: string }
 
+// Sin claves ni direcciones de dispositivos en los registros.
+const motivo = (e: unknown) =>
+  String((e as { body?: string; message?: string })?.body || (e as Error)?.message || e)
+    .replace(/https:\/\/\S+/g, "…")
+    .slice(0, 200)
+
 async function push(env: Env, rpc: Rpc, email: string, a: Aviso) {
   const devices = (await rpc("push_targets", { email })) as Device[] | null
   if (!devices?.length) return
@@ -26,7 +32,7 @@ async function push(env: Env, rpc: Rpc, email: string, a: Aviso) {
     env("VAPID_PRIVATE_KEY"),
   )
   const payload = JSON.stringify({ title: a.title, body: a.body, url: a.path, tag: a.id })
-  await Promise.allSettled(
+  const envios = await Promise.allSettled(
     devices.map((d) =>
       webpush.sendNotification(
         { endpoint: d.endpoint, keys: { p256dh: d.p256dh, auth: d.auth } },
@@ -35,6 +41,9 @@ async function push(env: Env, rpc: Rpc, email: string, a: Aviso) {
       ),
     ),
   )
+  for (const e of envios)
+    if (e.status === "rejected")
+      console.error("push al dueño: rechazado", e.reason?.statusCode, motivo(e.reason))
 }
 
 export async function avisarDueno(env: Env, rpc: Rpc) {
@@ -45,7 +54,9 @@ export async function avisarDueno(env: Env, rpc: Rpc) {
     if (!email) continue
     // El push sale una sola vez, aunque el correo se reintente.
     if (a.attempts <= 1)
-      await push(env, rpc, email, a).catch(() => console.error("push al dueño: falló"))
+      await push(env, rpc, email, a).catch((e) =>
+        console.error("push al dueño: falló", motivo(e)),
+      )
     try {
       await sendNotice(
         env,
