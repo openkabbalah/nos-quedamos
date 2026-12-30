@@ -36,8 +36,15 @@ export type Property = {
   earliest: string
   offers?: {
     name: string
-    kind: "long_stay" | "early" | "last_minute" | "weekdays"
-    conditions: { min_nights?: number; min_days?: number; max_days?: number; days?: number[] }
+    kind: "long_stay" | "early" | "last_minute" | "weekdays" | "dates"
+    conditions: {
+      min_nights?: number
+      min_days?: number
+      max_days?: number
+      days?: number[]
+      from?: string
+      to?: string
+    }
     percent: number | null
     amount: string | null
   }[]
