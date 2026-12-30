@@ -376,8 +376,7 @@ export async function procesar(j: Job, env: Env, rpc: Rpc) {
       return await escalar()
     }
     const upload = (id: string) => photo(id, env, true)
-    const aviso =
-      (await offerTurn(j, env, rpc, upload)) ?? (await listingTurn(j, env, rpc, upload))
+    const aviso = offerTurn(j, env) ?? (await listingTurn(j, env, rpc, upload))
     if (aviso) {
       if ("human" in aviso) return await escalar()
       if (aviso.state && !(await accion("estado", aviso.state))) return
