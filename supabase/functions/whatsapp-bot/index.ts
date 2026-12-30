@@ -1,5 +1,11 @@
 import { handle, type Rpc } from "./webhook.ts"
 import { backend, drain } from "./service.ts"
+import { usarWebPush } from "./dueno.ts"
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: solo existe en Deno.
+import webpush from "npm:web-push@3.6.7"
+
+usarWebPush(webpush)
 
 declare const EdgeRuntime: { waitUntil(task: Promise<void>): void }
 const env = (name: string) => {

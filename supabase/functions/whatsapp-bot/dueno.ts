@@ -14,6 +14,16 @@ type Aviso = {
 }
 type Device = { endpoint: string; p256dh: string; auth: string }
 
+type WebPush = {
+  setVapidDetails: (subject: string, publicKey: string, privateKey: string) => void
+  sendNotification: (sub: unknown, payload: string, options: unknown) => Promise<unknown>
+}
+// La librería la entrega index.ts: el import tiene que ser fijo para que se publique con la función.
+let webpush: WebPush | undefined
+export const usarWebPush = (lib: WebPush) => {
+  webpush = lib
+}
+
 // Sin claves ni direcciones de dispositivos en los registros.
 const motivo = (e: unknown) =>
   String((e as { body?: string; message?: string })?.body || (e as Error)?.message || e)
@@ -23,10 +33,9 @@ const motivo = (e: unknown) =>
 async function push(env: Env, rpc: Rpc, email: string, a: Aviso) {
   const devices = (await rpc("push_targets", { email })) as Device[] | null
   if (!devices?.length) return
-  // Import dinámico: solo existe en Deno (los tests de Node no lo cargan).
-  const spec = "npm:web-push@3.6.7"
-  const webpush = (await import(/* @vite-ignore */ spec)).default
-  webpush.setVapidDetails(
+  const lib = webpush
+  if (!lib) throw Error("Sin librería de notificaciones")
+  lib.setVapidDetails(
     "mailto:hola@nosquedamos.com.ar",
     env("VAPID_PUBLIC_KEY"),
     env("VAPID_PRIVATE_KEY"),
@@ -34,7 +43,7 @@ async function push(env: Env, rpc: Rpc, email: string, a: Aviso) {
   const payload = JSON.stringify({ title: a.title, body: a.body, url: a.path, tag: a.id })
   const envios = await Promise.allSettled(
     devices.map((d) =>
-      webpush.sendNotification(
+      lib.sendNotification(
         { endpoint: d.endpoint, keys: { p256dh: d.p256dh, auth: d.auth } },
         payload,
         { TTL: 86400, urgency: "high" },
