@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { offerTurn, wantsOffer } from "../supabase/functions/whatsapp-bot/ofertas"
+import { offerTurn, readPrices, wantsOffer } from "../supabase/functions/whatsapp-bot/ofertas"
 import type { Job } from "../supabase/functions/whatsapp-bot/flow"
 
 const env = (name: string) =>
@@ -53,6 +53,66 @@ describe("Fechas Libres por WhatsApp", () => {
     await say("publicar")
     expect(rpc).toHaveBeenCalledWith("wa_publicar_oferta", { mid: "m1" })
     vi.useRealTimers()
+  })
+  it("lee los precios aunque el modelo no conteste", async () => {
+    vi.setSystemTime(new Date("2026-12-30T14:00:00Z"))
+    model({})
+    let state: Job["state"] = {
+      oferta: {
+        previous: {},
+        fields: {
+          name: "Departamento Salta",
+          locality: "Salta Capital",
+          dates: [{ from: "2027-01-19", to: "2027-01-27" }],
+        },
+      },
+    }
+    const say = async (text: string) => {
+      const r = await offerTurn(job(text, state), env, rpc, upload)
+      if (!r || "human" in r) throw Error("derivó a una persona")
+      state = r.state ?? state
+      return r.reply
+    }
+    expect(await say("$69000")).toContain("menos de $ 69.000")
+    expect(await say("$59000")).toContain("foto")
+    expect(await say("seguir")).toContain("ahora $ 59.000")
+    vi.useRealTimers()
+  })
+  it("entiende precio y descuento en la misma frase", async () => {
+    vi.setSystemTime(new Date("2026-12-30T14:00:00Z"))
+    model({})
+    const state: Job["state"] = {
+      oferta: {
+        previous: {},
+        fields: {
+          name: "A",
+          locality: "B",
+          dates: [{ from: "2027-01-19", to: "2027-01-27" }],
+        },
+      },
+    }
+    const r = await offerTurn(
+      job("$59000 es un Dpto p/ 2 personas y 10% de desc. por 3 noches o más", state),
+      env,
+      rpc,
+      upload,
+    )
+    if (!r || "human" in r) throw Error()
+    expect(r.state?.oferta?.fields.dates?.[0]).toMatchObject({ normal: 59000, price: 53100 })
+    vi.useRealTimers()
+  })
+  it("reconoce las formas comunes de escribir un precio", () => {
+    for (const [text, price] of [
+      ["$59000", 59000],
+      ["$ 59.000", 59000],
+      ["59 mil", 59000],
+      ["90k", 90000],
+      ["son 45.000 por noche", 45000],
+      ["20", 20],
+    ] as const)
+      expect(readPrices(text).price).toBe(price)
+    expect(readPrices("19 al 27 de enero").price).toBeUndefined()
+    expect(readPrices("10% de descuento").percent).toBe(10)
   })
   it("no repite lo mismo: a la tercera avisa a Fer", async () => {
     model({})
