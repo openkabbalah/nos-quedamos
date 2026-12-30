@@ -70,7 +70,7 @@ begin
  where id=o.id;
  -- Una fecha que se pisa con otra ya publicada la reemplaza.
  update public.offer_dates d set removed_at=now() where d.offer_id=o.id and d.removed_at is null
-   and daterange(d.starts,d.ends,'[)') && daterange(starts,ends,'[)');
+   and daterange(d.starts,d.ends,'[)') && daterange(panel_offer_publish.starts,panel_offer_publish.ends,'[)');
  perform private.offer_add(o.id,jsonb_build_array(jsonb_build_object('from',starts,'to',ends,'normal',normal,'price',price)));
 end $$;
 
