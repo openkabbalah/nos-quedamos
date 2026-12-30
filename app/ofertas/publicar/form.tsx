@@ -108,6 +108,10 @@ export function Form() {
         <input className={input} name="guests" type="number" min={1} max={100} />
       </label>
       <label>
+        Condiciones (opcional)
+        <input className={input} name="terms" maxLength={200} placeholder="Mínimo 2 noches" />
+      </label>
+      <label>
         Una foto (opcional, ayuda mucho)
         <input className="mt-1 block w-full" name="photo" type="file" accept="image/*" />
       </label>

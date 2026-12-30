@@ -101,6 +101,26 @@ describe("Fechas Libres por WhatsApp", () => {
     expect(r.state?.oferta?.fields.dates?.[0]).toMatchObject({ normal: 59000, price: 53100 })
     vi.useRealTimers()
   })
+  it("guarda las condiciones y las muestra antes de publicar", async () => {
+    vi.setSystemTime(new Date("2026-12-30T14:00:00Z"))
+    model({ terms: "Mínimo 2 noches" })
+    const state: Job["state"] = {
+      oferta: {
+        previous: {},
+        askedPhoto: true,
+        fields: {
+          name: "A",
+          locality: "B",
+          dates: [{ from: "2027-01-19", to: "2027-01-27", normal: 59000, price: 53100 }],
+        },
+      },
+    }
+    const r = await offerTurn(job("mínimo 2 noches", state), env, rpc, upload)
+    if (!r || "human" in r) throw Error()
+    expect(r.reply).toContain("Mínimo 2 noches")
+    expect(r.state?.oferta?.payload).toMatchObject({ terms: "Mínimo 2 noches" })
+    vi.useRealTimers()
+  })
   it("reconoce las formas comunes de escribir un precio", () => {
     for (const [text, price] of [
       ["$59000", 59000],

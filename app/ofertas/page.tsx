@@ -80,6 +80,7 @@ export default async function Page({
               <strong className="text-xl">{money(o.price)}</strong> por noche
               {o.perPerson && " y por persona"}
             </p>
+            {o.terms && <p className="text-sm text-neutral-700">{o.terms}</p>}
             <form action={"/ofertas/consultar/" + o.id} method="post" target="_blank">
               <button className="h-12 w-full rounded-xl bg-neutral-900 font-bold text-white">
                 Consultar por WhatsApp

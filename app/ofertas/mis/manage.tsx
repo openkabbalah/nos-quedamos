@@ -81,6 +81,8 @@ export function Manage() {
             className="h-11 rounded-xl border font-semibold"
             disabled={busy}
             onClick={() => {
+              const range = `${shortDate(d.from)} al ${shortDate(d.to)}`
+              if (!confirm(`¿Bajar las fechas del ${range}? Dejan de verse en la web.`)) return
               setBusy(true)
               void removeDate(token, d.id)
                 .then((record) => record && setOffer(record))
