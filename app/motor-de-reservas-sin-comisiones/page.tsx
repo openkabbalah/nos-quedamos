@@ -600,7 +600,7 @@ export default function SinComisiones() {
             <p className="mt-6 text-[#47606A]">
               En los dos planes hacemos la configuración inicial sin costo. Pagando el año, te
               regalamos dos meses.{" "}
-              <strong className="text-[#0B2A33]">Programa Fundadores:</strong> los primeros 10
+              <strong className="text-[#0B2A33]">Programa Fundadores:</strong> los primeros 30
               alojamientos pagan {ars(plans.base.founder)} (Base) o {ars(plans.pro.founder)}{" "}
               (Pro) por mes, con 30% de descuento de por vida, sujeto a cupos.
             </p>

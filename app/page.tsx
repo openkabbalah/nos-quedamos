@@ -44,7 +44,7 @@ async function foundersLeft() {
       .from("organizations")
       .select("id", { count: "exact", head: true })
       .not("founder_number", "is", null)
-    return count == null ? null : Math.max(0, 10 - count)
+    return count == null ? null : Math.max(0, 30 - count)
   } catch {
     return null
   }
@@ -88,7 +88,7 @@ const faqs = [
   ],
   [
     "¿Qué pasa después de los 15 días gratis?",
-    "Durante la prueba usás todo el plan Pro. Al terminar elegís Base o Pro. Si sos de los primeros 10, tenés 30% de descuento de por vida.",
+    "Durante la prueba usás todo el plan Pro. Al terminar elegís Base o Pro. Si sos de los primeros 30, tenés 30% de descuento de por vida.",
   ],
   [
     "¿Necesito tener página web?",
@@ -110,7 +110,7 @@ export default async function Portada() {
         logos={logos}
         left={left}
         founderLink={contact(
-          "Hola, quiero ser uno de los 10 fundadores de Nos Quedamos. Mi alojamiento es: ",
+          "Hola, quiero ser uno de los 30 fundadores de Nos Quedamos. Mi alojamiento es: ",
         )}
         planLinks={{
           Base: contact("Hola, quiero probar el plan Base de Nos Quedamos."),

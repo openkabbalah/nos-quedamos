@@ -154,19 +154,19 @@ export function Landing({
       f: i >= 5 && i <= 7 ? s.color : "#F5F8F9",
       c: i >= 5 && i <= 7 ? "#fff" : "#0B2A33",
     })),
-    cupos: Array.from({ length: 10 }, (_, i) =>
-      left !== null && i < 10 - left ? "#22D3EE" : "#D5E6EA",
+    cupos: Array.from({ length: 30 }, (_, i) =>
+      left !== null && i < 30 - left ? "#22D3EE" : "#D5E6EA",
     ),
     quedan:
       left === null
         ? ""
         : left === 0
           ? es
-            ? "Los 10 lugares ya tienen dueño. ¡Gracias!"
-            : "All 10 spots are taken. Thank you!"
+            ? "Los 30 lugares ya tienen dueño. ¡Gracias!"
+            : "All 30 spots are taken. Thank you!"
           : es
-            ? "Quedan " + left + " de 10 lugares"
-            : left + " of 10 spots left",
+            ? "Quedan " + left + " de 30 lugares"
+            : left + " of 30 spots left",
     persona: s.persona,
     cambiaPersona: (e: React.ChangeEvent<HTMLInputElement>) =>
       patch({ persona: e.target.value }),
@@ -1520,7 +1520,7 @@ export function Landing({
                   <div
                     style={{
                       display: "grid",
-                      gridTemplateColumns: "repeat(10,1fr)",
+                      gridTemplateColumns: "repeat(15,1fr)",
                       gap: "6px",
                     }}
                   >
