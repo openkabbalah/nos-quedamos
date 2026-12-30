@@ -1,4 +1,4 @@
-import { CalendarDays, MessageCircle, Tag } from "lucide-react"
+import { ArrowLeft, CalendarDays, MessageCircle, Tag } from "lucide-react"
 import Link from "next/link"
 import { MarketingPixel } from "@/components/analytics/meta-pixel"
 import { Logo } from "@/components/logo"
@@ -19,6 +19,12 @@ const STEPS = [
 export default function Page() {
   return (
     <main className="mx-auto grid max-w-md gap-6 px-4 py-8">
+      <Link
+        className="flex h-11 items-center gap-1.5 justify-self-start rounded-full bg-[#22D3EE] px-4 text-sm font-bold text-[#0B2A33]"
+        href="/ofertas"
+      >
+        <ArrowLeft aria-hidden className="size-5" /> Volver a las ofertas
+      </Link>
       <header className="grid gap-2 text-center">
         <p className="flex items-center justify-center gap-2 font-semibold">
           <Logo size={28} /> Fechas Libres · Nos Quedamos
@@ -55,7 +61,10 @@ export default function Page() {
         <p className="text-sm font-semibold">Publicar es gratis y no cobramos comisión.</p>
       </section>
       <Form />
-      <Link className="text-center text-sm underline" href="/ofertas">
+      <Link
+        className="flex h-12 items-center justify-center rounded-xl border-2 border-[#0B2A33] font-bold"
+        href="/ofertas"
+      >
         Ver las ofertas publicadas
       </Link>
       <MarketingPixel />

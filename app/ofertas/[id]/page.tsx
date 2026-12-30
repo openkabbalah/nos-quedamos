@@ -1,4 +1,4 @@
-import { CalendarDays, Check, MapPin, ShieldCheck } from "lucide-react"
+import { ArrowLeft, CalendarDays, Check, MapPin, ShieldCheck } from "lucide-react"
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
@@ -6,7 +6,7 @@ import { notFound } from "next/navigation"
 import { rpc } from "@/lib/booking-server"
 import { dateRange, sampleNights, saving } from "@/lib/offers"
 import { discount, money } from "../../../supabase/functions/_shared/offer"
-import { Brand, Footer } from "../brand"
+import { action, Brand, Footer } from "../brand"
 import type { PublicOffer } from "../types"
 
 export const dynamic = "force-dynamic"
@@ -50,8 +50,8 @@ export default async function Page({ params }: Props) {
       <header className="bg-[#0B2A33] text-white">
         <div className="mx-auto flex max-w-2xl items-center justify-between gap-2 px-4 py-4">
           <Brand />
-          <Link className="text-sm font-semibold underline" href="/ofertas">
-            Ver todas las ofertas
+          <Link className={action} href="/ofertas">
+            <ArrowLeft aria-hidden className="size-5" /> Ver ofertas
           </Link>
         </div>
       </header>
