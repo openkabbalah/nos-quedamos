@@ -11,6 +11,7 @@ type Aviso = {
   path: string
   attempts: number
   email: string | null
+  mail?: boolean
 }
 type Device = { endpoint: string; p256dh: string; auth: string }
 
@@ -66,6 +67,11 @@ export async function avisarDueno(env: Env, rpc: Rpc) {
       await push(env, rpc, email, a).catch((e) =>
         console.error("push al dueño: falló", motivo(e)),
       )
+    // Las notificaciones de los clientes ya tienen su correo aparte.
+    if (a.mail === false) {
+      await rpc("fer_aviso_listo", { aviso: a.id })
+      continue
+    }
     try {
       await sendNotice(
         env,
