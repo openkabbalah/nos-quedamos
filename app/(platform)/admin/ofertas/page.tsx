@@ -1,8 +1,11 @@
 import { revalidatePath } from "next/cache"
 import Link from "next/link"
 import type { Offer } from "@/app/ofertas/types"
+import { backend } from "@/lib/booking-server"
+import { validPhoto } from "../../../../supabase/functions/_shared/listing-photo"
 import { money, shortDate } from "../../../../supabase/functions/_shared/offer"
 import { admin } from "../acceso"
+import { Photos } from "./photos"
 
 async function moderate(form: FormData) {
   "use server"
@@ -12,6 +15,27 @@ async function moderate(form: FormData) {
     target: form.get("id"),
   })
   if (error) throw Error("No se pudo moderar la oferta.")
+  revalidatePath("/admin/ofertas")
+}
+
+async function savePhotos(form: FormData) {
+  "use server"
+  const client = await admin()
+  const id = String(form.get("id"))
+  const files = form.getAll("photo").filter((f): f is File => f instanceof File && f.size > 0)
+  if (!/^[0-9a-f-]{36}$/.test(id) || !files.length || files.length > 4)
+    throw Error("Elegí entre 1 y 4 fotos.")
+  for (const file of files) if (!(await validPhoto(file))) throw Error("Revisá las fotos.")
+  const bucket = backend().storage.from("property-photos")
+  const urls: string[] = []
+  for (const file of files) {
+    const path = "avisos/" + crypto.randomUUID() + ".jpg"
+    const { error } = await bucket.upload(path, file, { contentType: "image/jpeg" })
+    if (error) throw Error("No se pudo subir la foto.")
+    urls.push(bucket.getPublicUrl(path).data.publicUrl)
+  }
+  const { error } = await client.rpc("offer_photos", { target: id, urls })
+  if (error) throw Error("No se pudieron guardar las fotos.")
   revalidatePath("/admin/ofertas")
 }
 
@@ -48,6 +72,7 @@ export default async function Page() {
               {d.approved ? `publicada, ${d.clicks} consultas` : "pendiente"}
             </p>
           ))}
+          <Photos id={r.id} save={savePhotos} />
           <form action={moderate} className="flex flex-wrap gap-2">
             <input type="hidden" name="id" value={r.id} />
             {(r.dates.some((d) => !d.approved)
