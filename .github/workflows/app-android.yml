@@ -1,0 +1,56 @@
+name: App Android
+# Arma el APK de prueba y lo recorre en un emulador. No publica nada en Google Play.
+on:
+  push:
+    branches: [app-android]
+    paths: ["mobile/**", "lib/**", ".github/workflows/app-android.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npx expo prebuild --platform android --no-install
+      - run: cd android && ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,x86_64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nos-quedamos-apk
+          path: mobile/android/app/build/outputs/apk/release/app-release.apk
+      - name: Habilitar aceleración del emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - run: mkdir -p capturas
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_6
+          working-directory: mobile
+          script: python3 ci/recorrido.py android/app/build/outputs/apk/release/app-release.apk capturas || (adb logcat -d -s AndroidRuntime:E ReactNativeJS:V > capturas/errores.txt; exit 1)
+      # Las capturas (solo datos de ejemplo) quedan en una rama aparte para revisarlas.
+      - if: always()
+        run: |
+          cd capturas
+          git init -q -b app-capturas
+          git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Capturas de la app" || exit 0
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" app-capturas
