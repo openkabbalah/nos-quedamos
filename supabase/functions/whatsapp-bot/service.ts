@@ -6,6 +6,7 @@ import { demo } from "./conocimiento.ts"
 import { numeroFer, opcional, resumenFer, type DatosAviso } from "./fer.ts"
 import { BotError, diagnostic, logFailure } from "./errors.ts"
 import { sendNotice } from "../_shared/mail.ts"
+import { avisarDueno } from "./dueno.ts"
 import {
   sinFotos,
   baja,
@@ -516,6 +517,8 @@ export async function recordar(env: Env, rpc: Rpc) {
 }
 export async function drain(env: Env, rpc: Rpc, ticket = false) {
   if (!ticket) await wait(4100)
+  if (ticket)
+    await avisarDueno(env, rpc).catch(() => console.error("No se pudo avisar al dueño"))
   const start = Date.now()
   while (Date.now() - start < 45000) {
     const j = (await rpc("wa_lote", {})) as Job | null
