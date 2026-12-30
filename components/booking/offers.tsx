@@ -1,12 +1,15 @@
 import { ArrowDown, ShieldCheck } from "lucide-react"
 import type { Property, Option } from "@/lib/booking"
 import { pesos } from "@/lib/money"
+import { dateRange } from "@/lib/offers"
 
 const money = (s: string) => pesos(BigInt(s))
 const days = ["", "lun", "mar", "mié", "jue", "vie", "sáb", "dom"]
 function condition(o: NonNullable<Property["offers"]>[number]) {
   const c = o.conditions
   switch (o.kind) {
+    case "dates":
+      return "Del " + dateRange({ from: c.from!, to: c.to! })
     case "long_stay":
       return "Desde " + c.min_nights + " noches"
     case "early":
@@ -25,8 +28,10 @@ export function Offers({ p, open }: { p: Property; open: () => void }) {
         <strong className="text-[var(--ink)]">Promo disponible</strong>
         {p.offers.map((o, i) => (
           <p key={i}>
-            {o.name} · {condition(o)} · {o.amount ? money(o.amount) : o.percent + "%"} de
-            descuento
+            {o.name} · {condition(o)} ·{" "}
+            {o.kind === "dates"
+              ? money(o.amount!) + " la noche"
+              : (o.amount ? money(o.amount) : o.percent + "%") + " de descuento"}
           </p>
         ))}
       </div>
