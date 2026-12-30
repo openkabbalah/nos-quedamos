@@ -8,7 +8,11 @@ import { initPixel, track } from "@/lib/meta-pixel"
 
 function whatsapp(event: MouseEvent) {
   const link = event.target instanceof Element ? event.target.closest("a") : null
-  if (link?.protocol === "https:" && link.hostname === "wa.me") {
+  if (
+    link?.protocol === "https:" &&
+    link.hostname === "wa.me" &&
+    link.dataset.metaSkip === undefined
+  ) {
     // Solo etiquetas editoriales. El destino y el texto precargado pueden incluir datos personales.
     const form = ["/registro", "/embajadores"].includes(window.location.pathname)
       ? document.querySelector("#solicitud form")

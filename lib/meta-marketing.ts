@@ -17,6 +17,7 @@ export const marketingPaths = new Set([
   "/guia",
   "/registro",
   "/embajadores",
+  "/ofertas/publicar",
 ])
 
 export function clickCookie(url: URL) {

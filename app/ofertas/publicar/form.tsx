@@ -1,5 +1,6 @@
 "use client"
 import { useState } from "react"
+import { track } from "@/lib/meta-pixel"
 import { publish } from "../actions"
 import { Dates, input } from "../dates"
 
@@ -36,6 +37,7 @@ export function Form() {
       if (result.token) {
         setLink(location.origin + "/ofertas/mis#" + result.token)
         window.scrollTo(0, 0)
+        track("Lead", { content_name: "Fechas Libres publicada" })
       } else setError(result.error ?? "")
     } catch {
       setError("No se pudo enviar. Revisá la foto y la conexión.")
@@ -55,6 +57,7 @@ export function Form() {
           {link}
         </a>
         <a
+          data-meta-skip
           className="flex h-12 items-center justify-center rounded-xl bg-neutral-900 font-bold text-white"
           href={
             "https://wa.me/?text=" + encodeURIComponent("Mi enlace de Fechas Libres: " + link)
