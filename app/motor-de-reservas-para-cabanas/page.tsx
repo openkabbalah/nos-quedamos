@@ -591,7 +591,7 @@ export default function MotorParaCabanas() {
               Programa Fundadores
             </h3>
             <p className="mt-2 text-white/80">
-              Los primeros 10 alojamientos tienen 30% de descuento de por vida: Base a{" "}
+              Los primeros 30 alojamientos tienen 30% de descuento de por vida: Base a{" "}
               {ars(plans.base.founder)} y Pro a {ars(plans.pro.founder)} por mes. Sujeto a
               cupos disponibles.
             </p>

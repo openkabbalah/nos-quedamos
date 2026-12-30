@@ -89,7 +89,7 @@
     "empPro": "Empezar con Pro",
     "anual": "Pagando el año, te regalamos 2 meses",
     "tarjeta": "El abono se paga con tarjeta por Mercado Pago, en débito automático.",
-    "funT": "Los primeros 10 alojamientos construyen Nos Quedamos con nosotros.",
+    "funT": "Los primeros 30 alojamientos construyen Nos Quedamos con nosotros.",
     "quieroF": "Quiero mi lugar de fundador",
     "faqT": "Preguntas frecuentes",
     "demoA": "Agendá una demo",
@@ -346,7 +346,7 @@
       },
       {
         "q": "¿Qué pasa después de los 15 días gratis?",
-        "a": "Durante la prueba usás todo el plan Pro. Al terminar elegís Base o Pro. Si sos de los primeros 10, tenés 30% de descuento de por vida."
+        "a": "Durante la prueba usás todo el plan Pro. Al terminar elegís Base o Pro. Si sos de los primeros 30, tenés 30% de descuento de por vida."
       },
       {
         "q": "¿Necesito tener página web?",
@@ -489,7 +489,7 @@
     "empPro": "Start with Pro",
     "anual": "Pay yearly and get 2 months free",
     "tarjeta": "The fee is charged to your card through Mercado Pago, automatically.",
-    "funT": "The first 10 places build Nos Quedamos with us.",
+    "funT": "The first 30 places build Nos Quedamos with us.",
     "quieroF": "I want my founder spot",
     "faqT": "Frequently asked questions",
     "demoA": "Book a demo",
@@ -746,7 +746,7 @@
       },
       {
         "q": "What happens after the 15 free days?",
-        "a": "During the trial you use the whole Pro plan. Then you choose Base or Pro. The first 10 get 30% off for life."
+        "a": "During the trial you use the whole Pro plan. Then you choose Base or Pro. The first 30 get 30% off for life."
       },
       {
         "q": "Do I need a website?",
