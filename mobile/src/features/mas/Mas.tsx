@@ -65,9 +65,19 @@ export default function Mas() {
           "pricetag-outline",
           () => void openBrowserAsync(web + "/ofertas/publicar"),
         )}
+      {!cleaner &&
+        link("Grupos", "Pedidos de presupuesto", "people-circle-outline", go("/grupos"))}
+      {!cleaner &&
+        link("Experiencias", "Turnos y anotados", "calendar-outline", go("/experiencias"))}
       {owner && (
         <>
           <Section>Tu negocio</Section>
+          {link(
+            "Precios de feriados",
+            "Fines de semana largos que vienen",
+            "flame-outline",
+            go("/feriados"),
+          )}
           {link(
             "Reportes",
             "Ocupación, ingresos y canales",

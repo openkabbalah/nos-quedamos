@@ -196,6 +196,53 @@ export function demoApi(): Api {
   const readonly = "En el modo de prueba este cambio no se guarda."
   return {
     demo: true,
+    async groups() {
+      return [
+        {
+          id: "g1",
+          contact: "Grupo de ejemplo",
+          arrival: shift(localDate(new Date()), 20),
+          departure: shift(localDate(new Date()), 23),
+          people: 14,
+          units: 4,
+          spaces: "Quincho",
+          meals: "Desayuno",
+          status: "requested",
+          total: null,
+        },
+      ]
+    },
+    async offer() {
+      return "En el modo de prueba no se envían presupuestos."
+    },
+    async slots() {
+      return [
+        {
+          id: "s1",
+          name: "Cabalgata",
+          starts: shift(localDate(new Date()), 2) + "T13:00:00Z",
+          capacity: 8,
+          occupied: 3,
+          people: ["Familia de ejemplo × 3"],
+        },
+      ]
+    },
+    async alerts() {
+      return [
+        {
+          day: shift(localDate(new Date()), 12),
+          title: "Fin de semana largo · Cabaña para 4",
+          type: "t1",
+          price: 103500,
+        },
+      ]
+    },
+    async saveGuestData() {
+      return "En el modo de prueba estos datos no se guardan."
+    },
+    async askGuestData() {
+      return ""
+    },
     properties: async () => [
       { id, name: "Cabañas del Arroyo", slug: "cabanas-del-arroyo", role: "owner" },
     ],

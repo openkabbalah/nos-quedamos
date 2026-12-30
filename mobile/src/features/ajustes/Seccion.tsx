@@ -3,16 +3,12 @@ import * as ImagePicker from "expo-image-picker"
 import { useState } from "react"
 import { Image, Pressable, View } from "react-native"
 import {
-  initial,
-  parseSettings,
   roles,
   sections,
   type Field as Spec,
   type Row as Item,
   type SettingsData,
 } from "@lib/settings"
-import { localDate } from "@lib/dates"
-import { coordinates } from "@lib/property-media"
 import { useSession } from "@/core/session"
 import { color } from "@/core/theme"
 import { useLoad } from "@/core/useLoad"
@@ -33,6 +29,7 @@ import {
   Strong,
 } from "@/core/ui"
 import { DateField } from "@/core/DateField"
+import { start, startPoint, toFields, type Values } from "./fields"
 
 // Un solo formulario sirve para todos los ajustes: los campos y las validaciones son
 // los mismos que usa la web (lib/settings.ts).
@@ -46,8 +43,6 @@ const weekdays: [string, string][] = [
   ["6", "Sá"],
   ["7", "Do"],
 ]
-type Values = Record<string, string | string[]>
-
 export default function Seccion() {
   const { section } = useLocalSearchParams<{ section: string }>()
   const { api, property } = useSession()
@@ -121,23 +116,6 @@ export default function Seccion() {
   )
 }
 
-function start(section: string, row: Item, data: SettingsData): Values {
-  const values: Values = {}
-  for (const [key, , spec = "text", fallback] of sections[section][1]) {
-    const kind = spec.replace("!", "")
-    let v = initial(row, key, kind, fallback ?? "")
-    if (kind === "date" && !v && spec.endsWith("!")) v = localDate(new Date())
-    if (kind === "type" && !v) v = data.unit_types?.[0]?.id ?? ""
-    if (kind === "extra!" || (kind === "extra" && !v)) v = v || (data.extras?.[0]?.id ?? "")
-    if (kind === "days" || kind === "types") {
-      const raw = (row[key] ?? (row.conditions as Item | undefined)?.[key]) as
-        unknown[] | undefined
-      values[key] = (raw ?? []).map(String)
-    } else values[key] = v
-  }
-  return values
-}
-
 function Form({
   section,
   data,
@@ -154,9 +132,7 @@ function Form({
   const [message, setMessage] = useState("")
   const [saved, setSaved] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [point, setPoint] = useState(
-    row.lat != null && row.lng != null ? `${row.lat}, ${row.lng}` : "",
-  )
+  const [point, setPoint] = useState(() => startPoint(row))
   const set = (k: string, v: string | string[]) => {
     setSaved(false)
     setValues((current) => ({ ...current, [k]: v }))
@@ -167,20 +143,7 @@ function Form({
     setMessage("")
     setSaved(false)
     try {
-      // parseSettings espera un formulario web: alcanza con get, has y getAll.
-      const form = {
-        get: (k: string) => (Array.isArray(values[k]) ? values[k][0] : (values[k] ?? null)),
-        getAll: (k: string) => ([] as string[]).concat(values[k] ?? []),
-        has: (k: string) => values[k] === "true",
-      } as unknown as FormData
-      const fields = removing ? {} : parseSettings(section, form)
-      if (section === "location") {
-        // La base guarda el punto del mapa en cada envío: si no va, se borra.
-        const at = point.trim() ? coordinates(point.trim()) : null
-        if (point.trim() && !at) throw Error("Escribí las coordenadas como: -31.98, -64.56")
-        fields.lat = at?.lat ?? null
-        fields.lng = at?.lng ?? null
-      }
+      const fields = removing ? {} : toFields(section, values, point)
       const table = section === "photos" ? "properties" : section
       const item = single.includes(section) ? row.id : row.id || null
       const error = await api.saveSetting(property.id, table, item, fields, removing)

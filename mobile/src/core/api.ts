@@ -5,7 +5,9 @@ import type { Contact } from "@lib/guests"
 import type { Guest, Report } from "@lib/reports"
 import type { SettingsData } from "@lib/settings"
 import type { PlanData, ReviewsData } from "@lib/plan"
+import { localDate } from "@lib/dates"
 import { supabase } from "./supabase"
+import { holidayAlerts } from "./alerts"
 
 export type Stay = {
   type: string
@@ -18,7 +20,36 @@ export type Stay = {
 }
 export type Quote = { nights: number; total: string; deposit: string } | null
 
+export type Group = {
+  id: string
+  contact: string
+  arrival: string
+  departure: string
+  people: number
+  units: number
+  spaces: string | null
+  meals: string | null
+  status: string
+  total: number | null
+}
+export type Slot = {
+  id: string
+  name: string
+  starts: string
+  capacity: number
+  occupied: number
+  people: string[]
+}
+export type Alert = { day: string; title: string; type: string; price: number }
+
 export type Api = {
+  groups(p: string): Promise<Group[]>
+  offer(p: string, id: string, detail: string, pesos: number): Promise<string>
+  slots(p: string): Promise<Slot[]>
+  // Fines de semana largos de los próximos 30 días sin precio especial.
+  alerts(p: string): Promise<Alert[]>
+  saveGuestData(p: string, booking: string, data: Record<string, string>): Promise<string>
+  askGuestData(p: string, value: boolean): Promise<string>
   demo: boolean
   properties(): Promise<Property[]>
   calendar(p: string, d1: string, d2: string): Promise<CalendarData>
@@ -70,8 +101,102 @@ async function read<T>(name: string, args?: Record<string, unknown>) {
   return data as T
 }
 
+async function rows<T>(query: PromiseLike<{ data: unknown; error: unknown }>): Promise<T[]> {
+  const { data, error } = await query
+  if (error) throw Error("No pudimos consultar. Revisá tu conexión.")
+  return (data ?? []) as T[]
+}
+
+type SlotRow = {
+  id: string
+  starts_at: string
+  capacity: number
+  occupied: number
+  extras: { name: string }
+  experience_sales: { contact: string; quantity: number; amount: number }[]
+  booking_extras: {
+    quantity: number
+    bookings: { code: string; status: string; guests: { name: string } | null }
+  }[]
+}
+
 export const live: Api = {
   demo: false,
+  groups: (p) =>
+    rows<Group>(
+      supabase
+        .from("group_quotes")
+        .select("*")
+        .eq("property_id", p)
+        .order("created_at", { ascending: false }),
+    ),
+  async offer(p, id, detail, pesos) {
+    const { error } = await supabase
+      .from("group_quotes")
+      .update({ detail, total: pesos * 100, status: "offered" })
+      .eq("property_id", p)
+      .eq("id", id)
+    return failure(error)
+  },
+  async slots(p) {
+    const list = await rows<SlotRow>(
+      supabase
+        .from("extra_slots")
+        .select(
+          "*,extras(name),experience_sales(contact,quantity,amount),booking_extras(quantity,bookings(code,status,guests(name)))",
+        )
+        .eq("property_id", p)
+        .gte("starts_at", new Date(Date.now() - 86_400_000).toISOString())
+        .order("starts_at"),
+    )
+    return list.map((s) => ({
+      id: s.id,
+      name: s.extras.name,
+      starts: s.starts_at,
+      capacity: s.capacity,
+      occupied: s.occupied,
+      people: [
+        ...s.experience_sales.map((x) => `${x.contact} × ${x.quantity}`),
+        ...s.booking_extras
+          .filter((x) => !["expired", "cancelled"].includes(x.bookings.status))
+          .map((x) => `${x.bookings.code} · ${x.bookings.guests?.name ?? ""} × ${x.quantity}`),
+      ],
+    }))
+  },
+  async alerts(p) {
+    const today = localDate(new Date())
+    const [days, types, rates] = await Promise.all([
+      rows<{ day: string; name: string }>(
+        supabase
+          .from("holidays")
+          .select("day,name")
+          .eq("property_id", p)
+          .eq("long_weekend", true)
+          .gte("day", today)
+          .lte("day", localDate(new Date(Date.now() + 30 * 86_400_000))),
+      ),
+      rows<{ id: string; name: string; base_price: number | null }>(
+        supabase.from("unit_types").select("id,name,base_price").eq("property_id", p),
+      ),
+      rows<{ day: string; unit_type_id: string }>(
+        supabase
+          .from("rates")
+          .select("day,unit_type_id")
+          .eq("property_id", p)
+          .gte("day", today),
+      ),
+    ])
+    return holidayAlerts(days, types, rates)
+  },
+  async saveGuestData(p, booking, data) {
+    const { error } = await supabase.rpc("save_guest_data", { p, booking, data })
+    if (error?.code === "22023") return "Revisá el documento: el DNI lleva 7 u 8 números."
+    return failure(error)
+  },
+  async askGuestData(p, value) {
+    const { error } = await supabase.rpc("set_ask_guest_data", { p, value })
+    return failure(error)
+  },
   async properties() {
     await read("accept_team")
     return read<Property[]>("panel_properties")

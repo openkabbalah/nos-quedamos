@@ -49,6 +49,9 @@ function Gate() {
       <Stack.Screen name="reportes" options={{ title: "Reportes" }} />
       <Stack.Screen name="resenas" options={{ title: "Reseñas" }} />
       <Stack.Screen name="canales" options={{ title: "Airbnb y Booking" }} />
+      <Stack.Screen name="grupos" options={{ title: "Grupos" }} />
+      <Stack.Screen name="experiencias" options={{ title: "Experiencias" }} />
+      <Stack.Screen name="feriados" options={{ title: "Precios de feriados" }} />
       <Stack.Screen name="ajustes/index" options={{ title: "Ajustes" }} />
       <Stack.Screen name="ajustes/[section]" options={{ title: "Ajustes" }} />
     </Stack>

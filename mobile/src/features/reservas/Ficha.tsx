@@ -33,6 +33,7 @@ import {
   Strong,
   Title,
 } from "@/core/ui"
+import Factura from "./Factura"
 
 const methods: [string, string][] = [
   ["cash", "Efectivo"],
@@ -265,6 +266,8 @@ function Content({ b, units }: { b: Detail; units: { id: string; name: string }[
           />
         </Card>
       )}
+
+      <Factura b={b} readOnly={!owner} />
 
       <Section>Notas internas</Section>
       <Card>
