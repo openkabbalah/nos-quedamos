@@ -2,6 +2,9 @@ import { Heart } from "lucide-react"
 import Link from "next/link"
 import { Logo } from "@/components/logo"
 
+export const action =
+  "flex h-11 items-center gap-1.5 rounded-full bg-[#22D3EE] px-4 text-sm font-bold whitespace-nowrap text-[#0B2A33]"
+
 export function Brand() {
   return (
     <Link href="/" className="flex items-center gap-2 font-bold text-white">

@@ -1,11 +1,11 @@
-import { Ban, CalendarDays, MessageCircle, Percent, Tag } from "lucide-react"
+import { Ban, CalendarDays, MessageCircle, Percent, Plus, Tag } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { Logo } from "@/components/logo"
 import { rpc } from "@/lib/booking-server"
 import { dateRange, group, matches, pills, sampleNights, saving } from "@/lib/offers"
 import { discount, money, today } from "../../supabase/functions/_shared/offer"
-import { Brand, Footer } from "./brand"
+import { action, Brand, Footer } from "./brand"
 import type { PublicOffer } from "./types"
 
 export const dynamic = "force-dynamic"
@@ -41,8 +41,8 @@ export default async function Page({
         <div className="mx-auto grid max-w-3xl gap-4 px-4 py-6">
           <div className="flex items-center justify-between gap-2">
             <Brand />
-            <Link className="text-sm font-semibold underline" href="/ofertas/publicar">
-              Publicá gratis
+            <Link className={action} href="/ofertas/publicar">
+              <Plus aria-hidden className="size-5" /> Publicá gratis
             </Link>
           </div>
           <p className="flex items-center gap-2 text-sm font-bold tracking-widest text-[#22D3EE]">
@@ -67,7 +67,7 @@ export default async function Page({
           </ul>
         </div>
       </header>
-      <main className="mx-auto grid max-w-3xl gap-4 px-4 py-5">
+      <main className="mx-auto grid max-w-3xl grid-cols-1 gap-4 px-4 py-5">
         <h2 className="text-lg font-bold">¿Cuándo te querés ir?</h2>
         <nav aria-label="Fechas" className="flex flex-wrap gap-2">
           {pills(all, now).map((p) => (
@@ -75,7 +75,13 @@ export default async function Page({
               key={p.id}
               scroll={false}
               aria-current={cuando === p.id ? "true" : undefined}
-              href={{ query: { ...(p.id && { cuando: p.id }), ...(donde && { donde }) } }}
+              href={
+                "/ofertas?" +
+                new URLSearchParams({
+                  ...(p.id && { cuando: p.id }),
+                  ...(donde && { donde }),
+                })
+              }
               className={`flex h-11 items-center rounded-full border-2 px-4 text-sm font-bold ${
                 cuando === p.id
                   ? "border-[#0B2A33] bg-[#0B2A33] text-white"
