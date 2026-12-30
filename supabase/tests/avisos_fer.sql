@@ -1,4 +1,5 @@
 begin;
+delete from private.fer_avisos;
 insert into private.fer_destino values ('dueno@example.test');
 insert into public.offers(token_hash,name,locality,whatsapp,guests,photo,channel)
   values (repeat('a',64),'Cabaña aviso','Salta','+5493510000123',4,null,'web');
