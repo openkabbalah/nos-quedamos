@@ -27,6 +27,7 @@ const schema = z
     guests: z.number().int().min(1).max(100),
     dates: z.array(date).min(1).max(maxDates),
     perPerson: z.boolean(),
+    terms: z.string().trim().min(1).max(200),
     discountPercent: z.number().min(1).max(90),
     noEndDate: z.boolean(),
     answer: z.string().trim().min(1).max(500),
@@ -35,7 +36,7 @@ const schema = z
   })
   .partial()
 type Extracted = z.infer<typeof schema>
-type Fields = Pick<Extracted, "name" | "locality" | "guests" | "dates" | "perPerson">
+type Fields = Pick<Extracted, "name" | "locality" | "guests" | "dates" | "perPerson" | "terms">
 type Step = "name" | "locality" | "from" | "to" | "normal" | "price"
 export type OfferDraft = {
   previous: Estado
@@ -179,7 +180,7 @@ Recibís la pregunta que se le acaba de hacer (campo), lo ya cargado (actual) y 
 - dates: from es la entrada y to la salida, en AAAA-MM-DD. Sin año, la próxima vez que ocurra. "a partir del 6 de enero" o "desde el 6" es solo from. "del 10 al 15" son ambas. "todo enero" es 01-01 al 01-31. Máximo 5 rangos, y devolvé la lista completa.
 - noEndDate=true si no tiene fecha de fin ("no sé", "en adelante", "cuando quieran").
 - normal y price: pesos por noche, enteros. "90 mil", "90k" y "90" son 90000; "20" o "20 lucas" son 20000. Si campo es price, el número es el precio de oferta. Si campo es normal, es el precio normal. Si dice un porcentaje de descuento, usá discountPercent. "Al mismo precio" en fechas nuevas: repetí en ellas normal y price de las ya cargadas. Siempre los precios van dentro de dates.
-- Condiciones como mínimo de noches o "por 3 noches o más" no son un error: tomá los datos y en answer decí que la condición la arregla con el viajero.
+- terms: condiciones para acceder al precio, como mínimo de noches o "10% desde 3 noches", en una frase corta escrita para el viajero. No son un error: tomá también los demás datos. Si ya hay condiciones cargadas, devolvé la frase completa.
 - perPerson=true si cobra por persona; false si dice por cabaña, departamento, habitación o alojamiento.
 - guests: cuántas personas entran.
 - answer: solo si pregunta o duda algo sobre la publicación. Contestá en una o dos frases, sin hacer otra pregunta. Datos ciertos: publicar es gratis y sin comisión; la revisamos y se publica en el día en nosquedamos.com.ar/ofertas; el viajero escribe directo al WhatsApp del dueño y arreglan entre ellos la reserva, el pago, los horarios de entrada y salida y las condiciones; la foto es opcional; con un enlace privado se baja la oferta o se suman fechas. "Fechas libres" son los días que todavía no tiene reservados. Si no sabés la respuesta, decí que eso lo confirma Fer.
@@ -225,7 +226,7 @@ Recibís la pregunta que se le acaba de hacer (campo), lo ya cargado (actual) y 
 // Suma lo nuevo sin perder lo ya cargado.
 function merge(draft: OfferDraft, data: Extracted) {
   const f = draft.fields
-  for (const key of ["name", "locality", "guests", "perPerson"] as const)
+  for (const key of ["name", "locality", "guests", "perPerson", "terms"] as const)
     if (data[key] !== undefined) Object.assign(f, { [key]: data[key] })
   if (data.noEndDate) draft.openEnd = true
   if (data.dates || data.discountPercent || draft.openEnd) {
@@ -385,13 +386,14 @@ export async function offerTurn(
     new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token))),
     (b) => b.toString(16).padStart(2, "0"),
   ).join("")
-  const { name, locality, guests, perPerson } = draft.fields
+  const { name, locality, guests, perPerson, terms } = draft.fields
   draft.payload = {
     consent: true,
     name,
     locality,
     guests: guests ?? null,
     perPerson: perPerson ?? false,
+    terms: terms ?? null,
     photo,
     whatsapp: j.phone,
     channel: "whatsapp",
@@ -405,7 +407,7 @@ export async function offerTurn(
 
 🏡 ${name}
 📍 ${locality}${guests ? `\n👥 Hasta ${guests} personas` : ""}
-${dates.map((d) => `📅 ${shortDate(d.from)} al ${shortDate(d.to)}: antes ${money(d.normal)}, ahora ${money(d.price)} por noche${perPerson ? " y por persona" : ""} (${discount(d)}% menos)`).join("\n")}
+${dates.map((d) => `📅 ${shortDate(d.from)} al ${shortDate(d.to)}: antes ${money(d.normal)}, ahora ${money(d.price)} por noche${perPerson ? " y por persona" : ""} (${discount(d)}% menos)`).join("\n")}${terms ? `\nℹ️ ${terms}` : ""}
 📸 ${photo ? "Con foto" : "Sin foto"}
 📱 Las consultas te llegan a este WhatsApp.
 

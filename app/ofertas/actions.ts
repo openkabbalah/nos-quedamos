@@ -56,6 +56,8 @@ export async function publish(form: FormData) {
     return { error: "Revisá la cantidad de personas." }
   if (form.get("consent") !== "on")
     return { error: "Necesitamos tu autorización para publicar la oferta." }
+  const terms = text("terms")
+  if (terms.length > 200) return { error: "Las condiciones pueden tener hasta 200 letras." }
   const parsed = dates(form)
   if (!parsed.list) return { error: parsed.error }
   const file = form.get("photo")
@@ -82,6 +84,7 @@ export async function publish(form: FormData) {
         locality,
         whatsapp,
         guests,
+        terms,
         photo,
         channel: "web",
         dates: parsed.list,

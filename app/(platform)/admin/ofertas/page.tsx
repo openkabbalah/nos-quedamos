@@ -36,6 +36,7 @@ export default async function Page() {
           <p>
             {r.whatsapp} · {r.channel === "web" ? "Web" : "WhatsApp"}
           </p>
+          {r.terms && <p>Condiciones: {r.terms}</p>}
           {r.photo && (
             <a className="underline" href={r.photo} target="_blank" rel="noopener noreferrer">
               Ver foto
