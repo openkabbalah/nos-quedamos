@@ -124,6 +124,23 @@ end $$;
 rollback;
 
 begin;
+do $$
+declare l uuid; t timestamptz:='2026-12-21 11:00:00+00'; estado jsonb;
+begin
+ foreach estado in array array['{"paso":"fotos"}','{"oferta":{"previous":{},"linkSent":true}}']::jsonb[] loop
+   delete from leads where whatsapp='+5493510000044';
+   insert into leads(whatsapp,origen,bot_activo,bot_estado) values('+5493510000044','bot',true,estado) returning id into l;
+   insert into lead_mensajes(lead_id,direccion,autor,texto,created_at) values
+     (l,'in','lead','Hola',t-interval '4 hours'),(l,'out','bot','Seguimos',t-interval '3 hours');
+   if not exists(select from private.wa_candidatos(t) where lead=l) then raise exception 'Falta recordatorio %',estado; end if;
+ end loop;
+ insert into offers(token_hash,name,locality,whatsapp,channel)
+ values(repeat('a',64),'Prueba','Córdoba','+5493510000044','web');
+ if exists(select from private.wa_candidatos(t) where lead=l) then raise exception 'Ya había publicado'; end if;
+end $$;
+rollback;
+
+begin;
 set local timezone='America/Argentina/Cordoba';
 do $$
 declare caso record; l uuid; t timestamptz:='2026-12-19 20:45'; resultado jsonb;

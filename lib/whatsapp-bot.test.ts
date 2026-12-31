@@ -1256,6 +1256,21 @@ it("responde la pregunta pendiente sin volver a pedir permiso al confirmar", asy
     ),
   ).toMatchObject({ op: "estado", reply: "Es tu motor de reservas." })
 })
+it.each([
+  ["fotos", "LISTO"],
+  ["oferta", "fechas libres"],
+])("el recordatorio de %s retoma lo pendiente", async (paso, esperado) => {
+  const fetch = vi.fn().mockResolvedValue(Response.json({ messages: [{ id: "out" }] }))
+  vi.stubGlobal("fetch", fetch)
+  const rpc = vi.fn().mockResolvedValueOnce({
+    ...job,
+    paso,
+    at: Date.now() - 7200000,
+    hasta: Date.now() + 60000,
+  })
+  await recordar(env, rpc)
+  expect(JSON.parse(fetch.mock.calls[0][1].body).text.body).toContain(esperado)
+})
 it.each(["nombre", "localidad", "consentir"])(
   "el único recordatorio de %s aporta la demo",
   async (paso) => {
