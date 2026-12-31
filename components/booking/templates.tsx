@@ -250,7 +250,9 @@ export function GaleriaTemplate(props: TemplateProps) {
               ))}
           </div>
           <p className="border-b py-8 leading-7 whitespace-pre-line">{p.description}</p>
-          <h2 className="mt-8 mb-5 text-[22px]">Elegí dónde quedarte</h2>
+          <h2 id="alojamientos" className="mt-8 mb-5 text-[22px]">
+            Elegí dónde quedarte
+          </h2>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
             {p.types.map((t, i) => (
               <UnitTile
@@ -374,7 +376,9 @@ export function ExplorarTemplate(props: TemplateProps) {
           </span>
         ))}
       </div>
-      <h2 className="mt-10 text-2xl font-extrabold">Nuestros alojamientos</h2>
+      <h2 id="alojamientos" className="mt-10 text-2xl font-extrabold">
+        Nuestros alojamientos
+      </h2>
       <p className="mb-6 text-muted-foreground">
         Elegí tus fechas y te mostramos cuáles están libres y el precio final.
       </p>
@@ -445,7 +449,9 @@ export function CompactaTemplate(props: TemplateProps) {
         ))}
       </div>
       <Direct />
-      <h2 className="mt-7 mb-4 text-xl">Alojamientos</h2>
+      <h2 id="alojamientos" className="mt-7 mb-4 text-xl">
+        Alojamientos
+      </h2>
       <div className="-mr-4 flex snap-x gap-4 overflow-x-auto pr-4 pb-2 [scrollbar-width:none] sm:-mr-7">
         {p.types.map((t, i) => (
           <div key={t.id} className="w-60 shrink-0 snap-start">
