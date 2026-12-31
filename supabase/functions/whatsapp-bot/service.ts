@@ -489,13 +489,17 @@ export async function recordar(env: Env, rpc: Rpc) {
   if (!j) return false
   if ("manual" in j) return true
   const mensaje =
-    j.paso === "nombre"
-      ? "Si querés, te armo una demo con tu alojamiento para que veas cómo funciona, sin costo ni compromiso. La carga la hacemos nosotros: te hago un par de preguntas por acá y listo, en unos 5 minutos. Muy simple 🙌\n\n¿Te la preparo?"
-      : j.paso === "localidad"
-        ? "Mirá cómo se ven las fechas libres y el precio final: " +
-          demo +
-          "\nCon la localidad de tu alojamiento seguimos armando el borrador."
-        : "¿Te quedó alguna duda sobre la prueba? Mirá este ejemplo: " + demo
+    j.paso === "fotos"
+      ? "¿Pudiste juntar las fotos? Mandámelas por acá cuando quieras. Si preferís seguir sin fotos, escribí LISTO 📸"
+      : j.paso === "oferta"
+        ? "¿Pudiste cargar tus fechas libres? Si se te complica, respondeme por acá y te ayudamos 🏡"
+        : j.paso === "nombre"
+          ? "Si querés, te armo una demo con tu alojamiento para que veas cómo funciona, sin costo ni compromiso. La carga la hacemos nosotros: te hago un par de preguntas por acá y listo, en unos 5 minutos. Muy simple 🙌\n\n¿Te la preparo?"
+          : j.paso === "localidad"
+            ? "Mirá cómo se ven las fechas libres y el precio final: " +
+              demo +
+              "\nCon la localidad de tu alojamiento seguimos armando el borrador."
+            : "¿Te quedó alguna duda sobre la prueba? Mirá este ejemplo: " + demo
   let externo: string | null = null
   try {
     externo = await enviar(
