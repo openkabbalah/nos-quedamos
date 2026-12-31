@@ -62,3 +62,23 @@ export async function removeOffer(p: string, id: string) {
   const { error } = await (await client()).rpc("panel_offer_remove", { p, target: id })
   if (error) throw Error("No se pudo bajar la oferta")
 }
+
+export type LooseOffer = {
+  id: string
+  name: string
+  pending: boolean
+  dates: { from: string; to: string; price: number }[]
+}
+
+export async function loadLoose(p: string) {
+  const { data, error } = await (await client()).rpc("panel_offers_loose", { p })
+  if (error) return []
+  return data as LooseOffer[]
+}
+
+export async function claimOffer(p: string, id: string, unit: string) {
+  const { error } = await (
+    await client()
+  ).rpc("panel_offer_claim", { p, target: id, unit_type: unit })
+  if (error) throw Error("No se pudo enviar el pedido")
+}

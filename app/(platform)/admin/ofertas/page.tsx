@@ -18,6 +18,26 @@ async function moderate(form: FormData) {
   revalidatePath("/admin/ofertas")
 }
 
+async function decide(form: FormData) {
+  "use server"
+  const client = await admin()
+  const { error } = await client.rpc("offer_claim_decide", {
+    target: form.get("id"),
+    ok: form.get("ok") === "si",
+  })
+  if (error) throw Error("No se pudo resolver el pedido.")
+  revalidatePath("/admin/ofertas")
+}
+
+type Claim = {
+  id: string
+  name: string
+  whatsapp: string
+  property: string
+  propertyWhatsapp: string
+  unit: string
+}
+
 async function savePhotos(form: FormData) {
   "use server"
   const client = await admin()
@@ -44,6 +64,7 @@ export default async function Page() {
   const { data, error } = await client.rpc("offer_moderate", { action: "list", target: null })
   if (error) throw Error("No se pudieron consultar las ofertas.")
   const rows = data as Offer[]
+  const claims = ((await client.rpc("offer_claims")).data ?? []) as Claim[]
   return (
     <main className="mx-auto grid max-w-3xl gap-6 px-4 py-10">
       <Link href="/admin">← Administración</Link>
@@ -52,6 +73,26 @@ export default async function Page() {
         {rows.length} alojamientos · {rows.filter((r) => r.channel === "web").length} por la
         web · {rows.filter((r) => r.channel === "whatsapp").length} por WhatsApp
       </p>
+      {claims.map((c) => (
+        <form key={c.id} action={decide} className="grid gap-2 rounded-2xl border-2 p-4">
+          <input type="hidden" name="id" value={c.id} />
+          <p className="font-bold">Pide vincular su oferta</p>
+          <p>
+            Oferta: {c.name} · {c.whatsapp}
+          </p>
+          <p>
+            Sistema: {c.property} ({c.unit}) · {c.propertyWhatsapp}
+          </p>
+          <div className="flex gap-2">
+            <button name="ok" value="si" className="rounded-lg border px-4 py-2 font-semibold">
+              Aprobar
+            </button>
+            <button name="ok" value="no" className="rounded-lg border px-4 py-2 font-semibold">
+              Rechazar
+            </button>
+          </div>
+        </form>
+      ))}
       {rows.map((r) => (
         <article key={r.id} className="grid gap-2 rounded-2xl border p-4 wrap-anywhere">
           <p className="font-bold">

@@ -1,9 +1,12 @@
 "use client"
 import { useCallback, useEffect, useState } from "react"
 import {
+  claimOffer,
+  loadLoose,
   loadOffers,
   publishOffer,
   removeOffer,
+  type LooseOffer,
   type PanelOffers,
 } from "@/app/(panel)/panel/offers"
 import { addDays, gap, pick } from "@/lib/offer-calendar"
@@ -16,6 +19,8 @@ const none = { from: "", to: "" }
 
 export function Offers({ p }: { p: string }) {
   const [data, setData] = useState<PanelOffers>()
+  const [loose, setLoose] = useState<LooseOffer[]>([])
+  const [claimUnit, setClaimUnit] = useState("")
   const [form, setForm] = useState(false)
   const [type, setType] = useState("")
   const [month, setMonth] = useState("")
@@ -27,8 +32,11 @@ export function Offers({ p }: { p: string }) {
 
   const refresh = useCallback(
     () =>
-      loadOffers(p)
-        .then(setData)
+      Promise.all([loadOffers(p), loadLoose(p)])
+        .then(([offers, found]) => {
+          setData(offers)
+          setLoose(found)
+        })
         .catch(() => setError("No se pudieron leer las ofertas.")),
     [p],
   )
@@ -104,6 +112,47 @@ export function Offers({ p }: { p: string }) {
               </button>
             </div>
           )}
+          {loose.map((o) => (
+            <div key={o.id} className="grid gap-2 rounded-2xl border-2 border-[#22D3EE] p-4">
+              <p className="font-bold">Encontramos una oferta tuya: {o.name}</p>
+              {o.dates.map((d) => (
+                <p key={d.from} className="text-sm">
+                  {dateRange(d)} · {money(d.price)} la noche
+                </p>
+              ))}
+              {o.pending ? (
+                <p className="text-sm">Pedido enviado. Te la sumamos apenas la revisemos.</p>
+              ) : (
+                <>
+                  {data.types.length > 1 && (
+                    <select
+                      aria-label="¿A qué unidad corresponde?"
+                      className="rounded-xl border p-3"
+                      value={claimUnit || unit.id}
+                      onChange={(e) => setClaimUnit(e.target.value)}
+                    >
+                      {data.types.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.name}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                  <button
+                    type="button"
+                    className={chip + "border-[#0E7490]"}
+                    onClick={() =>
+                      claimOffer(p, o.id, claimUnit || unit.id)
+                        .then(refresh)
+                        .catch(() => setError("No se pudo enviar el pedido."))
+                    }
+                  >
+                    Sumarla a mi sistema
+                  </button>
+                </>
+              )}
+            </div>
+          ))}
           <h2 className="font-semibold">Tus ofertas</h2>
           {!data.offers.length && <p className="text-sm">Todavía no publicaste ninguna.</p>}
           {data.offers.map((o) => (
