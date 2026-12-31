@@ -55,6 +55,8 @@ import { Plan } from "./plan"
 import { ReviewsPanel } from "./reviews-panel"
 import { Reports } from "./reports"
 import { Offers } from "./offers"
+import { Help } from "./help"
+import { pages } from "@/lib/help"
 import "./panel.css"
 
 const navigation = [
@@ -426,6 +428,9 @@ function Workspace({
             </Button>
           )}
         </header>
+        {pages[page] && (
+          <p className="-mt-4 mb-5 max-w-2xl text-sm text-muted-foreground">{pages[page]}</p>
+        )}
         {page === "Inicio" && (
           <button
             className="mb-4 flex min-h-12 w-full items-center gap-3 rounded-xl border bg-[#E6FBFE] px-4 text-base font-semibold text-[#075E6E] hover:underline"
@@ -488,25 +493,28 @@ function Workspace({
                   {u.arrival ? "Llegada hoy · " : ""}
                   {u.departure ? "Salida hoy" : ""}
                 </p>
-                <select
-                  aria-label={"Estado " + u.name}
-                  value={u.status}
-                  disabled={busy || (!owner && !cleaner)}
-                  onChange={(e) =>
-                    save({
-                      action: "clean",
-                      unit: u.unit_id,
-                      status: e.target.value,
-                      notes: u.notes ?? "",
-                    })
-                  }
-                >
-                  {Object.entries(cleaningStates).map(([k, v]) => (
-                    <option key={k} value={k}>
-                      {v}
-                    </option>
-                  ))}
-                </select>
+                <div className="flex items-center gap-2">
+                  <select
+                    aria-label={"Estado " + u.name}
+                    value={u.status}
+                    disabled={busy || (!owner && !cleaner)}
+                    onChange={(e) =>
+                      save({
+                        action: "clean",
+                        unit: u.unit_id,
+                        status: e.target.value,
+                        notes: u.notes ?? "",
+                      })
+                    }
+                  >
+                    {Object.entries(cleaningStates).map(([k, v]) => (
+                      <option key={k} value={k}>
+                        {v}
+                      </option>
+                    ))}
+                  </select>
+                  <Help topic="cleaning.status" />
+                </div>
                 {u.notes}
               </article>
             ))}

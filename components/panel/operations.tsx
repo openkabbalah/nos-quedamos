@@ -26,7 +26,12 @@ export function Operations({ p, page, epoch }: { p: string; page: string; epoch:
   return (
     <section className="mb-4 grid gap-3 [&_article]:rounded-xl [&_article]:border [&_article]:bg-white [&_article]:p-4 [&_form]:grid [&_form]:gap-2 [&_input]:border [&_input]:p-2">
       {message && <p role="status">{message}</p>}
-      {data?.slots?.length === 0 && <p>Creá turnos desde Ajustes para ver la agenda.</p>}
+      {data?.slots?.length === 0 && (
+        <p>
+          Todavía no hay turnos. Creá en Ajustes un extra que se cobre por turno y sumale días
+          y horarios.
+        </p>
+      )}
       {data?.slots?.map((s) => (
         <article key={s.id}>
           <h2>

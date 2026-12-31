@@ -12,6 +12,7 @@ import {
 import { addDays, gap, pick } from "@/lib/offer-calendar"
 import { discount, money } from "@/supabase/functions/_shared/offer"
 import { dateRange } from "@/lib/offers"
+import { Help, WithHelp } from "./help"
 
 const chip = "h-11 rounded-full border-2 px-4 text-sm font-bold "
 const primary = "h-13 rounded-full bg-[#22D3EE] px-5 py-3 font-extrabold text-[#0B2A33]"
@@ -271,16 +272,20 @@ export function Offers({ p }: { p: string }) {
               )
             })}
           </div>
-          <label className="grid gap-1 text-sm font-bold">
-            Precio normal por noche
-            <input
-              className="rounded-xl border p-3 text-base font-normal"
-              inputMode="numeric"
-              value={normal || unit.price || ""}
-              onChange={(e) => setNormal(e.target.value.replace(/\D/g, ""))}
-            />
-          </label>
-          <p className="text-sm font-bold">¿Cuánto descuento?</p>
+          <WithHelp topic="offers.price">
+            <label className="grid gap-1 text-sm font-bold">
+              Precio normal por noche
+              <input
+                className="rounded-xl border p-3 text-base font-normal"
+                inputMode="numeric"
+                value={normal || unit.price || ""}
+                onChange={(e) => setNormal(e.target.value.replace(/\D/g, ""))}
+              />
+            </label>
+          </WithHelp>
+          <p className="flex items-center gap-2 text-sm font-bold">
+            ¿Cuánto descuento? <Help topic="offers.discount" />
+          </p>
           <div className="flex flex-wrap items-center gap-2">
             {[10, 20, 30].map((n) => (
               <button

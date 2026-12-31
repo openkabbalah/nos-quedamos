@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation"
 import { Plus, Pencil, Trash2, ExternalLink } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useSource } from "./source"
+import { WithHelp } from "./help"
+import { tabs } from "@/lib/help"
 import {
   sections,
   initial,
@@ -55,71 +57,79 @@ function Fields({ section, row, data }: { section: string; row: Row; data: Setti
                   }
                 : options
         const props = { name: key, required, defaultValue: value }
+        const topic = section + "." + key
         if (input === "check")
           return (
-            <label className="flex items-center gap-2 text-sm" key={key}>
-              <input
-                name={key}
-                type="checkbox"
-                role={key === "directory_opt_in" ? "switch" : undefined}
-                defaultChecked={value === "true"}
-                onChange={(e) => {
-                  if (key === "reset") setReset(e.target.checked)
-                }}
-              />
-              {label}
-            </label>
+            <WithHelp topic={topic} key={key}>
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  name={key}
+                  type="checkbox"
+                  role={key === "directory_opt_in" ? "switch" : undefined}
+                  defaultChecked={value === "true"}
+                  onChange={(e) => {
+                    if (key === "reset") setReset(e.target.checked)
+                  }}
+                />
+                {label}
+              </label>
+            </WithHelp>
           )
         if (input === "days" || input === "types")
           return (
-            <fieldset key={key} className="col-span-full flex flex-wrap gap-3 text-sm">
-              <legend className="mb-2 font-medium">{label}</legend>
-              {Object.entries(choices ?? {}).map(([id, title]) => (
-                <label className="flex items-center gap-2" key={id}>
-                  <input
-                    type="checkbox"
-                    name={key}
-                    defaultChecked={value.split("\n").includes(id)}
-                    value={id}
-                  />
-                  {title}
-                </label>
-              ))}
-            </fieldset>
+            <WithHelp topic={topic} key={key} className="col-span-full">
+              <fieldset className="flex flex-wrap gap-3 text-sm">
+                <legend className="mb-2 font-medium">{label}</legend>
+                {Object.entries(choices ?? {}).map(([id, title]) => (
+                  <label className="flex items-center gap-2" key={id}>
+                    <input
+                      type="checkbox"
+                      name={key}
+                      defaultChecked={value.split("\n").includes(id)}
+                      value={id}
+                    />
+                    {title}
+                  </label>
+                ))}
+              </fieldset>
+            </WithHelp>
           )
         const numeric = ["money", "number", "percent", "positive"].includes(input)
         return (
-          <label
+          <WithHelp
+            topic={topic}
             key={key}
             className={["area", "list", "tiers"].includes(input) ? "col-span-full" : ""}
           >
-            {label}
-            {choices ? (
-              <select
-                {...props}
-                onChange={(e) => {
-                  if (key === "kind") setKind(e.target.value)
-                }}
-              >
-                {!required && <option value="">Todos los tipos</option>}
-                {Object.entries(choices).map(([id, title]) => (
-                  <option value={id} key={id}>
-                    {title}
-                  </option>
-                ))}
-              </select>
-            ) : ["area", "list", "tiers"].includes(input) ? (
-              <textarea {...props} rows={3} />
-            ) : (
-              <input
-                {...props}
-                type={numeric ? "number" : input}
-                min={input === "positive" ? 1 : numeric ? 0 : undefined}
-                max={input === "percent" ? 100 : key === "batch" ? 200 : undefined}
-                step={["money", "percent"].includes(input) ? 0.01 : undefined}
-              />
-            )}
-          </label>
+            <label>
+              {label}
+              {choices ? (
+                <select
+                  {...props}
+                  onChange={(e) => {
+                    if (key === "kind") setKind(e.target.value)
+                  }}
+                >
+                  {!required && <option value="">Todos los tipos</option>}
+                  {Object.entries(choices).map(([id, title]) => (
+                    <option value={id} key={id}>
+                      {title}
+                    </option>
+                  ))}
+                </select>
+              ) : ["area", "list", "tiers"].includes(input) ? (
+                <textarea {...props} rows={3} />
+              ) : (
+                <input
+                  {...props}
+                  type={numeric ? "number" : input}
+                  min={input === "positive" ? 1 : numeric ? 0 : undefined}
+                  max={input === "percent" ? 100 : key === "batch" ? 200 : undefined}
+                  step={["money", "percent"].includes(input) ? 0.01 : undefined}
+                />
+              )}
+            </label>
+          </WithHelp>
         )
       })}
     </div>
@@ -311,7 +321,18 @@ export function Settings({
             )
           )}
         </div>
+        {tabs[tab] && !standalone && <p className="text-sm">{tabs[tab][0]}</p>}
         {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
+        {!single && (
+          <a
+            className="flex w-fit items-center gap-1 text-sm text-link"
+            href={url}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Ver cómo lo ve el huésped <ExternalLink size={16} />
+          </a>
+        )}
         {message && (
           <p role="status" className="rounded-lg bg-secondary p-3 text-sm">
             {message}
@@ -449,7 +470,9 @@ export function Settings({
                 Exportar códigos
               </button>
             )}
-            {!list.length && <p className="text-sm">Todavía no hay registros.</p>}
+            {!list.length && (
+              <p className="text-sm">{tabs[tab]?.[1] ?? "Todavía no hay registros."}</p>
+            )}
             {list.map((i) => (
               <div
                 key={i.id}
