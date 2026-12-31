@@ -309,7 +309,7 @@ export function Details({ p, compact = false }: { p: Property; compact?: boolean
       )}
       <Reviews p={p} />
       {point && (
-        <section className="my-7 space-y-3">
+        <section id="ubicacion" className="my-7 space-y-3">
           <h2 className="text-2xl">Ubicación</h2>
           {p.location && <p>{p.location}</p>}
           <iframe

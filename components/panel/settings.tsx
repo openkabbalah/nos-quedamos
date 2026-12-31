@@ -300,7 +300,7 @@ export function Settings({
           {single ? (
             <a
               className="flex items-center gap-1 text-sm text-link"
-              href={url}
+              href={url + (tab === "location" ? "#ubicacion" : "")}
               target="_blank"
               rel="noreferrer"
             >
@@ -323,14 +323,18 @@ export function Settings({
         </div>
         {tabs[tab] && !standalone && <p className="text-sm">{tabs[tab][0]}</p>}
         {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
-        {!single && (
+        {/* Solo donde hay una sección del sitio que muestre lo que se está cargando. */}
+        {(tab === "unit_types" || (tab === "promotions" && list.some((i) => i.active))) && (
           <a
             className="flex w-fit items-center gap-1 text-sm text-link"
-            href={url}
+            href={url + (tab === "promotions" ? "#ofertas" : "#alojamientos")}
             target="_blank"
             rel="noreferrer"
           >
-            Ver cómo lo ve el huésped <ExternalLink size={16} />
+            {tab === "promotions"
+              ? "Ver tus promos en la página"
+              : "Ver tus alojamientos en la página"}{" "}
+            <ExternalLink size={16} />
           </a>
         )}
         {message && (

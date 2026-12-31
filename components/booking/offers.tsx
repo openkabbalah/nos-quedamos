@@ -23,7 +23,10 @@ function condition(o: NonNullable<Property["offers"]>[number]) {
 export function Offers({ p, open }: { p: Property; open: () => void }) {
   if (!p.offers?.length) return null
   return (
-    <section className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-secondary px-5 py-4 text-sm">
+    <section
+      id="ofertas"
+      className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-secondary px-5 py-4 text-sm"
+    >
       <div>
         <strong className="text-[var(--ink)]">Promo disponible</strong>
         {p.offers.map((o, i) => (
