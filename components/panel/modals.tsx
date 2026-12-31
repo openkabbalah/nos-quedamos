@@ -1,3 +1,4 @@
+import { Help, WithHelp } from "./help"
 import { IcalDetails } from "./ical-detail"
 import { ManualQuote, type ManualStay } from "./manual-quote"
 import { phoneKey } from "@/lib/guests"
@@ -177,7 +178,10 @@ export function EditorModal({
         <fieldset disabled={busy} className="grid gap-4 p-5">
           {!rate && (
             <>
-              <div className="flex gap-2">
+              <div className="flex items-center gap-2">
+                <span className="order-last">
+                  <Help topic="booking.type" />
+                </span>
                 {["Reserva", "Bloqueo"].map((text, i) => (
                   <Button
                     key={text}
@@ -189,16 +193,22 @@ export function EditorModal({
                   </Button>
                 ))}
               </div>
-              <label>
-                Unidad
-                <select name="unit" defaultValue={e.unit} required>
-                  {data.units.map((u) => (
-                    <option key={u.id} disabled={u.cleaning === "out_of_service"} value={u.id}>
-                      {u.name} · {data.types.find((t) => t.id === u.type)?.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <WithHelp topic="booking.unit">
+                <label>
+                  Unidad
+                  <select name="unit" defaultValue={e.unit} required>
+                    {data.units.map((u) => (
+                      <option
+                        key={u.id}
+                        disabled={u.cleaning === "out_of_service"}
+                        value={u.id}
+                      >
+                        {u.name} · {data.types.find((t) => t.id === u.type)?.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </WithHelp>
             </>
           )}
           <div className="pair">
@@ -218,21 +228,25 @@ export function EditorModal({
           </div>
           {rate ? (
             <div className="pair">
-              <label>
-                Precio por noche ($)
-                <input
-                  name="price"
-                  type="number"
-                  required
-                  min="0"
-                  step="0.01"
-                  defaultValue={e.rate.price ? decimal(e.rate.price) : ""}
-                />
-              </label>
-              <label>
-                Estadía mínima
-                <input name="min" type="number" min="1" required defaultValue={e.rate.min} />
-              </label>
+              <WithHelp topic="booking.price">
+                <label>
+                  Precio por noche ($)
+                  <input
+                    name="price"
+                    type="number"
+                    required
+                    min="0"
+                    step="0.01"
+                    defaultValue={e.rate.price ? decimal(e.rate.price) : ""}
+                  />
+                </label>
+              </WithHelp>
+              <WithHelp topic="booking.min">
+                <label>
+                  Estadía mínima
+                  <input name="min" type="number" min="1" required defaultValue={e.rate.min} />
+                </label>
+              </WithHelp>
             </div>
           ) : blocking ? (
             <label>
@@ -259,24 +273,26 @@ export function EditorModal({
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    <label>
-                      Buscar cliente existente
-                      <input
-                        type="search"
-                        autoComplete="off"
-                        value={query}
-                        placeholder="Nombre, WhatsApp, email o DNI"
-                        onFocus={() => {
-                          if (!guests) {
-                            fail(false)
-                            void loadGuests(propertyId)
-                              .then(setGuests)
-                              .catch(() => fail(true))
-                          }
-                        }}
-                        onChange={(e) => search(e.target.value)}
-                      />
-                    </label>
+                    <WithHelp topic="booking.client">
+                      <label>
+                        Buscar cliente existente
+                        <input
+                          type="search"
+                          autoComplete="off"
+                          value={query}
+                          placeholder="Nombre, WhatsApp, email o DNI"
+                          onFocus={() => {
+                            if (!guests) {
+                              fail(false)
+                              void loadGuests(propertyId)
+                                .then(setGuests)
+                                .catch(() => fail(true))
+                            }
+                          }}
+                          onChange={(e) => search(e.target.value)}
+                        />
+                      </label>
+                    </WithHelp>
                     {query.trim() && (
                       <div className="max-h-44 overflow-auto text-sm">
                         {failed
@@ -355,20 +371,24 @@ export function EditorModal({
                   />
                 </label>
               </div>
-              <label>
-                Canal
-                <select name="channel">
-                  {Object.entries(channels).map(([id, name]) => (
-                    <option key={id} value={id}>
-                      {name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Notas internas
-                <textarea name="notes" />
-              </label>
+              <WithHelp topic="booking.channel">
+                <label>
+                  Canal
+                  <select name="channel">
+                    {Object.entries(channels).map(([id, name]) => (
+                      <option key={id} value={id}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </WithHelp>
+              <WithHelp topic="booking.notes">
+                <label>
+                  Notas internas
+                  <textarea name="notes" />
+                </label>
+              </WithHelp>
             </>
           )}
           {!rate && !blocking && propertyId && stay && (
@@ -570,16 +590,21 @@ export function BookingModal({
           <p className="text-muted-foreground">Creada el {when(b.created)}</p>
           {b.whatsapp && (
             <div className="grid gap-2">
-              <label>
-                Plantilla de WhatsApp
-                <select value={template} onChange={(e) => setTemplate(Number(e.target.value))}>
-                  {templates.map((t, i) => (
-                    <option value={i} key={t.event}>
-                      {t.event}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <WithHelp topic="booking.template">
+                <label>
+                  Plantilla de WhatsApp
+                  <select
+                    value={template}
+                    onChange={(e) => setTemplate(Number(e.target.value))}
+                  >
+                    {templates.map((t, i) => (
+                      <option value={i} key={t.event}>
+                        {t.event}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </WithHelp>
               <p className="whitespace-pre-line break-words">{body}</p>
               <Button asChild>
                 <a
@@ -635,7 +660,9 @@ export function BookingModal({
           </div>
         </div>
         <div className="min-w-0 space-y-5 p-5 sm:p-7">
-          <h3>Huéspedes</h3>
+          <h3 className="flex items-center gap-2">
+            Huéspedes <Help topic="booking.guests" />
+          </h3>
           <p>
             {b.adults} adultos · {b.children} niños · {b.babies} bebés · {b.pets} mascotas
           </p>
@@ -666,31 +693,33 @@ export function BookingModal({
             A pagar en el alojamiento · {money(b.balance)}
           </p>
           {owner && editable && (
-            <details>
-              <summary>Editar saldo</summary>
-              <form
-                key={b.version}
-                className="mt-2 flex flex-wrap items-end gap-2"
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  void cmd("balance", values(e.currentTarget))
-                }}
-              >
-                <label>
-                  Saldo ($)
-                  <input
-                    required
-                    type="number"
-                    name="amount"
-                    defaultValue={decimal(b.balance)}
-                    min="0"
-                    max={decimal(b.total)}
-                    step="0.01"
-                  />
-                </label>
-                <Button>Guardar saldo</Button>
-              </form>
-            </details>
+            <WithHelp topic="booking.balance">
+              <details>
+                <summary>Editar saldo</summary>
+                <form
+                  key={b.version}
+                  className="mt-2 flex flex-wrap items-end gap-2"
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    void cmd("balance", values(e.currentTarget))
+                  }}
+                >
+                  <label>
+                    Saldo ($)
+                    <input
+                      required
+                      type="number"
+                      name="amount"
+                      defaultValue={decimal(b.balance)}
+                      min="0"
+                      max={decimal(b.total)}
+                      step="0.01"
+                    />
+                  </label>
+                  <Button>Guardar saldo</Button>
+                </form>
+              </details>
+            </WithHelp>
           )}
           <h3>Pagos registrados</h3>
           {!b.payments.length && <p>Sin pagos registrados</p>}
@@ -714,39 +743,43 @@ export function BookingModal({
             </p>
           ))}
           {owner && editable && (
-            <details>
-              <summary>Registrar pago</summary>
-              <form
-                className="mt-2 grid gap-3"
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  const form = e.currentTarget
-                  void cmd("payment", values(form)).then((ok) => {
-                    if (ok) form.reset()
-                  })
-                }}
-              >
-                <div className="pair">
-                  <label>
-                    Importe ($)
-                    <input required name="amount" type="number" min="0.01" step="0.01" />
-                  </label>
-                  <label>
-                    Medio
-                    <select name="method">
-                      {Object.entries(paymentMethods).map(([k, v]) => (
-                        <option key={k} value={k}>
-                          {v}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                </div>
-                <Button>Guardar pago</Button>
-              </form>
-            </details>
+            <WithHelp topic="booking.payment">
+              <details>
+                <summary>Registrar pago</summary>
+                <form
+                  className="mt-2 grid gap-3"
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    const form = e.currentTarget
+                    void cmd("payment", values(form)).then((ok) => {
+                      if (ok) form.reset()
+                    })
+                  }}
+                >
+                  <div className="pair">
+                    <label>
+                      Importe ($)
+                      <input required name="amount" type="number" min="0.01" step="0.01" />
+                    </label>
+                    <label>
+                      Medio
+                      <select name="method">
+                        {Object.entries(paymentMethods).map(([k, v]) => (
+                          <option key={k} value={k}>
+                            {v}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                  <Button>Guardar pago</Button>
+                </form>
+              </details>
+            </WithHelp>
           )}
-          <h3>Check-in online</h3>
+          <h3 className="flex items-center gap-2">
+            Check-in online <Help topic="booking.checkin" />
+          </h3>
           <p>
             {b.checkin
               ? [

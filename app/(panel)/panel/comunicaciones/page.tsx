@@ -1,3 +1,4 @@
+import { Help, WithHelp } from "@/components/panel/help"
 import Link from "next/link"
 import { owner } from "@/lib/payments-server"
 import { notFound, redirect } from "next/navigation"
@@ -97,32 +98,37 @@ export default async function Page({
       </Link>
       <h1>{property?.name} · Cobros y mensajes</h1>
       {error && <p role="alert">No se pudo conectar Mercado Pago. Volvé a intentarlo.</p>}
-      <form action={connect.bind(null, p)}>
+      <form action={connect.bind(null, p)} className="flex items-center gap-2">
         <Button>{account ? "Reconectar Mercado Pago" : "Conectar Mercado Pago"}</Button>
+        <Help topic="mp.connect" />
       </form>
       <form action={saveReview.bind(null, p)}>
-        <label>
-          Reseñas en Google
-          <input
-            type="url"
-            className="block w-full border p-2"
-            required
-            name="url"
-            defaultValue={property?.review_url ?? ""}
-          />
-        </label>
+        <WithHelp topic="mp.review">
+          <label>
+            Reseñas en Google
+            <input
+              type="url"
+              className="block w-full border p-2"
+              required
+              name="url"
+              defaultValue={property?.review_url ?? ""}
+            />
+          </label>
+        </WithHelp>
         <Button>Guardar enlace</Button>
       </form>
-      <details>
-        <summary>Insertá el buscador en tu web</summary>
-        <code className="break-all">
-          {'<script src="' +
-            process.env.NEXT_PUBLIC_APP_URL +
-            "/" +
-            property?.slug +
-            '/buscador.js"></script>'}
-        </code>
-      </details>
+      <WithHelp topic="mp.search">
+        <details>
+          <summary>Insertá el buscador en tu web</summary>
+          <code className="break-all">
+            {'<script src="' +
+              process.env.NEXT_PUBLIC_APP_URL +
+              "/" +
+              property?.slug +
+              '/buscador.js"></script>'}
+          </code>
+        </details>
+      </WithHelp>
       <p>Variables disponibles</p>
       <p className="break-words text-sm">
         {

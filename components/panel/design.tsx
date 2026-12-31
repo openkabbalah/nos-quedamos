@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { validColor, validLogoURL, logoLimit, logoTypes } from "@/lib/design"
 import type { Row } from "@/lib/settings"
 import { useSource } from "./source"
+import { WithHelp } from "./help"
 
 export function Design({ p }: { p: string }) {
   const { loadSettings } = useSource()
@@ -84,57 +85,63 @@ function BrandForm({ p, row }: { p: string; row: Row }) {
       <fieldset disabled={busy} className="grid min-w-0 gap-5 lg:grid-cols-2">
         <div className="min-w-0 space-y-4">
           <h2>Identidad de tu alojamiento</h2>
-          <label className="block">
-            Color de marca
-            <span className="mt-1 flex gap-2">
-              <input
-                aria-label="Elegí un color"
-                type="color"
-                className="h-11 !w-14 shrink-0"
-                value={paint}
-                onChange={(e) => setColor(e.target.value)}
-              />
-              <input
-                aria-label="Color hexadecimal"
-                className="min-w-0 flex-1"
-                value={color}
-                onChange={(e) => setColor(e.target.value)}
-                aria-invalid={!validColor(color)}
-              />
-            </span>
-          </label>
+          <WithHelp topic="design.color">
+            <label className="block">
+              Color de marca
+              <span className="mt-1 flex gap-2">
+                <input
+                  aria-label="Elegí un color"
+                  type="color"
+                  className="h-11 !w-14 shrink-0"
+                  value={paint}
+                  onChange={(e) => setColor(e.target.value)}
+                />
+                <input
+                  aria-label="Color hexadecimal"
+                  className="min-w-0 flex-1"
+                  value={color}
+                  onChange={(e) => setColor(e.target.value)}
+                  aria-invalid={!validColor(color)}
+                />
+              </span>
+            </label>
+          </WithHelp>
           {!validColor(color) && (
             <p role="alert">Usá seis dígitos hexadecimales, por ejemplo #111111.</p>
           )}
-          <label className="block">
-            <span className="flex items-center gap-3">
-              Fondo del sitio
+          <WithHelp topic="design.background">
+            <label className="block">
+              <span className="flex items-center gap-3">
+                Fondo del sitio
+                <input
+                  type="color"
+                  className="h-11 w-14"
+                  value={background}
+                  onChange={(e) => setBackground(e.target.value)}
+                />
+              </span>
+            </label>
+          </WithHelp>
+          <WithHelp topic="design.logo">
+            <label className="block">
+              Logo · PNG, JPG, WebP o SVG de hasta 1 MB
               <input
-                type="color"
-                className="h-11 w-14"
-                value={background}
-                onChange={(e) => setBackground(e.target.value)}
+                className="block w-full text-sm"
+                type="file"
+                accept={logoTypes.join(",")}
+                onChange={(e) => {
+                  const f = e.target.files?.[0]
+                  e.target.value = ""
+                  if (!f) return
+                  if (!logoTypes.includes(f.type) || !f.size || f.size > logoLimit)
+                    return notify("Elegí un PNG, JPG, WebP o SVG de hasta 1 MB.")
+                  notify("")
+                  setFile(f)
+                  setUrl("")
+                }}
               />
-            </span>
-          </label>
-          <label className="block">
-            Logo · PNG, JPG, WebP o SVG de hasta 1 MB
-            <input
-              className="block w-full text-sm"
-              type="file"
-              accept={logoTypes.join(",")}
-              onChange={(e) => {
-                const f = e.target.files?.[0]
-                e.target.value = ""
-                if (!f) return
-                if (!logoTypes.includes(f.type) || !f.size || f.size > logoLimit)
-                  return notify("Elegí un PNG, JPG, WebP o SVG de hasta 1 MB.")
-                notify("")
-                setFile(f)
-                setUrl("")
-              }}
-            />
-          </label>
+            </label>
+          </WithHelp>
           {file && <p className="break-all text-sm">{file.name}</p>}
           {(file || url) && (
             <button

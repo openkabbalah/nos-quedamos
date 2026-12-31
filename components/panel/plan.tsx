@@ -18,6 +18,7 @@ import { prices, sources, type PlanData } from "@/lib/plan"
 import { pesos } from "@/lib/money"
 import { Design } from "./design"
 import { useSource } from "./source"
+import { Help } from "./help"
 
 const day = (v: string | null) =>
   v
@@ -302,7 +303,7 @@ export function Plan({ p, design = false }: { p: string; design?: boolean }) {
       <section className="sheet space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="flex items-center gap-2">
-            <CalendarSync size={20} /> Airbnb y Booking
+            <CalendarSync size={20} /> Airbnb y Booking <Help topic="plan.sync" />
           </h2>
           {plan.pro && plan.feeds.length > 0 && (
             <button

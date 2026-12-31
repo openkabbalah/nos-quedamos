@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import type { ReviewsData } from "@/lib/plan"
 import type { PlaceMatch } from "@/lib/google"
 import { useSource } from "./source"
+import { Help } from "./help"
 
 function Stars({ n }: { n: number }) {
   return (
@@ -68,7 +69,10 @@ export function ReviewsPanel({ p }: { p: string }) {
             </span>
           </p>
         ) : (
-          <p className="text-sm text-muted-foreground">Todavía no hay reseñas.</p>
+          <p className="text-sm text-muted-foreground">
+            Todavía no hay reseñas. Aparecen cuando tus huéspedes responden después de su
+            salida.
+          </p>
         )}
         <p className="text-sm text-muted-foreground">
           El día después de la salida le pedimos su opinión a cada huésped. Solo opinan quienes
@@ -87,7 +91,9 @@ export function ReviewsPanel({ p }: { p: string }) {
 
       {data.pro && (
         <section className="sheet space-y-3">
-          <h2>Google</h2>
+          <h2 className="flex items-center gap-2">
+            Google <Help topic="reviews.google" />
+          </h2>
           {data.place ? (
             <div className="flex flex-wrap items-center gap-3 text-sm">
               <span className="flex items-center gap-2">

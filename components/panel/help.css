@@ -1,0 +1,55 @@
+.with-help > .help-mark {
+  position: absolute;
+  top: -0.3rem;
+  right: 0;
+}
+.help-mark {
+  display: inline-grid;
+  place-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: none;
+  border-radius: 999px;
+  border: 1.5px solid #0e7490;
+  background: #fff;
+  color: #0e7490;
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+.help-card {
+  margin: auto;
+  width: min(90vw, 22rem);
+  border: 0;
+  border-radius: 1.25rem;
+  padding: 1.25rem;
+  color: #10252c;
+  background: #fff;
+  box-shadow: 0 20px 50px rgb(0 0 0 / 0.3);
+  font-size: 0.95rem;
+  font-weight: 400;
+  text-align: left;
+}
+.help-card::backdrop {
+  background: rgb(0 0 0 / 0.35);
+}
+.help-card strong {
+  display: block;
+  font-size: 1.1rem;
+}
+.help-card p {
+  margin-top: 0.5rem;
+}
+.help-example {
+  border-radius: 0.75rem;
+  background: #e0f9fd;
+  padding: 0.6rem 0.75rem;
+}
+.help-card button {
+  margin-top: 1rem;
+  width: 100%;
+  border-radius: 999px;
+  background: #22d3ee;
+  padding: 0.7rem;
+  font-weight: 800;
+  color: #0b2a33;
+}

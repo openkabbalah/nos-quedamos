@@ -1,3 +1,4 @@
+import { Help, WithHelp } from "./help"
 import { GuestImport } from "./guest-import"
 import { useState, useEffect } from "react"
 import { Download, ChevronRight } from "lucide-react"
@@ -26,7 +27,10 @@ function List({ rows, open, units }: { rows: Reservation[] } & Pick<View, "open"
   return (
     <div className="divide-y rounded-xl border bg-white">
       {!rows.length && (
-        <p className="p-5 text-sm text-muted-foreground">Sin reservas para mostrar.</p>
+        <p className="p-5 text-sm text-muted-foreground">
+          Todavía no hay reservas para mostrar. Cargá una con el botón Nueva o compartí el
+          enlace de tu página.
+        </p>
       )}
       {rows.map((b) => (
         <button
@@ -161,15 +165,17 @@ function Reservations({ report, today, units, open }: View) {
           </select>
         </label>
         <UnitPicker units={units} set={set} />
-        <label>
-          Pago
-          <select onChange={(e) => pay(e.target.value)}>
-            <option value="">Todos</option>
-            <option value="paid">Completo</option>
-            <option value="partial">Parcial</option>
-            <option value="none">Sin pago</option>
-          </select>
-        </label>
+        <WithHelp topic="report.payment">
+          <label>
+            Pago
+            <select onChange={(e) => pay(e.target.value)}>
+              <option value="">Todos</option>
+              <option value="paid">Completo</option>
+              <option value="partial">Parcial</option>
+              <option value="none">Sin pago</option>
+            </select>
+          </label>
+        </WithHelp>
       </div>
       <div className="flex items-center justify-between text-sm">
         <p>
@@ -330,7 +336,9 @@ function Customers({
         </Dialog>
       )}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {!rows.length && <p>No hay clientes para mostrar.</p>}
+        {!rows.length && (
+          <p>Todavía no hay clientes. Se suman solos con cada reserva, o podés importarlos.</p>
+        )}
         {rows.map(({ contact: b, stays, spent }) => (
           <button
             className="sheet space-y-2 text-left text-sm"
@@ -440,7 +448,9 @@ function Statistics({ report, units, today }: View) {
           <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
             {Object.entries(cards[0]).map(([key, value]) => (
               <div key={key} className="sheet space-y-2 text-sm">
-                <p>{key}</p>
+                <p className="flex items-center justify-between gap-2">
+                  <span>{key}</span> <Help topic={"metric." + key} />
+                </p>
                 <strong className="block text-lg text-link lg:text-2xl">{value}</strong>
                 <p className="text-xs text-muted-foreground">
                   Año anterior · {cards[1][key as keyof (typeof cards)[number]]}
@@ -454,7 +464,9 @@ function Statistics({ report, units, today }: View) {
               return (
                 <section className="sheet space-y-3" key={key}>
                   <h2>{key === "channels" ? "Reservas por canal" : "Uso de cupones"}</h2>
-                  {!keys.length && <p>Sin movimientos.</p>}
+                  {!keys.length && (
+                    <p>Sin movimientos en este período. Probá con otras fechas.</p>
+                  )}
                   {keys.map((k) => (
                     <div key={k} className="text-sm">
                       <p className="flex justify-between gap-3">
@@ -581,7 +593,9 @@ function Home({
           </button>
         </section>
         <section className="sheet grid content-start gap-3 text-sm">
-          <h2>Alertas</h2>
+          <h2 className="flex items-center gap-2">
+            Alertas <Help topic="report.alerts" />
+          </h2>
           <p>{report.holds} bloqueos de pago vencen en 5 minutos</p>
           <button
             className="text-left text-link underline"
